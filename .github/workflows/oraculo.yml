@@ -1,0 +1,89 @@
+name: Calculadora oficial
+
+# Sobe a calculadora da Receita Federal na versão fixada e compara Seletivo, CBS e IBS centavo a centavo.
+# Confere também se o importador gera, a partir dela, os mesmos arquivos que estão em dados/.
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/Simulador.Motor/**", "dados/**", "ferramentas/**", ".github/workflows/oraculo.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  comparar:
+    name: Comparar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Baixar a calculadora oficial na versão do manifesto
+        run: |
+          versao=$(jq -r .versaoDaCalculadora dados/manifesto.json)
+          git clone --quiet --depth 1 --branch "$versao" https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git ../oficial
+          test "$(git -C ../oficial rev-parse HEAD)" = "$(jq -r .commit dados/manifesto.json)"
+
+      - name: Importar de novo e conferir que nada muda
+        run: |
+          dotnet run --project ferramentas/Simulador.Importador -- base ../oficial
+          git diff --exit-code --stat -- dados
+
+      - name: Subir a calculadora oficial
+        working-directory: ../oficial
+        run: |
+          mkdir -p calculadora/db
+          bash ./mvnw flyway:migrate -Dflyway.configFiles=./flyway/flyway-pro.conf --batch-mode --errors -q
+          bash ./mvnw package -DskipTests --batch-mode -q
+          nohup java -Dspring.profiles.active=offline -jar target/api-regime-geral.jar > ../oficial.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null http://localhost:8080/api/swagger-ui.html && exit 0
+            sleep 2
+          done
+          tail -50 ../oficial.log; exit 1
+
+      - name: Comparar
+        run: |
+          dotnet run --project ferramentas/Simulador.Oraculo -- http://localhost:8080/api artefatos/oraculo.md
+
+      - name: Mostrar o relatório
+        if: always()
+        run: test -f artefatos/oraculo.md && cat artefatos/oraculo.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: oraculo
+          path: artefatos/oraculo.md
+          if-no-files-found: ignore
+
+  versao-nova:
+    name: Procurar versão nova da oficial
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Abrir um aviso se a oficial mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          usada=$(jq -r .versaoDaCalculadora dados/manifesto.json)
+          nova=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git | head -1 | sed 's|.*/||')
+          titulo="Calculadora oficial $nova"
+          if [ "$nova" != "$usada" ] && [ -z "$(gh issue list --state all --search "\"$titulo\" in:title" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$titulo" --body "O programa usa a $usada. Rode o importador, confira o que mudou e atualize os testes."
+          fi

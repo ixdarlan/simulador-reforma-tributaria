@@ -1,0 +1,63 @@
+name: Verificação
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar pacotes travados
+        run: dotnet restore --locked-mode
+
+      - name: Conferir a formatação
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Compilar (aviso conta como erro)
+        run: dotnet build --no-restore -c Release
+
+      - name: Testar
+        run: dotnet test --no-build -c Release
+
+      - name: Conferir tabelas e exemplos
+        run: dotnet run --project src/Simulador.Cli -c Release --no-build -- verificar
+
+      - name: Gerar o EXE em um arquivo
+        run: dotnet publish src/Simulador.App/Simulador.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded -o publicado
+
+      - name: Abrir o EXE e fotografar cada tela
+        shell: pwsh
+        run: |
+          $arquivos = @(Get-ChildItem publicado -File)
+          if ($arquivos.Count -ne 1) { throw "Era para sair um arquivo só: $($arquivos.Name -join ', ')" }
+          "Tamanho: {0:N0} bytes" -f $arquivos[0].Length
+          foreach ($vez in 1..2) {
+            $t = Measure-Command { $p = Start-Process publicado\SimuladorReforma.exe -ArgumentList "--versao" -PassThru -Wait }
+            "Abertura ${vez}: {0:N1} s (código {1})" -f $t.TotalSeconds, $p.ExitCode
+          }
+          $p = Start-Process publicado\SimuladorReforma.exe -ArgumentList "--capturas", "capturas" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { Get-Content capturas\erro.txt -ErrorAction SilentlyContinue; throw "As capturas falharam: $($p.ExitCode)" }
+          (Get-ChildItem capturas -Filter *.png).Name
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: capturas
+          path: capturas
+          retention-days: 7
