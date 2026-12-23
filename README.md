@@ -75,7 +75,7 @@ O resultado depende da venda. Um **serviço** de R$ 1.000,00 no Lucro Presumido 
 
 ## Dá para confiar?
 
-- **Contra a Receita.** Seletivo, CBS e IBS são comparados, centavo a centavo, com a [calculadora oficial](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular).
+- **Contra a Receita.** Seletivo, CBS e IBS foram comparados com a [calculadora oficial](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular): **1.648 valores iguais, nenhuma diferença**. A comparação roda toda semana.
 - **Contra si mesmo.** 6.000 vendas sorteadas são calculadas de dois jeitos independentes.
 - **À mão.** Os casos da metodologia são testes automáticos.
 - **À vista.** A [validação](docs/validacao.md) diz também o que nenhuma prova cobre.

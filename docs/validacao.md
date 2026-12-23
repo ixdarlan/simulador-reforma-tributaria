@@ -31,7 +31,19 @@ O passo a passo arredonda em cada etapa, como na nota. A forma fechada calcula t
 
 A Receita Federal publica o código da [calculadora da reforma](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular). O projeto sobe essa calculadora na versão fixada em [`dados/manifesto.json`](../dados/manifesto.json), manda as mesmas vendas para as duas e exige diferença zero em cada tributo.
 
-<!-- resultado -->
+**Resultado em 23/12/2026** ([execução](https://github.com/ixdarlan/simulador-reforma-tributaria/actions/runs/51319613160), versão 1.7.3 da oficial):
+
+| | |
+|---|--:|
+| Valores comparados e iguais | **1.648** |
+| Diferenças | **0** |
+| Classificações comparadas | 62 de 64 |
+
+São vendas de R$ 1,00 a R$ 1.000.000,00, com as alíquotas de março de 2027 e de 2033, mais cinco produtos com Seletivo. Como a oficial não tem alíquota futura, a comparação informa a ela a mesma alíquota que o programa usa: prova a conta e as reduções, não a alíquota.
+
+Ficaram fora as classificações `200022` (venda para a Zona Franca de Manaus) e `200024` (venda para as Áreas de Livre Comércio), porque a oficial exige para elas dados que o programa não pede.
+
+O mesmo fluxo refaz `classificacao.json`, `ncm.json` e `nbs.json` a partir da base oficial e confere que saem idênticos aos do repositório. Ele roda toda semana.
 
 ## O que nenhuma prova cobre
 
