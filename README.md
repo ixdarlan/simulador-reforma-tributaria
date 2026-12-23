@@ -32,10 +32,6 @@ Você descreve **uma venda**. O programa calcula os impostos de hoje e os de cad
 - **De onde saiu este número?** A conta, a norma e o link.
 - **Isso já é lei?** O que é projeção aparece listrado, sempre com o nome escrito.
 
-<table>
-<tr>
-<td width="50%">
-
 **Cada número abre a conta e a norma**
 
 <picture>
@@ -43,19 +39,12 @@ Você descreve **uma venda**. O programa calcula os impostos de hoje e os de cad
   <img src="docs/imagens/memoria-claro.png" alt="Aba Memória: a CBS de 77,39 aberta, com a conta 744,15 × 10,4% e os links da LC 214 e da Resolução do Senado" width="100%">
 </picture>
 
-</td>
-<td width="50%">
-
 **O que a lei não resolveu, em reais**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/em-aberto-escuro.png">
   <img src="docs/imagens/em-aberto-claro.png" alt="Aba Em aberto: cada dúvida da lei com a faixa de preço que ela provoca nesta venda" width="100%">
 </picture>
-
-</td>
-</tr>
-</table>
 
 ## Uma conta explicada
 
