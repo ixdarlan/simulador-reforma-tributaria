@@ -1,0 +1,21 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "servico",
+    "valor": "1000.00",
+    "vendedor": "simplesNacional",
+    "comprador": "consumidorFinal",
+    "origem": "SP",
+    "destino": "SP",
+    "classificacao": "000001",
+    "hoje": {
+      "iss": "5"
+    },
+    "simples": {
+      "anexo": "iii",
+      "receita12Meses": "600000",
+      "receitaDoMes": "50000"
+    }
+  },
+  "hipoteses": {}
+}

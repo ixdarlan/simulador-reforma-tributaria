@@ -1,0 +1,17 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "servico",
+    "valor": "1000.00",
+    "vendedor": "lucroPresumido",
+    "comprador": "lucroPresumido",
+    "origem": "SP",
+    "destino": "SP",
+    "classificacao": "000001",
+    "hoje": {
+      "iss": "5"
+    },
+    "compradorRevende": true
+  },
+  "hipoteses": {}
+}

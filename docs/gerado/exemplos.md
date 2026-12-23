@@ -1,0 +1,283 @@
+<!-- Gerado por `simulador tudo`. Não edite à mão. -->
+
+# Exemplos calculados
+
+Cada um está em [`exemplos/`](../../exemplos). Valores em reais.
+
+## advocacia
+
+Serviço de R$ 1.000,00, Lucro Presumido, para consumidor final.
+
+Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.032,25 em março de 2027. Em 2033, R$ 1.091,96 (projeção).
+
+![Régua da transição de advocacia](figuras/advocacia.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ISS | 50,00 | 50,00 | 50,00 | 51,61 | 51,61 | 46,38 | 41,51 | 36,57 | 31,55 | — |
+| PIS e Cofins | 36,50 | 36,50 | 36,50 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 66,50 | 66,50 | 58,89 | 58,89 | 58,89 | 58,89 | 58,89 |
+| IBS | — | — | — | 0,64 | 0,64 | 11,96 | 23,91 | 35,88 | 47,83 | 119,57 |
+| **Total de impostos** | **86,50** | **86,50** | **86,50** | **118,75** | **118,75** | **117,23** | **124,31** | **131,34** | **138,27** | **178,46** |
+| Preço líquido | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.032,25** | **1.032,25** | **1.030,73** | **1.037,81** | **1.044,84** | **1.051,77** | **1.091,96** |
+| Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 13,00% | 13,00% | 12,83% | 13,61% | 14,38% | 15,14% | 19,54% |
+| CBS e IBS de teste, fora do preço | — | 6,40 | 6,40 | — | — | — | — | — | — | — |
+| Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## arroz
+
+Mercadoria de R$ 100,00, Lucro Real, para consumidor final, de SP para SP.
+
+O preço não muda em março de 2027. Em 2033, R$ 93,00 (projeção).
+
+![Régua da transição de arroz](figuras/arroz.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ICMS | 7,00 | 7,00 | 7,00 | 7,00 | 7,00 | 6,25 | 5,52 | 4,79 | 4,08 | — |
+| **Total de impostos** | **7,00** | **7,00** | **7,00** | **7,00** | **7,00** | **6,25** | **5,52** | **4,79** | **4,08** | **0,00** |
+| Preço líquido | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 |
+| **Preço final** | **100,00** | **100,00** | **100,00** | **100,00** | **100,00** | **99,25** | **98,52** | **97,79** | **97,08** | **93,00** |
+| Imposto sobre o preço líquido | 7,53% | 7,53% | 7,53% | 7,53% | 7,53% | 6,72% | 5,94% | 5,15% | 4,39% | 0,00% |
+| Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## cerveja-de-fabrica
+
+Mercadoria de R$ 200,00, Lucro Real, para empresa no Lucro Real, de SP para SP.
+
+Repassando todo o imposto, o preço vai de R$ 207,80 para R$ 209,00 em março de 2027. Em 2033, R$ 193,52 (projeção).
+
+![Régua da transição de cerveja-de-fabrica](figuras/cerveja-de-fabrica.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| IPI | 7,80 | 7,80 | 7,80 | — | — | — | — | — | — | — |
+| ICMS | 40,00 | 40,00 | 40,00 | 41,80 | 41,80 | 36,89 | 32,55 | 28,28 | 24,07 | — |
+| PIS e Cofins | 14,80 | 14,80 | 14,80 | — | — | — | — | — | — | — |
+| Seletivo | — | — | — | 6,10 | 6,10 | 6,10 | 6,10 | 6,10 | 6,10 | 6,10 |
+| CBS | — | — | — | 15,74 | 15,74 | 13,93 | 13,93 | 13,93 | 13,93 | 13,93 |
+| IBS | — | — | — | 0,16 | 0,16 | 2,83 | 5,66 | 8,48 | 11,31 | 28,29 |
+| **Total de impostos** | **62,60** | **62,60** | **62,60** | **63,80** | **63,80** | **59,75** | **58,24** | **56,79** | **55,41** | **48,32** |
+| Preço líquido | 145,20 | 145,20 | 145,20 | 145,20 | 145,20 | 145,20 | 145,20 | 145,20 | 145,20 | 145,20 |
+| **Preço final** | **207,80** | **207,80** | **207,80** | **209,00** | **209,00** | **204,95** | **203,44** | **201,99** | **200,61** | **193,52** |
+| Imposto sobre o preço líquido | 43,11% | 43,11% | 43,11% | 43,94% | 43,94% | 41,15% | 40,11% | 39,11% | 38,16% | 33,28% |
+| CBS e IBS de teste, fora do preço | — | 1,46 | 1,46 | — | — | — | — | — | — | — |
+| Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## combustivel
+
+Mercadoria de R$ 1.000,00, Lucro Real, para consumidor final, de SP para SP.
+
+Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.
+
+## escola
+
+Serviço de R$ 1.000,00, Lucro Presumido, para consumidor final.
+
+Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.001,96 em março de 2027. Em 2033, R$ 1.015,48 (projeção).
+
+![Régua da transição de escola](figuras/escola.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ISS | 50,00 | 50,00 | 50,00 | 50,10 | 50,10 | 44,95 | 40,03 | 35,10 | 30,14 | — |
+| PIS e Cofins | 36,50 | 36,50 | 36,50 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 38,00 | 38,00 | 33,65 | 33,65 | 33,65 | 33,65 | 33,65 |
+| IBS | — | — | — | 0,36 | 0,36 | 6,83 | 13,66 | 20,49 | 27,34 | 68,33 |
+| **Total de impostos** | **86,50** | **86,50** | **86,50** | **88,46** | **88,46** | **85,43** | **87,34** | **89,24** | **91,13** | **101,98** |
+| Preço líquido | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.001,96** | **1.001,96** | **998,93** | **1.000,84** | **1.002,74** | **1.004,63** | **1.015,48** |
+| Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 9,68% | 9,68% | 9,35% | 9,56% | 9,77% | 9,98% | 11,16% |
+| CBS e IBS de teste, fora do preço | — | 3,66 | 3,66 | — | — | — | — | — | — | — |
+| Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## mercadoria-entre-estados
+
+Mercadoria de R$ 500,00, Lucro Real, para consumidor final, de SP para BA.
+
+Repassando todo o imposto, o preço vai de R$ 500,00 para R$ 501,40 em março de 2027. Em 2033, R$ 461,41 (projeção).
+
+![Régua da transição de mercadoria-entre-estados](figuras/mercadoria-entre-estados.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ICMS | 35,00 | 35,00 | 35,00 | 35,10 | 35,10 | 30,96 | 27,29 | 23,69 | 20,16 | — |
+| DIFAL do destino | 67,50 | 67,50 | 67,50 | 67,69 | 67,69 | 59,70 | 52,64 | 45,70 | 38,88 | — |
+| PIS e Cofins | 36,77 | 36,77 | 36,77 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 37,52 | 37,52 | 33,22 | 33,22 | 33,22 | 33,22 | 33,22 |
+| IBS | — | — | — | 0,36 | 0,36 | 6,75 | 13,50 | 20,23 | 26,98 | 67,46 |
+| **Total de impostos** | **139,27** | **139,27** | **139,27** | **140,67** | **140,67** | **130,63** | **126,65** | **122,84** | **119,24** | **100,68** |
+| Preço líquido | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 |
+| **Preço final** | **500,00** | **500,00** | **500,00** | **501,40** | **501,40** | **491,36** | **487,38** | **483,57** | **479,97** | **461,41** |
+| Imposto sobre o preço líquido | 38,61% | 38,61% | 38,61% | 39,00% | 39,00% | 36,21% | 35,11% | 34,05% | 33,06% | 27,91% |
+| CBS e IBS de teste, fora do preço | — | 3,61 | 3,61 | — | — | — | — | — | — | — |
+| Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## mercadoria-para-revenda
+
+Mercadoria de R$ 1.000,00, Lucro Real, para empresa no Lucro Real, de SP para SP.
+
+Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.002,78 em março de 2027. Em 2033, R$ 951,85 (projeção).
+
+![Régua da transição de mercadoria-para-revenda](figuras/mercadoria-para-revenda.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ICMS | 180,00 | 180,00 | 180,00 | 180,50 | 180,50 | 159,80 | 141,40 | 123,18 | 105,14 | — |
+| PIS e Cofins | 75,85 | 75,85 | 75,85 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 77,39 | 77,39 | 68,54 | 68,54 | 68,54 | 68,54 | 68,54 |
+| IBS | — | — | — | 0,74 | 0,74 | 13,91 | 27,83 | 41,74 | 55,66 | 139,16 |
+| **Total de impostos** | **255,85** | **255,85** | **255,85** | **258,63** | **258,63** | **242,25** | **237,77** | **233,46** | **229,34** | **207,70** |
+| Preço líquido | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.002,78** | **1.002,78** | **986,40** | **981,92** | **977,61** | **973,49** | **951,85** |
+| Imposto sobre o preço líquido | 34,38% | 34,38% | 34,38% | 34,76% | 34,76% | 32,55% | 31,95% | 31,37% | 30,82% | 27,91% |
+| CBS e IBS de teste, fora do preço | — | 7,44 | 7,44 | — | — | — | — | — | — | — |
+| Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## mercadoria
+
+Mercadoria de R$ 1.000,00, Lucro Real, para consumidor final, de SP para SP.
+
+Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.002,78 em março de 2027. Em 2033, R$ 951,85 (projeção).
+
+![Régua da transição de mercadoria](figuras/mercadoria.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ICMS | 180,00 | 180,00 | 180,00 | 180,50 | 180,50 | 159,80 | 141,40 | 123,18 | 105,14 | — |
+| PIS e Cofins | 75,85 | 75,85 | 75,85 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 77,39 | 77,39 | 68,54 | 68,54 | 68,54 | 68,54 | 68,54 |
+| IBS | — | — | — | 0,74 | 0,74 | 13,91 | 27,83 | 41,74 | 55,66 | 139,16 |
+| **Total de impostos** | **255,85** | **255,85** | **255,85** | **258,63** | **258,63** | **242,25** | **237,77** | **233,46** | **229,34** | **207,70** |
+| Preço líquido | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.002,78** | **1.002,78** | **986,40** | **981,92** | **977,61** | **973,49** | **951,85** |
+| Imposto sobre o preço líquido | 34,38% | 34,38% | 34,38% | 34,76% | 34,76% | 32,55% | 31,95% | 31,37% | 30,82% | 27,91% |
+| CBS e IBS de teste, fora do preço | — | 7,44 | 7,44 | — | — | — | — | — | — | — |
+| Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## servico-para-empresa
+
+Serviço de R$ 1.000,00, Lucro Presumido, para empresa no Lucro Presumido.
+
+Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.062,55 em março de 2027. Em 2033, R$ 1.168,45 (projeção).
+
+![Régua da transição de servico-para-empresa](figuras/servico-para-empresa.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ISS | 50,00 | 50,00 | 50,00 | 53,13 | 53,13 | 47,81 | 42,99 | 38,04 | 32,97 | — |
+| PIS e Cofins | 36,50 | 36,50 | 36,50 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 95,00 | 95,00 | 84,13 | 84,13 | 84,13 | 84,13 | 84,13 |
+| IBS | — | — | — | 0,92 | 0,92 | 17,08 | 34,17 | 51,25 | 68,33 | 170,82 |
+| **Total de impostos** | **86,50** | **86,50** | **86,50** | **149,05** | **149,05** | **149,02** | **161,29** | **173,42** | **185,43** | **254,95** |
+| Preço líquido | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.062,55** | **1.062,55** | **1.062,52** | **1.074,79** | **1.086,92** | **1.098,93** | **1.168,45** |
+| Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 16,32% | 16,32% | 16,31% | 17,66% | 18,98% | 20,30% | 27,91% |
+| CBS e IBS de teste, fora do preço | — | 9,13 | 9,13 | — | — | — | — | — | — | — |
+| Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## servico-segurando-o-preco
+
+Serviço de R$ 1.000,00, Lucro Presumido, para consumidor final.
+
+Mantendo o preço em R$ 1.000,00, sobram R$ 859,73 em março de 2027, e não R$ 913,50. Em 2033, R$ 781,80 (projeção).
+
+![Régua da transição de servico-segurando-o-preco](figuras/servico-segurando-o-preco.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ISS | 50,00 | 50,00 | 50,00 | 50,00 | 50,00 | 45,00 | 40,00 | 35,00 | 30,00 | — |
+| PIS e Cofins | 36,50 | 36,50 | 36,50 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 89,41 | 89,41 | 79,18 | 78,28 | 77,41 | 76,56 | 72,00 |
+| IBS | — | — | — | 0,86 | 0,86 | 16,08 | 31,78 | 47,15 | 62,18 | 146,20 |
+| **Total de impostos** | **86,50** | **86,50** | **86,50** | **140,27** | **140,27** | **140,26** | **150,06** | **159,56** | **168,74** | **218,20** |
+| Preço líquido | 913,50 | 913,50 | 913,50 | 859,73 | 859,73 | 859,74 | 849,94 | 840,45 | 831,26 | 781,80 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,01** | **1.000,00** | **1.000,00** |
+| Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 16,32% | 16,32% | 16,31% | 17,66% | 18,99% | 20,30% | 27,91% |
+| CBS e IBS de teste, fora do preço | — | 9,13 | 9,13 | — | — | — | — | — | — | — |
+| Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## servico
+
+Serviço de R$ 1.000,00, Lucro Presumido, para consumidor final.
+
+Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.062,55 em março de 2027. Em 2033, R$ 1.168,45 (projeção).
+
+![Régua da transição de servico](figuras/servico.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ISS | 50,00 | 50,00 | 50,00 | 53,13 | 53,13 | 47,81 | 42,99 | 38,04 | 32,97 | — |
+| PIS e Cofins | 36,50 | 36,50 | 36,50 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 95,00 | 95,00 | 84,13 | 84,13 | 84,13 | 84,13 | 84,13 |
+| IBS | — | — | — | 0,92 | 0,92 | 17,08 | 34,17 | 51,25 | 68,33 | 170,82 |
+| **Total de impostos** | **86,50** | **86,50** | **86,50** | **149,05** | **149,05** | **149,02** | **161,29** | **173,42** | **185,43** | **254,95** |
+| Preço líquido | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.062,55** | **1.062,55** | **1.062,52** | **1.074,79** | **1.086,92** | **1.098,93** | **1.168,45** |
+| Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 16,32% | 16,32% | 16,31% | 17,66% | 18,98% | 20,30% | 27,91% |
+| CBS e IBS de teste, fora do preço | — | 9,13 | 9,13 | — | — | — | — | — | — | — |
+| Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## simples-comercio
+
+Mercadoria de R$ 1.000,00, Simples Nacional, para empresa no Lucro Real, de SP para SP.
+
+O preço não muda em março de 2027 nem até 2033.
+
+![Régua da transição de simples-comercio](figuras/simples-comercio.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ICMS | 24,09 | 24,09 | 24,09 | 24,09 | 24,09 | 21,68 | 19,27 | 16,86 | 14,45 | — |
+| PIS e Cofins | 11,14 | 11,14 | 11,14 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 11,02 | 11,02 | 11,14 | 11,14 | 11,14 | 11,14 | 11,14 |
+| IBS | — | — | — | 0,12 | 0,12 | 2,41 | 4,82 | 7,23 | 9,63 | 24,09 |
+| IRPJ, CSLL e CPP | 36,67 | 36,67 | 36,67 | 36,67 | 36,67 | 36,67 | 36,67 | 36,67 | 36,67 | 36,67 |
+| **Total de impostos** | **71,90** | **71,90** | **71,90** | **71,90** | **71,90** | **71,90** | **71,90** | **71,90** | **71,89** | **71,90** |
+| Preço líquido | 928,10 | 928,10 | 928,10 | 928,10 | 928,10 | 928,10 | 928,10 | 928,10 | 928,11 | 928,10 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** |
+| Imposto sobre o preço líquido | 7,75% | 7,75% | 7,75% | 7,75% | 7,75% | 7,75% | 7,75% | 7,75% | 7,75% | 7,75% |
+| Situação | oficial | oficial | oficial | oficial | oficial | oficial | oficial | oficial | oficial | oficial |
+
+## simples-servico
+
+Serviço de R$ 1.000,00, Simples Nacional, para consumidor final.
+
+O preço não muda em março de 2027 nem até 2033.
+
+![Régua da transição de simples-servico](figuras/simples-servico.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ISS | 34,32 | 34,32 | 34,32 | 34,32 | 34,32 | 30,89 | 27,46 | 24,02 | 20,59 | — |
+| PIS e Cofins | 17,53 | 17,53 | 17,53 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 17,33 | 17,33 | 17,53 | 17,53 | 17,53 | 17,53 | 17,53 |
+| IBS | — | — | — | 0,20 | 0,20 | 3,43 | 6,86 | 10,30 | 13,73 | 34,32 |
+| IRPJ, CSLL e CPP | 53,75 | 53,75 | 53,75 | 53,75 | 53,75 | 53,75 | 53,75 | 53,75 | 53,75 | 53,75 |
+| **Total de impostos** | **105,60** | **105,60** | **105,60** | **105,60** | **105,60** | **105,60** | **105,60** | **105,60** | **105,60** | **105,60** |
+| Preço líquido | 894,40 | 894,40 | 894,40 | 894,40 | 894,40 | 894,40 | 894,40 | 894,40 | 894,40 | 894,40 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** |
+| Imposto sobre o preço líquido | 11,81% | 11,81% | 11,81% | 11,81% | 11,81% | 11,81% | 11,81% | 11,81% | 11,81% | 11,81% |
+| Situação | oficial | oficial | oficial | oficial | oficial | oficial | oficial | oficial | oficial | oficial |
+
+## venda-ao-governo
+
+Mercadoria de R$ 1.000,00, Lucro Real, para governo, de SP para SP.
+
+Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 964,95 em março de 2027. Em 2033, R$ 869,39 (projeção).
+
+![Régua da transição de venda-ao-governo](figuras/venda-ao-governo.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ICMS | 180,00 | 180,00 | 180,00 | 173,69 | 173,69 | 153,47 | 134,96 | 116,87 | 99,17 | — |
+| PIS e Cofins | 75,85 | 75,85 | 75,85 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 46,67 | 46,67 | 41,33 | 41,33 | 41,33 | 41,33 | 41,33 |
+| IBS | — | — | — | 0,44 | 0,44 | 8,39 | 16,78 | 25,18 | 33,57 | 83,91 |
+| **Total de impostos** | **255,85** | **255,85** | **255,85** | **220,80** | **220,80** | **203,19** | **193,07** | **183,38** | **174,07** | **125,24** |
+| Preço líquido | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **964,95** | **964,95** | **947,34** | **937,22** | **927,53** | **918,22** | **869,39** |
+| Imposto sobre o preço líquido | 34,38% | 34,38% | 34,38% | 29,67% | 29,67% | 27,30% | 25,95% | 24,64% | 23,39% | 16,83% |
+| CBS e IBS de teste, fora do preço | — | 7,44 | 7,44 | — | — | — | — | — | — | — |
+| Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |

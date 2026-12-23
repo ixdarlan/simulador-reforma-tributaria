@@ -1,0 +1,22 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "mercadoria",
+    "valor": "1000.00",
+    "vendedor": "simplesNacional",
+    "comprador": "lucroReal",
+    "origem": "SP",
+    "destino": "SP",
+    "classificacao": "000001",
+    "hoje": {
+      "icms": "18"
+    },
+    "compradorRevende": true,
+    "simples": {
+      "anexo": "i",
+      "receita12Meses": "600000",
+      "receitaDoMes": "50000"
+    }
+  },
+  "hipoteses": {}
+}

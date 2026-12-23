@@ -1,0 +1,247 @@
+using System.Globalization;
+using System.Text;
+using Simulador.Cli;
+using Simulador.Motor;
+using Simulador.Relatorio;
+
+namespace Simulador.Testes;
+
+public class RelatorioTestes
+{
+    private static Resultado Comparar(Operacao op, Hipoteses? h = null) => Comparador.Comparar(op, h ?? new(), Casos.Tabelas);
+
+    [Theory]
+    [InlineData("1.234,56", "1234.56")]
+    [InlineData("1234,56", "1234.56")]
+    [InlineData("R$ 1.000,00", "1000")]
+    [InlineData("1.000", "1000")]
+    [InlineData("1.234.567", "1234567")]
+    [InlineData("10.5", "10.5")]
+    [InlineData("18%", "18")]
+    [InlineData("0,5", "0.5")]
+    [InlineData("0.125", null)]
+    [InlineData("1,000.00", null)]
+    [InlineData("1.00.000", null)]
+    [InlineData("abc", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void Le_numero_digitado(string? texto, string? esperado) =>
+        Assert.Equal(esperado is null ? null : decimal.Parse(esperado, CultureInfo.InvariantCulture), FormatoBr.Ler(texto));
+
+    [Fact]
+    public void Frase_quando_o_preco_sobe() => Assert.Equal(
+        "Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.002,78 em março de 2027. Em 2033, R$ 951,85 (projeção).",
+        Textos.Frase(Comparar(Casos.Mercadoria()), new()));
+
+    [Fact]
+    public void Frase_segurando_o_preco()
+    {
+        var h = new Hipoteses { Preco = HipoteseDePreco.SegurarPreco };
+        Assert.StartsWith("Mantendo o preço em R$ 1.000,00, sobram R$ 742,08 em março de 2027, e não R$ 744,15.", Textos.Frase(Comparar(Casos.Mercadoria(), h), h));
+    }
+
+    [Fact]
+    public void Frase_quando_o_preco_nao_muda() =>
+        Assert.Equal("O preço não muda em março de 2027 nem até 2033.", Textos.Frase(Comparar(Casos.DoSimples(AnexoSimples.I, 600_000, 0)), new()));
+
+    [Fact]
+    public void Memoria_mostra_a_conta_com_os_numeros()
+    {
+        var a = Comparar(Casos.Mercadoria()).Periodos.First(p => p.Periodo == "2027-03");
+        Assert.Equal("744,15 × 10,4%", Textos.Conta(a.Memoria.Single(l => l.Id == "cbs")));
+        Assert.Equal("(744,15 + 78,13) ÷ (1 − 18%)", Textos.Conta(a.Memoria.Single(l => l.Id == "baseVelha")));
+    }
+
+    [Fact]
+    public void Toda_linha_de_memoria_se_escreve()
+    {
+        foreach (var op in new[]
+        {
+            Casos.Mercadoria() with { Classificacao = "200034", Comprador = TipoComprador.Governo, Hoje = new() { Icms = 18, ReducaoDaBase = 30, Ipi = 5, Fcp = 2 }, Papel = PapelDoVendedor.Fabrica },
+            Casos.ParaBahia(), Casos.Servico(), Casos.DoSimples(AnexoSimples.III, 3_000_000, 0),
+        })
+        {
+            var r = Comparar(op);
+            Assert.All(r.Periodos.Append(r.Hoje).SelectMany(p => p.Memoria), l => Assert.DoesNotContain("{", Textos.Conta(l)));
+        }
+    }
+
+    [Fact]
+    public void Pontos_em_aberto_vem_do_maior_efeito_para_o_menor()
+    {
+        var pontos = Textos.Abertos(Comparar(Casos.Mercadoria()), new());
+        Assert.Equal(["A4", "A9", "A1"], pontos.Take(3).Select(p => p.Codigo));
+        Assert.Contains("Em 2033, o preço pode ficar entre R$ 941,36 e R$ 961,45", pontos[0].Efeito);
+    }
+
+    [Fact]
+    public void Csv_abre_no_Excel_e_marca_a_projecao()
+    {
+        var csv = Exportacao.Csv(Comparar(Casos.Mercadoria()));
+        Assert.StartsWith("período;item;valor;unidade;situação\r\n", csv);
+        Assert.Contains("2033;Preço final;951,85;R$;projeção\r\n", csv);
+        Assert.Contains("mar–dez/2027;ICMS;180,50;R$;em disputa\r\n", csv);
+    }
+
+    [Fact]
+    public void Caso_salvo_abre_igual()
+    {
+        foreach (var op in new[] { Casos.Mercadoria(), Casos.Servico(), Casos.DoSimples(AnexoSimples.II, 600_000, 50_000), Casos.ParaBahia() with { Produto = "22030000", CategoriaDoSeletivo = "cerveja" } })
+        {
+            var caso = new Caso(op, new() { Cenario = "personalizado", CbsPersonalizada = 9.5m, IbsPersonalizado = 18, InicioDaCobranca = Hipoteses.Janeiro });
+            Assert.Equal(caso, ArquivoDeCaso.Ler(ArquivoDeCaso.Escrever(caso), Casos.Tabelas));
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("{}")]
+    [InlineData("não é json")]
+    [InlineData("{\"formato\":2}")]
+    [InlineData("[1,2]")]
+    [InlineData("null")]
+    public void Arquivo_estragado_nao_abre(string json) => Assert.Null(ArquivoDeCaso.Ler(json, Casos.Tabelas));
+
+    [Theory]
+    [InlineData("\"valor\": \"1000\"", "\"valor\": 1000")]
+    [InlineData("\"valor\": \"1000\"", "\"valor\": \"-5\"")]
+    [InlineData("\"formato\": 1", "\"formato\": 2")]
+    [InlineData("\"origem\": \"SP\"", "\"origem\": \"XX\"")]
+    [InlineData("\"classificacao\": \"000001\"", "\"classificacao\": \"999999\"")]
+    [InlineData("\"cenario\": \"cgibs\"", "\"cenario\": \"outro\"")]
+    [InlineData("\"hoje\": {", "\"hoje\": null, \"x\": {")]
+    [InlineData("\"tipo\": \"mercadoria\"", "\"tipo\": \"7\"")]
+    public void Valor_que_o_programa_nao_aceita_nao_abre(string certo, string errado)
+    {
+        var json = ArquivoDeCaso.Escrever(new(Casos.Mercadoria(), new()));
+        Assert.Contains(certo, json);
+        Assert.Null(ArquivoDeCaso.Ler(json.Replace(certo, errado), Casos.Tabelas));
+    }
+
+    [Fact]
+    public void Pdf_tem_tres_paginas_acentos_e_projecao()
+    {
+        // Em CI sem Windows não há Segoe UI; a fonte do PDF vem sempre do sistema.
+        var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+        if (!File.Exists(Path.Combine(fontes, "segoeui.ttf")))
+        {
+            return;
+        }
+        var op = Casos.Mercadoria();
+        var pdf = RelatorioPdf.Gerar(op, new(), Comparar(op), "2027-03", new("1.0.0", "2026-12-23", new(2026, 12, 23, 10, 0, 0)),
+            File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
+        Directory.CreateDirectory(Path.Combine(Repositorio.Raiz, "artefatos"));
+        File.WriteAllBytes(Path.Combine(Repositorio.Raiz, "artefatos", "relatorio.pdf"), pdf);
+        var texto = Encoding.Latin1.GetString(pdf);
+        Assert.StartsWith("%PDF-1.7", texto);
+        Assert.Contains("/Count 3", texto);
+        var escrito = TextoDoPdf(pdf);
+        Assert.Contains("projeção", escrito);
+        Assert.Contains("− ", escrito);
+        Assert.Contains("Programa 1.0.0 · Tabelas de 2026-12-23", escrito);
+    }
+
+    /// <summary>Lê de volta pelo mapa de caracteres, como faz um leitor de PDF.</summary>
+    private static string TextoDoPdf(byte[] pdf)
+    {
+        var fluxos = new List<string>();
+        var bruto = Encoding.Latin1.GetString(pdf);
+        for (var i = bruto.IndexOf("stream\n", StringComparison.Ordinal); i >= 0; i = bruto.IndexOf("stream\n", i + 7, StringComparison.Ordinal))
+        {
+            if (bruto[i - 1] == 'd')
+            {
+                continue;
+            }
+            using var z = new System.IO.Compression.ZLibStream(new MemoryStream(pdf, i + 7, pdf.Length - i - 7), System.IO.Compression.CompressionMode.Decompress);
+            var saida = new MemoryStream();
+            z.CopyTo(saida);
+            fluxos.Add(Encoding.Latin1.GetString(saida.ToArray()));
+        }
+        var mapas = fluxos.Where(f => f.StartsWith("/CIDInit", StringComparison.Ordinal))
+            .Select(f => System.Text.RegularExpressions.Regex.Matches(f, "<(....)> <(....)>\n").ToDictionary(m => m.Groups[1].Value, m => (char)Convert.ToInt32(m.Groups[2].Value, 16))).ToList();
+        var texto = new StringBuilder();
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(string.Concat(fluxos.Where(f => f.Contains(" Tj ET"))), "/F([12]) .*?<([0-9A-F]*)> Tj"))
+        {
+            var mapa = mapas[int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) - 1];
+            texto.Append(string.Concat(m.Groups[2].Value.Chunk(4).Select(g => mapa[new string(g)]))).Append('\n');
+        }
+        return texto.ToString();
+    }
+}
+
+public class ReguaTestes
+{
+    private static readonly GeometriaDaRegua G = GeometriaDaRegua.Montar(Comparador.Comparar(Casos.Mercadoria(), new(), Casos.Tabelas), new(0, 20, 900, 200));
+
+    [Fact]
+    public void Base_no_zero_e_altura_proporcional()
+    {
+        Assert.Equal(9, G.Barras.Count);
+        Assert.All(G.Barras, b => Assert.Equal(220, b.Pedacos[0].Area.Base, 6));
+        Assert.All(G.Barras, b => Assert.InRange((220 - b.Pedacos[^1].Area.Y) - (double)(b.PrecoFinal / 1002.78m) * 200, -1, 1));
+        Assert.Equal(220 - 1000 / 1002.78 * 200, G.AlturaDeHoje, 3);
+    }
+
+    [Fact]
+    public void Vao_de_dois_pontos_entre_os_pedacos()
+    {
+        var pedacos = G.Barras[4].Pedacos;
+        Assert.Equal(GeometriaDaRegua.Vao, pedacos[0].Area.Y - pedacos[1].Area.Base, 6);
+    }
+
+    [Fact]
+    public void Hachura_segue_a_aliquota()
+    {
+        bool Hachurado(string periodo, Camada camada) => G.Barras.Single(b => b.Periodo == periodo).Pedacos.Single(p => p.Camada == camada).Hachurado;
+        Assert.False(Hachurado("2027-03", Camada.Cbs));
+        Assert.True(Hachurado("2028", Camada.Cbs));
+        Assert.False(Hachurado("2028", Camada.Ibs));
+        Assert.True(Hachurado("2029", Camada.Ibs));
+        Assert.False(Hachurado("2032", Camada.ImpostosDeHoje));
+    }
+}
+
+public class LinhaDeComandoTestes
+{
+    private static (int Codigo, string Saida) Rodar(params string[] args)
+    {
+        var saida = new StringWriter();
+        return (Programa.Executar(args, saida, saida), saida.ToString());
+    }
+
+    private static string Exemplo(string nome) => Path.Combine(Repositorio.Raiz, "exemplos", nome);
+
+    [Fact]
+    public void Simular_mostra_o_preco_e_a_projecao()
+    {
+        var (codigo, saida) = Rodar("simular", Exemplo("mercadoria.json"));
+        Assert.Equal(0, codigo);
+        Assert.Contains("R$ 1.002,78", saida);
+        Assert.Contains("projeção", saida);
+    }
+
+    [Fact]
+    public void Simular_combustivel_explica_por_que_nao_calcula() => Assert.Contains("Combustíveis têm imposto por litro", Rodar("simular", Exemplo("combustivel.json")).Saida);
+
+    [Fact]
+    public void Json_e_valido() => System.Text.Json.JsonDocument.Parse(Rodar("simular", Exemplo("servico.json"), "--json").Saida).Dispose();
+
+    [Fact]
+    public void Verificar_passa_e_comando_errado_ou_arquivo_que_nao_existe_devolve_1()
+    {
+        Assert.Equal(0, Rodar("verificar", Repositorio.Raiz).Codigo);
+        Assert.Equal(1, Rodar("nada").Codigo);
+        Assert.Equal(1, Rodar("simular", "nao-existe.json").Codigo);
+        Assert.Equal(1, Rodar("verificar", Path.GetTempPath()).Codigo);
+    }
+
+    [Fact]
+    public void Documentos_gerados_estao_em_dia()
+    {
+        foreach (var (nome, conteudo) in Documentos.Gerar(Parametros.TabelasEmbutidas.Carregar(), Path.Combine(Repositorio.Raiz, "exemplos")))
+        {
+            var caminho = Path.Combine(Repositorio.Raiz, "docs", "gerado", nome);
+            Assert.True(File.Exists(caminho) && File.ReadAllText(caminho) == conteudo, $"{nome}: rode `simulador tudo --saida docs/gerado`");
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "servico",
+    "valor": "1000.00",
+    "vendedor": "lucroPresumido",
+    "comprador": "consumidorFinal",
+    "origem": "SP",
+    "destino": "SP",
+    "classificacao": "200052",
+    "hoje": {
+      "iss": "5"
+    },
+    "produto": "113012000"
+  },
+  "hipoteses": {}
+}

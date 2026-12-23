@@ -1,0 +1,57 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace Simulador.Relatorio;
+
+/// <summary>Número como se escreve no Brasil, sem depender do idioma do Windows.</summary>
+public static partial class FormatoBr
+{
+    private static readonly NumberFormatInfo Br = new()
+    {
+        NumberDecimalSeparator = ",",
+        NumberGroupSeparator = ".",
+        NegativeSign = "−",
+    };
+
+    /// <summary>1.234,56</summary>
+    public static string Numero(decimal valor) => valor.ToString("#,##0.00", Br);
+
+    /// <summary>R$ 1.234,56</summary>
+    public static string Reais(decimal valor) => (valor < 0 ? "−" : "") + "R$ " + Numero(Math.Abs(valor));
+
+    /// <summary>18%, 1,65% ou 0,0302%.</summary>
+    public static string Porcento(decimal valor) => valor.ToString("#,##0.####", Br) + "%";
+
+    /// <summary>Sem o sinal de porcentagem e com duas casas, no mínimo: 18,00.</summary>
+    public static string Aliquota(decimal valor) => valor.ToString("#,##0.00##", Br);
+
+    public static string Data(DateOnly dia) => dia.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Lê o que a pessoa digitou ou colou. Nulo quando não dá para ter certeza.
+    /// Ponto seguido de três dígitos é milhar; seguido de um ou dois, decimal.
+    /// </summary>
+    public static decimal? Ler(string? texto)
+    {
+        var limpo = (texto ?? "").Replace("R$", "", StringComparison.OrdinalIgnoreCase).Replace("%", "").Replace("\u00a0", "").Replace(" ", "");
+        if (ComMilhar().IsMatch(limpo))
+        {
+            limpo = limpo.Replace(".", "").Replace(',', '.');
+        }
+        else if (SemMilhar().IsMatch(limpo))
+        {
+            limpo = limpo.Replace(',', '.');
+        }
+        else
+        {
+            return null;
+        }
+        return decimal.TryParse(limpo, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var valor) ? valor : null;
+    }
+
+    [GeneratedRegex(@"^-?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$")]
+    private static partial Regex ComMilhar();
+
+    [GeneratedRegex(@"^-?(\d{1,15}(,\d{0,6})?|\d{1,15}\.\d{1,2})$")]
+    private static partial Regex SemMilhar();
+}

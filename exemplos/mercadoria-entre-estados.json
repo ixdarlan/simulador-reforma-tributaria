@@ -1,0 +1,16 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "mercadoria",
+    "valor": "500.00",
+    "vendedor": "lucroReal",
+    "comprador": "consumidorFinal",
+    "origem": "SP",
+    "destino": "BA",
+    "classificacao": "000001",
+    "hoje": {
+      "icms": "20.5"
+    }
+  },
+  "hipoteses": {}
+}

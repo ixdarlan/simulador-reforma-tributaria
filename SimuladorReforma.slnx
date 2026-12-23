@@ -12,5 +12,6 @@
   </Folder>
   <Folder Name="/ferramentas/">
     <Project Path="ferramentas/Simulador.Importador/Simulador.Importador.csproj" />
+    <Project Path="ferramentas/Simulador.Oraculo/Simulador.Oraculo.csproj" />
   </Folder>
 </Solution>

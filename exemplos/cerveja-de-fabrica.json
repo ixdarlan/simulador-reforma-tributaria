@@ -1,0 +1,20 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "mercadoria",
+    "valor": "200.00",
+    "vendedor": "lucroReal",
+    "comprador": "lucroReal",
+    "origem": "SP",
+    "destino": "SP",
+    "classificacao": "000001",
+    "hoje": {
+      "icms": "20",
+      "ipi": "3.9"
+    },
+    "papel": "fabrica",
+    "produto": "22030000",
+    "compradorRevende": true
+  },
+  "hipoteses": {}
+}

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Serviço de R$ 1.000,00, Lucro Presumido, para consumidor final">
+<defs>
+<pattern id="h0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FFFFFF"/><rect width="2" height="6" fill="#C3C9D1"/></pattern>
+<pattern id="h1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FFFFFF"/><rect width="2" height="6" fill="#C8501A"/></pattern>
+<pattern id="h2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FFFFFF"/><rect width="2" height="6" fill="#1F6FD0"/></pattern>
+<pattern id="h3" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FFFFFF"/><rect width="2" height="6" fill="#008F74"/></pattern>
+<pattern id="h4" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FFFFFF"/><rect width="2" height="6" fill="#6A4CE2"/></pattern>
+</defs>
+<rect width="760" height="380" fill="#FFFFFF"/>
+<text x="16" y="28" fill="#1B1F24" font-size="16" font-weight="600" text-anchor="start">Serviço de R$ 1.000,00, Lucro Presumido, para consumidor final</text>
+<rect x="31.37" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="31.37" y="103.16" width="50.15" height="15.03" fill="#C8501A"/>
+<text x="56.44" y="97.16" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.000,00</text>
+<text x="56.44" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">2026</text>
+<rect x="112.26" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="112.26" y="103.16" width="50.15" height="15.03" fill="#C8501A"/>
+<text x="137.33" y="97.16" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.000,00</text>
+<text x="137.33" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">jan–fev/2027</text>
+<rect x="193.15" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="193.15" y="109.73" width="50.15" height="8.46" fill="#C8501A"/>
+<rect x="193.15" y="91.03" width="50.15" height="16.7" fill="#1F6FD0"/>
+<rect x="193.15" y="90.85" width="50.15" height="1" fill="#008F74"/>
+<text x="218.22" y="84.85" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.062,55</text>
+<text x="218.22" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">mar–dez/2027</text>
+<rect x="274.04" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="274.04" y="109.73" width="50.15" height="8.46" fill="#C8501A"/>
+<rect x="274.04" y="91.03" width="50.15" height="16.7" fill="url(#h2)" stroke="#1F6FD0"/>
+<rect x="274.04" y="90.85" width="50.15" height="1" fill="#008F74"/>
+<text x="299.11" y="84.85" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.062,55</text>
+<text x="299.11" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">2028</text>
+<rect x="354.92" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="354.92" y="110.77" width="50.15" height="7.41" fill="#C8501A"/>
+<rect x="354.92" y="94.21" width="50.15" height="14.56" fill="url(#h2)" stroke="#1F6FD0"/>
+<rect x="354.92" y="90.85" width="50.15" height="1.36" fill="url(#h3)" stroke="#008F74"/>
+<text x="380" y="84.85" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.062,52</text>
+<text x="380" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">2029</text>
+<rect x="435.81" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="435.81" y="111.72" width="50.15" height="6.46" fill="#C8501A"/>
+<rect x="435.81" y="95.16" width="50.15" height="14.56" fill="url(#h2)" stroke="#1F6FD0"/>
+<rect x="435.81" y="88.44" width="50.15" height="4.73" fill="url(#h3)" stroke="#008F74"/>
+<text x="460.89" y="82.44" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.074,79</text>
+<text x="460.89" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">2030</text>
+<rect x="516.7" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="516.7" y="112.7" width="50.15" height="5.49" fill="#C8501A"/>
+<rect x="516.7" y="96.14" width="50.15" height="14.56" fill="url(#h2)" stroke="#1F6FD0"/>
+<rect x="516.7" y="86.05" width="50.15" height="8.09" fill="url(#h3)" stroke="#008F74"/>
+<text x="541.78" y="80.05" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.086,92</text>
+<text x="541.78" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">2031</text>
+<rect x="597.59" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="597.59" y="113.69" width="50.15" height="4.49" fill="#C8501A"/>
+<rect x="597.59" y="97.13" width="50.15" height="14.56" fill="url(#h2)" stroke="#1F6FD0"/>
+<rect x="597.59" y="83.68" width="50.15" height="11.45" fill="url(#h3)" stroke="#008F74"/>
+<text x="622.67" y="77.68" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.098,93</text>
+<text x="622.67" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">2032</text>
+<rect x="678.48" y="120.18" width="50.15" height="179.82" fill="#C3C9D1"/>
+<rect x="678.48" y="103.62" width="50.15" height="14.56" fill="url(#h2)" stroke="#1F6FD0"/>
+<rect x="678.48" y="70" width="50.15" height="31.62" fill="url(#h3)" stroke="#008F74"/>
+<text x="703.56" y="64" fill="#1B1F24" font-size="13" font-weight="600" text-anchor="middle">1.168,45</text>
+<text x="703.56" y="318" fill="#59616C" font-size="12" font-weight="400" text-anchor="middle">2033</text>
+<line x1="16" x2="744" y1="103.16" y2="103.16" stroke="#1B1F24" stroke-dasharray="2 3"/>
+<rect x="16" y="345" width="12" height="12" fill="#C3C9D1"/>
+<text x="34" y="356" fill="#59616C" font-size="12" font-weight="400" text-anchor="start">Preço líquido</text>
+<rect x="141.8" y="345" width="12" height="12" fill="#C8501A"/>
+<text x="159.8" y="356" fill="#59616C" font-size="12" font-weight="400" text-anchor="start">Impostos de hoje</text>
+<rect x="287.4" y="345" width="12" height="12" fill="#1F6FD0"/>
+<text x="305.4" y="356" fill="#59616C" font-size="12" font-weight="400" text-anchor="start">CBS</text>
+<rect x="347.2" y="345" width="12" height="12" fill="#008F74"/>
+<text x="365.2" y="356" fill="#59616C" font-size="12" font-weight="400" text-anchor="start">IBS</text>
+<text x="744" y="356" fill="#59616C" font-size="12" font-weight="400" text-anchor="end">Listrado: projeção · Pontilhado: preço de hoje</text>
+</svg>

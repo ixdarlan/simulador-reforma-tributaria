@@ -1,0 +1,18 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "mercadoria",
+    "valor": "100.00",
+    "vendedor": "lucroReal",
+    "comprador": "consumidorFinal",
+    "origem": "SP",
+    "destino": "SP",
+    "classificacao": "200003",
+    "hoje": {
+      "icms": "7",
+      "pisCofins": "zero"
+    },
+    "produto": "100630"
+  },
+  "hipoteses": {}
+}

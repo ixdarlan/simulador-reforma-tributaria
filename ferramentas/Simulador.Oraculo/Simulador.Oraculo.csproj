@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Simulador.Motor\Simulador.Motor.csproj" />
+    <ProjectReference Include="..\..\src\Simulador.Parametros\Simulador.Parametros.csproj" />
+    <ProjectReference Include="..\..\src\Simulador.Relatorio\Simulador.Relatorio.csproj" />
+  </ItemGroup>
+</Project>

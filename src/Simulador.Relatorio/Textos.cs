@@ -1,0 +1,199 @@
+using Simulador.Motor;
+using static Simulador.Relatorio.FormatoBr;
+
+namespace Simulador.Relatorio;
+
+/// <summary>Um ponto em aberto que mexe nesta venda, pronto para mostrar.</summary>
+public sealed record PontoEmAberto(string Codigo, string Titulo, string Explicacao, string Efeito);
+
+/// <summary>Os nomes e as frases que a tela, o PDF e a linha de comando usam iguais.</summary>
+public static class Textos
+{
+    public const string Aviso = "Este programa explica e estima. Não substitui o contador nem a legislação. Projeções não são alíquotas aprovadas.";
+
+    public static string Nome(this Situacao s) => s switch
+    {
+        Situacao.Oficial => "oficial",
+        Situacao.Informado => "informado",
+        Situacao.Interpretacao => "interpretação",
+        Situacao.EmDisputa => "em disputa",
+        _ => "projeção",
+    };
+
+    /// <summary>"mar–dez/2027", para coluna de tabela.</summary>
+    public static string Curto(string periodo) => periodo switch
+    {
+        CalculoHoje.Id => "Hoje",
+        "2027-01" => "jan–fev/2027",
+        "2027-03" => "mar–dez/2027",
+        _ => periodo,
+    };
+
+    /// <summary>"março de 2027", para o meio de uma frase.</summary>
+    public static string NaFrase(string periodo) => periodo switch
+    {
+        "2027-01" => "janeiro de 2027",
+        "2027-03" => "março de 2027",
+        _ => periodo,
+    };
+
+    /// <summary>"março a dezembro de 2027", para título.</summary>
+    public static string Longo(string periodo) => periodo switch
+    {
+        CalculoHoje.Id => "hoje",
+        "2027-01" => "janeiro e fevereiro de 2027",
+        "2027-03" => "março a dezembro de 2027",
+        _ => periodo,
+    };
+
+    public static string Nome(this RegimeVendedor r) => r switch
+    {
+        RegimeVendedor.LucroReal => "Lucro Real",
+        RegimeVendedor.LucroPresumido => "Lucro Presumido",
+        _ => "Simples Nacional",
+    };
+
+    public static string Nome(this TipoComprador c) => c switch
+    {
+        TipoComprador.ConsumidorFinal => "Consumidor final",
+        TipoComprador.LucroReal => "Empresa no Lucro Real",
+        TipoComprador.LucroPresumido => "Empresa no Lucro Presumido",
+        TipoComprador.SimplesNacional => "Empresa no Simples",
+        _ => "Governo",
+    };
+
+    public static string Nome(this PapelDoVendedor p) => p switch
+    {
+        PapelDoVendedor.Revende => "Revendedor",
+        PapelDoVendedor.Fabrica => "Fabricante",
+        _ => "Importador",
+    };
+
+    /// <summary>O primeiro período em que CBS e IBS são cobrados de verdade.</summary>
+    public static string InicioDaCobranca(Resultado r) => r.Periodos.Any(p => p.Periodo == "2027") ? "2027" : "2027-03";
+
+    /// <summary>A resposta em uma ou duas frases.</summary>
+    public static string Frase(Resultado r, Hipoteses h, string? periodo = null)
+    {
+        if (r.Periodos.Count == 0)
+        {
+            return r.Avisos.Count > 0 ? r.Avisos[0].Texto : "Esta venda não é calculada.";
+        }
+        periodo ??= InicioDaCobranca(r);
+        var a = r.Periodos.First(p => p.Periodo == periodo);
+        var fim = r.Periodos[^1];
+        var quando = NaFrase(periodo);
+        var segurando = h.Preco == HipoteseDePreco.SegurarPreco;
+        decimal Valor(Apuracao x) => segurando ? x.PrecoLiquido : x.PrecoFinal;
+
+        string frase;
+        if (Math.Abs(Valor(a) - Valor(r.Hoje)) <= 0.01m)
+        {
+            frase = segurando
+                ? $"Mantendo o preço em {Reais(r.Hoje.PrecoFinal)}, continuam sobrando {Reais(a.PrecoLiquido)} em {quando}."
+                : $"O preço não muda em {quando}.";
+        }
+        else
+        {
+            frase = segurando
+                ? $"Mantendo o preço em {Reais(r.Hoje.PrecoFinal)}, sobram {Reais(a.PrecoLiquido)} em {quando}, e não {Reais(r.Hoje.PrecoLiquido)}."
+                : $"Repassando todo o imposto, o preço vai de {Reais(r.Hoje.PrecoFinal)} para {Reais(a.PrecoFinal)} em {quando}{(a.Situacao == Situacao.Projecao ? " (projeção)" : "")}.";
+        }
+        if (!segurando && r.Periodos.All(p => Math.Abs(p.PrecoFinal - r.Hoje.PrecoFinal) <= 0.01m))
+        {
+            return $"O preço não muda em {quando} nem até {fim.Periodo}.";
+        }
+        return periodo == fim.Periodo ? frase : $"{frase} Em {fim.Periodo}, {Reais(Valor(fim))}{(fim.Situacao == Situacao.Projecao ? " (projeção)" : "")}.";
+    }
+
+    /// <summary>O que o comprador sente, em uma frase.</summary>
+    public static string FraseDoComprador(Resultado r, Operacao op, string periodo)
+    {
+        var hoje = r.Custos[0].Custo;
+        var depois = r.Custos.First(c => c.Periodo == periodo).Custo;
+        var quem = op.Comprador switch
+        {
+            TipoComprador.ConsumidorFinal => "O consumidor não toma crédito",
+            TipoComprador.Governo => "O governo não toma crédito",
+            TipoComprador.SimplesNacional => "Quem está no Simples não toma crédito",
+            _ => null,
+        };
+        var mudanca = Math.Abs(depois - hoje) <= 0.02m
+            ? "não muda"
+            : $"{(depois > hoje ? "sobe" : "cai")} {Reais(Math.Abs(depois - hoje))} em {NaFrase(periodo)}";
+        return quem is null ? $"Depois dos créditos, o custo desta empresa {mudanca}." : $"{quem}: o custo é o preço, que {mudanca}.";
+    }
+
+    public static string DescreverVenda(Operacao op)
+    {
+        var o = op.Tipo == TipoOperacao.Servico ? "Serviço" : "Mercadoria";
+        var onde = op.Tipo == TipoOperacao.Servico ? "" : $", de {op.Origem} para {op.Destino}";
+        return $"{o} de {Reais(op.ValorDaOperacao)}, {op.Vendedor.Nome()}, para {Minusculo(op.Comprador.Nome())}{onde}";
+    }
+
+    private static string Minusculo(string texto) => char.ToLowerInvariant(texto[0]) + texto[1..];
+
+    /// <summary>Cada escolha diferente do padrão, por extenso. Vazio quando nada foi mudado.</summary>
+    public static IReadOnlyList<string> ForaDoPadrao(Hipoteses h)
+    {
+        var padrao = new Hipoteses();
+        var lista = new List<string>();
+        void Se(bool mudou, string texto)
+        {
+            if (mudou)
+            {
+                lista.Add(texto);
+            }
+        }
+        Se(h.InicioDaCobranca != padrao.InicioDaCobranca, "cobrança desde janeiro de 2027");
+        Se(h.Cenario != padrao.Cenario, $"alíquota de 2029 a 2033: {NomeDoCenario(h)}");
+        Se(!h.NovosNaBaseDoIcmsEIss, "CBS e IBS fora da base do ICMS e do ISS");
+        Se(h.IssForaDoPisCofins, "ISS fora da base do PIS e da Cofins");
+        Se(h.Arredondamento != padrao.Arredondamento, "metade do centavo para cima");
+        return lista;
+    }
+
+    public static string NomeDoCenario(Hipoteses h) => h.Cenario switch
+    {
+        "teto" => "26,5%",
+        "cgibs" => "27,91%",
+        "mantida" => "29,2%",
+        _ => Porcento((h.CbsPersonalizada ?? 0) + (h.IbsPersonalizado ?? 0)),
+    };
+
+    public static IReadOnlyList<PontoEmAberto> Abertos(Resultado r, Hipoteses h)
+    {
+        var lista = new List<PontoEmAberto>();
+        foreach (var grupo in r.Abertos.GroupBy(e => e.Ponto).OrderByDescending(g => g.Max(e => e.Maior - e.Menor)))
+        {
+            var (titulo, explicacao) = grupo.Key switch
+            {
+                "A1" => ("Início da cobrança",
+                    $"O acordo no STF ainda vai ao Plenário. Você está usando: {(h.InicioDaCobranca == Hipoteses.Marco ? "março" : "janeiro")} de 2027."),
+                "A4" => ("Alíquota de 2029 a 2033", $"Ainda não foi fixada. Você está usando: {NomeDoCenario(h)}."),
+                "A9" => ("CBS e IBS na base do ICMS e do ISS",
+                    $"Nenhuma lei trata. Fiscos estaduais dizem que entram. Você está usando: {(h.NovosNaBaseDoIcmsEIss ? "entram" : "ficam fora")}."),
+                "A14" => ("ISS na base do PIS e da Cofins",
+                    $"O STF ainda não terminou o Tema 118. Você está usando: {(h.IssForaDoPisCofins ? "fora" : "dentro")}."),
+                _ => ("Arredondamento do meio centavo",
+                    $"A calculadora oficial leva para o par. Você está usando: {(h.Arredondamento == MidpointRounding.ToEven ? "metade para o par" : "metade para cima")}."),
+            };
+            // O exemplo é o período em que o ponto pesa mais.
+            var e = grupo.MaxBy(x => x.Maior - x.Menor)!;
+            var a = r.Periodos.First(p => p.Periodo == e.Periodo);
+            var segurando = h.Preco == HipoteseDePreco.SegurarPreco;
+            var valor = segurando ? a.PrecoLiquido : a.PrecoFinal;
+            lista.Add(new PontoEmAberto(grupo.Key, titulo, explicacao,
+                $"Em {NaFrase(e.Periodo)}, {(segurando ? "o que sobra" : "o preço")} pode ficar entre {Reais(valor + e.Menor)} e {Reais(valor + e.Maior)}."));
+        }
+        return lista;
+    }
+
+    /// <summary>A conta de uma linha com os números no lugar: "744,15 × 10,4%".</summary>
+    public static string Conta(LinhaDeMemoria linha) => linha.Operandos.Count == 0
+        ? linha.Formula
+        : string.Format(System.Globalization.CultureInfo.InvariantCulture, linha.Formula,
+            [.. linha.Operandos.Select(o => (object)(o.Unidade == Operando.Real ? Numero(o.Valor) : Porcento(o.Valor)))]);
+
+    public static string Valor(LinhaDeMemoria linha) => linha.Unidade == Operando.Real ? Numero(linha.Valor) : Porcento(linha.Valor);
+}

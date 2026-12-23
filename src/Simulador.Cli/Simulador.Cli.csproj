@@ -4,6 +4,9 @@
     <AssemblyName>simulador</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Simulador.Testes" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Simulador.Motor\Simulador.Motor.csproj" />
     <ProjectReference Include="..\Simulador.Parametros\Simulador.Parametros.csproj" />
     <ProjectReference Include="..\Simulador.Relatorio\Simulador.Relatorio.csproj" />
