@@ -1,0 +1,255 @@
+using System.Globalization;
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
+using Simulador.App.Telas;
+using Simulador.Motor;
+using Simulador.Parametros;
+using Simulador.Relatorio;
+
+namespace Simulador.App.Testes;
+
+public sealed partial class TelasTestes
+{
+    private static readonly TabelasEmbutidas Tabelas = TabelasEmbutidas.Carregar();
+
+    private static SimuladorVM Nova() => new(Tabelas);
+
+    private static string Raiz([CallerFilePath] string aqui = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(aqui)!, "..", ".."));
+
+    public static TheoryData<string> Exemplos => [.. Directory.GetFiles(Path.Combine(Raiz(), "exemplos"), "*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>()];
+
+    [Fact]
+    public void Abre_com_um_exemplo_calculado()
+    {
+        var vm = Nova();
+        Assert.True(vm.TemConta);
+        Assert.Contains("1.002,78", vm.Frase);
+        Assert.Equal(3, vm.Abertos.Count);
+    }
+
+    [Theory]
+    [MemberData(nameof(Exemplos))]
+    public void Cada_exemplo_abre_e_salva_igual(string nome)
+    {
+        var json = File.ReadAllText(Path.Combine(Raiz(), "exemplos", nome + ".json"));
+        var vm = Nova();
+        Assert.True(vm.Abrir(json));
+        Assert.False(vm.Desatualizado);
+        Assert.Equal(ArquivoDeCaso.Escrever(ArquivoDeCaso.Ler(json, Tabelas)!), vm.ParaSalvar());
+    }
+
+    [Fact]
+    public void Arquivo_estragado_mantem_a_simulacao()
+    {
+        var vm = Nova();
+        var antes = vm.ParaSalvar();
+        Assert.False(vm.Abrir("{ isto não é uma simulação"));
+        Assert.Equal(ArquivoDeCaso.NaoAbriu, vm.Recado);
+        Assert.Equal(antes, vm.ParaSalvar());
+    }
+
+    [Fact]
+    public void O_icms_sugerido_segue_o_destino()
+    {
+        var f = Nova().Formulario;
+        f.Destino = "BA";
+        Assert.Equal("20,50", f.Icms);
+        Assert.Equal("padrão do estado", f.OrigemDoIcms);
+        Assert.True(f.VerImportado);
+    }
+
+    [Fact]
+    public void O_icms_digitado_nao_e_trocado_ate_a_pessoa_pedir()
+    {
+        var f = Nova().Formulario;
+        f.Icms = "12";
+        f.Destino = "BA";
+        Assert.Equal("12", f.Icms);
+        Assert.Equal("informado por você", f.OrigemDoIcms);
+        f.VoltarAoPadraoDoEstado();
+        Assert.Equal("20,50", f.Icms);
+        Assert.False(f.IcmsInformado);
+    }
+
+    [Fact]
+    public void Servico_mostra_iss_e_esconde_icms()
+    {
+        var f = Nova().Formulario;
+        f.Servico = true;
+        Assert.True(f.VerIss);
+        Assert.False(f.VerIcms);
+        Assert.False(f.Mercadoria);
+        Assert.Equal(AnexoSimples.III, f.Anexo);
+    }
+
+    [Fact]
+    public void Botao_que_se_apaga_nao_muda_a_venda()
+    {
+        // O WPF avisa os dois botões de um par: o que acendeu e o que apagou.
+        var f = Nova().Formulario;
+        f.Servico = true;
+        f.Mercadoria = false;
+        Assert.True(f.Servico);
+        f.CompradorParaUso = true;
+        f.CompradorRevende = false;
+        Assert.True(f.CompradorParaUso);
+    }
+
+    [Theory]
+    [InlineData("mil", FormularioVM.NaoEntendi)]
+    [InlineData("", "Informe um valor maior que zero.")]
+    [InlineData("0", "Informe um valor maior que zero.")]
+    public void O_erro_aparece_no_campo_e_a_ultima_conta_fica(string valor, string esperado)
+    {
+        var vm = Nova();
+        vm.Formulario.Valor = valor;
+        vm.Calcular();
+        Assert.Equal(esperado, vm.Formulario.ErroValor);
+        Assert.Equal("", vm.Formulario.ErroIcms);
+        Assert.True(vm.Desatualizado);
+        Assert.Contains("1.002,78", vm.Frase);
+
+        vm.Formulario.Valor = "2.000,00";
+        vm.Calcular();
+        Assert.Equal("", vm.Formulario.ErroValor);
+        Assert.False(vm.Desatualizado);
+    }
+
+    [Fact]
+    public void Erro_em_campo_escondido_nao_trava_a_conta()
+    {
+        var vm = Nova();
+        vm.Formulario.Icms = "abc";
+        vm.Formulario.Vendedor = RegimeVendedor.SimplesNacional;
+        vm.Calcular();
+        Assert.False(vm.Desatualizado);
+        Assert.Contains("77,7%", vm.Empate);
+    }
+
+    [Fact]
+    public void Escolher_um_produto_traz_a_tributacao_e_o_tipo()
+    {
+        var f = Nova().Formulario;
+        f.TextoDaBusca = "arroz";
+        f.Produto = f.Achados.First(p => p.Codigo == "100630");
+        Assert.Equal("200003", f.Tributacao.Codigo);
+        Assert.Equal("Sem CBS e IBS", f.ResumoDaTributacao);
+        Assert.False(f.TemAchados);
+
+        f.TextoDaBusca = "escola";
+        f.Produto = f.Achados.First(p => p.Servico);
+        Assert.True(f.Servico);
+        f.Produto = null;
+        Assert.Equal("000001", f.Tributacao.Codigo);
+    }
+
+    [Fact]
+    public void Trocar_uma_hipotese_muda_a_conta_e_da_para_voltar()
+    {
+        var vm = Nova();
+        var antes = vm.Resultado!.Periodos[^1].PrecoFinal;
+        vm.Hipoteses.Trocar("A4");
+        vm.Calcular();
+        Assert.NotEqual(antes, vm.Resultado!.Periodos[^1].PrecoFinal);
+        Assert.Contains("29,2%", vm.Observacao);
+        Assert.Equal("Hipóteses (1 fora do padrão)", vm.Hipoteses.Rotulo);
+
+        vm.Hipoteses.VoltarAoPadrao();
+        vm.Calcular();
+        Assert.Equal(antes, vm.Resultado!.Periodos[^1].PrecoFinal);
+        Assert.False(vm.TemObservacao);
+    }
+
+    [Fact]
+    public void Mudar_o_inicio_da_cobranca_nao_perde_o_periodo_escolhido()
+    {
+        var vm = Nova();
+        vm.Hipoteses.EmJaneiro = true;
+        vm.Calcular();
+        Assert.Equal("2027", vm.Periodo);
+        vm.Hipoteses.EmMarco = true;
+        vm.Calcular();
+        Assert.Equal("2027-03", vm.Periodo);
+    }
+
+    [Theory]
+    [InlineData("8,8", "", "Informe a CBS e o IBS, de 0% a 50%.")]
+    [InlineData("oito", "17,7", FormularioVM.NaoEntendi)]
+    [InlineData("60", "17,7", "Informe a CBS e o IBS, de 0% a 50%.")]
+    [InlineData("8,8", "17,7", "")]
+    public void A_aliquota_propria_e_conferida(string cbs, string ibs, string erro)
+    {
+        var vm = Nova();
+        vm.Hipoteses.Outra = true;
+        vm.Hipoteses.Cbs = cbs;
+        vm.Hipoteses.Ibs = ibs;
+        vm.Calcular();
+        Assert.Equal(erro, vm.Hipoteses.Erro);
+        Assert.Equal(erro.Length > 0, vm.Desatualizado);
+        Assert.Equal(cbs, vm.Hipoteses.Cbs);
+    }
+
+    [Fact]
+    public void Rotulo_das_tabelas_avisa_depois_de_90_dias()
+    {
+        var versao = new DateOnly(2026, 12, 23);
+        Assert.Equal("Tabelas de 23/12/2026", SimuladorVM.Rotulo(versao, versao.AddDays(90)));
+        Assert.Equal("Tabelas de 23/12/2026: procure versão nova", SimuladorVM.Rotulo(versao, versao.AddDays(91)));
+    }
+
+    [Fact]
+    public void Toda_linha_das_tabelas_tem_nome_e_fonte()
+    {
+        var vm = Nova();
+        Assert.All(vm.ParametrosDasTabelas, p =>
+        {
+            Assert.True(char.IsUpper(p.Nome[0]), p.Id);
+            Assert.NotEmpty(p.Fontes);
+        });
+        vm.BuscaNasTabelas = "icms sp";
+        Assert.Contains(vm.ParametrosDasTabelas, p => p.Id == "icms.SP.2026");
+        Assert.DoesNotContain(vm.ParametrosDasTabelas, p => p.Id == "icms.RJ.2026");
+    }
+
+    [Theory]
+    [InlineData("Claro")]
+    [InlineData("Escuro")]
+    public void Contraste_dos_temas(string tema)
+    {
+        var cores = Cor().Matches(File.ReadAllText(Path.Combine(Raiz(), "src", "Simulador.App", "Temas", tema + ".xaml")))
+            .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
+        foreach (var fundo in new[] { "Fundo", "Painel", "Realce" })
+        {
+            foreach (var texto in new[] { "Texto", "Apoio", "Erro" })
+            {
+                Assert.True(Contraste(cores[texto], cores[fundo]) >= 4.5, $"{texto} sobre {fundo}");
+            }
+        }
+        foreach (var fundo in new[] { "Fundo", "Painel" })
+        {
+            foreach (var marca in new[] { "Borda", "ImpostosDeHoje", "Cbs", "Ibs", "Seletivo" })
+            {
+                Assert.True(Contraste(cores[marca], cores[fundo]) >= 3, $"{marca} sobre {fundo}");
+            }
+        }
+    }
+
+    [GeneratedRegex("x:Key=\"(\\w+)\" Color=\"#(\\w{6})\"")]
+    private static partial Regex Cor();
+
+    private static double Contraste(string a, string b)
+    {
+        static double Luz(string hex)
+        {
+            double Canal(int i)
+            {
+                var v = int.Parse(hex.AsSpan(i, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;
+                return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+            }
+            return 0.2126 * Canal(0) + 0.7152 * Canal(2) + 0.0722 * Canal(4);
+        }
+        var (x, y) = (Luz(a), Luz(b));
+        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+    }
+}

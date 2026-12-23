@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Fundo" Color="#F6F7F9" />
+    <SolidColorBrush x:Key="Painel" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Texto" Color="#1B1F24" />
+    <SolidColorBrush x:Key="Apoio" Color="#59616C" />
+    <SolidColorBrush x:Key="Fio" Color="#D9DDE3" />
+    <SolidColorBrush x:Key="Borda" Color="#858D98" />
+    <SolidColorBrush x:Key="Realce" Color="#ECEFF3" />
+    <SolidColorBrush x:Key="Erro" Color="#B3261E" />
+    <SolidColorBrush x:Key="PrecoLiquido" Color="#C3C9D1" />
+    <SolidColorBrush x:Key="ImpostosDeHoje" Color="#C8501A" />
+    <SolidColorBrush x:Key="Cbs" Color="#1F6FD0" />
+    <SolidColorBrush x:Key="Ibs" Color="#008F74" />
+    <SolidColorBrush x:Key="Seletivo" Color="#6A4CE2" />
+</ResourceDictionary>

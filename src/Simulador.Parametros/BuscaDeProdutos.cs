@@ -113,6 +113,17 @@ public sealed class BuscaDeProdutos
         return [.. proprias, _tabelas.Classificacao(RegraGeral), .. comConta.Except(proprias).Where(c => c.Codigo != RegraGeral)];
     }
 
+    /// <summary>O produto de um caso guardado. Nulo se o código não está nas tabelas.</summary>
+    public ProdutoEncontrado? PorCodigo(string codigo, string? categoria)
+    {
+        if (_itens.Find(i => i.Codigo == codigo) is not { } item)
+        {
+            return null;
+        }
+        var opcoes = Principais(item).ToList();
+        return opcoes.Find(o => o.Seletivo?.Id == categoria) ?? opcoes[0];
+    }
+
     /// <summary>O produto com a tributação principal. Quando o Seletivo depende do tipo, um resultado para cada.</summary>
     private IEnumerable<ProdutoEncontrado> Principais(Item item)
     {

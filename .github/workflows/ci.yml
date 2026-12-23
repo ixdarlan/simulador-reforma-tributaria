@@ -48,8 +48,9 @@ jobs:
           if ($arquivos.Count -ne 1) { throw "Era para sair um arquivo só: $($arquivos.Name -join ', ')" }
           "Tamanho: {0:N0} bytes" -f $arquivos[0].Length
           foreach ($vez in 1..2) {
-            $t = Measure-Command { $p = Start-Process publicado\SimuladorReforma.exe -ArgumentList "--versao" -PassThru -Wait }
+            $t = Measure-Command { $p = Start-Process publicado\SimuladorReforma.exe -ArgumentList "--abrir-e-fechar" -PassThru -Wait }
             "Abertura ${vez}: {0:N1} s (código {1})" -f $t.TotalSeconds, $p.ExitCode
+            if ($p.ExitCode -ne 0) { throw "O programa não abriu." }
           }
           $p = Start-Process publicado\SimuladorReforma.exe -ArgumentList "--capturas", "capturas" -PassThru -Wait
           if ($p.ExitCode -ne 0) { Get-Content capturas\erro.txt -ErrorAction SilentlyContinue; throw "As capturas falharam: $($p.ExitCode)" }

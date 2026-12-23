@@ -9,11 +9,16 @@
     <InvariantGlobalization>false</InvariantGlobalization>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <ApplicationIcon>icone.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Simulador.Motor\Simulador.Motor.csproj" />
     <ProjectReference Include="..\Simulador.Parametros\Simulador.Parametros.csproj" />
     <ProjectReference Include="..\Simulador.Relatorio\Simulador.Relatorio.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\exemplos\*.json" LogicalName="exemplos/%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Simulador.App.Testes" />
   </ItemGroup>
 </Project>

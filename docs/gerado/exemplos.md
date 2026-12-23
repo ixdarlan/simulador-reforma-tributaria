@@ -223,7 +223,7 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.062,55 em març
 
 Mercadoria de R$ 1.000,00, Simples Nacional, para empresa no Lucro Real, de SP para SP.
 
-O preço não muda em março de 2027 nem até 2033.
+O preço não muda até 2033.
 
 ![Régua da transição de simples-comercio](figuras/simples-comercio.svg)
 
@@ -244,7 +244,7 @@ O preço não muda em março de 2027 nem até 2033.
 
 Serviço de R$ 1.000,00, Simples Nacional, para consumidor final.
 
-O preço não muda em março de 2027 nem até 2033.
+O preço não muda até 2033.
 
 ![Régua da transição de simples-servico](figuras/simples-servico.svg)
 

@@ -1,0 +1,81 @@
+name: Publicar versão
+
+# A cada tag v*: testa, gera o EXE, assina se a SignPath estiver configurada e cria a versão.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Conferir se a tag é a versão do programa
+        shell: bash
+        run: |
+          versao=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)
+          test "v$versao" = "$GITHUB_REF_NAME"
+          grep -q "^## $versao" CHANGELOG.md
+
+      - name: Testar
+        run: |
+          dotnet restore --locked-mode
+          dotnet test -c Release --no-restore
+
+      - name: Gerar o EXE
+        run: dotnet publish src/Simulador.App/Simulador.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded -o publicado
+
+      - name: Enviar o executável sem assinatura
+        id: sem-assinatura
+        uses: actions/upload-artifact@v7
+        with:
+          name: SimuladorReforma-sem-assinatura
+          path: publicado/SimuladorReforma.exe
+
+      - name: Assinar na SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'simulador-reforma-tributaria' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.sem-assinatura.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: assinado
+
+      - name: Usar o executável assinado
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: pwsh
+        run: |
+          Copy-Item assinado\SimuladorReforma.exe publicado\SimuladorReforma.exe -Force
+          $a = Get-AuthenticodeSignature publicado\SimuladorReforma.exe
+          if ($a.Status -ne "Valid") { throw "O executável voltou sem assinatura válida: $($a.Status)" }
+
+      - name: Abrir o executável que vai ser publicado
+        shell: pwsh
+        run: |
+          $p = Start-Process publicado\SimuladorReforma.exe -ArgumentList "--abrir-e-fechar" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "O programa não abriu." }
+
+      - name: Criar a versão
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versao="${GITHUB_REF_NAME#v}"
+          cd publicado
+          sha256sum SimuladorReforma.exe | sed 's/ \*/  /' > SimuladorReforma.exe.sha256
+          { awk -v v="## $versao" 'index($0, v) == 1 {ok=1; next} /^## / {ok=0} ok' ../CHANGELOG.md
+            printf '\nSHA-256 do `SimuladorReforma.exe`:\n\n```text\n%s\n```\n' "$(cut -d' ' -f1 SimuladorReforma.exe.sha256)"
+          } > ../notas.md
+          gh release create "$GITHUB_REF_NAME" SimuladorReforma.exe SimuladorReforma.exe.sha256 --title "Simulador da Reforma Tributária $versao" --notes-file ../notas.md

@@ -1,1 +1,11 @@
-<Application x:Class="Simulador.App.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="JanelaPrincipal.xaml" />
+<Application x:Class="Simulador.App.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:temas="clr-namespace:Simulador.App.Temas">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- O primeiro é trocado conforme o tema do Windows. -->
+                <ResourceDictionary Source="Temas/Claro.xaml" />
+                <temas:Modelos />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,207 @@
+# Metodologia
+
+Todas as fórmulas do programa. As normas estão em [legislação](legislacao.md), as alíquotas na [tabela gerada pelo programa](gerado/aliquotas.md) e os resultados completos nos [exemplos calculados](gerado/exemplos.md). A prova de que as contas fecham está em [validação](validacao.md).
+
+```mermaid
+flowchart LR
+  A["Preço de hoje"] --> B["Tira ICMS ou ISS, PIS e Cofins"]
+  B --> N["Preço líquido (N)"]
+  N --> C["Soma o Seletivo"]
+  C --> D["Base da CBS e do IBS"]
+  D --> E["Soma CBS e IBS"]
+  E --> F["Soma o ICMS ou ISS que restou"]
+  F --> G["Preço final do período"]
+```
+
+## 1. Convenções
+
+| Símbolo | Significado |
+|---|---|
+| `VO` | Valor da operação = produto + frete + seguro + outras despesas − desconto incondicional |
+| `N` | Preço líquido: o que sobra para quem vende, sem os tributos da venda |
+| `PF` | Preço final: o que o comprador paga |
+| `T` | Tributos da venda = PF − N |
+| `aX` | Alíquota do tributo X, em fração (18% = 0,18) |
+| `fator` | Parte do ICMS e do ISS que ainda vale no ano: 1; 0,9; 0,8; 0,7; 0,6; 0 |
+| `arred2` · `arred4` | Arredonda para 2 casas (dinheiro) · 4 casas (alíquota em %) |
+
+**Arredondamento** (o mesmo da calculadora oficial):
+1. Metade para o par: 0,225 vira 0,22 e 0,235 vira 0,24.
+2. As contas internas não arredondam. Só arredonda o número que aparece.
+3. O número que aparece é o que segue para o passo seguinte.
+4. Alíquota com redução: 4 casas. Valor: 2 casas.
+5. O IBS é a soma do estadual com o municipal, cada um já arredondado.
+6. Total da nota = soma dos itens como aparecem.
+
+## 2. Hoje: mercadoria
+
+| Passo | Fórmula | Base legal |
+|---|---|---|
+| 1 | `VO = vProd + vFrete + vSeguro + vOutras − vDesconto` | LC 87, art. 13, § 1º |
+| 2 | `vIPI = arred2(VO × aIPI)` | RIPI, art. 190; RSF 1/2017 |
+| 3 | `baseICMS = arred2((VO + vIPI se entrar) × (1 − redução da base))` | LC 87, art. 13, § 2º |
+| 4 | `vICMS = arred2(baseICMS × alíquota)` | LC 87 |
+| 5 | `vDIFAL = arred2(baseICMS × (aInterna do destino − aInterestadual))`, só para não contribuinte | Convênio 236/21 |
+| 6 | `vFCP = arred2(baseICMS × aFCP)` | Lei de cada estado |
+| 7 | `basePC = VO − vICMS − vDIFAL − vFCP` | Tema 69; STJ 1.372 |
+| 8 | `vPIS = arred2(basePC × aPIS)` · `vCofins = arred2(basePC × aCofins)` | Leis 10.637, 10.833, 9.715 e 9.718 |
+| 9 | `N = VO − vICMS − vDIFAL − vFCP − vPIS − vCofins` | — |
+| 10 | `PF = VO + vIPI` | — |
+
+**Qual alíquota no passo 4:**
+
+| Venda | Alíquota |
+|---|---|
+| Dentro do estado | Interna |
+| Para outro estado, comprador contribuinte | Interestadual |
+| Para outro estado, consumidor final | Interestadual para a origem; DIFAL e FCP para o destino |
+
+**Contribuinte**, aqui, é a empresa que compra para revender ou usar na produção. Pessoa física, governo e empresa que compra para uso próprio entram como consumidor final. Se essa empresa for contribuinte do ICMS, quem deve o DIFAL é ela: o programa não calcula essa parte e avisa.
+
+**O IPI entra na base do ICMS?** Não, se as três condições valem: comprador contribuinte, compra para revender ou industrializar, e os dois tributos incidem. Senão, entra.
+
+**PIS/Cofins do vendedor:** Lucro Real, 1,65% e 7,6%. Lucro Presumido, 0,65% e 3%. Produtos monofásicos (bebidas, combustíveis, remédios, cosméticos, autopeças, veículos) têm alíquota própria na indústria e zero no comércio: o programa pergunta em vez de supor.
+
+## 3. Hoje: serviço
+
+| Passo | Fórmula | Base legal |
+|---|---|---|
+| 1 | `VO = preço do serviço + outras despesas − desconto incondicional` | LC 116, art. 7º |
+| 2 | `vISS = arred2(VO × aISS)`, com aISS de 2% a 5% | LC 116, arts. 8º e 8º-A |
+| 3 | `basePC = VO`, ou `VO − vISS` com a opção do Tema 118 ligada | Tema 118 (A14) |
+| 4 | `vPIS` e `vCofins` como na mercadoria | — |
+| 5 | `N = VO − vISS − vPIS − vCofins` · `PF = VO` | — |
+
+Em obra, o material aplicado sai da base do ISS (art. 7º, § 2º). O programa não trata esse caso.
+
+## 4. Reforma
+
+O ponto de partida é o preço líquido `N`, igual ao de hoje.
+
+| Passo | Fórmula | Base legal |
+|---|---|---|
+| 1 | `vIS = arred2(N × aIS)`. **Só quando o vendedor é o fabricante.** Na importação, o Seletivo é pago na entrada no país e já está no custo | LC 214, 409 a 424; Lei 15.588 |
+| 2 | `baseNova = N + vIS` | LC 214, art. 12 |
+| 3 | `aliqEfetiva = arred4(alíquota × (1 − redução) × (1 − redutor do governo))`, para cada tributo | LC 214, arts. 14 a 18 e 472 |
+| 4 | `vCBS = arred2(baseNova × CBS)` | LC 214 |
+| 5 | `vIBS = arred2(baseNova × IBS do estado) + arred2(baseNova × IBS do município)` | LC 214 |
+| 6 | `aAno = arred4(aICMS × fator)`, ou a do ISS | LC 214, 501 e 508 |
+| 7 | `baseVelha = arred2((baseNova + vCBS + vIBS) ÷ (1 − aAno))`. Com a opção "fora da base", sem `vCBS` e `vIBS` | LC 87, art. 13; A9 |
+| 8 | `vICMS = arred2(baseVelha × aAno)`, ou `vISS` | — |
+| 9 | `PF = baseNova + vCBS + vIBS + vICMS` | — |
+
+**Detalhes que mudam o resultado:**
+- **2026 e jan–fev/2027:** CBS de 0,9% e IBS de 0,1% são calculados sobre `N` e aparecem na nota, mas não somam ao preço. O preço é o de hoje.
+- **Base do ICMS reduzida:** `baseVelha = dentro ÷ (1 − aAno × (1 − r)) × (1 − r)`, em que `dentro` é o que está entre parênteses no passo 7.
+- **Interestadual para consumidor final:** a divisão usa a alíquota interna do destino mais o FCP. Depois o valor é repartido entre origem, destino e fundo.
+- **Interestadual para contribuinte:** usa só a interestadual.
+- **IPI:** zero a partir de março de 2027. Os incentivados da Zona Franca que continuarão com IPI ainda não estão no programa.
+- **Redução de 100%:** CBS e IBS ficam zero, mas a venda não dá crédito ao comprador.
+
+## 5. Comparação
+
+### 5.1 As duas pontas do preço
+
+| Hipótese | O que fica parado | O que muda |
+|---|---|---|
+| **Repassar tudo** | O preço líquido `N` | O preço final |
+| **Segurar o preço** | O preço final `PF` | O preço líquido |
+
+Para segurar o preço, o programa acha o `N` que leva ao `PF`:
+1. Calcula `k`, o quanto o preço cresce por real líquido ([validação](validacao.md#as-duas-formas-de-calcular)).
+2. `N₀ = arred2(PF ÷ k)`.
+3. Testa `N₀` e os 6 centavos para cada lado, refazendo a conta inteira, e fica com o que mais se aproxima. Em empate, o maior `N`.
+4. Se sobrar centavo, mostra como "sobra de arredondamento". Nas 6.000 vendas sorteadas dos testes, nunca passou de 2 centavos.
+
+### 5.2 Carga
+- **Por fora** = `T ÷ N`. É como a reforma mostra: 27,91%.
+- **Por dentro** = `T ÷ PF`. É como o ICMS mostra hoje.
+- `por dentro = por fora ÷ (1 + por fora)`.
+
+| Por fora | Equivale, por dentro, a |
+|--:|--:|
+| 1% | 0,99% |
+| 10,5% | 9,50% |
+| 26,5% | 20,95% |
+| 27,91% | 21,82% |
+| 29,2% | 22,60% |
+
+A tela sempre diz qual das duas está mostrando. Comparar "18% de ICMS" com "27,91% de IVA" sem converter é o erro mais comum.
+
+### 5.3 Custo de quem compra
+`custo = PF − créditos`
+
+| Comprador | Créditos hoje | De mar/2027 a 2032 | 2033 |
+|---|---|---|---|
+| Pessoa física, governo, empresa do Simples | — | — | — |
+| Lucro Real, para revender ou usar como insumo | ICMS + 9,25% × (preço − ICMS) | ICMS + CBS + IBS | CBS + IBS |
+| Lucro Presumido, para revender ou industrializar | ICMS | ICMS + CBS + IBS | CBS + IBS |
+| Lucro Real ou Presumido, para uso da própria empresa | — | CBS + IBS | CBS + IBS |
+
+- ISS nunca dá crédito. Uso pessoal de sócio ou empregado também não (LC 214, art. 57).
+- IPI: quem industrializa toma crédito; quem revende, não. O programa trata o comprador como quem revende.
+- Serviço dá 9,25% hoje só quando é insumo de quem compra. O programa pergunta.
+- Vendedor do Simples: o crédito segue a seção 6.4.
+- Operações sem direito a crédito (bares, hotéis, redução de 100%): crédito zero de CBS e IBS.
+
+## 6. Simples Nacional
+
+### 6.1 Alíquota efetiva
+`efetiva = (receita de 12 meses × nominal − parcela a deduzir) ÷ receita de 12 meses` (LC 123, art. 18, § 1º-A)
+
+A receita de 12 meses, a partir de 2027, exclui o mês anterior ao da apuração. Empresa que vende serviço do Anexo V vai para o III quando a folha é 28% ou mais da receita (Fator R).
+
+### 6.2 Divisão
+`percentual do tributo = efetiva × repartição da faixa` · `valor = arred2(receita do mês × percentual)`
+
+A repartição muda em 2027, 2029, 2030, 2031, 2032 e 2033. Acima de R$ 3,6 milhões em 12 meses, ICMS, ISS e IBS saem do DAS e são pagos pelo regime normal.
+
+### 6.3 Teto do ISS
+Quando o ISS efetivo passa de 5% (4,5% em 2029; 4%; 3,5%; 3% em 2032), ele para no teto. O que passa vai para os outros tributos, nos percentuais da lei. Acontece na 5ª faixa: no Anexo III, com efetiva acima de 14,92537%; no Anexo IV, acima de 12,5%.
+
+### 6.4 Crédito de quem compra
+| Período | CBS e IBS, ou PIS/Cofins | ICMS |
+|---|---|---|
+| Hoje | Lucro Real toma 9,25% do valor | O ICMS efetivo dentro do DAS |
+| De março de 2027 em diante | Só o que está no DAS, para qualquer empresa do regime regular | O ICMS efetivo dentro do DAS, até 2032 |
+
+### 6.5 Vale a pena pagar CBS e IBS por fora?
+Para quem vende a consumidor final, com o preço fixo. `d` = CBS e IBS dentro do DAS; `i` = ICMS ou ISS dentro do DAS, que sai da base (A16); `t` = CBS + IBS do regime regular; `c` = compras com crédito, sem o tributo. Tudo como fração da receita:
+
+`empata quando c = (1 − i) ÷ (1 + t) − d ÷ t`
+
+| Ano | CBS + IBS no DAS (`d`) | ICMS no DAS (`i`) | CBS + IBS por fora (`t`) | Compras com crédito para empatar |
+|---|--:|--:|--:|--:|
+| 2027 (mar–dez) | 1,1144% | 2,4086% | 10,5% | **77,7%** da receita |
+| 2029 | 1,3553% | 2,1678% | 11,08% | **75,8%** da receita |
+| 2033 | 3,5231% | — | 27,91% | **65,6%** da receita |
+
+*Exemplo do Anexo I com receita de R$ 600.000,00 em 12 meses. Abaixo desse nível de compras, ficar no DAS é melhor. A conta não inclui o efeito de vender para empresa que quer crédito, que puxa para o outro lado.*
+
+### 6.6 Uma venda só
+O programa aplica a alíquota efetiva à venda:
+
+1. Hoje: `valor do tributo = arred2(VO × percentual do tributo)` · `N = VO − soma` · `PF = VO`.
+2. Na reforma: `PF = arred2(N ÷ (1 − efetiva do período))`, com a divisão nova sobre esse `PF`.
+
+Como a efetiva não muda, **o preço também não muda**. A exceção é a 6ª faixa em 2027 e 2028, que fica 0,1 ponto menor: com receita de 4,8 milhões, R$ 1.000,00 viram R$ 998,88. O que muda é a divisão, e com ela o crédito de quem compra:
+
+| Venda de R$ 1.000,00 | 2026 | 2027–2028 | 2029 | 2033 |
+|---|--:|--:|--:|--:|
+| IRPJ | 3,95 | 3,95 | 3,95 | 3,95 |
+| CSLL | 2,52 | 2,52 | 2,52 | 2,52 |
+| CPP | 30,20 | 30,20 | 30,20 | 30,20 |
+| PIS | 1,98 | — | — | — |
+| Cofins | 9,16 | — | — | — |
+| CBS | — | 11,02 | 11,14 | 11,14 |
+| ICMS | 24,09 | 24,09 | 21,68 | — |
+| IBS | — | 0,12 | 2,41 | 24,09 |
+| **Total no DAS** | **71,90** | **71,90** | **71,90** | **71,90** |
+| Preço líquido | 928,10 | 928,10 | 928,10 | 928,10 |
+| Preço final | 1.000,00 | 1.000,00 | 1.000,00 | 1.000,00 |
+
+*Empresa do Anexo I com R$ 600.000,00 em 12 meses.*
+
+- IRPJ, CSLL e contribuição previdenciária (CPP) estão no DAS, mas a reforma não mexe neles.
+- Não há DIFAL na venda a consumidor de outro estado ([legislação](legislacao.md)).
+- Acima de R$ 3,6 milhões, ICMS, ISS e IBS ficam fora do DAS. A tela avisa e mostra só a parte de dentro.

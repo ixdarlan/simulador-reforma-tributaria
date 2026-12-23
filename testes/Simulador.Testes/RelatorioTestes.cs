@@ -42,7 +42,7 @@ public class RelatorioTestes
 
     [Fact]
     public void Frase_quando_o_preco_nao_muda() =>
-        Assert.Equal("O preço não muda em março de 2027 nem até 2033.", Textos.Frase(Comparar(Casos.DoSimples(AnexoSimples.I, 600_000, 0)), new()));
+        Assert.Equal("O preço não muda até 2033.", Textos.Frase(Comparar(Casos.DoSimples(AnexoSimples.I, 600_000, 0)), new()));
 
     [Fact]
     public void Memoria_mostra_a_conta_com_os_numeros()

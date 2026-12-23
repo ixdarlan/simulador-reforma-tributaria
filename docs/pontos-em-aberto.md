@@ -1,0 +1,101 @@
+# Pontos em aberto
+
+São **30 pontos** que as normas não resolviam em 23/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais.
+
+## 1. O que já dá para afirmar
+
+Para não parecer que está tudo no ar:
+
+- A cobrança começa em **01/03/2027**, enquanto valer o acordo homologado no STF.
+- CBS de 2027: **10,4%**. IBS de 2027 e 2028: **0,05% + 0,05%**.
+- ICMS e ISS caem para 90, 80, 70 e 60% de 2029 a 2032 e acabam em 2033.
+- O IBS entra em 10, 20, 30 e 40% e chega a 100% em 2033.
+- PIS e Cofins acabam quando a CBS começa.
+- O Imposto Seletivo de 2027 tem lei, produtos e alíquotas.
+- As tabelas do Simples de 2027 a 2033 estão na lei.
+- As reduções por produto e serviço estão nos anexos da LC 214 e na base oficial.
+
+## 2. Quanto isso pesa
+
+| Venda de R$ 1.000,00 | Período | Preço final (padrão) | Se CBS/IBS ficarem fora da base do ICMS/ISS | Faixa entre os cenários de alíquota |
+|---|---|--:|--:|--:|
+| Mercadoria, Lucro Real, ICMS 18% | 2027 mar–dez | 1.002,78 | −17,15 | 0,00 |
+| Mercadoria, Lucro Real, ICMS 18% | 2033 | 951,85 | 0,00 | −10,49 a +9,60 |
+| Serviço, Lucro Presumido, ISS 5% | 2027 mar–dez | 1.062,55 | −5,05 | 0,00 |
+| Serviço, Lucro Presumido, ISS 5% | 2033 | 1.168,45 | 0,00 | −12,87 a +11,79 |
+
+Até 2032, o que mais pesa é a base do ICMS e do ISS (A9). Em 2033, é o tamanho da alíquota (A3 e A4).
+
+## 3. Datas e alíquotas
+
+| Nº | O que não está claro | O que se sabe | O que o programa faz | Quem decide |
+|---|---|---|---|---|
+| **A1** | Se o início fica mesmo em 01/03/2027 | O acordo está em vigor. O referendo tem 3 votos a favor e foi para o Plenário físico, sem data | Usa 01/03/2027. Opção de 01/01/2027 em Hipóteses | STF |
+| **A2** | O que acontece com o Simples, o cashback e o split payment em janeiro e fevereiro de 2027 | As páginas oficiais sobre a decisão não falam disso. O texto dela não abriu | Simples segue a tabela até 2026 nesses dois meses, com aviso | STF, Comitê Gestor do Simples |
+| **A3** | CBS de 2028 em diante | Fixada ano a ano pelo Senado. Só 2027 saiu | 2028 repete 10,4%. De 2029 em diante, o cenário escolhido | Senado, com cálculo do TCU |
+| **A4** | Tamanho do IBS de 2029 a 2033 | O ritmo está no ADCT. O nível é estimativa: 18,7% (CGIBS) ou 17,7% (Fazenda, primeira conta) | Três cenários e um personalizado. Barras listradas | Senado, a partir de 2028 |
+| **A5** | Quanto do IBS fica com o estado e quanto com o município | Não há número oficial | Divide pela arrecadação de 2025: ICMS 863 bi e ISS 155 bi. Dá 15,85% + 2,85% | Senado |
+| **A6** | Se cada estado e município terá alíquota própria | Podem fixar por lei. Nenhuma saiu | Usa a de referência. Campo para informar outra | Estados e municípios |
+| **A7** | O que acontece se a soma passar de 26,5% em 2033 | A LC 214 (art. 475) manda o governo propor corte de benefícios. Primeira avaliação com dados de 2030 | Cenário "Teto de 26,5%" mostra o efeito | Congresso |
+| **A8** | Redutor das vendas ao governo depois de 2027 | 39,7% só para 2027 | Repete 39,7% até 2033, como projeção | Senado |
+
+Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de preço líquido.
+
+## 4. Base de cálculo
+
+| Nº | O que não está claro | O que se sabe | O que o programa faz | Quem decide |
+|---|---|---|---|---|
+| **A9** | Se CBS e IBS entram na base do ICMS e do ISS, de 2027 a 2032 | Nenhuma lei trata. Sete fiscos dizem que entram; contribuintes dizem que não ([legislação](legislacao.md)) | Entram, por padrão. Mostra sempre o valor do outro jeito | Congresso ou tribunais |
+| **A10** | Se entram na base do IPI | Parecer da PGFN diz que não | Ficam fora | Receita |
+| **A11** | Se CBS, IBS e IS entram na base do ICMS-ST de 2027 a 2032 | Os convênios são anteriores. A regra diz "tributos e outros encargos" | Não calcula substituição tributária | Confaz |
+| **A12** | Se o FCP cai junto com o ICMS de 2029 a 2032 | A lei fala em alíquotas do ICMS. O FCP é um adicional dele | Cai na mesma proporção. Marcado como interpretação | Estados |
+| **A13** | Como calcular o DIFAL de quem compra para uso próprio | Duas leituras da LC 87. Em R$ 1.000,00 (12% e 18%): 64,39 ou 73,17 | Não calcula. A tela avisa que quem paga é o comprador | Estados |
+| **A14** | Desde quando o ISS sai da base do PIS e da Cofins | O STF tirou em 21/10/2026, por 6 a 5. Falta a modulação | Mantém dentro. Com a opção ligada: PIS/Cofins de 36,50 para 34,68 (−1,82); preço líquido de 913,50 para 915,32 | STF |
+| **A15** | Produtos com alíquota zero de PIS/Cofins depois da LC 224 | Pagam uma parte desde 01/04/2026: 0,165% + 0,76%, ou 0,065% + 0,30%. Há ação no STF (ADI 8.002) | O usuário escolhe: normal, zero, zero com o corte da LC 224, ou informa | STF, Receita |
+| **A16** | Qual é a base da CBS e do IBS quando a empresa do Simples paga por fora do DAS | A regra geral tira ICMS e ISS da base, mas no Simples eles estão dentro do DAS | Tira o valor do ICMS ou ISS que está no DAS. Marcado como interpretação. Só mexe no ponto de empate do Simples: sem tirar, o de 2027 passa de 77,7% para 79,9% | CGIBS, Receita |
+| **A17** | Como arredondar | Nenhuma norma fixa. A calculadora oficial usa metade para o par, por convenção dela | Metade para o par, com opção de metade para cima | CGIBS, Receita |
+
+## 5. Produtos e regimes
+
+| Nº | O que não está claro | O que se sabe | O que o programa faz | Quem decide |
+|---|---|---|---|---|
+| **A18** | Alíquotas do Seletivo de 2028 em diante | A lei de 2027 é transitória. O governo deve mandar projeto até 31/05/2027. De 2029 a 2033, o IS deve subir para compensar o ICMS | Repete as de 2027, como projeção | Congresso |
+| **A19** | Regulamento do Seletivo | Falta fixar o arredondamento. Um decreto pode reduzir os fatores de conversão da lei | Usa os fatores da lei e 4 casas na alíquota | Receita |
+| **A20** | Quais produtos continuam com IPI | Só os incentivados da Zona Franca. A lista estava em consulta até 09/12/2026 | IPI zero a partir de março, com aviso | Receita |
+| **A21** | Regimes específicos: combustíveis, planos de saúde, crédito presumido | Falta parte das alíquotas e dos percentuais | Não calcula. A tela avisa e explica o motivo | Vários |
+| **A22** | Cashback na prática | Percentuais na lei; a operação depende de regulamento | Não calcula | Receita, CGIBS |
+| **A23** | Se o IS entra na receita bruta do Simples | A calculadora oficial deixou de fora; a nota técnica põe na fórmula | Deixa fora, como a calculadora | Comitê Gestor do Simples |
+| **A24** | IBS das sociedades de futebol (SAF) | A tabela da lei e o art. 293 não batem | Não calcula | Congresso |
+| **A25** | Crédito para quem compra de bares e hotéis | A lei veda. A base oficial marca que há | Segue a lei. Divergência registrada nos testes | Receita |
+
+## 6. Operação e contexto
+
+| Nº | O que não está claro | O que se sabe | O que o programa faz | Quem decide |
+|---|---|---|---|---|
+| **A26** | Quando o split payment passa a valer | Sem data fixada. A imprensa fala em uso opcional no segundo semestre de 2027 | Não muda o valor do imposto. O programa não trata | Receita, CGIBS |
+| **A27** | Efeito da regra fiscal da EC 143 | Pode limitar compensação de tributos federais. O crédito antigo de PIS/Cofins contra a CBS ficou a salvo | Nenhum efeito na venda | — |
+| **A28** | Alíquota de ICMS e FCP de cada estado e produto | Tabela por estado de fonte secundária. Cada produto pode ter a sua | Sugere a do estado e deixa trocar. O que for digitado sai como "informado por você" | Estados |
+| **A29** | Se o texto da lei no site está atualizado | Há trechos atrasados | Cada alíquota guarda a data em que foi lida | — |
+| **A30** | Se a empresa vai repassar o imposto ao preço | Nenhuma norma diz. Depende do mercado | Mostra as duas pontas: repassar tudo ou segurar o preço | Quem vende |
+
+## 7. Como o programa mostra a incerteza
+
+Todo número carrega uma situação. Quando um cálculo mistura várias, vale a **mais fraca**: a de baixo na tabela. No gráfico, a listra segue só a situação da **alíquota** do tributo.
+
+| Situação | Quando | No gráfico |
+|---|---|---|
+| Oficial | Está em norma publicada | Cor cheia |
+| Informado | O usuário digitou, ou aceitou a sugestão do estado | Cor cheia |
+| Interpretação | A norma permite mais de uma leitura | Cor cheia |
+| Em disputa | Fisco e contribuinte divergem, ou está nos tribunais | Cor cheia |
+| Projeção | Estimativa, sem norma | **Listrado** |
+
+A situação aparece sempre com o nome escrito, nunca só com a cor.
+
+## 8. Limites desta pesquisa
+
+- A decisão do STF de 21/12/2026: o arquivo não abriu (erro 403). A leitura veio das páginas da AGU, do STF e da Agência Brasil.
+- As respostas dos sete fiscos sobre a base do ICMS vieram de escritórios e do Conjur. Só o parecer do ES tem o texto localizado.
+- Os regulamentos da CBS e do IBS (Decreto 12.955 e Resolução CGIBS 6) não foram lidos por inteiro.
+- A nota técnica 2025.002 v1.61 (campos da NF-e) foi localizada e não foi aberta.
+- A tabela de ICMS por estado é de fonte secundária.

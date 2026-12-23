@@ -1,0 +1,58 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Navigation;
+using Simulador.App.Telas;
+using Simulador.Motor;
+using Simulador.Parametros;
+
+namespace Simulador.App.Temas;
+
+public partial class Modelos : ResourceDictionary
+{
+    public Modelos() => InitializeComponent();
+
+    /// <summary>Abre no navegador da pessoa. O programa mesmo não acessa a internet.</summary>
+    public static void AbrirNoNavegador(string endereco)
+    {
+        if (Uri.TryCreate(endereco, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+        {
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+        }
+    }
+
+    private void AbrirNorma(object quem, RequestNavigateEventArgs e)
+    {
+        AbrirNoNavegador(e.Uri.AbsoluteUri);
+        e.Handled = true;
+    }
+
+    private void Trocar(object quem, RoutedEventArgs e)
+    {
+        if (quem is FrameworkElement { Tag: string codigo } botao && Window.GetWindow(botao)?.DataContext is SimuladorVM vm)
+        {
+            vm.Hipoteses.Trocar(codigo);
+        }
+    }
+}
+
+/// <summary>"1006.30 · Sem CBS e IBS", embaixo do nome na busca.</summary>
+public sealed class DetalheDoProduto : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is ProdutoEncontrado p ? $"{p.CodigoFormatado} · {FormularioVM.Resumir(p.Classificacao, p.Seletivo)}" : "";
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class ResumoDaTributacao : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var texto = value is Classificacao c ? FormularioVM.Resumir(c, null) : " ";
+        return char.ToUpper(texto[0], culture) + texto[1..];
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}

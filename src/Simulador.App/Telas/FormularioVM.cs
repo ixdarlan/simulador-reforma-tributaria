@@ -1,0 +1,498 @@
+using System.Runtime.CompilerServices;
+using Simulador.App.Base;
+using Simulador.Motor;
+using Simulador.Parametros;
+using Simulador.Relatorio;
+
+namespace Simulador.App.Telas;
+
+/// <summary>A venda, como a pessoa a digita.</summary>
+public sealed class FormularioVM : Observavel
+{
+    public const string NaoEntendi = "Não entendi este número. Exemplo: 1.234,56.";
+    private const string RegraGeral = "000001";
+
+    private readonly TabelasEmbutidas _tabelas;
+    private readonly BuscaDeProdutos _busca;
+    private readonly Dictionary<string, string> _textos = new()
+    {
+        ["Valor"] = "1.000,00",
+        ["Frete"] = "",
+        ["Seguro"] = "",
+        ["Outras"] = "",
+        ["Desconto"] = "",
+        ["Icms"] = "",
+        ["Fcp"] = "",
+        ["ReducaoDaBase"] = "",
+        ["Iss"] = "5,00",
+        ["Ipi"] = "",
+        ["Pis"] = "1,65",
+        ["Cofins"] = "7,60",
+        ["Receita12Meses"] = "600.000,00",
+        ["ReceitaDoMes"] = "50.000,00",
+    };
+
+    private bool _servico, _importado, _icmsInformado, _detalhes;
+    private bool _revende = true;
+    private RegimeVendedor _vendedor = RegimeVendedor.LucroReal;
+    private PapelDoVendedor _papel;
+    private TipoComprador _comprador;
+    private AnexoSimples _anexo;
+    private PisCofinsHoje _pisCofins;
+    private string _origem = "SP", _destino = "SP", _textoDaBusca = "";
+    private ProdutoEncontrado? _produto;
+    private Classificacao _tributacao;
+    private IReadOnlyList<ProdutoEncontrado> _achados = [];
+    private Dictionary<string, string> _erros = [];
+    private decimal? _icmsInterestadual;
+    private (string? Produto, IReadOnlyList<Classificacao> Lista)? _tributacoes;
+
+    public FormularioVM(TabelasEmbutidas tabelas)
+    {
+        _tabelas = tabelas;
+        _busca = new BuscaDeProdutos(tabelas);
+        _tributacao = tabelas.Classificacao(RegraGeral);
+        SugerirIcms();
+    }
+
+    /// <summary>Alguma coisa mudou: hora de refazer a conta.</summary>
+    public event Action? Mudou;
+
+    public static IReadOnlyList<Opcao<RegimeVendedor>> Vendedores { get; } = [.. Enum.GetValues<RegimeVendedor>().Select(v => new Opcao<RegimeVendedor>(v, v.Nome()))];
+
+    public static IReadOnlyList<Opcao<TipoComprador>> Compradores { get; } = [.. Enum.GetValues<TipoComprador>().Select(v => new Opcao<TipoComprador>(v, v.Nome()))];
+
+    public static IReadOnlyList<Opcao<PapelDoVendedor>> Papeis { get; } = [.. Enum.GetValues<PapelDoVendedor>().Select(v => new Opcao<PapelDoVendedor>(v, v.Nome()))];
+
+    public static IReadOnlyList<Opcao<PisCofinsHoje>> OpcoesDePisCofins { get; } =
+    [
+        new(PisCofinsHoje.Normal, "Normal do regime"),
+        new(PisCofinsHoje.Zero, "Alíquota zero"),
+        new(PisCofinsHoje.ZeroComCorte, "Zero com o corte da LC 224"),
+        new(PisCofinsHoje.Informado, "Informar"),
+    ];
+
+    private static readonly Opcao<AnexoSimples>[] AnexosDeMercadoria =
+        [new(AnexoSimples.I, "Anexo I, comércio"), new(AnexoSimples.II, "Anexo II, indústria")];
+
+    private static readonly Opcao<AnexoSimples>[] AnexosDeServico =
+    [
+        new(AnexoSimples.III, "Anexo III, serviços"),
+        new(AnexoSimples.IV, "Anexo IV, serviços sem CPP"),
+        new(AnexoSimples.V, "Anexo V, serviços técnicos"),
+    ];
+
+    public IReadOnlyList<Opcao<AnexoSimples>> Anexos => Servico ? AnexosDeServico : AnexosDeMercadoria;
+
+    public IReadOnlyList<string> Estados => _tabelas.Estados;
+
+    public string Valor { get => Texto(); set => Gravar(value); }
+
+    public string Frete { get => Texto(); set => Gravar(value); }
+
+    public string Seguro { get => Texto(); set => Gravar(value); }
+
+    public string Outras { get => Texto(); set => Gravar(value); }
+
+    public string Desconto { get => Texto(); set => Gravar(value); }
+
+    public string Icms { get => Texto(); set => Informar(value); }
+
+    public string Fcp { get => Texto(); set => Informar(value); }
+
+    public string ReducaoDaBase { get => Texto(); set => Gravar(value); }
+
+    public string Iss { get => Texto(); set => Gravar(value); }
+
+    public string Ipi { get => Texto(); set => Gravar(value); }
+
+    public string Pis { get => Texto(); set => Gravar(value); }
+
+    public string Cofins { get => Texto(); set => Gravar(value); }
+
+    public string Receita12Meses { get => Texto(); set => Gravar(value); }
+
+    public string ReceitaDoMes { get => Texto(); set => Gravar(value); }
+
+    public bool IcmsInformado => _icmsInformado;
+
+    public string OrigemDoIcms => _icmsInformado ? "informado por você" : "padrão do estado";
+
+    public bool Servico
+    {
+        get => _servico;
+        set => MudarTipo(value, servico: true);
+    }
+
+    public bool Mercadoria { get => !Servico; set => MudarTipo(value, servico: false); }
+
+    public bool Detalhes { get => _detalhes; set => Mudar(ref _detalhes, value); }
+
+    public bool ProdutoImportado { get => _importado; set => Escolher(ref _importado, value); }
+
+    public bool CompradorRevende { get => _revende; set => MudarUso(value, revende: true); }
+
+    public bool CompradorParaUso { get => !_revende; set => MudarUso(value, revende: false); }
+
+    public RegimeVendedor Vendedor { get => _vendedor; set => Escolher(ref _vendedor, value); }
+
+    public PapelDoVendedor Papel { get => _papel; set => Escolher(ref _papel, value); }
+
+    public TipoComprador Comprador { get => _comprador; set => Escolher(ref _comprador, value); }
+
+    public AnexoSimples Anexo
+    {
+        get => _anexo;
+        set
+        {
+            // Quando a lista de anexos troca, a caixa devolve por um instante o anexo antigo.
+            if (Anexos.Any(a => a.Valor == value))
+            {
+                Escolher(ref _anexo, value);
+            }
+        }
+    }
+
+    public PisCofinsHoje PisCofins { get => _pisCofins; set => Escolher(ref _pisCofins, value); }
+
+    public string Origem
+    {
+        get => _origem;
+        set
+        {
+            _icmsInterestadual = null;
+            Escolher(ref _origem, value);
+        }
+    }
+
+    /// <summary>O ICMS sugerido acompanha o destino. O que a pessoa digitou, não.</summary>
+    public string Destino
+    {
+        get => _destino;
+        set
+        {
+            if (value == _destino)
+            {
+                return;
+            }
+            _icmsInterestadual = null;
+            _destino = value;
+            if (!_icmsInformado)
+            {
+                SugerirIcms();
+            }
+            AvisarTudo();
+        }
+    }
+
+    public bool NoSimples => Vendedor == RegimeVendedor.SimplesNacional;
+
+    public bool ForaDoSimples => !NoSimples;
+
+    public bool VerIcms => Mercadoria && ForaDoSimples;
+
+    public bool VerIss => Servico && ForaDoSimples;
+
+    public bool VerIpi => VerIcms && Papel != PapelDoVendedor.Revende;
+
+    public bool VerPisCofins => ForaDoSimples && PisCofins == PisCofinsHoje.Informado;
+
+    public bool VerImportado => VerIcms && Origem != Destino;
+
+    public bool VerUsoDaCompra => Comprador is TipoComprador.LucroReal or TipoComprador.LucroPresumido or TipoComprador.SimplesNacional;
+
+    public string TextoDaBusca
+    {
+        get => _textoDaBusca;
+        set
+        {
+            if (Mudar(ref _textoDaBusca, value))
+            {
+                Achados = value.Trim().Length < 2 ? [] : _busca.Buscar(value);
+                Avisar(nameof(NadaEncontrado));
+            }
+        }
+    }
+
+    public IReadOnlyList<ProdutoEncontrado> Achados
+    {
+        get => _achados;
+        private set
+        {
+            _achados = value;
+            Avisar(nameof(Achados));
+            Avisar(nameof(TemAchados));
+        }
+    }
+
+    public bool TemAchados => Achados.Count > 0;
+
+    public bool NadaEncontrado => Achados.Count == 0 && TextoDaBusca.Trim().Length >= 2;
+
+    public ProdutoEncontrado? Produto
+    {
+        get => _produto;
+        set
+        {
+            if (value is not null && value.Servico != Servico)
+            {
+                TrocarTipo(value.Servico);
+            }
+            _produto = value;
+            _tributacao = value?.Classificacao ?? _tabelas.Classificacao(RegraGeral);
+            _textoDaBusca = "";
+            _achados = [];
+            AvisarTudo();
+        }
+    }
+
+    public bool TemProduto => Produto is not null;
+
+    public string NomeDoProduto => Produto is null ? "" : $"{Produto.Nome} · {Produto.CodigoFormatado}";
+
+    /// <summary>As tributações que cabem no produto ou, sem produto, todas as que o programa calcula.</summary>
+    public IReadOnlyList<Classificacao> Tributacoes
+    {
+        get
+        {
+            // A mesma lista enquanto o produto for o mesmo: trocar de lista faz a caixa perder a escolha.
+            if (_tributacoes is not { } atual || atual.Produto != Produto?.Codigo || !atual.Lista.Contains(_tributacao))
+            {
+                IEnumerable<Classificacao> lista = Produto is { } p
+                    ? _busca.Tributacoes(p.Codigo).Append(_tributacao).DistinctBy(c => c.Codigo)
+                    : _tabelas.Classificacoes.Where(c => c.TemConta || c == _tributacao).OrderBy(c => c.Codigo, StringComparer.Ordinal);
+                _tributacoes = atual = (Produto?.Codigo, [.. lista]);
+            }
+            return atual.Lista;
+        }
+    }
+
+    public Classificacao Tributacao
+    {
+        get => _tributacao;
+        set
+        {
+            // A caixa manda nulo por um instante quando a lista troca.
+            if (value is not null)
+            {
+                Escolher(ref _tributacao, value);
+            }
+        }
+    }
+
+    public string ResumoDaTributacao => Maiuscula(Resumir(Tributacao, Produto?.Seletivo));
+
+    /// <summary>"sem CBS e IBS", "redução de 60%" ou "tributação integral".</summary>
+    public static string Resumir(Classificacao c, ProdutoDoSeletivo? seletivo)
+    {
+        var regra = c switch
+        {
+            { TemConta: false } => "ainda sem cálculo",
+            { ReducaoCbs: 0, ReducaoIbs: 0 } => "tributação integral",
+            { ReducaoCbs: 100, ReducaoIbs: 100 } => "sem CBS e IBS",
+            _ when c.ReducaoCbs == c.ReducaoIbs => $"redução de {FormatoBr.Porcento(c.ReducaoCbs)}",
+            _ => $"redução de {FormatoBr.Porcento(c.ReducaoCbs)} na CBS e {FormatoBr.Porcento(c.ReducaoIbs)} no IBS",
+        };
+        return seletivo switch
+        {
+            null => regra,
+            { Aliquota: { } a } => $"{regra} e Seletivo de {FormatoBr.Porcento(a.Valor)}",
+            _ => $"{regra} e Seletivo ainda sem cálculo",
+        };
+    }
+
+    public string ErroValor => Erro("Valor");
+
+    public string ErroDesconto => Erro("Frete", "Seguro", "Outras", "Desconto");
+
+    public string ErroReceita => Erro("Receita12Meses", "ReceitaDoMes");
+
+    public string ErroIcms => Erro("Icms", "Fcp");
+
+    public string ErroReducao => Erro("ReducaoDaBase");
+
+    public string ErroIss => Erro("Iss");
+
+    public string ErroIpi => Erro("Ipi");
+
+    public string ErroPisCofins => Erro("PisCofins", "Pis", "Cofins");
+
+    public void VoltarAoPadraoDoEstado()
+    {
+        SugerirIcms();
+        AvisarTudo();
+    }
+
+    /// <summary>A venda pronta para o motor, ou nulo quando algum campo está errado.</summary>
+    public Operacao? Montar(Hipoteses h)
+    {
+        var erros = new Dictionary<string, string>();
+        decimal Ler(string campo, bool visivel = true)
+        {
+            var texto = _textos[campo].Trim();
+            if (!visivel || texto.Length == 0)
+            {
+                return 0;
+            }
+            if (FormatoBr.Ler(texto) is { } numero)
+            {
+                return numero;
+            }
+            erros[campo] = NaoEntendi;
+            return 0;
+        }
+
+        var op = new Operacao
+        {
+            Tipo = Servico ? TipoOperacao.Servico : TipoOperacao.Mercadoria,
+            Valor = Ler("Valor"),
+            Frete = Ler("Frete"),
+            Seguro = Ler("Seguro"),
+            Outras = Ler("Outras"),
+            Desconto = Ler("Desconto"),
+            Vendedor = Vendedor,
+            Papel = Mercadoria ? Papel : PapelDoVendedor.Revende,
+            ProdutoImportado = VerImportado && ProdutoImportado,
+            Comprador = Comprador,
+            CompradorRevende = VerUsoDaCompra && CompradorRevende,
+            Origem = Origem,
+            Destino = Destino,
+            Classificacao = Tributacao.Codigo,
+            Produto = Produto?.Codigo,
+            CategoriaDoSeletivo = Produto?.Seletivo?.Id,
+            Hoje = new TributosDeHoje
+            {
+                Icms = Ler("Icms", VerIcms),
+                IcmsInterestadual = _icmsInterestadual,
+                Fcp = Ler("Fcp", VerIcms),
+                ReducaoDaBase = Ler("ReducaoDaBase", VerIcms),
+                Ipi = Ler("Ipi", VerIpi),
+                Iss = Ler("Iss", VerIss),
+                PisCofins = ForaDoSimples ? PisCofins : PisCofinsHoje.Normal,
+                PisInformado = Ler("Pis", VerPisCofins),
+                CofinsInformado = Ler("Cofins", VerPisCofins),
+            },
+            Simples = NoSimples ? new DadosDoSimples(Anexo, Ler("Receita12Meses"), Ler("ReceitaDoMes")) : null,
+        };
+        foreach (var erro in Validador.Validar(op, h).Where(e => e.Campo != "Cenario"))
+        {
+            erros.TryAdd(erro.Campo, erro.Texto);
+        }
+        _erros = erros;
+        foreach (var campo in new[] { nameof(ErroValor), nameof(ErroDesconto), nameof(ErroReceita), nameof(ErroIcms), nameof(ErroReducao), nameof(ErroIss), nameof(ErroIpi), nameof(ErroPisCofins) })
+        {
+            Avisar(campo);
+        }
+        return erros.Count > 0 ? null : op;
+    }
+
+    /// <summary>Preenche a tela com uma venda guardada.</summary>
+    public void Carregar(Operacao op)
+    {
+        static string N(decimal v) => v == 0 ? "" : FormatoBr.Aliquota(v);
+        _servico = op.Tipo == TipoOperacao.Servico;
+        (_vendedor, _papel, _importado, _comprador) = (op.Vendedor, op.Papel, op.ProdutoImportado, op.Comprador);
+        _revende = op.CompradorRevende || !op.CompradorEhEmpresa;
+        (_origem, _destino, _pisCofins, _icmsInterestadual) = (op.Origem, op.Destino, op.Hoje.PisCofins, op.Hoje.IcmsInterestadual);
+        _textos["Valor"] = FormatoBr.Numero(op.Valor);
+        (_textos["Frete"], _textos["Seguro"], _textos["Outras"], _textos["Desconto"]) = (N(op.Frete), N(op.Seguro), N(op.Outras), N(op.Desconto));
+        _detalhes = (op.Frete, op.Seguro, op.Outras, op.Desconto) != (0, 0, 0, 0);
+        _anexo = op.Simples?.Anexo ?? Anexos[0].Valor;
+        if (op.Simples is { } s)
+        {
+            (_textos["Receita12Meses"], _textos["ReceitaDoMes"]) = (FormatoBr.Numero(s.Receita12Meses), FormatoBr.Numero(s.ReceitaDoMes));
+        }
+        SugerirIcms();
+        if (VerIcms)
+        {
+            _icmsInformado = op.Hoje.Icms != _tabelas.IcmsInterno(op.Destino).Valor || op.Hoje.Fcp != _tabelas.Fcp(op.Destino).Valor;
+            (_textos["Icms"], _textos["Fcp"]) = (FormatoBr.Aliquota(op.Hoje.Icms), N(op.Hoje.Fcp));
+        }
+        (_textos["ReducaoDaBase"], _textos["Ipi"]) = (N(op.Hoje.ReducaoDaBase), N(op.Hoje.Ipi));
+        _textos["Iss"] = op.Hoje.Iss == 0 ? "5,00" : FormatoBr.Aliquota(op.Hoje.Iss);
+        if (op.Hoje.PisCofins == PisCofinsHoje.Informado)
+        {
+            (_textos["Pis"], _textos["Cofins"]) = (FormatoBr.Aliquota(op.Hoje.PisInformado), FormatoBr.Aliquota(op.Hoje.CofinsInformado));
+        }
+        _tributacao = _tabelas.Classificacao(op.Classificacao);
+        _produto = op.Produto is { } codigo ? _busca.PorCodigo(codigo, op.CategoriaDoSeletivo) : null;
+        _textoDaBusca = "";
+        _achados = [];
+        AvisarTudo();
+    }
+
+    // Um botão de opção avisa também quando se apaga. Só interessa o que acendeu.
+    private void MudarTipo(bool acendeu, bool servico)
+    {
+        if (acendeu && servico != _servico)
+        {
+            TrocarTipo(servico);
+            Produto = null;
+        }
+    }
+
+    private void MudarUso(bool acendeu, bool revende)
+    {
+        if (acendeu)
+        {
+            Escolher(ref _revende, revende);
+        }
+    }
+
+    private void TrocarTipo(bool servico)
+    {
+        _servico = servico;
+        _anexo = Anexos[0].Valor;
+    }
+
+    private void SugerirIcms()
+    {
+        _icmsInformado = false;
+        _textos["Icms"] = FormatoBr.Aliquota(_tabelas.IcmsInterno(Destino).Valor);
+        var fcp = _tabelas.Fcp(Destino).Valor;
+        _textos["Fcp"] = fcp == 0 ? "" : FormatoBr.Aliquota(fcp);
+    }
+
+    private static string Maiuscula(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
+
+    private string Erro(params string[] campos) => campos.Select(c => _erros.GetValueOrDefault(c)).FirstOrDefault(e => e is not null) ?? "";
+
+    private string Texto([CallerMemberName] string campo = "") => _textos[campo];
+
+    private void Gravar(string valor, [CallerMemberName] string campo = "")
+    {
+        if (_textos[campo] != valor)
+        {
+            _textos[campo] = valor;
+            Avisar(campo);
+            Mudou?.Invoke();
+        }
+    }
+
+    private void Informar(string valor, [CallerMemberName] string campo = "")
+    {
+        if (_textos[campo] != valor)
+        {
+            _icmsInformado = true;
+            Avisar(nameof(OrigemDoIcms));
+            Avisar(nameof(IcmsInformado));
+            Gravar(valor, campo);
+        }
+    }
+
+    // Uma escolha pode mostrar ou esconder campos: por isso avisa tudo.
+    private void Escolher<T>(ref T campo, T valor)
+    {
+        if (!EqualityComparer<T>.Default.Equals(campo, valor))
+        {
+            campo = valor;
+            AvisarTudo();
+        }
+    }
+
+    private void AvisarTudo()
+    {
+        Avisar();
+        Mudou?.Invoke();
+    }
+}

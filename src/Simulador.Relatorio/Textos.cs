@@ -101,7 +101,7 @@ public static class Textos
         }
         if (!segurando && r.Periodos.All(p => Math.Abs(p.PrecoFinal - r.Hoje.PrecoFinal) <= 0.01m))
         {
-            return $"O preço não muda em {quando} nem até {fim.Periodo}.";
+            return $"O preço não muda até {fim.Periodo}.";
         }
         return periodo == fim.Periodo ? frase : $"{frase} Em {fim.Periodo}, {Reais(Valor(fim))}{(fim.Situacao == Situacao.Projecao ? " (projeção)" : "")}.";
     }

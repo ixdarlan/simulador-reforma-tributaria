@@ -1,0 +1,162 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    x:Class="Simulador.App.Temas.Modelos"
+                    xmlns:t="clr-namespace:Simulador.App.Temas">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Estilos.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <t:DetalheDoProduto x:Key="Detalhe" />
+    <t:ResumoDaTributacao x:Key="Resumo" />
+
+    <!-- Na caixa fechada, só o resumo. Na lista aberta, também o texto da lei. -->
+    <DataTemplate x:Key="ItemDeTributacao">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Converter={StaticResource Resumo}}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="lei" Style="{StaticResource Suave}" Text="{Binding Descricao}" MaxWidth="520" HorizontalAlignment="Left" Visibility="Collapsed" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsVisible, RelativeSource={RelativeSource AncestorType=ComboBoxItem}, FallbackValue=False}" Value="True">
+                <Setter TargetName="lei" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Normas">
+        <TextBlock Style="{StaticResource Suave}" HorizontalAlignment="Left"><Hyperlink NavigateUri="{Binding Url}" RequestNavigate="AbrirNorma"><Run Text="{Binding Norma, Mode=OneWay}" /></Hyperlink><Run Text="{Binding LidoEm, Mode=OneWay, StringFormat=' · lido em {0:dd/MM/yyyy}'}" /></TextBlock>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ItemDaMemoria">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" MinWidth="90" />
+                <ColumnDefinition Width="100" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Titulo}" />
+            <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Conta}" Margin="8,0" />
+            <TextBlock Grid.Column="2" Style="{StaticResource Corpo}" Text="{Binding Valor}" HorizontalAlignment="Right" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Style="{StaticResource Suave}" Text="{Binding Situacao}" HorizontalAlignment="Right" />
+            <ItemsControl x:Name="fontes" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,6,0,2" ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" Visibility="Collapsed" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter TargetName="fontes" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ItemEmAberto">
+        <Border BorderBrush="{DynamicResource Fio}" BorderThickness="0,0,0,1" Padding="0,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Trocar" Tag="{Binding Codigo}" Click="Trocar" VerticalAlignment="Top" Margin="16,0,0,0" AutomationProperties.Name="{Binding Titulo, StringFormat='Trocar: {0}'}" />
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Titulo}" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Explicacao}" Margin="0,2,0,0" />
+                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Efeito}" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ItemDasTabelas">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="100" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
+                <TextBlock Style="{StaticResource Suave}" Text="{Binding Assunto}" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Valor}" HorizontalAlignment="Right" FontWeight="SemiBold" Margin="0,0,20,0" />
+            <TextBlock Grid.Column="2" Style="{StaticResource Corpo}" Text="{Binding Vigencia}" />
+            <TextBlock Grid.Column="3" Style="{StaticResource Corpo}" Text="{Binding Situacao}" />
+            <StackPanel Grid.Column="4">
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Regra}" />
+                <ItemsControl ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" />
+            </StackPanel>
+        </Grid>
+    </DataTemplate>
+
+    <!-- A coluna desenha a própria marca de escolhida. -->
+    <Style x:Key="ColunaDaRegua" TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Foco}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <ContentPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Recolhido" TargetType="Expander">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <StackPanel>
+                        <ToggleButton IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Content="{TemplateBinding Header}" FocusVisualStyle="{StaticResource Foco}" HorizontalAlignment="Left">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                                        <Path x:Name="seta" Data="M0,0 L4,4 L0,8" Stroke="{DynamicResource Apoio}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="2,0,8,0" Width="8" Height="8" />
+                                        <TextBlock Style="{StaticResource Corpo}" Text="{TemplateBinding Content}" />
+                                    </StackPanel>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="seta" Property="Data" Value="M0,2 L4,6 L8,2" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="corpo" Visibility="Collapsed" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="corpo" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ContextMenu">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{DynamicResource Painel}" BorderBrush="{DynamicResource Borda}" BorderThickness="1" CornerRadius="4" Padding="4">
+                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="b" Background="Transparent" CornerRadius="3" Padding="12,7,24,7">
+                        <TextBlock Style="{StaticResource Corpo}" FontFamily="{StaticResource Letra}" FontSize="13" Text="{TemplateBinding Header}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="{DynamicResource Realce}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

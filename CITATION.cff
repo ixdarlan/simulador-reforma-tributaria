@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Se usar este trabalho, cite-o como abaixo."
+type: software
+title: "Simulador da Reforma Tributária"
+abstract: >-
+  Programa para Windows que calcula os impostos de uma venda hoje e em cada
+  etapa da reforma tributária brasileira do consumo, de 2026 a 2033, com a
+  conta e a norma de cada número.
+authors:
+  - family-names: Alencar
+    given-names: Darlan
+repository-code: "https://github.com/ixdarlan/simulador-reforma-tributaria"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-23
+keywords:
+  - reforma tributária
+  - CBS
+  - IBS
+  - ICMS
+  - Imposto Seletivo
+  - Simples Nacional
