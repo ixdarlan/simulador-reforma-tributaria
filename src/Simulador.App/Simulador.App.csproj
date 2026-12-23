@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>SimuladorReforma</AssemblyName>
+    <!-- O WPF precisa das culturas do Windows: com o modo invariante, a janela nem abre. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Simulador.Motor\Simulador.Motor.csproj" />
+    <ProjectReference Include="..\Simulador.Parametros\Simulador.Parametros.csproj" />
+    <ProjectReference Include="..\Simulador.Relatorio\Simulador.Relatorio.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+# Fim de linha LF em todos os sistemas (Windows e o CI em Linux enxergam os mesmos arquivos).
+* text=auto eol=lf
+*.png binary
+*.ttf binary
+*.gz binary
+*.exe binary
+*.ico binary

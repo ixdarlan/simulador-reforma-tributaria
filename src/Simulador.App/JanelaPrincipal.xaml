@@ -1,0 +1,1 @@
+<Window x:Class="Simulador.App.JanelaPrincipal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Simulador da Reforma Tributária" Width="600" Height="300"><TextBlock Text="Em construção" Margin="24" /></Window>

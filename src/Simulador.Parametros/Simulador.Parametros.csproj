@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Simulador.Motor\Simulador.Motor.csproj" />
+    <EmbeddedResource Include="..\..\dados\parametros\*.json" LogicalName="dados/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\dados\manifesto.json" LogicalName="dados/manifesto.json" />
+  </ItemGroup>
+</Project>

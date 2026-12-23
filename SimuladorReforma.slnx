@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Simulador.Motor/Simulador.Motor.csproj" />
+    <Project Path="src/Simulador.Parametros/Simulador.Parametros.csproj" />
+    <Project Path="src/Simulador.Relatorio/Simulador.Relatorio.csproj" />
+    <Project Path="src/Simulador.Cli/Simulador.Cli.csproj" />
+    <Project Path="src/Simulador.App/Simulador.App.csproj" />
+  </Folder>
+  <Folder Name="/testes/">
+    <Project Path="testes/Simulador.Testes/Simulador.Testes.csproj" />
+    <Project Path="testes/Simulador.App.Testes/Simulador.App.Testes.csproj" />
+  </Folder>
+  <Folder Name="/ferramentas/">
+    <Project Path="ferramentas/Simulador.Importador/Simulador.Importador.csproj" />
+  </Folder>
+</Solution>
