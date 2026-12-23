@@ -1,0 +1,421 @@
+{
+  "estados": [
+    "AC",
+    "AL",
+    "AM",
+    "AP",
+    "BA",
+    "CE",
+    "DF",
+    "ES",
+    "GO",
+    "MA",
+    "MG",
+    "MS",
+    "MT",
+    "PA",
+    "PB",
+    "PE",
+    "PI",
+    "PR",
+    "RJ",
+    "RN",
+    "RO",
+    "RR",
+    "RS",
+    "SC",
+    "SE",
+    "SP",
+    "TO"
+  ],
+  "origemCom7": [
+    "MG",
+    "PR",
+    "RJ",
+    "RS",
+    "SC",
+    "SP"
+  ],
+  "destinoSem7": [
+    "MG",
+    "PR",
+    "RJ",
+    "RS",
+    "SC",
+    "SP"
+  ],
+  "parametros": [
+    {
+      "id": "icms.AC.2026",
+      "valor": "19",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.AL.2026",
+      "valor": "20.5",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.AM.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.AP.2026",
+      "valor": "18",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.BA.2026",
+      "valor": "20.5",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.CE.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.DF.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.ES.2026",
+      "valor": "17",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.GO.2026",
+      "valor": "19",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.MA.2026",
+      "valor": "23",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.MG.2026",
+      "valor": "18",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.MS.2026",
+      "valor": "17",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.MT.2026",
+      "valor": "17",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.PA.2026",
+      "valor": "19",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.PB.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.PE.2026",
+      "valor": "20.5",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.PI.2026",
+      "valor": "22.5",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.PR.2026",
+      "valor": "19.5",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.RJ.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.RN.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.RO.2026",
+      "valor": "19.5",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.RR.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.RS.2026",
+      "valor": "17",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.SC.2026",
+      "valor": "17",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.SE.2026",
+      "valor": "19",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.SP.2026",
+      "valor": "18",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "icms.TO.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Alíquota interna padrão. Cada produto pode ter a sua",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "fcp.RJ.2026",
+      "valor": "2",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "informado",
+      "regra": "Fundo de combate à pobreza (FECP)",
+      "fontes": [
+        "icmsEstados"
+      ]
+    },
+    {
+      "id": "interestadual.importado.2026",
+      "valor": "4",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Produto importado, ou com mais de 40% de conteúdo importado",
+      "fontes": [
+        "rsf22"
+      ]
+    },
+    {
+      "id": "interestadual.reduzida.2026",
+      "valor": "7",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Do Sul e Sudeste, menos ES, para Norte, Nordeste, Centro-Oeste e ES",
+      "fontes": [
+        "rsf22"
+      ]
+    },
+    {
+      "id": "interestadual.geral.2026",
+      "valor": "12",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Demais vendas entre estados",
+      "fontes": [
+        "rsf22"
+      ]
+    }
+  ]
+}

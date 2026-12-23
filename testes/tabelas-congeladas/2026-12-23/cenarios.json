@@ -1,0 +1,93 @@
+{
+  "cenarios": [
+    {
+      "id": "teto",
+      "nome": "Teto de 26,5%",
+      "descricao": "Primeira conta da Fazenda e gatilho de revisão da LC 214"
+    },
+    {
+      "id": "cgibs",
+      "nome": "Estimativa do CGIBS, 27,91%",
+      "descricao": "Premissa de orçamento do Comitê Gestor, em julho de 2026"
+    },
+    {
+      "id": "mantida",
+      "nome": "CBS de 2027 mantida, 29,2%",
+      "descricao": "E se a CBS continuar em 10,5%"
+    }
+  ],
+  "parametros": [
+    {
+      "id": "cenario.teto.cbs.2029",
+      "valor": "8.8",
+      "unidade": "%",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "Primeira conta da Fazenda e gatilho de revisão da LC 214",
+      "fontes": [
+        "cgibs14"
+      ]
+    },
+    {
+      "id": "cenario.teto.ibs.2029",
+      "valor": "17.7",
+      "unidade": "%",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "Primeira conta da Fazenda e gatilho de revisão da LC 214. IBS cheio, de 2033",
+      "fontes": [
+        "cgibs14"
+      ]
+    },
+    {
+      "id": "cenario.cgibs.cbs.2029",
+      "valor": "9.21",
+      "unidade": "%",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "Premissa de orçamento do Comitê Gestor, em julho de 2026",
+      "fontes": [
+        "cgibs14"
+      ]
+    },
+    {
+      "id": "cenario.cgibs.ibs.2029",
+      "valor": "18.7",
+      "unidade": "%",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "Premissa de orçamento do Comitê Gestor, em julho de 2026. IBS cheio, de 2033",
+      "fontes": [
+        "cgibs14"
+      ]
+    },
+    {
+      "id": "cenario.mantida.cbs.2029",
+      "valor": "10.5",
+      "unidade": "%",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "E se a CBS continuar em 10,5%",
+      "fontes": [
+        "rsf61"
+      ]
+    },
+    {
+      "id": "cenario.mantida.ibs.2029",
+      "valor": "18.7",
+      "unidade": "%",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "E se a CBS continuar em 10,5%. IBS cheio, de 2033",
+      "fontes": [
+        "cgibs14"
+      ]
+    }
+  ]
+}

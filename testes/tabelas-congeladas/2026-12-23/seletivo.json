@@ -1,0 +1,504 @@
+{
+  "produtos": [
+    {
+      "id": "refrigerante",
+      "nome": "Refrigerante e água adoçada",
+      "ncm": [
+        "22021000"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.refrigerante.2027",
+          "valor": "2.6",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 2,6% × fator 1,00",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.refrigerante.2028",
+          "valor": "2.6",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cerveja",
+      "nome": "Cerveja de malte",
+      "ncm": [
+        "2203"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.cerveja.2027",
+          "valor": "4.2",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 3,9% × fator 1,07",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.cerveja.2028",
+          "valor": "4.2",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vinho",
+      "nome": "Vinho, sidra e outros fermentados",
+      "ncm": [
+        "2204",
+        "2206"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.vinho.2027",
+          "valor": "8",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 6,5% × fator 1,23",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.vinho.2028",
+          "valor": "8",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vermute",
+      "nome": "Vermute",
+      "ncm": [
+        "2205"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.vermute.2027",
+          "valor": "12",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 9,75% × fator 1,23",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.vermute.2028",
+          "valor": "12",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vinho-licoroso",
+      "nome": "Vinho do Porto, madeira ou xerez",
+      "ncm": [
+        "22042100",
+        "22042211",
+        "22042219",
+        "22042910"
+      ],
+      "especial": true,
+      "parametros": [
+        {
+          "id": "seletivo.vinho-licoroso.2027",
+          "valor": "16",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 13% × fator 1,23",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.vinho-licoroso.2028",
+          "valor": "16",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fermentado-forte",
+      "nome": "Fermentado com mais de 14% de álcool",
+      "ncm": [
+        "22060090"
+      ],
+      "especial": true,
+      "parametros": [
+        {
+          "id": "seletivo.fermentado-forte.2027",
+          "valor": "16",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 13% × fator 1,23",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.fermentado-forte.2028",
+          "valor": "16",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refrescante",
+      "nome": "Bebida refrescante com menos de 8% de álcool",
+      "ncm": [
+        "22089000"
+      ],
+      "especial": true,
+      "parametros": [
+        {
+          "id": "seletivo.refrescante.2027",
+          "valor": "16",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 13% × fator 1,23",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.refrescante.2028",
+          "valor": "16",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cachaca",
+      "nome": "Cachaça e rum",
+      "ncm": [
+        "22084000"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.cachaca.2027",
+          "valor": "20",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 16,25% × fator 1,23",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.cachaca.2028",
+          "valor": "20",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rum-melaco",
+      "nome": "Aguardente de melaço",
+      "ncm": [
+        "22084000"
+      ],
+      "especial": true,
+      "parametros": [
+        {
+          "id": "seletivo.rum-melaco.2027",
+          "valor": "24",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 19,5% × fator 1,23",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.rum-melaco.2028",
+          "valor": "24",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "destilado",
+      "nome": "Outros destilados",
+      "ncm": [
+        "2208"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.destilado.2027",
+          "valor": "24",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 19,5% × fator 1,23",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.destilado.2028",
+          "valor": "24",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fumo",
+      "nome": "Outros produtos de fumo",
+      "ncm": [
+        "2401",
+        "2402",
+        "2403",
+        "2404"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.fumo.2027",
+          "valor": "37.5",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 30% × fator 1,25",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.fumo.2028",
+          "valor": "37.5",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cigarro",
+      "nome": "Cigarro e cigarrilha",
+      "ncm": [
+        "24021000",
+        "24022000"
+      ],
+      "motivoSemConta": "O Seletivo do cigarro usa o preço tabelado no varejo mais um valor por vintena. Por isso esta venda ainda não é calculada.",
+      "parametros": []
+    },
+    {
+      "id": "aeronave",
+      "nome": "Aeronave",
+      "ncm": [
+        "8802"
+      ],
+      "exceto": [
+        "88026000"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.aeronave.2027",
+          "valor": "6.8",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 6,5% × fator 1,04",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.aeronave.2028",
+          "valor": "6.8",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barco-motor",
+      "nome": "Barco a motor",
+      "ncm": [
+        "89033"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.barco-motor.2027",
+          "valor": "12",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 10% × fator 1,20",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.barco-motor.2028",
+          "valor": "12",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "embarcacao",
+      "nome": "Outra embarcação a motor",
+      "ncm": [
+        "8903"
+      ],
+      "parametros": [
+        {
+          "id": "seletivo.embarcacao.2027",
+          "valor": "7.8",
+          "unidade": "%",
+          "de": "2027-01-01",
+          "ate": "2027-12-31",
+          "situacao": "oficial",
+          "regra": "Alíquota inicial de 6,5% × fator 1,20",
+          "fontes": [
+            "lei15588"
+          ]
+        },
+        {
+          "id": "seletivo.embarcacao.2028",
+          "valor": "7.8",
+          "unidade": "%",
+          "de": "2028-01-01",
+          "ate": "2033-12-31",
+          "situacao": "projecao",
+          "regra": "Repete 2027. A lei definitiva ainda não saiu",
+          "fontes": [
+            "lei15588"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "veiculo",
+      "nome": "Automóvel, picape ou furgão",
+      "ncm": [
+        "8703",
+        "870421",
+        "870431",
+        "870441",
+        "870451",
+        "870460"
+      ],
+      "motivoSemConta": "O Seletivo do veículo depende de potência, combustível e eficiência. Por isso esta venda ainda não é calculada.",
+      "parametros": []
+    }
+  ]
+}

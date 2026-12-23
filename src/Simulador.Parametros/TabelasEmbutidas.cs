@@ -1,0 +1,253 @@
+using System.Globalization;
+using Simulador.Motor;
+
+namespace Simulador.Parametros;
+
+/// <summary>Um parâmetro como aparece na tela Tabelas.</summary>
+public sealed record ParametroListado(string Assunto, string Id, decimal Valor, string Unidade, DateOnly De, DateOnly Ate, Situacao Situacao, string Regra, IReadOnlyList<Fonte> Fontes);
+
+/// <summary>As tabelas da lei, lidas dos arquivos de dados/parametros.</summary>
+public sealed class TabelasEmbutidas : ITabelas
+{
+    private static readonly DateOnly Fim = new(2033, 12, 31);
+
+    private readonly Dictionary<string, Fonte> _normas;
+    private readonly Dictionary<string, List<(DateOnly De, DateOnly Ate, Parametro<decimal> Parametro)>> _series = [];
+    private readonly List<ParametroListado> _todos = [];
+    private readonly ArquivoDoIcms _icms;
+    private readonly ArquivoDoSimples _simples;
+    private readonly Dictionary<string, Classificacao> _classificacoes;
+    private readonly List<ClassificacaoJson> _alcances;
+    private readonly List<SeletivoJson> _seletivo;
+
+    private TabelasEmbutidas(LeitorDeTabelas leitor)
+    {
+        _normas = leitor.Ler<ArquivoDeNormas>("normas.json").Normas.ToDictionary(n => n.Id, n => new Fonte(n.Norma, n.Url, n.LidoEm));
+        var cenarios = leitor.Ler<ArquivoDeCenarios>("cenarios.json");
+        _icms = leitor.Ler<ArquivoDoIcms>("icms.json");
+        _simples = leitor.Ler<ArquivoDoSimples>("simples.json");
+        _seletivo = leitor.Ler<ArquivoDoSeletivo>("seletivo.json").Produtos;
+        Cenarios = cenarios.Cenarios;
+
+        Acrescentar("CBS, IBS e transição", leitor.Ler<ArquivoDeParametros>("transicao.json").Parametros);
+        Acrescentar("Cenários de 2029 a 2033", cenarios.Parametros);
+        Acrescentar("Imposto Seletivo", _seletivo.SelectMany(s => s.Parametros));
+        Acrescentar("PIS e Cofins", leitor.Ler<ArquivoDeParametros>("federais.json").Parametros);
+        Acrescentar("ICMS", _icms.Parametros);
+        Acrescentar("Governo", leitor.Ler<ArquivoDeParametros>("regimes.json").Parametros);
+
+        _alcances = leitor.Ler<ArquivoDeClassificacoes>("classificacao.json").Classificacoes;
+        _classificacoes = _alcances.ToDictionary(c => c.Codigo, c => new Classificacao(
+            c.Codigo, c.Descricao, Numero(c.ReducaoCbs), Numero(c.ReducaoIbs), c.Credito, c.TemConta, c.MotivoSemConta, c.Ressalva,
+            [_normas["lc214"] with { Norma = c.Artigo }, _normas["baseOficial"]]));
+        Ncm = leitor.Ler<Dictionary<string, string>>("ncm.json");
+        Nbs = leitor.Ler<Dictionary<string, string>>("nbs.json");
+        Versao = _normas.Values.Max(n => n.LidoEm).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    }
+
+    public string Versao { get; }
+    public IReadOnlyList<Cenario> Cenarios { get; }
+    public IReadOnlyList<string> Estados => _icms.Estados;
+    public IReadOnlyList<ParametroListado> Todos => _todos;
+    public IReadOnlyCollection<Classificacao> Classificacoes => _classificacoes.Values;
+    public IReadOnlyDictionary<string, string> Ncm { get; }
+    public IReadOnlyDictionary<string, string> Nbs { get; }
+
+    /// <summary>As tabelas que vão dentro do programa.</summary>
+    public static TabelasEmbutidas Carregar() => new(new LeitorDeTabelas(nome =>
+        typeof(TabelasEmbutidas).Assembly.GetManifestResourceStream($"dados/{nome}")
+        ?? throw new FileNotFoundException($"Tabela que falta no programa: {nome}.")));
+
+    public static TabelasEmbutidas DePasta(string pasta) => new(new LeitorDeTabelas(nome => File.OpenRead(Path.Combine(pasta, nome))));
+
+    public IReadOnlyList<Periodo> Periodos(DateOnly inicioDaCobranca)
+    {
+        static Periodo Ano(int ano) => new($"{ano}", $"{ano}", new(ano, 1, 1), new(ano, 12, 31), false);
+        IEnumerable<Periodo> de2027 = inicioDaCobranca <= new DateOnly(2027, 1, 1)
+            ? [Ano(2027)]
+            :
+            [
+                new("2027-01", "jan–fev/2027", new(2027, 1, 1), inicioDaCobranca.AddDays(-1), true),
+                new("2027-03", "mar–dez/2027", inicioDaCobranca, new(2027, 12, 31), false),
+            ];
+        return [Ano(2026) with { EhTeste = true }, .. de2027, .. Enumerable.Range(2028, 6).Select(Ano)];
+    }
+
+    public AliquotasDoPeriodo Aliquotas(Periodo periodo, Hipoteses hipoteses)
+    {
+        // O fim do período decide: com início em janeiro, 2027 inteiro usa a alíquota de março.
+        var dia = periodo.Fim;
+        var fator = Vigente("fatorIcmsIss", dia);
+        if (dia.Year < 2029)
+        {
+            return new(Vigente("cbs", dia), Vigente("ibsEstado", dia), Vigente("ibsMunicipio", dia), fator);
+        }
+
+        var parte = Vigente("parteDoIbs", dia);
+        var (cbs, ibs) = Cheias(hipoteses, dia);
+        var estado = Vigente("rateioEstado", dia).Valor;
+        var total = Vigente("rateioTotal", dia).Valor;
+        var cheioDoEstado = decimal.Round(ibs.Valor * estado / total, 2, MidpointRounding.ToEven);
+        Parametro<decimal> DoAno(string id, decimal cheio, string dono) => new(
+            id,
+            decimal.Round(cheio * parte.Valor / 100, 4, MidpointRounding.ToEven),
+            ibs.Situacao,
+            $"{ibs.Regra}. Parte do {dono}, {parte.Valor:0}% no ano",
+            [.. ibs.Fontes, .. parte.Fontes]);
+        return new(cbs, DoAno("ibsEstado", cheioDoEstado, "estado"), DoAno("ibsMunicipio", ibs.Valor - cheioDoEstado, "município"), fator);
+    }
+
+    public Parametro<decimal> RedutorDoGoverno(Periodo periodo) => Vigente("redutorDoGoverno", periodo.Fim);
+
+    public Classificacao Classificacao(string codigo) =>
+        _classificacoes.TryGetValue(codigo, out var c) ? c : throw new ArgumentException($"Classificação desconhecida: {codigo}.", nameof(codigo));
+
+    public IReadOnlyList<Classificacao> ClassificacoesDoProduto(string ncmOuNbs)
+    {
+        // NBS tem nove dígitos e começa com 1; NCM tem até oito.
+        var servico = ncmOuNbs.Length > 8 || (!Ncm.ContainsKey(ncmOuNbs) && Nbs.ContainsKey(ncmOuNbs));
+        return [.. _alcances
+            .Where(c => (servico ? c.Nbs : c.Ncm).Any(a => a.Cobre(ncmOuNbs)))
+            .Select(c => _classificacoes[c.Codigo])
+            .OrderByDescending(c => c.TemConta)];
+    }
+
+    public ProdutoDoSeletivo? Seletivo(string? ncm, string? categoria, Periodo periodo)
+    {
+        var produto = categoria is not null
+            ? _seletivo.FirstOrDefault(s => s.Id == categoria)
+            : SeletivosDoProduto(ncm).Find(s => !s.Especial);
+        return produto is null ? null : ParaMotor(produto, periodo.Fim);
+    }
+
+    /// <summary>Todos os que a NCM pode ser: o vinho comum e o do Porto têm o mesmo código.</summary>
+    public IReadOnlyList<ProdutoDoSeletivo> OpcoesDoSeletivo(string ncm) => [.. SeletivosDoProduto(ncm).Select(s => ParaMotor(s, new(2027, 12, 31)))];
+
+    public Parametro<decimal> IcmsInterno(string uf) => Vigente($"icms.{uf}", Fim);
+
+    public Parametro<decimal> Fcp(string uf) => _series.ContainsKey($"fcp.{uf}")
+        ? Vigente($"fcp.{uf}", Fim)
+        : new($"fcp.{uf}", 0, Situacao.Informado, "Sem fundo na tabela usada", IcmsInterno(uf).Fontes);
+
+    public decimal IcmsInterestadual(string origem, string destino, bool importado)
+    {
+        var qual = importado ? "importado"
+            : _icms.OrigemCom7.Contains(origem) && !_icms.DestinoSem7.Contains(destino) ? "reduzida"
+            : "geral";
+        return Vigente($"interestadual.{qual}", Fim).Valor;
+    }
+
+    public Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo) => Federal("pis", regime, modo);
+
+    public Parametro<decimal> Cofins(RegimeVendedor regime, PisCofinsHoje modo) => Federal("cofins", regime, modo);
+
+    public TabelaDoSimples Simples(AnexoSimples anexo, Periodo periodo)
+    {
+        var dia = periodo.Fim;
+        var p = _simples.Periodos.Single(x => x.De <= dia && dia <= x.Ate);
+        var teto = _simples.TetoDoIss.SingleOrDefault(x => x.De <= dia && dia <= x.Ate);
+        var acima = anexo switch { AnexoSimples.III => teto?.III, AnexoSimples.IV => teto?.IV, _ => null };
+        var mercadoria = anexo is AnexoSimples.I or AnexoSimples.II;
+        var parteDoIbs = dia.Year >= 2029 ? Vigente("parteDoIbs", dia).Valor : 0;
+        var nome = anexo.ToString();
+        var faixas = p.Faixas[nome].Select((f, i) => new FaixaDoSimples(
+            Numero(_simples.Limites[i]), Numero(f.Nominal), Numero(f.Deduzir), Repartir(p.Reparticao[nome][i], mercadoria, parteDoIbs)));
+        return new([.. faixas], acima is null ? null : Numero(teto!.Teto), acima is null ? null : Repartir(acima, mercadoria, 0), [.. p.Fontes.Select(Norma)]);
+    }
+
+    public Fonte Norma(string id) => _normas.TryGetValue(id, out var fonte) ? fonte : throw new KeyNotFoundException($"Norma desconhecida: {id}.");
+
+    internal static decimal Numero(string texto) => decimal.Parse(texto, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+
+    /// <summary>De "cbs.2027-03" para "cbs".</summary>
+    internal static string Serie(string id) => id[..id.LastIndexOf('.')];
+
+    internal IEnumerable<string> PrefixosComRegra(bool servico) => servico
+        ? _alcances.SelectMany(c => c.Nbs).SelectMany(Codigos)
+        : _alcances.SelectMany(c => c.Ncm).SelectMany(Codigos).Concat(_seletivo.SelectMany(s => s.Ncm.Concat(s.Exceto ?? [])));
+
+    private static IEnumerable<string> Codigos(AlcanceJson a) => [a.Codigo, .. a.Exceto ?? []];
+
+    // De 2029 em diante a lei dá ICMS (ou ISS) e IBS somados, e a parte do IBS cresce a cada ano.
+    private static Dictionary<Tributo, decimal> Repartir(Dictionary<string, string> texto, bool mercadoria, decimal parteDoIbs)
+    {
+        var partes = new Dictionary<Tributo, decimal>();
+        foreach (var (nome, valor) in texto)
+        {
+            if (nome != "icmsOuIssComIbs")
+            {
+                partes[Enum.Parse<Tributo>(nome, ignoreCase: true)] = Numero(valor);
+                continue;
+            }
+            var ibs = Numero(valor) * parteDoIbs / 100;
+            if (parteDoIbs < 100)
+            {
+                partes[mercadoria ? Tributo.Icms : Tributo.Iss] = Numero(valor) - ibs;
+            }
+            partes[Tributo.IbsDoDas] = ibs;
+        }
+        return partes;
+    }
+
+    private (Parametro<decimal> Cbs, Parametro<decimal> Ibs) Cheias(Hipoteses h, DateOnly dia)
+    {
+        if (h.Cenario != "personalizado")
+        {
+            return (Vigente($"cenario.{h.Cenario}.cbs", dia), Vigente($"cenario.{h.Cenario}.ibs", dia));
+        }
+        Parametro<decimal> Digitado(string id, decimal? valor) => new(id, valor ?? 0, Situacao.Projecao, "Projeção informada por você", [Norma("usuario")]);
+        return (Digitado("cbs.personalizada", h.CbsPersonalizada), Digitado("ibs.personalizado", h.IbsPersonalizado));
+    }
+
+    private Parametro<decimal> Federal(string tributo, RegimeVendedor regime, PisCofinsHoje modo)
+    {
+        var nome = regime == RegimeVendedor.LucroReal ? "real" : "presumido";
+        return Vigente($"{tributo}.{modo switch { PisCofinsHoje.Zero => "zero", PisCofinsHoje.ZeroComCorte => nome + "Corte", _ => nome }}", new(2026, 12, 31));
+    }
+
+    // Entre as regras comuns vale a de código mais longo. As especiais, como a do vinho do Porto, somam como opção.
+    private List<SeletivoJson> SeletivosDoProduto(string? ncm)
+    {
+        if (ncm is null)
+        {
+            return [];
+        }
+        int Alcance(SeletivoJson s) => s.Ncm.Where(n => ncm.StartsWith(n, StringComparison.Ordinal)).Select(n => n.Length).DefaultIfEmpty(0).Max();
+        var achados = _seletivo.Where(s => Alcance(s) > 0 && new AlcanceJson("", s.Exceto).Cobre(ncm)).ToList();
+        var comum = achados.Where(s => !s.Especial).MaxBy(Alcance);
+        return [.. comum is null ? [] : new[] { comum }, .. achados.Where(s => s.Especial)];
+    }
+
+    private ProdutoDoSeletivo ParaMotor(SeletivoJson s, DateOnly dia) =>
+        new(s.Id, s.Nome, s.MotivoSemConta is null ? Vigente($"seletivo.{s.Id}", dia) : null, s.MotivoSemConta);
+
+    private Parametro<decimal> Vigente(string serie, DateOnly dia)
+    {
+        if (!_series.TryGetValue(serie, out var valores))
+        {
+            throw new KeyNotFoundException($"Parâmetro desconhecido: {serie}.");
+        }
+        foreach (var (de, ate, parametro) in valores)
+        {
+            if (de <= dia && dia <= ate)
+            {
+                return parametro;
+            }
+        }
+        throw new KeyNotFoundException($"{serie}: sem valor em {dia:yyyy-MM-dd}.");
+    }
+
+    private void Acrescentar(string assunto, IEnumerable<ParametroJson> parametros)
+    {
+        foreach (var p in parametros)
+        {
+            var parametro = new Parametro<decimal>(p.Id, Numero(p.Valor), Enum.Parse<Situacao>(p.Situacao, ignoreCase: true), p.Regra, [.. p.Fontes.Select(Norma)]);
+            if (!_series.TryGetValue(Serie(p.Id), out var serie))
+            {
+                _series[Serie(p.Id)] = serie = [];
+            }
+            serie.Add((p.De, p.Ate, parametro));
+            _todos.Add(new(assunto, p.Id, parametro.Valor, p.Unidade, p.De, p.Ate, parametro.Situacao, p.Regra, parametro.Fontes));
+        }
+    }
+}

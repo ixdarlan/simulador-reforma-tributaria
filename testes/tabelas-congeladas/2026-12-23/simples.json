@@ -1,0 +1,1253 @@
+{
+  "limites": [
+    "180000",
+    "360000",
+    "720000",
+    "1800000",
+    "3600000",
+    "4800000"
+  ],
+  "periodos": [
+    {
+      "id": "2026",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "fontes": [
+        "lc123"
+      ],
+      "faixas": {
+        "I": [
+          {
+            "nominal": "4",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "7.3",
+            "deduzir": "5940"
+          },
+          {
+            "nominal": "9.5",
+            "deduzir": "13860"
+          },
+          {
+            "nominal": "10.7",
+            "deduzir": "22500"
+          },
+          {
+            "nominal": "14.3",
+            "deduzir": "87300"
+          },
+          {
+            "nominal": "19",
+            "deduzir": "378000"
+          }
+        ],
+        "II": [
+          {
+            "nominal": "4.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "7.8",
+            "deduzir": "5940"
+          },
+          {
+            "nominal": "10",
+            "deduzir": "13860"
+          },
+          {
+            "nominal": "11.2",
+            "deduzir": "22500"
+          },
+          {
+            "nominal": "14.7",
+            "deduzir": "85500"
+          },
+          {
+            "nominal": "30",
+            "deduzir": "720000"
+          }
+        ],
+        "III": [
+          {
+            "nominal": "6",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "11.2",
+            "deduzir": "9360"
+          },
+          {
+            "nominal": "13.5",
+            "deduzir": "17640"
+          },
+          {
+            "nominal": "16",
+            "deduzir": "35640"
+          },
+          {
+            "nominal": "21",
+            "deduzir": "125640"
+          },
+          {
+            "nominal": "33",
+            "deduzir": "648000"
+          }
+        ],
+        "IV": [
+          {
+            "nominal": "4.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "9",
+            "deduzir": "8100"
+          },
+          {
+            "nominal": "10.2",
+            "deduzir": "12420"
+          },
+          {
+            "nominal": "14",
+            "deduzir": "39780"
+          },
+          {
+            "nominal": "22",
+            "deduzir": "183780"
+          },
+          {
+            "nominal": "33",
+            "deduzir": "828000"
+          }
+        ],
+        "V": [
+          {
+            "nominal": "15.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "18",
+            "deduzir": "4500"
+          },
+          {
+            "nominal": "19.5",
+            "deduzir": "9900"
+          },
+          {
+            "nominal": "20.5",
+            "deduzir": "17100"
+          },
+          {
+            "nominal": "23",
+            "deduzir": "62100"
+          },
+          {
+            "nominal": "30.5",
+            "deduzir": "540000"
+          }
+        ]
+      },
+      "reparticao": {
+        "I": [
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "12.74",
+            "pis": "2.76",
+            "cpp": "41.5",
+            "icms": "34"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "12.74",
+            "pis": "2.76",
+            "cpp": "41.5",
+            "icms": "34"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "12.74",
+            "pis": "2.76",
+            "cpp": "42",
+            "icms": "33.5"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "12.74",
+            "pis": "2.76",
+            "cpp": "42",
+            "icms": "33.5"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "12.74",
+            "pis": "2.76",
+            "cpp": "42",
+            "icms": "33.5"
+          },
+          {
+            "irpj": "13.5",
+            "csll": "10",
+            "cofins": "28.27",
+            "pis": "6.13",
+            "cpp": "42.1"
+          }
+        ],
+        "II": [
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "11.51",
+            "pis": "2.49",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "11.51",
+            "pis": "2.49",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "11.51",
+            "pis": "2.49",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "11.51",
+            "pis": "2.49",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cofins": "11.51",
+            "pis": "2.49",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32"
+          },
+          {
+            "irpj": "8.5",
+            "csll": "7.5",
+            "cofins": "20.96",
+            "pis": "4.54",
+            "cpp": "23.5",
+            "ipi": "35"
+          }
+        ],
+        "III": [
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cofins": "12.82",
+            "pis": "2.78",
+            "cpp": "43.4",
+            "iss": "33.5"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cofins": "14.05",
+            "pis": "3.05",
+            "cpp": "43.4",
+            "iss": "32"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cofins": "13.64",
+            "pis": "2.96",
+            "cpp": "43.4",
+            "iss": "32.5"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cofins": "13.64",
+            "pis": "2.96",
+            "cpp": "43.4",
+            "iss": "32.5"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cofins": "12.82",
+            "pis": "2.78",
+            "cpp": "43.4",
+            "iss": "33.5"
+          },
+          {
+            "irpj": "35",
+            "csll": "15",
+            "cofins": "16.03",
+            "pis": "3.47",
+            "cpp": "30.5"
+          }
+        ],
+        "IV": [
+          {
+            "irpj": "18.8",
+            "csll": "15.2",
+            "cofins": "17.67",
+            "pis": "3.83",
+            "iss": "44.5"
+          },
+          {
+            "irpj": "19.8",
+            "csll": "15.2",
+            "cofins": "20.55",
+            "pis": "4.45",
+            "iss": "40"
+          },
+          {
+            "irpj": "20.8",
+            "csll": "15.2",
+            "cofins": "19.73",
+            "pis": "4.27",
+            "iss": "40"
+          },
+          {
+            "irpj": "17.8",
+            "csll": "19.2",
+            "cofins": "18.9",
+            "pis": "4.1",
+            "iss": "40"
+          },
+          {
+            "irpj": "18.8",
+            "csll": "19.2",
+            "cofins": "18.08",
+            "pis": "3.92",
+            "iss": "40"
+          },
+          {
+            "irpj": "53.5",
+            "csll": "21.5",
+            "cofins": "20.55",
+            "pis": "4.45"
+          }
+        ],
+        "V": [
+          {
+            "irpj": "25",
+            "csll": "15",
+            "cofins": "14.1",
+            "pis": "3.05",
+            "cpp": "28.85",
+            "iss": "14"
+          },
+          {
+            "irpj": "23",
+            "csll": "15",
+            "cofins": "14.1",
+            "pis": "3.05",
+            "cpp": "27.85",
+            "iss": "17"
+          },
+          {
+            "irpj": "24",
+            "csll": "15",
+            "cofins": "14.92",
+            "pis": "3.23",
+            "cpp": "23.85",
+            "iss": "19"
+          },
+          {
+            "irpj": "21",
+            "csll": "15",
+            "cofins": "15.74",
+            "pis": "3.41",
+            "cpp": "23.85",
+            "iss": "21"
+          },
+          {
+            "irpj": "23",
+            "csll": "12.5",
+            "cofins": "14.1",
+            "pis": "3.05",
+            "cpp": "23.85",
+            "iss": "23.5"
+          },
+          {
+            "irpj": "35",
+            "csll": "15.5",
+            "cofins": "16.44",
+            "pis": "3.56",
+            "cpp": "29.5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2027-03",
+      "de": "2027-03-01",
+      "ate": "2028-12-31",
+      "situacao": "oficial",
+      "fontes": [
+        "lc123",
+        "lc214.simples"
+      ],
+      "faixas": {
+        "I": [
+          {
+            "nominal": "4",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "7.3",
+            "deduzir": "5940"
+          },
+          {
+            "nominal": "9.5",
+            "deduzir": "13860"
+          },
+          {
+            "nominal": "10.7",
+            "deduzir": "22500"
+          },
+          {
+            "nominal": "14.3",
+            "deduzir": "87300"
+          },
+          {
+            "nominal": "18.9",
+            "deduzir": "378000"
+          }
+        ],
+        "II": [
+          {
+            "nominal": "4.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "7.8",
+            "deduzir": "5940"
+          },
+          {
+            "nominal": "10",
+            "deduzir": "13860"
+          },
+          {
+            "nominal": "11.2",
+            "deduzir": "22500"
+          },
+          {
+            "nominal": "14.7",
+            "deduzir": "85500"
+          },
+          {
+            "nominal": "29.9",
+            "deduzir": "720000"
+          }
+        ],
+        "III": [
+          {
+            "nominal": "6",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "11.2",
+            "deduzir": "9360"
+          },
+          {
+            "nominal": "13.5",
+            "deduzir": "17640"
+          },
+          {
+            "nominal": "16",
+            "deduzir": "35640"
+          },
+          {
+            "nominal": "21",
+            "deduzir": "125640"
+          },
+          {
+            "nominal": "32.9",
+            "deduzir": "648000"
+          }
+        ],
+        "IV": [
+          {
+            "nominal": "4.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "9",
+            "deduzir": "8100"
+          },
+          {
+            "nominal": "10.2",
+            "deduzir": "12420"
+          },
+          {
+            "nominal": "14",
+            "deduzir": "39780"
+          },
+          {
+            "nominal": "22",
+            "deduzir": "183780"
+          },
+          {
+            "nominal": "32.9",
+            "deduzir": "828000"
+          }
+        ],
+        "V": [
+          {
+            "nominal": "15.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "18",
+            "deduzir": "4500"
+          },
+          {
+            "nominal": "19.5",
+            "deduzir": "9900"
+          },
+          {
+            "nominal": "20.5",
+            "deduzir": "17100"
+          },
+          {
+            "nominal": "23",
+            "deduzir": "62100"
+          },
+          {
+            "nominal": "30.4",
+            "deduzir": "540000"
+          }
+        ]
+      },
+      "reparticao": {
+        "I": [
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.33",
+            "cpp": "41.5",
+            "icms": "34",
+            "ibsDoDas": "0.17"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.33",
+            "cpp": "41.5",
+            "icms": "34",
+            "ibsDoDas": "0.17"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.33",
+            "cpp": "42",
+            "icms": "33.5",
+            "ibsDoDas": "0.17"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.33",
+            "cpp": "42",
+            "icms": "33.5",
+            "ibsDoDas": "0.17"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.33",
+            "cpp": "42",
+            "icms": "33.5",
+            "ibsDoDas": "0.17"
+          },
+          {
+            "irpj": "13.58",
+            "csll": "10.06",
+            "cbs": "34.02",
+            "cpp": "42.34"
+          }
+        ],
+        "II": [
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "13.85",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32",
+            "ibsDoDas": "0.15"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "13.85",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32",
+            "ibsDoDas": "0.15"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "13.85",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32",
+            "ibsDoDas": "0.15"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "13.85",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32",
+            "ibsDoDas": "0.15"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "13.85",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icms": "32",
+            "ibsDoDas": "0.15"
+          },
+          {
+            "irpj": "8.53",
+            "csll": "7.53",
+            "cbs": "25.22",
+            "cpp": "23.59",
+            "ipi": "35.13"
+          }
+        ],
+        "III": [
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "15.43",
+            "cpp": "43.4",
+            "iss": "33.5",
+            "ibsDoDas": "0.17"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "16.91",
+            "cpp": "43.4",
+            "iss": "32",
+            "ibsDoDas": "0.19"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "16.41",
+            "cpp": "43.4",
+            "iss": "32.5",
+            "ibsDoDas": "0.19"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "16.41",
+            "cpp": "43.4",
+            "iss": "32.5",
+            "ibsDoDas": "0.19"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "15.43",
+            "cpp": "43.4",
+            "iss": "33.5",
+            "ibsDoDas": "0.17"
+          },
+          {
+            "irpj": "35.09",
+            "csll": "15.04",
+            "cbs": "19.29",
+            "cpp": "30.58"
+          }
+        ],
+        "IV": [
+          {
+            "irpj": "18.8",
+            "csll": "15.2",
+            "cbs": "21.26",
+            "iss": "44.5",
+            "ibsDoDas": "0.24"
+          },
+          {
+            "irpj": "19.8",
+            "csll": "15.2",
+            "cbs": "24.73",
+            "iss": "40",
+            "ibsDoDas": "0.27"
+          },
+          {
+            "irpj": "20.8",
+            "csll": "15.2",
+            "cbs": "23.74",
+            "iss": "40",
+            "ibsDoDas": "0.26"
+          },
+          {
+            "irpj": "17.8",
+            "csll": "19.2",
+            "cbs": "22.75",
+            "iss": "40",
+            "ibsDoDas": "0.25"
+          },
+          {
+            "irpj": "18.8",
+            "csll": "19.2",
+            "cbs": "21.76",
+            "iss": "40",
+            "ibsDoDas": "0.24"
+          },
+          {
+            "irpj": "53.71",
+            "csll": "21.59",
+            "cbs": "24.7"
+          }
+        ],
+        "V": [
+          {
+            "irpj": "25",
+            "csll": "15",
+            "cbs": "16.96",
+            "cpp": "28.85",
+            "iss": "14",
+            "ibsDoDas": "0.19"
+          },
+          {
+            "irpj": "23",
+            "csll": "15",
+            "cbs": "16.96",
+            "cpp": "27.85",
+            "iss": "17",
+            "ibsDoDas": "0.19"
+          },
+          {
+            "irpj": "24",
+            "csll": "15",
+            "cbs": "17.95",
+            "cpp": "23.85",
+            "iss": "19",
+            "ibsDoDas": "0.2"
+          },
+          {
+            "irpj": "21",
+            "csll": "15",
+            "cbs": "18.94",
+            "cpp": "23.85",
+            "iss": "21",
+            "ibsDoDas": "0.21"
+          },
+          {
+            "irpj": "23",
+            "csll": "12.5",
+            "cbs": "16.96",
+            "cpp": "23.85",
+            "iss": "23.5",
+            "ibsDoDas": "0.19"
+          },
+          {
+            "irpj": "35.1",
+            "csll": "15.54",
+            "cbs": "19.78",
+            "cpp": "29.58"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2029",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "fontes": [
+        "lc123",
+        "lc214.simples"
+      ],
+      "faixas": {
+        "I": [
+          {
+            "nominal": "4",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "7.3",
+            "deduzir": "5940"
+          },
+          {
+            "nominal": "9.5",
+            "deduzir": "13860"
+          },
+          {
+            "nominal": "10.7",
+            "deduzir": "22500"
+          },
+          {
+            "nominal": "14.3",
+            "deduzir": "87300"
+          },
+          {
+            "nominal": "19",
+            "deduzir": "378000"
+          }
+        ],
+        "II": [
+          {
+            "nominal": "4.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "7.8",
+            "deduzir": "5940"
+          },
+          {
+            "nominal": "10",
+            "deduzir": "13860"
+          },
+          {
+            "nominal": "11.2",
+            "deduzir": "22500"
+          },
+          {
+            "nominal": "14.7",
+            "deduzir": "85500"
+          },
+          {
+            "nominal": "30",
+            "deduzir": "720000"
+          }
+        ],
+        "III": [
+          {
+            "nominal": "6",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "11.2",
+            "deduzir": "9360"
+          },
+          {
+            "nominal": "13.5",
+            "deduzir": "17640"
+          },
+          {
+            "nominal": "16",
+            "deduzir": "35640"
+          },
+          {
+            "nominal": "21",
+            "deduzir": "125640"
+          },
+          {
+            "nominal": "33",
+            "deduzir": "648000"
+          }
+        ],
+        "IV": [
+          {
+            "nominal": "4.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "9",
+            "deduzir": "8100"
+          },
+          {
+            "nominal": "10.2",
+            "deduzir": "12420"
+          },
+          {
+            "nominal": "14",
+            "deduzir": "39780"
+          },
+          {
+            "nominal": "22",
+            "deduzir": "183780"
+          },
+          {
+            "nominal": "33",
+            "deduzir": "828000"
+          }
+        ],
+        "V": [
+          {
+            "nominal": "15.5",
+            "deduzir": "0"
+          },
+          {
+            "nominal": "18",
+            "deduzir": "4500"
+          },
+          {
+            "nominal": "19.5",
+            "deduzir": "9900"
+          },
+          {
+            "nominal": "20.5",
+            "deduzir": "17100"
+          },
+          {
+            "nominal": "23",
+            "deduzir": "62100"
+          },
+          {
+            "nominal": "30.5",
+            "deduzir": "540000"
+          }
+        ]
+      },
+      "reparticao": {
+        "I": [
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.5",
+            "cpp": "41.5",
+            "icmsOuIssComIbs": "34"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.5",
+            "cpp": "41.5",
+            "icmsOuIssComIbs": "34"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.5",
+            "cpp": "42",
+            "icmsOuIssComIbs": "33.5"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.5",
+            "cpp": "42",
+            "icmsOuIssComIbs": "33.5"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "15.5",
+            "cpp": "42",
+            "icmsOuIssComIbs": "33.5"
+          },
+          {
+            "irpj": "13.5",
+            "csll": "10",
+            "cbs": "34.4",
+            "cpp": "42.1"
+          }
+        ],
+        "II": [
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "14",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icmsOuIssComIbs": "32"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "14",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icmsOuIssComIbs": "32"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "14",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icmsOuIssComIbs": "32"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "14",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icmsOuIssComIbs": "32"
+          },
+          {
+            "irpj": "5.5",
+            "csll": "3.5",
+            "cbs": "14",
+            "cpp": "37.5",
+            "ipi": "7.5",
+            "icmsOuIssComIbs": "32"
+          },
+          {
+            "irpj": "8.5",
+            "csll": "7.5",
+            "cbs": "25.5",
+            "cpp": "23.5",
+            "ipi": "35"
+          }
+        ],
+        "III": [
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "15.6",
+            "cpp": "43.4",
+            "icmsOuIssComIbs": "33.5"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "17.1",
+            "cpp": "43.4",
+            "icmsOuIssComIbs": "32"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "16.6",
+            "cpp": "43.4",
+            "icmsOuIssComIbs": "32.5"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "16.6",
+            "cpp": "43.4",
+            "icmsOuIssComIbs": "32.5"
+          },
+          {
+            "irpj": "4",
+            "csll": "3.5",
+            "cbs": "15.6",
+            "cpp": "43.4",
+            "icmsOuIssComIbs": "33.5"
+          },
+          {
+            "irpj": "35",
+            "csll": "15",
+            "cbs": "19.5",
+            "cpp": "30.5"
+          }
+        ],
+        "IV": [
+          {
+            "irpj": "18.8",
+            "csll": "15.2",
+            "cbs": "21.5",
+            "icmsOuIssComIbs": "44.5"
+          },
+          {
+            "irpj": "19.8",
+            "csll": "15.2",
+            "cbs": "25",
+            "icmsOuIssComIbs": "40"
+          },
+          {
+            "irpj": "20.8",
+            "csll": "15.2",
+            "cbs": "24",
+            "icmsOuIssComIbs": "40"
+          },
+          {
+            "irpj": "17.8",
+            "csll": "19.2",
+            "cbs": "23",
+            "icmsOuIssComIbs": "40"
+          },
+          {
+            "irpj": "18.8",
+            "csll": "19.2",
+            "cbs": "22",
+            "icmsOuIssComIbs": "40"
+          },
+          {
+            "irpj": "53.5",
+            "csll": "21.5",
+            "cbs": "25"
+          }
+        ],
+        "V": [
+          {
+            "irpj": "25",
+            "csll": "15",
+            "cbs": "17.15",
+            "cpp": "28.85",
+            "icmsOuIssComIbs": "14"
+          },
+          {
+            "irpj": "23",
+            "csll": "15",
+            "cbs": "17.15",
+            "cpp": "27.85",
+            "icmsOuIssComIbs": "17"
+          },
+          {
+            "irpj": "24",
+            "csll": "15",
+            "cbs": "18.15",
+            "cpp": "23.85",
+            "icmsOuIssComIbs": "19"
+          },
+          {
+            "irpj": "21",
+            "csll": "15",
+            "cbs": "19.15",
+            "cpp": "23.85",
+            "icmsOuIssComIbs": "21"
+          },
+          {
+            "irpj": "23",
+            "csll": "12.5",
+            "cbs": "17.15",
+            "cpp": "23.85",
+            "icmsOuIssComIbs": "23.5"
+          },
+          {
+            "irpj": "35",
+            "csll": "15.5",
+            "cbs": "20",
+            "cpp": "29.5"
+          }
+        ]
+      }
+    }
+  ],
+  "tetoDoIss": [
+    {
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "teto": "5",
+      "III": {
+        "irpj": "6.02",
+        "csll": "5.26",
+        "cofins": "19.28",
+        "pis": "4.18",
+        "cpp": "65.26"
+      },
+      "IV": {
+        "irpj": "31.33",
+        "csll": "32",
+        "cofins": "30.13",
+        "pis": "6.54"
+      }
+    },
+    {
+      "de": "2027-03-01",
+      "ate": "2028-12-31",
+      "teto": "5",
+      "III": {
+        "irpj": "6.02",
+        "csll": "5.26",
+        "cbs": "23.2",
+        "cpp": "65.26",
+        "ibsDoDas": "0.26"
+      },
+      "IV": {
+        "irpj": "31.33",
+        "csll": "32",
+        "cbs": "36.27",
+        "ibsDoDas": "0.4"
+      }
+    },
+    {
+      "de": "2029-01-01",
+      "ate": "2029-12-31",
+      "teto": "4.5",
+      "III": {
+        "irpj": "5.73",
+        "csll": "5.01",
+        "cbs": "22.33",
+        "cpp": "62.13",
+        "ibsDoDas": "4.8"
+      },
+      "IV": {
+        "irpj": "29.38",
+        "csll": "30",
+        "cbs": "34.38",
+        "ibsDoDas": "6.25"
+      }
+    },
+    {
+      "de": "2030-01-01",
+      "ate": "2030-12-31",
+      "teto": "4",
+      "III": {
+        "irpj": "5.46",
+        "csll": "4.78",
+        "cbs": "21.31",
+        "cpp": "59.29",
+        "ibsDoDas": "9.15"
+      },
+      "IV": {
+        "irpj": "27.65",
+        "csll": "28.24",
+        "cbs": "32.35",
+        "ibsDoDas": "11.76"
+      }
+    },
+    {
+      "de": "2031-01-01",
+      "ate": "2031-12-31",
+      "teto": "3.5",
+      "III": {
+        "irpj": "5.23",
+        "csll": "4.57",
+        "cbs": "20.38",
+        "cpp": "56.69",
+        "ibsDoDas": "13.13"
+      },
+      "IV": {
+        "irpj": "26.11",
+        "csll": "26.67",
+        "cbs": "30.56",
+        "ibsDoDas": "16.67"
+      }
+    },
+    {
+      "de": "2032-01-01",
+      "ate": "2032-12-31",
+      "teto": "3",
+      "III": {
+        "irpj": "5.01",
+        "csll": "4.38",
+        "cbs": "19.52",
+        "cpp": "54.32",
+        "ibsDoDas": "16.77"
+      },
+      "IV": {
+        "irpj": "24.74",
+        "csll": "25.26",
+        "cbs": "28.95",
+        "ibsDoDas": "21.05"
+      }
+    }
+  ]
+}

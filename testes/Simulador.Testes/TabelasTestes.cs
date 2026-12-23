@@ -1,0 +1,207 @@
+using System.Globalization;
+using Simulador.Motor;
+using Simulador.Parametros;
+
+namespace Simulador.Testes;
+
+public sealed class VerificadorTestes : IDisposable
+{
+    private readonly string _pasta = Directory.CreateTempSubdirectory("simulador").FullName;
+
+    public void Dispose() => Directory.Delete(_pasta, true);
+
+    private IReadOnlyList<string> Verificar(string arquivo, string json)
+    {
+        File.WriteAllText(Path.Combine(_pasta, "normas.json"), """{"normas":[{"id":"n","norma":"N","url":"https://exemplo.gov.br","lidoEm":"2026-12-23"}]}""");
+        File.WriteAllText(Path.Combine(_pasta, arquivo), json);
+        return VerificadorDeTabelas.Verificar(_pasta);
+    }
+
+    private static string P(string id, string de, string ate, string valor = "\"10.4\"", string fontes = "\"n\"") =>
+        $$"""{"id":"{{id}}","valor":{{valor}},"de":"{{de}}","ate":"{{ate}}","situacao":"oficial","regra":"r","fontes":[{{fontes}}]}""";
+
+    private IReadOnlyList<string> Parametros(params string[] p) => Verificar("transicao.json", $$"""{"parametros":[{{string.Join(',', p)}}]}""");
+
+    [Fact]
+    public void Recusa_parametro_sem_fonte() =>
+        Assert.Equal(["cbs.2027-03: sem fonte"], Parametros(P("cbs.2027-03", "2027-03-01", "2027-12-31", fontes: "")));
+
+    [Fact]
+    public void Recusa_vigencias_que_se_sobrepoem() => Assert.Equal(["cbs: 2027-12-01 está em dois valores"],
+        Parametros(P("cbs.2027-03", "2027-03-01", "2027-12-31"), P("cbs.2028", "2027-12-01", "2028-12-31")));
+
+    [Fact]
+    public void Recusa_buraco_na_vigencia() => Assert.Equal(["cbs: falta valor de 2028-01-01 a 2028-12-31"],
+        Parametros(P("cbs.2027-03", "2027-03-01", "2027-12-31"), P("cbs.2029", "2029-01-01", "2033-12-31")));
+
+    [Fact]
+    public void Recusa_valor_que_nao_e_texto() =>
+        Assert.Equal(["cbs.2027-03: valor deve ser texto"], Parametros(P("cbs.2027-03", "2027-03-01", "2027-12-31", valor: "10.4")));
+
+    [Fact]
+    public void Recusa_reparticao_que_nao_soma_100() => Assert.Equal(["simples I faixa 1: soma 99,90"],
+        Verificar("simples.json", """{"periodos":[{"reparticao":{"I":[{"irpj":"5.5","icms":"94.4"}]}}]}"""));
+
+    [Fact]
+    public void Tabelas_do_programa_e_congeladas_estao_certas()
+    {
+        Assert.Empty(VerificadorDeTabelas.Verificar(Path.Combine(Repositorio.Raiz, "dados", "parametros")));
+        Assert.Empty(VerificadorDeTabelas.Verificar(Path.Combine(Repositorio.Raiz, "testes", "tabelas-congeladas", "2026-12-23")));
+        Assert.Equal("2026-12-23", TabelasEmbutidas.Carregar().Versao);
+    }
+}
+
+public class ValoresDasTabelas
+{
+    private static decimal D(string texto) => decimal.Parse(texto, CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData("2026", "0.9", "0.1", "0", "100")]
+    [InlineData("2027-01", "0.9", "0.1", "0", "100")]
+    [InlineData("2027-03", "10.4", "0.05", "0.05", "100")]
+    [InlineData("2028", "10.4", "0.05", "0.05", "100")]
+    [InlineData("2029", "9.21", "1.585", "0.285", "90")]
+    [InlineData("2032", "9.21", "6.34", "1.14", "60")]
+    [InlineData("2033", "9.21", "15.85", "2.85", "0")]
+    public void Aliquotas_do_cenario_padrao(string periodo, string cbs, string estado, string municipio, string fator)
+    {
+        var a = Casos.Tabelas.Aliquotas(Casos.Periodo(periodo), new Hipoteses());
+        Assert.Equal([D(cbs), D(estado), D(municipio), D(fator)], [a.Cbs.Valor, a.IbsEstado.Valor, a.IbsMunicipio.Valor, a.FatorIcmsIss.Valor]);
+    }
+
+    [Theory]
+    [InlineData("teto", "26.5")]
+    [InlineData("cgibs", "27.91")]
+    [InlineData("mantida", "29.2")]
+    public void Soma_de_2033(string cenario, string soma)
+    {
+        var a = Casos.Tabelas.Aliquotas(Casos.Periodo("2033"), new Hipoteses { Cenario = cenario });
+        Assert.Equal(D(soma), a.Cbs.Valor + a.IbsEstado.Valor + a.IbsMunicipio.Valor);
+    }
+
+    [Fact]
+    public void Inicio_em_marco_da_nove_periodos() => Assert.Equal(
+        ["2026", "2027-01", "2027-03", "2028", "2029", "2030", "2031", "2032", "2033"], Casos.Tabelas.Periodos(Hipoteses.Marco).Select(p => p.Id));
+
+    [Fact]
+    public void Inicio_em_janeiro_da_oito_periodos()
+    {
+        var periodos = Casos.Tabelas.Periodos(Hipoteses.Janeiro);
+        Assert.Equal(8, periodos.Count);
+        Assert.Equal(10.4m, Casos.Tabelas.Aliquotas(periodos[1], new Hipoteses()).Cbs.Valor);
+    }
+
+    [Fact]
+    public void Cbs_de_2028_e_ibs_de_2029_em_diante_sao_projecao()
+    {
+        var a2028 = Casos.Tabelas.Aliquotas(Casos.Periodo("2028"), new Hipoteses());
+        Assert.Equal((Situacao.Projecao, Situacao.Oficial), (a2028.Cbs.Situacao, a2028.IbsEstado.Situacao));
+        Assert.Equal(Situacao.Projecao, Casos.Tabelas.Aliquotas(Casos.Periodo("2029"), new Hipoteses()).IbsEstado.Situacao);
+    }
+
+    [Fact]
+    public void Icms_do_estado_entra_como_informado() => Assert.All(Casos.Tabelas.Estados, uf => Assert.Equal(Situacao.Informado, Casos.Tabelas.IcmsInterno(uf).Situacao));
+
+    [Theory]
+    [InlineData("SP", "BA", false, "7")]
+    [InlineData("SP", "ES", false, "7")]
+    [InlineData("SP", "MG", false, "12")]
+    [InlineData("BA", "SP", false, "12")]
+    [InlineData("SP", "BA", true, "4")]
+    public void Icms_interestadual(string origem, string destino, bool importado, string esperada) =>
+        Assert.Equal(D(esperada), Casos.Tabelas.IcmsInterestadual(origem, destino, importado));
+
+    [Theory]
+    [InlineData("000001", "0", "0")]
+    [InlineData("200003", "100", "100")]
+    [InlineData("200025", "100", "60")]
+    [InlineData("200028", "60", "60")]
+    [InlineData("200047", "40", "40")]
+    [InlineData("200052", "30", "30")]
+    public void Reducao_por_classificacao(string codigo, string cbs, string ibs)
+    {
+        var c = Casos.Tabelas.Classificacao(codigo);
+        Assert.Equal((D(cbs), D(ibs)), (c.ReducaoCbs, c.ReducaoIbs));
+    }
+
+    [Fact]
+    public void Bares_e_hoteis_nao_dao_credito()
+    {
+        Assert.False(Casos.Tabelas.Classificacao("200047").DaCreditoAoComprador);
+        Assert.False(Casos.Tabelas.Classificacao("200048").DaCreditoAoComprador);
+        Assert.True(Casos.Tabelas.Classificacao("200028").DaCreditoAoComprador);
+    }
+
+    [Fact]
+    public void Toda_classificacao_sem_conta_diz_o_motivo() =>
+        Assert.All(Casos.Tabelas.Classificacoes.Where(c => !c.TemConta), c => Assert.False(string.IsNullOrWhiteSpace(c.MotivoSemConta)));
+}
+
+public class BuscaTestes
+{
+    private static readonly BuscaDeProdutos Busca = new(Casos.Tabelas);
+
+    [Fact]
+    public void Arroz_traz_a_cesta_basica() =>
+        Assert.Contains(Busca.Buscar("arroz"), p => p.CodigoFormatado.StartsWith("1006.30", StringComparison.Ordinal) && p.Classificacao.Codigo == "200003");
+
+    [Theory]
+    [InlineData("2203.00.00")]
+    [InlineData("22030000")]
+    public void Codigo_com_ou_sem_ponto_traz_cerveja(string texto) => Assert.Equal(4.2m, Busca.Buscar(texto)[0].Seletivo!.Aliquota!.Valor);
+
+    [Fact]
+    public void Acha_sem_acento() => Assert.Contains(Busca.Buscar("feijao"), p => p.Nome.Contains("eijão"));
+
+    [Theory]
+    [InlineData("xyzxyz")]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Sem_resultado_devolve_lista_vazia(string texto) => Assert.Empty(Busca.Buscar(texto));
+
+    [Fact]
+    public void Vinho_do_porto_e_vinho_comum_sao_opcoes_do_mesmo_codigo()
+    {
+        var aliquotas = Casos.Tabelas.OpcoesDoSeletivo("22042100").Select(o => o.Aliquota!.Valor);
+        Assert.Equal([8m, 16m], aliquotas);
+    }
+
+    [Theory]
+    [InlineData("gasolina de aviação", "620001")]
+    [InlineData("diesel", "620001")]
+    [InlineData("medicamento", "200032")]
+    [InlineData("restaurante", "200047")]
+    [InlineData("hotel", "200048")]
+    [InlineData("ensino fundamental", "200028")]
+    [InlineData("trator rodoviario", "000001")]
+    public void Tributacao_principal(string texto, string classe) => Assert.Equal(classe, Busca.Buscar(texto)[0].Classificacao.Codigo);
+
+    [Theory]
+    [InlineData("notebook")]
+    [InlineData("carro")]
+    [InlineData("celular")]
+    [InlineData("geladeira")]
+    [InlineData("dentista")]
+    [InlineData("advogado")]
+    [InlineData("refrigerante")]
+    [InlineData("escola")]
+    public void Nome_do_dia_a_dia_acha_alguma_coisa(string texto) => Assert.NotEmpty(Busca.Buscar(texto));
+
+    [Fact]
+    public void Cerveja_vem_no_comeco() => Assert.Contains(Busca.Buscar("cerveja", 2), p => p.Codigo == "22030000");
+
+    [Fact]
+    public void Cigarro_nao_vira_outro_produto_de_fumo() => Assert.Equal("cigarro", Assert.Single(Casos.Tabelas.OpcoesDoSeletivo("24022000")).Id);
+
+    [Fact]
+    public void Responde_em_menos_de_50_ms()
+    {
+        Busca.Buscar("leite");
+        var relogio = System.Diagnostics.Stopwatch.StartNew();
+        for (var i = 0; i < 10; i++)
+        {
+            Busca.Buscar("leite em po");
+        }
+        Assert.InRange(relogio.ElapsedMilliseconds / 10, 0, 50);
+    }
+}

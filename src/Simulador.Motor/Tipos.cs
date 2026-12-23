@@ -1,0 +1,137 @@
+namespace Simulador.Motor;
+
+public enum TipoOperacao { Mercadoria, Servico }
+
+public enum RegimeVendedor { LucroReal, LucroPresumido, SimplesNacional }
+
+/// <summary>O IPI é de quem fabrica ou importa. O Seletivo, na venda, só de quem fabrica.</summary>
+public enum PapelDoVendedor { Revende, Fabrica, Importa }
+
+public enum TipoComprador { ConsumidorFinal, LucroReal, LucroPresumido, SimplesNacional, Governo }
+
+public enum PisCofinsHoje { Normal, Zero, ZeroComCorte, Informado }
+
+public enum HipoteseDePreco { RepassarTudo, SegurarPreco }
+
+public enum AnexoSimples { I, II, III, IV, V }
+
+/// <summary>No DAS, o IBS vem sem divisão entre estado e município: é o <see cref="IbsDoDas"/>.</summary>
+public enum Tributo { Ipi, Icms, Difal, Fcp, Iss, Pis, Cofins, Cbs, IbsEstado, IbsMunicipio, IbsDoDas, Seletivo, Irpj, Csll, Cpp }
+
+/// <summary>Da mais firme para a mais fraca. Num cálculo com várias, vale a maior.</summary>
+public enum Situacao { Oficial, Informado, Interpretacao, EmDisputa, Projecao }
+
+/// <summary>A venda. Dinheiro em reais e alíquota em porcentagem (18, não 0,18).</summary>
+public sealed record Operacao
+{
+    public required TipoOperacao Tipo { get; init; }
+    public required decimal Valor { get; init; }
+    public decimal Frete { get; init; }
+    public decimal Seguro { get; init; }
+    public decimal Outras { get; init; }
+    public decimal Desconto { get; init; }
+    public required RegimeVendedor Vendedor { get; init; }
+    public PapelDoVendedor Papel { get; init; }
+    public bool ProdutoImportado { get; init; }
+    public required TipoComprador Comprador { get; init; }
+
+    /// <summary>Compra para revender, industrializar ou usar como insumo.</summary>
+    public bool CompradorRevende { get; init; }
+    public required string Origem { get; init; }
+    public required string Destino { get; init; }
+    public string Classificacao { get; init; } = "000001";
+
+    /// <summary>NCM ou NBS, só com números.</summary>
+    public string? Produto { get; init; }
+
+    /// <summary>Produto do Seletivo, quando a NCM sozinha não basta (vinho comum e vinho do Porto têm a mesma).</summary>
+    public string? CategoriaDoSeletivo { get; init; }
+    public required TributosDeHoje Hoje { get; init; }
+    public DadosDoSimples? Simples { get; init; }
+
+    public decimal ValorDaOperacao => Valor + Frete + Seguro + Outras - Desconto;
+
+    public bool CompradorEhEmpresa =>
+        Comprador is TipoComprador.LucroReal or TipoComprador.LucroPresumido or TipoComprador.SimplesNacional;
+
+    public bool EntreEstados => Tipo == TipoOperacao.Mercadoria && Origem != Destino;
+
+    /// <summary>Paga o ICMS da origem e, no destino, o DIFAL e o FCP.</summary>
+    public bool TemDifal => EntreEstados && !(CompradorEhEmpresa && CompradorRevende);
+}
+
+public sealed record TributosDeHoje
+{
+    /// <summary>Alíquota interna do estado de destino.</summary>
+    public decimal Icms { get; init; }
+
+    /// <summary>Nulo = calculada pelos estados.</summary>
+    public decimal? IcmsInterestadual { get; init; }
+    public decimal Fcp { get; init; }
+    public decimal ReducaoDaBase { get; init; }
+    public decimal Ipi { get; init; }
+    public decimal Iss { get; init; }
+    public PisCofinsHoje PisCofins { get; init; }
+    public decimal PisInformado { get; init; }
+    public decimal CofinsInformado { get; init; }
+}
+
+public sealed record DadosDoSimples(AnexoSimples Anexo, decimal Receita12Meses, decimal ReceitaDoMes);
+
+/// <summary>O que a lei ainda não decidiu e o usuário pode trocar.</summary>
+public sealed record Hipoteses
+{
+    public static readonly DateOnly Marco = new(2027, 3, 1);
+    public static readonly DateOnly Janeiro = new(2027, 1, 1);
+
+    public DateOnly InicioDaCobranca { get; init; } = Marco;
+
+    /// <summary>teto, cgibs, mantida ou personalizado.</summary>
+    public string Cenario { get; init; } = "cgibs";
+    public decimal? CbsPersonalizada { get; init; }
+    public decimal? IbsPersonalizado { get; init; }
+    public bool NovosNaBaseDoIcmsEIss { get; init; } = true;
+    public bool IssForaDoPisCofins { get; init; }
+    public HipoteseDePreco Preco { get; init; } = HipoteseDePreco.RepassarTudo;
+    public MidpointRounding Arredondamento { get; init; } = MidpointRounding.ToEven;
+}
+
+public sealed record Apuracao
+{
+    /// <summary>"hoje", "2026", "2027-01", "2027-03", "2028" … "2033".</summary>
+    public required string Periodo { get; init; }
+    public required decimal PrecoLiquido { get; init; }
+    public required decimal PrecoFinal { get; init; }
+    public required IReadOnlyDictionary<Tributo, decimal> Tributos { get; init; }
+
+    /// <summary>A situação da alíquota de cada tributo. É ela que a hachura do gráfico segue.</summary>
+    public required IReadOnlyDictionary<Tributo, Situacao> Situacoes { get; init; }
+    public required IReadOnlyList<LinhaDeMemoria> Memoria { get; init; }
+    public required Situacao Situacao { get; init; }
+
+    /// <summary>Só ao segurar o preço: centavos que nenhum preço líquido fecha.</summary>
+    public decimal SobraDeArredondamento { get; init; }
+
+    public decimal TotalTributos => PrecoFinal - PrecoLiquido;
+
+    public decimal Valor(Tributo tributo) => Tributos.GetValueOrDefault(tributo);
+
+    public decimal Ibs => Valor(Tributo.IbsEstado) + Valor(Tributo.IbsMunicipio) + Valor(Tributo.IbsDoDas);
+}
+
+public sealed record CustoDoComprador(string Periodo, decimal PrecoPago, decimal Creditos, decimal Custo);
+
+/// <summary>Quanto o preço do período muda se o ponto em aberto se resolver de outro jeito.</summary>
+public sealed record EfeitoDePonto(string Ponto, string Periodo, decimal Menor, decimal Maior);
+
+public sealed record Aviso(string Codigo, string Texto);
+
+public sealed record ErroDeEntrada(string Campo, string Texto);
+
+/// <summary>Sem períodos quando a venda não pode ser calculada: o motivo está nos avisos.</summary>
+public sealed record Resultado(
+    Apuracao Hoje,
+    IReadOnlyList<Apuracao> Periodos,
+    IReadOnlyList<CustoDoComprador> Custos,
+    IReadOnlyList<EfeitoDePonto> Abertos,
+    IReadOnlyList<Aviso> Avisos);

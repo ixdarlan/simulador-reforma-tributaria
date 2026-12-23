@@ -1,0 +1,30 @@
+{
+  "parametros": [
+    {
+      "id": "redutorDoGoverno.2027",
+      "valor": "39.7",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-12-31",
+      "situacao": "oficial",
+      "regra": "Redutor das alíquotas nas compras públicas em 2027",
+      "fontes": [
+        "lc214.472",
+        "rsf61"
+      ]
+    },
+    {
+      "id": "redutorDoGoverno.2028",
+      "valor": "39.7",
+      "unidade": "%",
+      "de": "2028-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "Repete 2027. O de 2028 ainda não foi fixado",
+      "fontes": [
+        "lc214.472",
+        "rsf61"
+      ]
+    }
+  ]
+}

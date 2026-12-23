@@ -28,7 +28,7 @@ public partial class RegrasDaCasa
         Directory.EnumerateFiles(pasta, filtro, SearchOption.AllDirectories)
             .Where(a => !a.Split(Path.DirectorySeparatorChar).Any(p => p is "obj" or "bin"));
 
-    [GeneratedRegex(@"\b(double|float|Double|Single)\b")]
+    [GeneratedRegex(@"\b(double|float|Double)\b|(?<!\.)\bSingle\b")]
     private static partial Regex PontoFlutuante();
 }
 

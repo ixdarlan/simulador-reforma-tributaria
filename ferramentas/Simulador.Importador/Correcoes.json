@@ -1,0 +1,170 @@
+{
+  "creditos": [
+    {
+      "codigo": "200047",
+      "credito": false,
+      "motivo": "LC 214/2025, art. 276: quem compra de bares e restaurantes não toma crédito"
+    },
+    {
+      "codigo": "200048",
+      "credito": false,
+      "motivo": "LC 214/2025, art. 283: quem compra de hotéis e parques não toma crédito"
+    }
+  ],
+  "ressalvas": [
+    {
+      "codigos": [
+        "200046"
+      ],
+      "texto": "A venda de imóvel tem descontos na base, os redutores de ajuste e social. Esta conta não os considera."
+    },
+    {
+      "codigos": [
+        "200026",
+        "200027"
+      ],
+      "texto": "O aluguel residencial tem um desconto na base, o redutor social. Esta conta não o considera."
+    },
+    {
+      "codigos": [
+        "200047"
+      ],
+      "texto": "Gorjeta de até 15% e taxa de aplicativo saem da base. Informe o valor já sem elas."
+    },
+    {
+      "codigos": [
+        "200051"
+      ],
+      "texto": "Na agência de turismo, o que é repassado aos fornecedores sai da base. Informe só a parte da agência."
+    },
+    {
+      "codigos": [
+        "011001",
+        "011002",
+        "011003",
+        "011004",
+        "011005"
+      ],
+      "texto": "Este regime tem deduções próprias na base. Informe o valor já com elas."
+    }
+  ],
+  "motivos": [
+    {
+      "situacoes": [
+        "620"
+      ],
+      "texto": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada."
+    },
+    {
+      "situacoes": [
+        "010"
+      ],
+      "texto": "Este regime tem alíquota e base próprias. Por isso esta venda não é calculada."
+    },
+    {
+      "situacoes": [
+        "220",
+        "221",
+        "222"
+      ],
+      "texto": "Esta operação com imóvel ou transporte tem alíquota ou base própria. Por isso não é calculada."
+    },
+    {
+      "situacoes": [
+        "400",
+        "410"
+      ],
+      "texto": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta."
+    },
+    {
+      "situacoes": [
+        "510",
+        "515"
+      ],
+      "texto": "Nesta operação, o pagamento de CBS e IBS fica para uma etapa seguinte. O programa ainda não faz essa conta."
+    },
+    {
+      "situacoes": [
+        "550"
+      ],
+      "texto": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta."
+    },
+    {
+      "situacoes": [
+        "800",
+        "810",
+        "811",
+        "820",
+        "830"
+      ],
+      "texto": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado."
+    }
+  ],
+  "semConta": [
+    {
+      "codigo": "000003",
+      "texto": "O regime automotivo tem crédito próprio. Por isso esta venda não é calculada."
+    },
+    {
+      "codigo": "000004",
+      "texto": "O regime automotivo tem crédito próprio. Por isso esta venda não é calculada."
+    },
+    {
+      "codigo": "000005",
+      "texto": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada."
+    }
+  ],
+  "produtos": [
+    {
+      "codigo": "620001",
+      "tipo": "ncm",
+      "prefixos": [
+        "2207",
+        "27101241",
+        "27101249",
+        "2710125",
+        "2710191",
+        "2710192",
+        "27111",
+        "27112",
+        "3826"
+      ],
+      "motivo": "LC 214/2025, art. 172: gasolina, etanol, diesel, biodiesel, gás, querosene e óleo combustível pagam por litro. A base oficial não liga combustível a código"
+    },
+    {
+      "codigo": "200032",
+      "tipo": "ncm",
+      "prefixos": [
+        "3003",
+        "3004"
+      ],
+      "motivo": "LC 214/2025, art. 133: medicamento registrado na Anvisa. A lista com redução de 100% (200009) não está ligada a código"
+    },
+    {
+      "codigo": "200047",
+      "tipo": "nbs",
+      "prefixos": [
+        "10301",
+        "10302"
+      ],
+      "motivo": "LC 214/2025, art. 275: bares e restaurantes"
+    },
+    {
+      "codigo": "200048",
+      "tipo": "nbs",
+      "prefixos": [
+        "10303"
+      ],
+      "motivo": "LC 214/2025, art. 281: hotéis, parques e semelhantes"
+    },
+    {
+      "codigo": "200052",
+      "tipo": "nbs",
+      "prefixos": [
+        "11301",
+        "11302"
+      ],
+      "motivo": "LC 214/2025, art. 127: advocacia e contabilidade, se a empresa cumprir as condições do artigo"
+    }
+  ]
+}

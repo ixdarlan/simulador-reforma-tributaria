@@ -1,0 +1,214 @@
+{
+  "normas": [
+    {
+      "id": "adct125",
+      "norma": "EC 132/2023 (ADCT, art. 125)",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "adct128",
+      "norma": "EC 132/2023 (ADCT, arts. 128 e 129)",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "adct130",
+      "norma": "EC 132/2023 (ADCT, art. 130)",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc214.12",
+      "norma": "LC 214/2025, art. 12",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc214.343",
+      "norma": "LC 214/2025, arts. 343, 346 e 348",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc214.344",
+      "norma": "LC 214/2025, art. 344",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc214.347",
+      "norma": "LC 214/2025, art. 347",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc214.472",
+      "norma": "LC 214/2025, art. 472",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc214.501",
+      "norma": "LC 214/2025, arts. 501 e 508",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc214",
+      "norma": "LC 214/2025",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "acordoStf",
+      "norma": "Acordo homologado no STF em 21/12/2026",
+      "url": "https://www.gov.br/agu/pt-br/comunicacao/noticias/ministro-toffoli-homologa-acordo-e-adia-inicio-da-reforma-tributaria-1",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "rsf61",
+      "norma": "RSF 61/2026",
+      "url": "https://www2.camara.leg.br/legin/fed/ressen/2026/resolucao-61-10-dezembro-2026-800467-publicacaooriginal-182479-pl.html",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "cgibs14",
+      "norma": "Resolução CGIBS 14/2026 (estimativa)",
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202607/31144942-resoluc-ao-cgibs-n-14-de-29-de-julho-de-2026-proposta-percentual-ibs-cgibs-2027.pdf",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lei15588",
+      "norma": "Lei 15.588/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc87",
+      "norma": "LC 87/1996, art. 13",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "rsf22",
+      "norma": "RSF 22/1989 e RSF 13/2012",
+      "url": "https://www2.camara.leg.br/legin/fed/ressen/1989/resolucao-22-19-maio-1989-481183-publicacaooriginal-1-pl.html",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "cv236",
+      "norma": "Convênio ICMS 236/21",
+      "url": "https://www.confaz.fazenda.gov.br/legislacao/convenios/2021/CV236_21",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc116",
+      "norma": "LC 116/2003",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "l10637",
+      "norma": "Lei 10.637/2002",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "l10833",
+      "norma": "Lei 10.833/2003",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "l9715",
+      "norma": "Lei 9.715/1998",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l9715.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "l9718",
+      "norma": "Lei 9.718/1998",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "ripi",
+      "norma": "Decreto 7.212/2010, art. 190",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/decreto/d7212.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "rsf1",
+      "norma": "RSF 1/2017",
+      "url": "https://planalto.gov.br/ccivil_03/_ato2015-2018/2017/congresso/rsf1.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "tema69",
+      "norma": "STF, Tema 69 (ICMS fora do PIS e da Cofins), na Lei 10.833/2003",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "stj1372",
+      "norma": "STJ, Tema 1.372 (DIFAL fora do PIS e da Cofins)",
+      "url": "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=1372&cod_tema_final=1372",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "tema118",
+      "norma": "STF, Tema 118 (ISS na base do PIS e da Cofins)",
+      "url": "https://www.felsberg.com.br/stf-iss-base-calculo-pis-cofins-tema-118/",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc224",
+      "norma": "LC 224/2025, lida em fonte secundária",
+      "url": "https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc123",
+      "norma": "LC 123/2006",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc214.simples",
+      "norma": "LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "icmsEstados",
+      "norma": "ICMS por estado em 2026 (fonte secundária)",
+      "url": "https://www.barbieriadvogados.com/tabela-icms-2026/",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "baseIcms",
+      "norma": "CBS e IBS na base do ICMS e do ISS: posição dos fiscos",
+      "url": "https://www.legisweb.com.br/legislacao/?id=504840",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "baseOficial",
+      "norma": "Calculadora oficial 1.7.3, base V0074",
+      "url": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "metodo",
+      "norma": "Método do simulador",
+      "url": "https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md",
+      "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "usuario",
+      "norma": "Informado por você",
+      "url": "https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md",
+      "lidoEm": "2026-12-23"
+    }
+  ]
+}

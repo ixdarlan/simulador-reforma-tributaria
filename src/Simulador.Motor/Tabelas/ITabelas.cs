@@ -1,0 +1,60 @@
+namespace Simulador.Motor;
+
+public sealed record Fonte(string Norma, string Url, DateOnly LidoEm);
+
+public sealed record Parametro<T>(string Id, T Valor, Situacao Situacao, string Regra, IReadOnlyList<Fonte> Fontes);
+
+public sealed record Periodo(string Id, string Rotulo, DateOnly Inicio, DateOnly Fim, bool EhTeste);
+
+/// <summary>O fator vem em porcentagem: 100, 90 … 0.</summary>
+public sealed record AliquotasDoPeriodo(
+    Parametro<decimal> Cbs,
+    Parametro<decimal> IbsEstado,
+    Parametro<decimal> IbsMunicipio,
+    Parametro<decimal> FatorIcmsIss);
+
+public sealed record Classificacao(
+    string Codigo,
+    string Descricao,
+    decimal ReducaoCbs,
+    decimal ReducaoIbs,
+    bool DaCreditoAoComprador,
+    bool TemConta,
+    string? MotivoSemConta,
+    string? Ressalva,
+    IReadOnlyList<Fonte> Fontes);
+
+/// <summary>Produto do Imposto Seletivo. Sem alíquota quando a conta dele não está no programa.</summary>
+public sealed record ProdutoDoSeletivo(string Id, string Nome, Parametro<decimal>? Aliquota, string? MotivoSemConta);
+
+public sealed record FaixaDoSimples(decimal Ate, decimal Nominal, decimal Deduzir, IReadOnlyDictionary<Tributo, decimal> Reparticao);
+
+public sealed record TabelaDoSimples(
+    IReadOnlyList<FaixaDoSimples> Faixas,
+    decimal? TetoDoIss,
+    IReadOnlyDictionary<Tributo, decimal>? AcimaDoTeto,
+    IReadOnlyList<Fonte> Fontes);
+
+/// <summary>Tudo o que vem da lei. O motor não tem alíquota escrita dentro dele.</summary>
+public interface ITabelas
+{
+    /// <summary>A data em que as normas foram lidas, como "2026-12-23".</summary>
+    string Versao { get; }
+    IReadOnlyList<Periodo> Periodos(DateOnly inicioDaCobranca);
+    AliquotasDoPeriodo Aliquotas(Periodo periodo, Hipoteses hipoteses);
+    Parametro<decimal> RedutorDoGoverno(Periodo periodo);
+    Classificacao Classificacao(string codigo);
+    IReadOnlyList<Classificacao> ClassificacoesDoProduto(string ncmOuNbs);
+
+    /// <summary>Nulo quando o produto não paga Seletivo.</summary>
+    ProdutoDoSeletivo? Seletivo(string? ncm, string? categoria, Periodo periodo);
+    Parametro<decimal> IcmsInterno(string uf);
+    Parametro<decimal> Fcp(string uf);
+    decimal IcmsInterestadual(string origem, string destino, bool importado);
+    Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo);
+    Parametro<decimal> Cofins(RegimeVendedor regime, PisCofinsHoje modo);
+    TabelaDoSimples Simples(AnexoSimples anexo, Periodo periodo);
+
+    /// <summary>Uma norma pelo apelido, como "lc87". É a fonte das linhas de memória.</summary>
+    Fonte Norma(string id);
+}

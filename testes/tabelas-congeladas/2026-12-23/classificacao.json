@@ -1,0 +1,6825 @@
+{
+  "versao": "V0074",
+  "classificacoes": [
+    {
+      "codigo": "000001",
+      "descricao": "Situações tributadas integralmente pelo IBS e CBS",
+      "artigo": "LC 214/2025",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "000002",
+      "descricao": "Exploração de via",
+      "artigo": "LC 214/2025, art. 11, VIII",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "000003",
+      "descricao": "Regime automotivo - projetos incentivados (art. 311)",
+      "artigo": "LC 214/2025, art. 311",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "O regime automotivo tem crédito próprio. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "000004",
+      "descricao": "Regime automotivo - projetos incentivados (art. 312)",
+      "artigo": "LC 214/2025, art. 312",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "O regime automotivo tem crédito próprio. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "000005",
+      "descricao": "Operação com EAC destinado à mistura com gasolina A, mas com saída do biocombustível com destinação diversa",
+      "artigo": "LC 214/2025, art. 179, I",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "000006",
+      "descricao": "Situações tributadas integralmente pelo IBS e CBS realizadas por autônomo",
+      "artigo": "LC 214/2025",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "010001",
+      "descricao": "Operações do FGTS não realizadas pela Caixa Econômica Federal",
+      "artigo": "LC 214/2025, art. 212",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este regime tem alíquota e base próprias. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "010002",
+      "descricao": "Operações do serviço financeiro",
+      "artigo": "LC 214/2025, art. 233",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este regime tem alíquota e base próprias. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "011001",
+      "descricao": "Planos de assistência funerária",
+      "artigo": "LC 214/2025, art. 236",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "011002",
+      "descricao": "Planos de assistência à saúde",
+      "artigo": "LC 214/2025, art. 237",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "011003",
+      "descricao": "Intermediação de planos de assistência à saúde",
+      "artigo": "LC 214/2025, art. 240",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "011004",
+      "descricao": "Concursos e prognósticos",
+      "artigo": "LC 214/2025, art. 246",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "011005",
+      "descricao": "Planos de assistência à saúde de animais domésticos",
+      "artigo": "LC 214/2025, art. 243",
+      "reducaoCbs": "30",
+      "reducaoIbs": "30",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200001",
+      "descricao": "Serviços de transporte de bens até as zonas de processamento de exportação e bens exportados a partir das zonas de processamento de exportação",
+      "artigo": "LC 214/2025, art. 103",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200002",
+      "descricao": "Fornecimento ou importação para produtor rural não contribuinte ou TAC",
+      "artigo": "LC 214/2025, art. 110",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200003",
+      "descricao": "Vendas de produtos destinados à alimentação humana (Anexo I)",
+      "artigo": "LC 214/2025, art. 125",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "0201",
+          "exceto": null
+        },
+        {
+          "codigo": "0202",
+          "exceto": null
+        },
+        {
+          "codigo": "0203",
+          "exceto": null
+        },
+        {
+          "codigo": "0204",
+          "exceto": null
+        },
+        {
+          "codigo": "02061000",
+          "exceto": null
+        },
+        {
+          "codigo": "02062",
+          "exceto": null
+        },
+        {
+          "codigo": "02063000",
+          "exceto": null
+        },
+        {
+          "codigo": "02064",
+          "exceto": null
+        },
+        {
+          "codigo": "02068000",
+          "exceto": null
+        },
+        {
+          "codigo": "02069000",
+          "exceto": null
+        },
+        {
+          "codigo": "0207",
+          "exceto": [
+            "02074300"
+          ]
+        },
+        {
+          "codigo": "0207",
+          "exceto": [
+            "02075300"
+          ]
+        },
+        {
+          "codigo": "020910",
+          "exceto": null
+        },
+        {
+          "codigo": "02099000",
+          "exceto": null
+        },
+        {
+          "codigo": "02101",
+          "exceto": null
+        },
+        {
+          "codigo": "02102000",
+          "exceto": null
+        },
+        {
+          "codigo": "0210991",
+          "exceto": null
+        },
+        {
+          "codigo": "02109920",
+          "exceto": null
+        },
+        {
+          "codigo": "02109990",
+          "exceto": null
+        },
+        {
+          "codigo": "0302",
+          "exceto": [
+            "03021"
+          ]
+        },
+        {
+          "codigo": "0302",
+          "exceto": [
+            "03023"
+          ]
+        },
+        {
+          "codigo": "0302",
+          "exceto": [
+            "03025100"
+          ]
+        },
+        {
+          "codigo": "0302",
+          "exceto": [
+            "03025200"
+          ]
+        },
+        {
+          "codigo": "0302",
+          "exceto": [
+            "03025300"
+          ]
+        },
+        {
+          "codigo": "0302",
+          "exceto": [
+            "03029"
+          ]
+        },
+        {
+          "codigo": "0303",
+          "exceto": [
+            "03031"
+          ]
+        },
+        {
+          "codigo": "0303",
+          "exceto": [
+            "03034"
+          ]
+        },
+        {
+          "codigo": "0303",
+          "exceto": [
+            "03036300"
+          ]
+        },
+        {
+          "codigo": "0303",
+          "exceto": [
+            "03036400"
+          ]
+        },
+        {
+          "codigo": "0303",
+          "exceto": [
+            "03036500"
+          ]
+        },
+        {
+          "codigo": "0303",
+          "exceto": [
+            "03039"
+          ]
+        },
+        {
+          "codigo": "0304",
+          "exceto": [
+            "03044"
+          ]
+        },
+        {
+          "codigo": "0304",
+          "exceto": [
+            "03045"
+          ]
+        },
+        {
+          "codigo": "0304",
+          "exceto": [
+            "03047"
+          ]
+        },
+        {
+          "codigo": "0304",
+          "exceto": [
+            "03048"
+          ]
+        },
+        {
+          "codigo": "0304",
+          "exceto": [
+            "03049"
+          ]
+        },
+        {
+          "codigo": "04011010",
+          "exceto": null
+        },
+        {
+          "codigo": "04011090",
+          "exceto": null
+        },
+        {
+          "codigo": "04012010",
+          "exceto": null
+        },
+        {
+          "codigo": "04012090",
+          "exceto": null
+        },
+        {
+          "codigo": "04014010",
+          "exceto": null
+        },
+        {
+          "codigo": "04015010",
+          "exceto": null
+        },
+        {
+          "codigo": "04021010",
+          "exceto": null
+        },
+        {
+          "codigo": "04021090",
+          "exceto": null
+        },
+        {
+          "codigo": "04022110",
+          "exceto": null
+        },
+        {
+          "codigo": "04022120",
+          "exceto": null
+        },
+        {
+          "codigo": "04022910",
+          "exceto": null
+        },
+        {
+          "codigo": "04022920",
+          "exceto": null
+        },
+        {
+          "codigo": "04051000",
+          "exceto": null
+        },
+        {
+          "codigo": "04061010",
+          "exceto": null
+        },
+        {
+          "codigo": "04061090",
+          "exceto": null
+        },
+        {
+          "codigo": "04062000",
+          "exceto": null
+        },
+        {
+          "codigo": "04069010",
+          "exceto": null
+        },
+        {
+          "codigo": "04069020",
+          "exceto": null
+        },
+        {
+          "codigo": "04069030",
+          "exceto": null
+        },
+        {
+          "codigo": "07133319",
+          "exceto": null
+        },
+        {
+          "codigo": "07133329",
+          "exceto": null
+        },
+        {
+          "codigo": "07133399",
+          "exceto": null
+        },
+        {
+          "codigo": "07133590",
+          "exceto": null
+        },
+        {
+          "codigo": "0901",
+          "exceto": null
+        },
+        {
+          "codigo": "0903",
+          "exceto": null
+        },
+        {
+          "codigo": "100620",
+          "exceto": null
+        },
+        {
+          "codigo": "100630",
+          "exceto": null
+        },
+        {
+          "codigo": "10064000",
+          "exceto": null
+        },
+        {
+          "codigo": "11010010",
+          "exceto": null
+        },
+        {
+          "codigo": "11022000",
+          "exceto": null
+        },
+        {
+          "codigo": "11029000",
+          "exceto": null
+        },
+        {
+          "codigo": "11031300",
+          "exceto": null
+        },
+        {
+          "codigo": "11041200",
+          "exceto": null
+        },
+        {
+          "codigo": "11041900",
+          "exceto": null
+        },
+        {
+          "codigo": "11042200",
+          "exceto": null
+        },
+        {
+          "codigo": "11042300",
+          "exceto": null
+        },
+        {
+          "codigo": "11062000",
+          "exceto": null
+        },
+        {
+          "codigo": "15132120",
+          "exceto": null
+        },
+        {
+          "codigo": "15171000",
+          "exceto": null
+        },
+        {
+          "codigo": "17011400",
+          "exceto": null
+        },
+        {
+          "codigo": "17019900",
+          "exceto": null
+        },
+        {
+          "codigo": "19011010",
+          "exceto": null
+        },
+        {
+          "codigo": "19011090",
+          "exceto": null
+        },
+        {
+          "codigo": "19012010",
+          "exceto": null
+        },
+        {
+          "codigo": "19012090",
+          "exceto": null
+        },
+        {
+          "codigo": "19019090",
+          "exceto": null
+        },
+        {
+          "codigo": "19021",
+          "exceto": null
+        },
+        {
+          "codigo": "19021900",
+          "exceto": null
+        },
+        {
+          "codigo": "19030000",
+          "exceto": null
+        },
+        {
+          "codigo": "19059090",
+          "exceto": null
+        },
+        {
+          "codigo": "21011",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "25010020",
+          "exceto": null
+        },
+        {
+          "codigo": "25010090",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200004",
+      "descricao": "Fornecimento de dispositivos médicos (Anexo XII)",
+      "artigo": "LC 214/2025, art. 144, I",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "90181100",
+          "exceto": null
+        },
+        {
+          "codigo": "901812",
+          "exceto": null
+        },
+        {
+          "codigo": "90181300",
+          "exceto": null
+        },
+        {
+          "codigo": "90181980",
+          "exceto": null
+        },
+        {
+          "codigo": "90181980",
+          "exceto": null
+        },
+        {
+          "codigo": "90181980",
+          "exceto": null
+        },
+        {
+          "codigo": "90181990",
+          "exceto": null
+        },
+        {
+          "codigo": "901820",
+          "exceto": null
+        },
+        {
+          "codigo": "90189010",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90192040",
+          "exceto": null
+        },
+        {
+          "codigo": "90211010",
+          "exceto": null
+        },
+        {
+          "codigo": "90211020",
+          "exceto": null
+        },
+        {
+          "codigo": "90213",
+          "exceto": [
+            "90213991",
+            "90213991"
+          ]
+        },
+        {
+          "codigo": "90213",
+          "exceto": [
+            "90213999",
+            "90213999"
+          ]
+        },
+        {
+          "codigo": "90221200",
+          "exceto": null
+        },
+        {
+          "codigo": "902213",
+          "exceto": null
+        },
+        {
+          "codigo": "902214",
+          "exceto": null
+        },
+        {
+          "codigo": "902219",
+          "exceto": [
+            "90221991",
+            "90221991"
+          ]
+        },
+        {
+          "codigo": "90222110",
+          "exceto": null
+        },
+        {
+          "codigo": "90222120",
+          "exceto": null
+        },
+        {
+          "codigo": "90222190",
+          "exceto": null
+        },
+        {
+          "codigo": "9025",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200005",
+      "descricao": "Fornecimento de dispositivos médicos para órgãos da administração pública e entidades de saúde imunes (Anexo IV)",
+      "artigo": "LC 214/2025, art. 144, II",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "28444390",
+          "exceto": null
+        },
+        {
+          "codigo": "30021221",
+          "exceto": null
+        },
+        {
+          "codigo": "30021221",
+          "exceto": null
+        },
+        {
+          "codigo": "30021222",
+          "exceto": null
+        },
+        {
+          "codigo": "30021223",
+          "exceto": null
+        },
+        {
+          "codigo": "30021229",
+          "exceto": null
+        },
+        {
+          "codigo": "30049099",
+          "exceto": null
+        },
+        {
+          "codigo": "30049099",
+          "exceto": null
+        },
+        {
+          "codigo": "30059090",
+          "exceto": null
+        },
+        {
+          "codigo": "300610",
+          "exceto": null
+        },
+        {
+          "codigo": "30061090",
+          "exceto": null
+        },
+        {
+          "codigo": "30063021",
+          "exceto": null
+        },
+        {
+          "codigo": "30064012",
+          "exceto": null
+        },
+        {
+          "codigo": "30064020",
+          "exceto": null
+        },
+        {
+          "codigo": "30067000",
+          "exceto": null
+        },
+        {
+          "codigo": "30069110",
+          "exceto": null
+        },
+        {
+          "codigo": "30069190",
+          "exceto": null
+        },
+        {
+          "codigo": "37011010",
+          "exceto": null
+        },
+        {
+          "codigo": "37011029",
+          "exceto": null
+        },
+        {
+          "codigo": "37021010",
+          "exceto": null
+        },
+        {
+          "codigo": "37021020",
+          "exceto": null
+        },
+        {
+          "codigo": "38210000",
+          "exceto": null
+        },
+        {
+          "codigo": "38221",
+          "exceto": null
+        },
+        {
+          "codigo": "38249989",
+          "exceto": null
+        },
+        {
+          "codigo": "391740",
+          "exceto": null
+        },
+        {
+          "codigo": "391740",
+          "exceto": null
+        },
+        {
+          "codigo": "39269030",
+          "exceto": null
+        },
+        {
+          "codigo": "39269030",
+          "exceto": null
+        },
+        {
+          "codigo": "39269040",
+          "exceto": null
+        },
+        {
+          "codigo": "39269040",
+          "exceto": null
+        },
+        {
+          "codigo": "39269050",
+          "exceto": null
+        },
+        {
+          "codigo": "40141000",
+          "exceto": null
+        },
+        {
+          "codigo": "40151",
+          "exceto": null
+        },
+        {
+          "codigo": "84198110",
+          "exceto": null
+        },
+        {
+          "codigo": "84198999",
+          "exceto": null
+        },
+        {
+          "codigo": "84199040",
+          "exceto": null
+        },
+        {
+          "codigo": "84212911",
+          "exceto": null
+        },
+        {
+          "codigo": "84212990",
+          "exceto": null
+        },
+        {
+          "codigo": "84212990",
+          "exceto": null
+        },
+        {
+          "codigo": "84212990",
+          "exceto": null
+        },
+        {
+          "codigo": "84798912",
+          "exceto": null
+        },
+        {
+          "codigo": "84798999",
+          "exceto": null
+        },
+        {
+          "codigo": "90182010",
+          "exceto": null
+        },
+        {
+          "codigo": "901831",
+          "exceto": null
+        },
+        {
+          "codigo": "901832",
+          "exceto": null
+        },
+        {
+          "codigo": "90183910",
+          "exceto": null
+        },
+        {
+          "codigo": "9018392",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183930",
+          "exceto": null
+        },
+        {
+          "codigo": "9018399",
+          "exceto": null
+        },
+        {
+          "codigo": "90183991",
+          "exceto": null
+        },
+        {
+          "codigo": "90183999",
+          "exceto": null
+        },
+        {
+          "codigo": "90183999",
+          "exceto": null
+        },
+        {
+          "codigo": "9018491",
+          "exceto": null
+        },
+        {
+          "codigo": "90184920",
+          "exceto": null
+        },
+        {
+          "codigo": "90185090",
+          "exceto": null
+        },
+        {
+          "codigo": "90189010",
+          "exceto": null
+        },
+        {
+          "codigo": "90189021",
+          "exceto": null
+        },
+        {
+          "codigo": "90189040",
+          "exceto": null
+        },
+        {
+          "codigo": "90189040",
+          "exceto": null
+        },
+        {
+          "codigo": "90189095",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90211010",
+          "exceto": null
+        },
+        {
+          "codigo": "90211020",
+          "exceto": null
+        },
+        {
+          "codigo": "90212900",
+          "exceto": null
+        },
+        {
+          "codigo": "90215000",
+          "exceto": null
+        },
+        {
+          "codigo": "90215000",
+          "exceto": null
+        },
+        {
+          "codigo": "90219011",
+          "exceto": null
+        },
+        {
+          "codigo": "90219012",
+          "exceto": null
+        },
+        {
+          "codigo": "90219012",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219080",
+          "exceto": null
+        },
+        {
+          "codigo": "90219089",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219099",
+          "exceto": null
+        },
+        {
+          "codigo": "90219099",
+          "exceto": null
+        },
+        {
+          "codigo": "90219099",
+          "exceto": null
+        },
+        {
+          "codigo": "90272012",
+          "exceto": null
+        },
+        {
+          "codigo": "90272021",
+          "exceto": null
+        },
+        {
+          "codigo": "90272029",
+          "exceto": null
+        },
+        {
+          "codigo": "902730",
+          "exceto": null
+        },
+        {
+          "codigo": "90275020",
+          "exceto": null
+        },
+        {
+          "codigo": "90275050",
+          "exceto": null
+        },
+        {
+          "codigo": "90275090",
+          "exceto": null
+        },
+        {
+          "codigo": "90278100",
+          "exceto": null
+        },
+        {
+          "codigo": "90278999",
+          "exceto": null
+        },
+        {
+          "codigo": "90278999",
+          "exceto": null
+        },
+        {
+          "codigo": "90279010",
+          "exceto": null
+        },
+        {
+          "codigo": "9027909",
+          "exceto": null
+        },
+        {
+          "codigo": "940290",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200006",
+      "descricao": "Situação de emergência de saúde pública reconhecida pelo Poder público",
+      "artigo": "LC 214/2025, art. 144, § 3º",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200007",
+      "descricao": "Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência (Anexo XIII)",
+      "artigo": "LC 214/2025, art. 145, I",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "83024100",
+          "exceto": null
+        },
+        {
+          "codigo": "87131000",
+          "exceto": null
+        },
+        {
+          "codigo": "87139000",
+          "exceto": null
+        },
+        {
+          "codigo": "87142000",
+          "exceto": null
+        },
+        {
+          "codigo": "90214000",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219092",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200008",
+      "descricao": "Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência adquiridos por órgãos da administração pública (Anexo V)",
+      "artigo": "LC 214/2025, art. 145, II",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "66020000",
+          "exceto": null
+        },
+        {
+          "codigo": "84253110",
+          "exceto": null
+        },
+        {
+          "codigo": "84289090",
+          "exceto": null
+        },
+        {
+          "codigo": "84433222",
+          "exceto": null
+        },
+        {
+          "codigo": "84701000",
+          "exceto": null
+        },
+        {
+          "codigo": "84702900",
+          "exceto": null
+        },
+        {
+          "codigo": "84716053",
+          "exceto": null
+        },
+        {
+          "codigo": "84716090",
+          "exceto": null
+        },
+        {
+          "codigo": "84718000",
+          "exceto": null
+        },
+        {
+          "codigo": "84729099",
+          "exceto": null
+        },
+        {
+          "codigo": "85171",
+          "exceto": null
+        },
+        {
+          "codigo": "85437099",
+          "exceto": null
+        },
+        {
+          "codigo": "87082999",
+          "exceto": null
+        },
+        {
+          "codigo": "87082999",
+          "exceto": null
+        },
+        {
+          "codigo": "87082999",
+          "exceto": null
+        },
+        {
+          "codigo": "87082999",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "90172000",
+          "exceto": null
+        },
+        {
+          "codigo": "90251990",
+          "exceto": null
+        },
+        {
+          "codigo": "91021110",
+          "exceto": null
+        },
+        {
+          "codigo": "91021190",
+          "exceto": null
+        },
+        {
+          "codigo": "91029100",
+          "exceto": null
+        },
+        {
+          "codigo": "91031000",
+          "exceto": null
+        },
+        {
+          "codigo": "91051100",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200009",
+      "descricao": "Fornecimento dos medicamentos registrados na Anvisa",
+      "artigo": "LC 214/2025, art. 146",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200010",
+      "descricao": "Fornecimento dos medicamentos registrados na Anvisa, adquiridos por órgãos da administração pública",
+      "artigo": "LC 214/2025, art. 146, § 1º, I e II",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200011",
+      "descricao": "Fornecimento das composições para nutrição enteral e parenteral quando adquiridas por órgãos da administração pública (Anexo VI)",
+      "artigo": "LC 214/2025, art. 146, § 2º",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "15131900",
+          "exceto": null
+        },
+        {
+          "codigo": "15132911",
+          "exceto": null
+        },
+        {
+          "codigo": "17023011",
+          "exceto": null
+        },
+        {
+          "codigo": "17025000",
+          "exceto": null
+        },
+        {
+          "codigo": "20021000",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "22029900",
+          "exceto": null
+        },
+        {
+          "codigo": "22029900",
+          "exceto": null
+        },
+        {
+          "codigo": "25010090",
+          "exceto": null
+        },
+        {
+          "codigo": "28111990",
+          "exceto": null
+        },
+        {
+          "codigo": "28272010",
+          "exceto": null
+        },
+        {
+          "codigo": "28272090",
+          "exceto": null
+        },
+        {
+          "codigo": "28273110",
+          "exceto": null
+        },
+        {
+          "codigo": "28273190",
+          "exceto": null
+        },
+        {
+          "codigo": "28273993",
+          "exceto": null
+        },
+        {
+          "codigo": "28273995",
+          "exceto": null
+        },
+        {
+          "codigo": "28273998",
+          "exceto": null
+        },
+        {
+          "codigo": "28276012",
+          "exceto": null
+        },
+        {
+          "codigo": "28332100",
+          "exceto": null
+        },
+        {
+          "codigo": "28332970",
+          "exceto": null
+        },
+        {
+          "codigo": "28352200",
+          "exceto": null
+        },
+        {
+          "codigo": "28352400",
+          "exceto": null
+        },
+        {
+          "codigo": "28352400",
+          "exceto": null
+        },
+        {
+          "codigo": "28363000",
+          "exceto": null
+        },
+        {
+          "codigo": "28429000",
+          "exceto": null
+        },
+        {
+          "codigo": "29054400",
+          "exceto": null
+        },
+        {
+          "codigo": "29152100",
+          "exceto": null
+        },
+        {
+          "codigo": "29152910",
+          "exceto": null
+        },
+        {
+          "codigo": "29152990",
+          "exceto": null
+        },
+        {
+          "codigo": "29152990",
+          "exceto": null
+        },
+        {
+          "codigo": "29181400",
+          "exceto": null
+        },
+        {
+          "codigo": "29181610",
+          "exceto": null
+        },
+        {
+          "codigo": "29181990",
+          "exceto": null
+        },
+        {
+          "codigo": "29199090",
+          "exceto": null
+        },
+        {
+          "codigo": "29224110",
+          "exceto": null
+        },
+        {
+          "codigo": "29224190",
+          "exceto": null
+        },
+        {
+          "codigo": "29224210",
+          "exceto": null
+        },
+        {
+          "codigo": "29224910",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29225039",
+          "exceto": null
+        },
+        {
+          "codigo": "29225039",
+          "exceto": null
+        },
+        {
+          "codigo": "29225099",
+          "exceto": null
+        },
+        {
+          "codigo": "29225099",
+          "exceto": null
+        },
+        {
+          "codigo": "29232000",
+          "exceto": null
+        },
+        {
+          "codigo": "29252919",
+          "exceto": null
+        },
+        {
+          "codigo": "29304010",
+          "exceto": null
+        },
+        {
+          "codigo": "29304090",
+          "exceto": null
+        },
+        {
+          "codigo": "29309039",
+          "exceto": null
+        },
+        {
+          "codigo": "29332992",
+          "exceto": null
+        },
+        {
+          "codigo": "29362113",
+          "exceto": null
+        },
+        {
+          "codigo": "29362210",
+          "exceto": null
+        },
+        {
+          "codigo": "29362290",
+          "exceto": null
+        },
+        {
+          "codigo": "29362290",
+          "exceto": null
+        },
+        {
+          "codigo": "29362310",
+          "exceto": null
+        },
+        {
+          "codigo": "29362320",
+          "exceto": null
+        },
+        {
+          "codigo": "29362520",
+          "exceto": null
+        },
+        {
+          "codigo": "29362610",
+          "exceto": null
+        },
+        {
+          "codigo": "29362710",
+          "exceto": null
+        },
+        {
+          "codigo": "29362811",
+          "exceto": null
+        },
+        {
+          "codigo": "29362812",
+          "exceto": null
+        },
+        {
+          "codigo": "29362911",
+          "exceto": null
+        },
+        {
+          "codigo": "29362921",
+          "exceto": null
+        },
+        {
+          "codigo": "29362929",
+          "exceto": null
+        },
+        {
+          "codigo": "29362931",
+          "exceto": null
+        },
+        {
+          "codigo": "29362940",
+          "exceto": null
+        },
+        {
+          "codigo": "29362952",
+          "exceto": null
+        },
+        {
+          "codigo": "30021236",
+          "exceto": null
+        },
+        {
+          "codigo": "31042010",
+          "exceto": null
+        },
+        {
+          "codigo": "31042090",
+          "exceto": null
+        },
+        {
+          "codigo": "35051000",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200012",
+      "descricao": "Situação de emergência de saúde pública reconhecida pelo Poder público",
+      "artigo": "LC 214/2025, art. 146, § 4º",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200013",
+      "descricao": "Fornecimento de tampões higiênicos, absorventes higiênicos internos ou externos",
+      "artigo": "LC 214/2025, art. 147",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200014",
+      "descricao": "Fornecimento dos produtos hortícolas, frutas e ovos (Anexo XV)",
+      "artigo": "LC 214/2025, art. 148",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "04072",
+          "exceto": null
+        },
+        {
+          "codigo": "06",
+          "exceto": null
+        },
+        {
+          "codigo": "0701",
+          "exceto": null
+        },
+        {
+          "codigo": "07020000",
+          "exceto": null
+        },
+        {
+          "codigo": "0703",
+          "exceto": null
+        },
+        {
+          "codigo": "0704",
+          "exceto": null
+        },
+        {
+          "codigo": "0705",
+          "exceto": null
+        },
+        {
+          "codigo": "0706",
+          "exceto": null
+        },
+        {
+          "codigo": "07070000",
+          "exceto": null
+        },
+        {
+          "codigo": "0708",
+          "exceto": null
+        },
+        {
+          "codigo": "0709",
+          "exceto": [
+            "07095"
+          ]
+        },
+        {
+          "codigo": "0710",
+          "exceto": null
+        },
+        {
+          "codigo": "0714",
+          "exceto": null
+        },
+        {
+          "codigo": "08011",
+          "exceto": null
+        },
+        {
+          "codigo": "0803",
+          "exceto": null
+        },
+        {
+          "codigo": "0804",
+          "exceto": null
+        },
+        {
+          "codigo": "0805",
+          "exceto": null
+        },
+        {
+          "codigo": "0806",
+          "exceto": null
+        },
+        {
+          "codigo": "0807",
+          "exceto": null
+        },
+        {
+          "codigo": "0808",
+          "exceto": null
+        },
+        {
+          "codigo": "0809",
+          "exceto": null
+        },
+        {
+          "codigo": "0810",
+          "exceto": null
+        },
+        {
+          "codigo": "0811",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200015",
+      "descricao": "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais ou pessoas com deficiência",
+      "artigo": "LC 214/2025, art. 149",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200016",
+      "descricao": "Prestação de serviços de pesquisa e desenvolvimento por Instituição Científica, Tecnológica e de Inovação (ICT)",
+      "artigo": "LC 214/2025, art. 156",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200017",
+      "descricao": "Operações relacionadas ao FGTS",
+      "artigo": "LC 214/2025, art. 212, § 3º, I",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200018",
+      "descricao": "Operações de resseguro e retrocessão",
+      "artigo": "LC 214/2025, art. 223, § 4º",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200019",
+      "descricao": "Importador dos serviços financeiros contribuinte",
+      "artigo": "LC 214/2025, art. 231, § 1º, II",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200020",
+      "descricao": "Operação praticada por sociedades cooperativas optantes por regime específico do IBS e CBS",
+      "artigo": "LC 214/2025, art. 271",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200021",
+      "descricao": "Serviços de transporte público coletivo de passageiros ferroviário e hidroviário",
+      "artigo": "LC 214/2025, art. 285, I",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200022",
+      "descricao": "Operação originada fora da ZFM que destine bem material industrializado a contribuinte estabelecido na ZFM",
+      "artigo": "LC 214/2025, art. 445",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200023",
+      "descricao": "Operação realizada por indústria incentivada que destine bem material intermediário para outra indústria incentivada na ZFM",
+      "artigo": "LC 214/2025, art. 448",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200024",
+      "descricao": "Operação originada fora das Áreas de Livre Comércio destinadas a contribuinte estabelecido nas Áreas de Livre Comércio",
+      "artigo": "LC 214/2025, art. 463",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200025",
+      "descricao": "Fornecimento dos serviços de educação relacionados ao Programa Universidade para Todos (Prouni)",
+      "artigo": "LC 214/2025, art. 308",
+      "reducaoCbs": "100",
+      "reducaoIbs": "60",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200026",
+      "descricao": "Locação de imóveis localizados nas zonas reabilitadas",
+      "artigo": "LC 214/2025, art. 158, parágrafo único",
+      "reducaoCbs": "80",
+      "reducaoIbs": "80",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "O aluguel residencial tem um desconto na base, o redutor social. Esta conta não o considera.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200027",
+      "descricao": "Operações de locação, cessão onerosa e arrendamento de bens imóveis",
+      "artigo": "LC 214/2025, art. 261, parágrafo único",
+      "reducaoCbs": "70",
+      "reducaoIbs": "70",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "O aluguel residencial tem um desconto na base, o redutor social. Esta conta não o considera.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200028",
+      "descricao": "Fornecimento dos serviços de educação (Anexo II)",
+      "artigo": "LC 214/2025, art. 129",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": [
+        {
+          "codigo": "122011",
+          "exceto": null
+        },
+        {
+          "codigo": "122012000",
+          "exceto": null
+        },
+        {
+          "codigo": "122013000",
+          "exceto": null
+        },
+        {
+          "codigo": "122020000",
+          "exceto": null
+        },
+        {
+          "codigo": "12203",
+          "exceto": null
+        },
+        {
+          "codigo": "12204",
+          "exceto": null
+        },
+        {
+          "codigo": "122051300",
+          "exceto": null
+        },
+        {
+          "codigo": "122051300",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200029",
+      "descricao": "Fornecimento dos serviços de saúde humana (Anexo III)",
+      "artigo": "LC 214/2025, art. 130",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": [
+        {
+          "codigo": "123011100",
+          "exceto": null
+        },
+        {
+          "codigo": "123011200",
+          "exceto": null
+        },
+        {
+          "codigo": "123011300",
+          "exceto": null
+        },
+        {
+          "codigo": "123011400",
+          "exceto": null
+        },
+        {
+          "codigo": "123011500",
+          "exceto": null
+        },
+        {
+          "codigo": "123011900",
+          "exceto": null
+        },
+        {
+          "codigo": "123012100",
+          "exceto": null
+        },
+        {
+          "codigo": "123012200",
+          "exceto": null
+        },
+        {
+          "codigo": "123012300",
+          "exceto": null
+        },
+        {
+          "codigo": "123019100",
+          "exceto": null
+        },
+        {
+          "codigo": "123019200",
+          "exceto": null
+        },
+        {
+          "codigo": "123019300",
+          "exceto": null
+        },
+        {
+          "codigo": "123019400",
+          "exceto": null
+        },
+        {
+          "codigo": "123019500",
+          "exceto": null
+        },
+        {
+          "codigo": "123019600",
+          "exceto": null
+        },
+        {
+          "codigo": "123019700",
+          "exceto": null
+        },
+        {
+          "codigo": "123019800",
+          "exceto": null
+        },
+        {
+          "codigo": "123019900",
+          "exceto": null
+        },
+        {
+          "codigo": "12302",
+          "exceto": null
+        },
+        {
+          "codigo": "126030000",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200030",
+      "descricao": "Venda dos dispositivos médicos (Anexo IV)",
+      "artigo": "LC 214/2025, art. 131",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "28444390",
+          "exceto": null
+        },
+        {
+          "codigo": "30021221",
+          "exceto": null
+        },
+        {
+          "codigo": "30021221",
+          "exceto": null
+        },
+        {
+          "codigo": "30021222",
+          "exceto": null
+        },
+        {
+          "codigo": "30021223",
+          "exceto": null
+        },
+        {
+          "codigo": "30021229",
+          "exceto": null
+        },
+        {
+          "codigo": "30049099",
+          "exceto": null
+        },
+        {
+          "codigo": "30049099",
+          "exceto": null
+        },
+        {
+          "codigo": "30059090",
+          "exceto": null
+        },
+        {
+          "codigo": "300610",
+          "exceto": null
+        },
+        {
+          "codigo": "30061090",
+          "exceto": null
+        },
+        {
+          "codigo": "30063021",
+          "exceto": null
+        },
+        {
+          "codigo": "30064012",
+          "exceto": null
+        },
+        {
+          "codigo": "30064020",
+          "exceto": null
+        },
+        {
+          "codigo": "30067000",
+          "exceto": null
+        },
+        {
+          "codigo": "30069110",
+          "exceto": null
+        },
+        {
+          "codigo": "30069190",
+          "exceto": null
+        },
+        {
+          "codigo": "37011010",
+          "exceto": null
+        },
+        {
+          "codigo": "37011029",
+          "exceto": null
+        },
+        {
+          "codigo": "37021010",
+          "exceto": null
+        },
+        {
+          "codigo": "37021020",
+          "exceto": null
+        },
+        {
+          "codigo": "38210000",
+          "exceto": null
+        },
+        {
+          "codigo": "38221",
+          "exceto": null
+        },
+        {
+          "codigo": "38249989",
+          "exceto": null
+        },
+        {
+          "codigo": "391740",
+          "exceto": null
+        },
+        {
+          "codigo": "391740",
+          "exceto": null
+        },
+        {
+          "codigo": "39269030",
+          "exceto": null
+        },
+        {
+          "codigo": "39269030",
+          "exceto": null
+        },
+        {
+          "codigo": "39269040",
+          "exceto": null
+        },
+        {
+          "codigo": "39269040",
+          "exceto": null
+        },
+        {
+          "codigo": "39269050",
+          "exceto": null
+        },
+        {
+          "codigo": "40141000",
+          "exceto": null
+        },
+        {
+          "codigo": "40151",
+          "exceto": null
+        },
+        {
+          "codigo": "84198110",
+          "exceto": null
+        },
+        {
+          "codigo": "84198999",
+          "exceto": null
+        },
+        {
+          "codigo": "84199040",
+          "exceto": null
+        },
+        {
+          "codigo": "84212911",
+          "exceto": null
+        },
+        {
+          "codigo": "84212990",
+          "exceto": null
+        },
+        {
+          "codigo": "84212990",
+          "exceto": null
+        },
+        {
+          "codigo": "84212990",
+          "exceto": null
+        },
+        {
+          "codigo": "84798912",
+          "exceto": null
+        },
+        {
+          "codigo": "84798999",
+          "exceto": null
+        },
+        {
+          "codigo": "90182010",
+          "exceto": null
+        },
+        {
+          "codigo": "901831",
+          "exceto": null
+        },
+        {
+          "codigo": "901832",
+          "exceto": null
+        },
+        {
+          "codigo": "90183910",
+          "exceto": null
+        },
+        {
+          "codigo": "9018392",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183929",
+          "exceto": null
+        },
+        {
+          "codigo": "90183930",
+          "exceto": null
+        },
+        {
+          "codigo": "9018399",
+          "exceto": null
+        },
+        {
+          "codigo": "90183991",
+          "exceto": null
+        },
+        {
+          "codigo": "90183999",
+          "exceto": null
+        },
+        {
+          "codigo": "90183999",
+          "exceto": null
+        },
+        {
+          "codigo": "9018491",
+          "exceto": null
+        },
+        {
+          "codigo": "90184920",
+          "exceto": null
+        },
+        {
+          "codigo": "90185090",
+          "exceto": null
+        },
+        {
+          "codigo": "90189010",
+          "exceto": null
+        },
+        {
+          "codigo": "90189021",
+          "exceto": null
+        },
+        {
+          "codigo": "90189040",
+          "exceto": null
+        },
+        {
+          "codigo": "90189040",
+          "exceto": null
+        },
+        {
+          "codigo": "90189095",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90189099",
+          "exceto": null
+        },
+        {
+          "codigo": "90211010",
+          "exceto": null
+        },
+        {
+          "codigo": "90211020",
+          "exceto": null
+        },
+        {
+          "codigo": "90212900",
+          "exceto": null
+        },
+        {
+          "codigo": "90215000",
+          "exceto": null
+        },
+        {
+          "codigo": "90215000",
+          "exceto": null
+        },
+        {
+          "codigo": "90219011",
+          "exceto": null
+        },
+        {
+          "codigo": "90219012",
+          "exceto": null
+        },
+        {
+          "codigo": "90219012",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219019",
+          "exceto": null
+        },
+        {
+          "codigo": "90219080",
+          "exceto": null
+        },
+        {
+          "codigo": "90219089",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219091",
+          "exceto": null
+        },
+        {
+          "codigo": "90219099",
+          "exceto": null
+        },
+        {
+          "codigo": "90219099",
+          "exceto": null
+        },
+        {
+          "codigo": "90219099",
+          "exceto": null
+        },
+        {
+          "codigo": "90272012",
+          "exceto": null
+        },
+        {
+          "codigo": "90272021",
+          "exceto": null
+        },
+        {
+          "codigo": "90272029",
+          "exceto": null
+        },
+        {
+          "codigo": "902730",
+          "exceto": null
+        },
+        {
+          "codigo": "90275020",
+          "exceto": null
+        },
+        {
+          "codigo": "90275050",
+          "exceto": null
+        },
+        {
+          "codigo": "90275090",
+          "exceto": null
+        },
+        {
+          "codigo": "90278100",
+          "exceto": null
+        },
+        {
+          "codigo": "90278999",
+          "exceto": null
+        },
+        {
+          "codigo": "90278999",
+          "exceto": null
+        },
+        {
+          "codigo": "90279010",
+          "exceto": null
+        },
+        {
+          "codigo": "9027909",
+          "exceto": null
+        },
+        {
+          "codigo": "940290",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200031",
+      "descricao": "Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência (Anexo V)",
+      "artigo": "LC 214/2025, art. 132",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "66020000",
+          "exceto": null
+        },
+        {
+          "codigo": "84253110",
+          "exceto": null
+        },
+        {
+          "codigo": "84289090",
+          "exceto": null
+        },
+        {
+          "codigo": "84433222",
+          "exceto": null
+        },
+        {
+          "codigo": "84701000",
+          "exceto": null
+        },
+        {
+          "codigo": "84702900",
+          "exceto": null
+        },
+        {
+          "codigo": "84716053",
+          "exceto": null
+        },
+        {
+          "codigo": "84716090",
+          "exceto": null
+        },
+        {
+          "codigo": "84718000",
+          "exceto": null
+        },
+        {
+          "codigo": "84729099",
+          "exceto": null
+        },
+        {
+          "codigo": "85171",
+          "exceto": null
+        },
+        {
+          "codigo": "85437099",
+          "exceto": null
+        },
+        {
+          "codigo": "87082999",
+          "exceto": null
+        },
+        {
+          "codigo": "87082999",
+          "exceto": null
+        },
+        {
+          "codigo": "87082999",
+          "exceto": null
+        },
+        {
+          "codigo": "87082999",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "87089910",
+          "exceto": null
+        },
+        {
+          "codigo": "90172000",
+          "exceto": null
+        },
+        {
+          "codigo": "90251990",
+          "exceto": null
+        },
+        {
+          "codigo": "91021110",
+          "exceto": null
+        },
+        {
+          "codigo": "91021190",
+          "exceto": null
+        },
+        {
+          "codigo": "91029100",
+          "exceto": null
+        },
+        {
+          "codigo": "91031000",
+          "exceto": null
+        },
+        {
+          "codigo": "91051100",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200032",
+      "descricao": "Fornecimento dos medicamentos registrados na Anvisa ou produzidos por farmácias de manipulação, ressalvados os medicamentos sujeitos à alíquota zero",
+      "artigo": "LC 214/2025, art. 133",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "3003",
+          "exceto": null
+        },
+        {
+          "codigo": "3004",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200033",
+      "descricao": "Fornecimento das composições para nutrição enteral e parenteral (Anexo VI)",
+      "artigo": "LC 214/2025, art. 133, § 1º",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "15131900",
+          "exceto": null
+        },
+        {
+          "codigo": "15132911",
+          "exceto": null
+        },
+        {
+          "codigo": "17023011",
+          "exceto": null
+        },
+        {
+          "codigo": "17025000",
+          "exceto": null
+        },
+        {
+          "codigo": "20021000",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "21069090",
+          "exceto": null
+        },
+        {
+          "codigo": "22029900",
+          "exceto": null
+        },
+        {
+          "codigo": "22029900",
+          "exceto": null
+        },
+        {
+          "codigo": "25010090",
+          "exceto": null
+        },
+        {
+          "codigo": "28111990",
+          "exceto": null
+        },
+        {
+          "codigo": "28272010",
+          "exceto": null
+        },
+        {
+          "codigo": "28272090",
+          "exceto": null
+        },
+        {
+          "codigo": "28273110",
+          "exceto": null
+        },
+        {
+          "codigo": "28273190",
+          "exceto": null
+        },
+        {
+          "codigo": "28273993",
+          "exceto": null
+        },
+        {
+          "codigo": "28273995",
+          "exceto": null
+        },
+        {
+          "codigo": "28273998",
+          "exceto": null
+        },
+        {
+          "codigo": "28276012",
+          "exceto": null
+        },
+        {
+          "codigo": "28332100",
+          "exceto": null
+        },
+        {
+          "codigo": "28332970",
+          "exceto": null
+        },
+        {
+          "codigo": "28352200",
+          "exceto": null
+        },
+        {
+          "codigo": "28352400",
+          "exceto": null
+        },
+        {
+          "codigo": "28352400",
+          "exceto": null
+        },
+        {
+          "codigo": "28363000",
+          "exceto": null
+        },
+        {
+          "codigo": "28429000",
+          "exceto": null
+        },
+        {
+          "codigo": "29054400",
+          "exceto": null
+        },
+        {
+          "codigo": "29152100",
+          "exceto": null
+        },
+        {
+          "codigo": "29152910",
+          "exceto": null
+        },
+        {
+          "codigo": "29152990",
+          "exceto": null
+        },
+        {
+          "codigo": "29152990",
+          "exceto": null
+        },
+        {
+          "codigo": "29181400",
+          "exceto": null
+        },
+        {
+          "codigo": "29181610",
+          "exceto": null
+        },
+        {
+          "codigo": "29181990",
+          "exceto": null
+        },
+        {
+          "codigo": "29199090",
+          "exceto": null
+        },
+        {
+          "codigo": "29224110",
+          "exceto": null
+        },
+        {
+          "codigo": "29224190",
+          "exceto": null
+        },
+        {
+          "codigo": "29224210",
+          "exceto": null
+        },
+        {
+          "codigo": "29224910",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29224990",
+          "exceto": null
+        },
+        {
+          "codigo": "29225039",
+          "exceto": null
+        },
+        {
+          "codigo": "29225039",
+          "exceto": null
+        },
+        {
+          "codigo": "29225099",
+          "exceto": null
+        },
+        {
+          "codigo": "29225099",
+          "exceto": null
+        },
+        {
+          "codigo": "29232000",
+          "exceto": null
+        },
+        {
+          "codigo": "29252919",
+          "exceto": null
+        },
+        {
+          "codigo": "29304010",
+          "exceto": null
+        },
+        {
+          "codigo": "29304090",
+          "exceto": null
+        },
+        {
+          "codigo": "29309039",
+          "exceto": null
+        },
+        {
+          "codigo": "29332992",
+          "exceto": null
+        },
+        {
+          "codigo": "29362113",
+          "exceto": null
+        },
+        {
+          "codigo": "29362210",
+          "exceto": null
+        },
+        {
+          "codigo": "29362290",
+          "exceto": null
+        },
+        {
+          "codigo": "29362290",
+          "exceto": null
+        },
+        {
+          "codigo": "29362310",
+          "exceto": null
+        },
+        {
+          "codigo": "29362320",
+          "exceto": null
+        },
+        {
+          "codigo": "29362520",
+          "exceto": null
+        },
+        {
+          "codigo": "29362610",
+          "exceto": null
+        },
+        {
+          "codigo": "29362710",
+          "exceto": null
+        },
+        {
+          "codigo": "29362811",
+          "exceto": null
+        },
+        {
+          "codigo": "29362812",
+          "exceto": null
+        },
+        {
+          "codigo": "29362911",
+          "exceto": null
+        },
+        {
+          "codigo": "29362921",
+          "exceto": null
+        },
+        {
+          "codigo": "29362929",
+          "exceto": null
+        },
+        {
+          "codigo": "29362931",
+          "exceto": null
+        },
+        {
+          "codigo": "29362940",
+          "exceto": null
+        },
+        {
+          "codigo": "29362952",
+          "exceto": null
+        },
+        {
+          "codigo": "30021236",
+          "exceto": null
+        },
+        {
+          "codigo": "31042010",
+          "exceto": null
+        },
+        {
+          "codigo": "31042090",
+          "exceto": null
+        },
+        {
+          "codigo": "35051000",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200034",
+      "descricao": "Fornecimento dos alimentos destinados ao consumo humano (Anexo VII)",
+      "artigo": "LC 214/2025, art. 135",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "03061",
+          "exceto": [
+            "030611"
+          ]
+        },
+        {
+          "codigo": "03061",
+          "exceto": [
+            "03061500"
+          ]
+        },
+        {
+          "codigo": "03063",
+          "exceto": [
+            "03063100"
+          ]
+        },
+        {
+          "codigo": "03063",
+          "exceto": [
+            "03063400"
+          ]
+        },
+        {
+          "codigo": "03063",
+          "exceto": [
+            "03063910"
+          ]
+        },
+        {
+          "codigo": "03073100",
+          "exceto": null
+        },
+        {
+          "codigo": "03073200",
+          "exceto": null
+        },
+        {
+          "codigo": "03074200",
+          "exceto": null
+        },
+        {
+          "codigo": "030743",
+          "exceto": null
+        },
+        {
+          "codigo": "03074900",
+          "exceto": null
+        },
+        {
+          "codigo": "03074900",
+          "exceto": null
+        },
+        {
+          "codigo": "03075100",
+          "exceto": null
+        },
+        {
+          "codigo": "03075200",
+          "exceto": null
+        },
+        {
+          "codigo": "03079100",
+          "exceto": null
+        },
+        {
+          "codigo": "03079200",
+          "exceto": null
+        },
+        {
+          "codigo": "04032000",
+          "exceto": null
+        },
+        {
+          "codigo": "04039000",
+          "exceto": null
+        },
+        {
+          "codigo": "04090000",
+          "exceto": null
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0711",
+            "07141000",
+            "07142000",
+            "07143000",
+            "07144000",
+            "07145000",
+            "07149000"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "07133319"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "07133329"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "07133399"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "07133590"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0701"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "07020000"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0703"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0704"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0705"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0706"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "07070000"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0708"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0709"
+          ]
+        },
+        {
+          "codigo": "07",
+          "exceto": [
+            "0710"
+          ]
+        },
+        {
+          "codigo": "07095",
+          "exceto": null
+        },
+        {
+          "codigo": "07108000",
+          "exceto": null
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0812"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "08140000"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0803"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0804"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0805"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0806"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0807"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0808"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0809"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0810"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "0811"
+          ]
+        },
+        {
+          "codigo": "08",
+          "exceto": [
+            "08011"
+          ]
+        },
+        {
+          "codigo": "10",
+          "exceto": [
+            "100620"
+          ]
+        },
+        {
+          "codigo": "10",
+          "exceto": [
+            "100630"
+          ]
+        },
+        {
+          "codigo": "10",
+          "exceto": [
+            "10064000"
+          ]
+        },
+        {
+          "codigo": "110100",
+          "exceto": [
+            "11010010"
+          ]
+        },
+        {
+          "codigo": "1102",
+          "exceto": [
+            "11022000"
+          ]
+        },
+        {
+          "codigo": "1102",
+          "exceto": [
+            "11029000"
+          ]
+        },
+        {
+          "codigo": "11031100",
+          "exceto": null
+        },
+        {
+          "codigo": "11031900",
+          "exceto": null
+        },
+        {
+          "codigo": "11041",
+          "exceto": [
+            "11041900"
+          ]
+        },
+        {
+          "codigo": "11041",
+          "exceto": [
+            "11041200"
+          ]
+        },
+        {
+          "codigo": "11042",
+          "exceto": [
+            "11042300"
+          ]
+        },
+        {
+          "codigo": "11042",
+          "exceto": [
+            "11042200"
+          ]
+        },
+        {
+          "codigo": "1105",
+          "exceto": null
+        },
+        {
+          "codigo": "1106",
+          "exceto": [
+            "11062000"
+          ]
+        },
+        {
+          "codigo": "11081200",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "1208",
+          "exceto": null
+        },
+        {
+          "codigo": "150790",
+          "exceto": null
+        },
+        {
+          "codigo": "1508",
+          "exceto": null
+        },
+        {
+          "codigo": "1511",
+          "exceto": null
+        },
+        {
+          "codigo": "1512",
+          "exceto": null
+        },
+        {
+          "codigo": "1513",
+          "exceto": null
+        },
+        {
+          "codigo": "1514",
+          "exceto": null
+        },
+        {
+          "codigo": "1515",
+          "exceto": null
+        },
+        {
+          "codigo": "19022000",
+          "exceto": null
+        },
+        {
+          "codigo": "19023000",
+          "exceto": null
+        },
+        {
+          "codigo": "19059010",
+          "exceto": null
+        },
+        {
+          "codigo": "20021000",
+          "exceto": null
+        },
+        {
+          "codigo": "20029000",
+          "exceto": null
+        },
+        {
+          "codigo": "2004",
+          "exceto": null
+        },
+        {
+          "codigo": "2005",
+          "exceto": null
+        },
+        {
+          "codigo": "2008",
+          "exceto": null
+        },
+        {
+          "codigo": "20081",
+          "exceto": null
+        },
+        {
+          "codigo": "2009",
+          "exceto": null
+        },
+        {
+          "codigo": "22029900",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200035",
+      "descricao": "Fornecimento dos produtos de higiene pessoal e limpeza (Anexo VIII)",
+      "artigo": "LC 214/2025, art. 136",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "33061000",
+          "exceto": null
+        },
+        {
+          "codigo": "34011190",
+          "exceto": null
+        },
+        {
+          "codigo": "34011900",
+          "exceto": null
+        },
+        {
+          "codigo": "38089419",
+          "exceto": null
+        },
+        {
+          "codigo": "48181000",
+          "exceto": null
+        },
+        {
+          "codigo": "96032100",
+          "exceto": null
+        },
+        {
+          "codigo": "96190000",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "200036",
+      "descricao": "Fornecimento de produtos agropecuários, aquícolas, pesqueiros, florestais e extrativistas vegetais in natura",
+      "artigo": "LC 214/2025, art. 137",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200037",
+      "descricao": "Fornecimento de serviços ambientais de conservação ou recuperação da vegetação nativa",
+      "artigo": "LC 214/2025, art. 137, § 3º",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200038",
+      "descricao": "Fornecimento dos insumos agropecuários e aquícolas (Anexo IX)",
+      "artigo": "LC 214/2025, art. 138",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "0102",
+          "exceto": null
+        },
+        {
+          "codigo": "0103",
+          "exceto": null
+        },
+        {
+          "codigo": "0104",
+          "exceto": null
+        },
+        {
+          "codigo": "01051",
+          "exceto": null
+        },
+        {
+          "codigo": "01069000",
+          "exceto": null
+        },
+        {
+          "codigo": "0210",
+          "exceto": null
+        },
+        {
+          "codigo": "0309",
+          "exceto": null
+        },
+        {
+          "codigo": "04071",
+          "exceto": null
+        },
+        {
+          "codigo": "0506",
+          "exceto": null
+        },
+        {
+          "codigo": "05111000",
+          "exceto": null
+        },
+        {
+          "codigo": "05119",
+          "exceto": null
+        },
+        {
+          "codigo": "0601",
+          "exceto": null
+        },
+        {
+          "codigo": "0602",
+          "exceto": null
+        },
+        {
+          "codigo": "07",
+          "exceto": null
+        },
+        {
+          "codigo": "07129010",
+          "exceto": null
+        },
+        {
+          "codigo": "10",
+          "exceto": null
+        },
+        {
+          "codigo": "10",
+          "exceto": null
+        },
+        {
+          "codigo": "11",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12011000",
+          "exceto": null
+        },
+        {
+          "codigo": "1211",
+          "exceto": null
+        },
+        {
+          "codigo": "12130000",
+          "exceto": null
+        },
+        {
+          "codigo": "13019090",
+          "exceto": null
+        },
+        {
+          "codigo": "1302199",
+          "exceto": null
+        },
+        {
+          "codigo": "14019000",
+          "exceto": null
+        },
+        {
+          "codigo": "14049090",
+          "exceto": null
+        },
+        {
+          "codigo": "15",
+          "exceto": null
+        },
+        {
+          "codigo": "21022000",
+          "exceto": null
+        },
+        {
+          "codigo": "2301",
+          "exceto": null
+        },
+        {
+          "codigo": "2302",
+          "exceto": null
+        },
+        {
+          "codigo": "2302",
+          "exceto": null
+        },
+        {
+          "codigo": "2303",
+          "exceto": null
+        },
+        {
+          "codigo": "2303",
+          "exceto": null
+        },
+        {
+          "codigo": "23032000",
+          "exceto": null
+        },
+        {
+          "codigo": "23033000",
+          "exceto": null
+        },
+        {
+          "codigo": "230400",
+          "exceto": null
+        },
+        {
+          "codigo": "230400",
+          "exceto": null
+        },
+        {
+          "codigo": "230500",
+          "exceto": null
+        },
+        {
+          "codigo": "23050000",
+          "exceto": null
+        },
+        {
+          "codigo": "2306",
+          "exceto": null
+        },
+        {
+          "codigo": "2306",
+          "exceto": null
+        },
+        {
+          "codigo": "23080000",
+          "exceto": null
+        },
+        {
+          "codigo": "23080000",
+          "exceto": null
+        },
+        {
+          "codigo": "230990",
+          "exceto": null
+        },
+        {
+          "codigo": "25",
+          "exceto": null
+        },
+        {
+          "codigo": "250100",
+          "exceto": null
+        },
+        {
+          "codigo": "25030010",
+          "exceto": null
+        },
+        {
+          "codigo": "25030090",
+          "exceto": null
+        },
+        {
+          "codigo": "25101010",
+          "exceto": null
+        },
+        {
+          "codigo": "25101090",
+          "exceto": null
+        },
+        {
+          "codigo": "25102010",
+          "exceto": null
+        },
+        {
+          "codigo": "25102090",
+          "exceto": null
+        },
+        {
+          "codigo": "25210000",
+          "exceto": null
+        },
+        {
+          "codigo": "27030000",
+          "exceto": null
+        },
+        {
+          "codigo": "28020000",
+          "exceto": null
+        },
+        {
+          "codigo": "28061020",
+          "exceto": null
+        },
+        {
+          "codigo": "28070010",
+          "exceto": null
+        },
+        {
+          "codigo": "28080010",
+          "exceto": null
+        },
+        {
+          "codigo": "28092011",
+          "exceto": null
+        },
+        {
+          "codigo": "28092019",
+          "exceto": null
+        },
+        {
+          "codigo": "28111920",
+          "exceto": null
+        },
+        {
+          "codigo": "28151100",
+          "exceto": null
+        },
+        {
+          "codigo": "28151200",
+          "exceto": null
+        },
+        {
+          "codigo": "28362010",
+          "exceto": null
+        },
+        {
+          "codigo": "28362090",
+          "exceto": null
+        },
+        {
+          "codigo": "28399010",
+          "exceto": null
+        },
+        {
+          "codigo": "28399050",
+          "exceto": null
+        },
+        {
+          "codigo": "29152100",
+          "exceto": null
+        },
+        {
+          "codigo": "29224",
+          "exceto": null
+        },
+        {
+          "codigo": "293040",
+          "exceto": null
+        },
+        {
+          "codigo": "293040",
+          "exceto": null
+        },
+        {
+          "codigo": "300212",
+          "exceto": null
+        },
+        {
+          "codigo": "300215",
+          "exceto": null
+        },
+        {
+          "codigo": "300242",
+          "exceto": null
+        },
+        {
+          "codigo": "300249",
+          "exceto": null
+        },
+        {
+          "codigo": "30029000",
+          "exceto": null
+        },
+        {
+          "codigo": "30029000",
+          "exceto": null
+        },
+        {
+          "codigo": "3004",
+          "exceto": null
+        },
+        {
+          "codigo": "31",
+          "exceto": null
+        },
+        {
+          "codigo": "31010000",
+          "exceto": null
+        },
+        {
+          "codigo": "3301",
+          "exceto": null
+        },
+        {
+          "codigo": "3507904",
+          "exceto": null
+        },
+        {
+          "codigo": "38029040",
+          "exceto": null
+        },
+        {
+          "codigo": "380400",
+          "exceto": null
+        },
+        {
+          "codigo": "38070000",
+          "exceto": null
+        },
+        {
+          "codigo": "3808",
+          "exceto": null
+        },
+        {
+          "codigo": "3808",
+          "exceto": null
+        },
+        {
+          "codigo": "38210000",
+          "exceto": null
+        },
+        {
+          "codigo": "3824",
+          "exceto": null
+        },
+        {
+          "codigo": "38249971",
+          "exceto": null
+        },
+        {
+          "codigo": "38249977",
+          "exceto": null
+        },
+        {
+          "codigo": "38249979",
+          "exceto": null
+        },
+        {
+          "codigo": "38249989",
+          "exceto": null
+        },
+        {
+          "codigo": "38249989",
+          "exceto": null
+        },
+        {
+          "codigo": "44013900",
+          "exceto": null
+        },
+        {
+          "codigo": "44014",
+          "exceto": null
+        },
+        {
+          "codigo": "44029000",
+          "exceto": null
+        },
+        {
+          "codigo": "47010000",
+          "exceto": null
+        },
+        {
+          "codigo": "53050090",
+          "exceto": null
+        },
+        {
+          "codigo": "68062000",
+          "exceto": null
+        }
+      ],
+      "nbs": [
+        {
+          "codigo": "111051000",
+          "exceto": null
+        },
+        {
+          "codigo": "111091000",
+          "exceto": null
+        },
+        {
+          "codigo": "114031000",
+          "exceto": null
+        },
+        {
+          "codigo": "114032900",
+          "exceto": null
+        },
+        {
+          "codigo": "114044100",
+          "exceto": null
+        },
+        {
+          "codigo": "114052100",
+          "exceto": null
+        },
+        {
+          "codigo": "114052200",
+          "exceto": null
+        },
+        {
+          "codigo": "114052200",
+          "exceto": null
+        },
+        {
+          "codigo": "114059000",
+          "exceto": null
+        },
+        {
+          "codigo": "114109000",
+          "exceto": null
+        },
+        {
+          "codigo": "114109000",
+          "exceto": null
+        },
+        {
+          "codigo": "114109000",
+          "exceto": null
+        },
+        {
+          "codigo": "119011000",
+          "exceto": null
+        },
+        {
+          "codigo": "119011000",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200039",
+      "descricao": "Fornecimento dos bens e serviços relacionados com produções nacionais artísticas, culturais, de eventos, jornalísticas e audiovisuais (Anexo X)",
+      "artigo": "LC 214/2025, art. 139",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "49119100",
+          "exceto": null
+        },
+        {
+          "codigo": "97019100",
+          "exceto": null
+        },
+        {
+          "codigo": "97029000",
+          "exceto": null
+        },
+        {
+          "codigo": "97039000",
+          "exceto": null
+        }
+      ],
+      "nbs": [
+        {
+          "codigo": "101057000",
+          "exceto": null
+        },
+        {
+          "codigo": "11103",
+          "exceto": null
+        },
+        {
+          "codigo": "111031000",
+          "exceto": null
+        },
+        {
+          "codigo": "111033100",
+          "exceto": null
+        },
+        {
+          "codigo": "111033200",
+          "exceto": null
+        },
+        {
+          "codigo": "111033400",
+          "exceto": null
+        },
+        {
+          "codigo": "111033500",
+          "exceto": null
+        },
+        {
+          "codigo": "1110336",
+          "exceto": null
+        },
+        {
+          "codigo": "111034",
+          "exceto": null
+        },
+        {
+          "codigo": "111034200",
+          "exceto": null
+        },
+        {
+          "codigo": "11106",
+          "exceto": null
+        },
+        {
+          "codigo": "111061000",
+          "exceto": null
+        },
+        {
+          "codigo": "111063100",
+          "exceto": null
+        },
+        {
+          "codigo": "111063200",
+          "exceto": null
+        },
+        {
+          "codigo": "111063400",
+          "exceto": null
+        },
+        {
+          "codigo": "111063500",
+          "exceto": null
+        },
+        {
+          "codigo": "1110636",
+          "exceto": null
+        },
+        {
+          "codigo": "111064",
+          "exceto": null
+        },
+        {
+          "codigo": "111064200",
+          "exceto": null
+        },
+        {
+          "codigo": "111071000",
+          "exceto": null
+        },
+        {
+          "codigo": "111073100",
+          "exceto": null
+        },
+        {
+          "codigo": "111073200",
+          "exceto": null
+        },
+        {
+          "codigo": "111074000",
+          "exceto": null
+        },
+        {
+          "codigo": "117041000",
+          "exceto": null
+        },
+        {
+          "codigo": "117042000",
+          "exceto": null
+        },
+        {
+          "codigo": "118053200",
+          "exceto": null
+        },
+        {
+          "codigo": "118066",
+          "exceto": null
+        },
+        {
+          "codigo": "125011100",
+          "exceto": null
+        },
+        {
+          "codigo": "125011200",
+          "exceto": null
+        },
+        {
+          "codigo": "125012100",
+          "exceto": null
+        },
+        {
+          "codigo": "125012200",
+          "exceto": null
+        },
+        {
+          "codigo": "125013100",
+          "exceto": null
+        },
+        {
+          "codigo": "125013200",
+          "exceto": null
+        },
+        {
+          "codigo": "125013300",
+          "exceto": null
+        },
+        {
+          "codigo": "125013400",
+          "exceto": null
+        },
+        {
+          "codigo": "125013500",
+          "exceto": null
+        },
+        {
+          "codigo": "125013600",
+          "exceto": null
+        },
+        {
+          "codigo": "125013700",
+          "exceto": null
+        },
+        {
+          "codigo": "125015000",
+          "exceto": null
+        },
+        {
+          "codigo": "125019000",
+          "exceto": null
+        },
+        {
+          "codigo": "125021000",
+          "exceto": null
+        },
+        {
+          "codigo": "125022000",
+          "exceto": null
+        },
+        {
+          "codigo": "125023000",
+          "exceto": null
+        },
+        {
+          "codigo": "125029000",
+          "exceto": null
+        },
+        {
+          "codigo": "125031000",
+          "exceto": null
+        },
+        {
+          "codigo": "125032000",
+          "exceto": null
+        },
+        {
+          "codigo": "125041100",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200040",
+      "descricao": "Fornecimento de serviços de comunicação institucional à administração pública",
+      "artigo": "LC 214/2025, art. 140",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200041",
+      "descricao": "Fornecimento de serviço de educação desportiva (art. 141. I)",
+      "artigo": "LC 214/2025, art. 141, I",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200042",
+      "descricao": "Fornecimento de serviço de gestão e exploração do desporto (art. 141. II)",
+      "artigo": "LC 214/2025, art. 141, II",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200043",
+      "descricao": "Fornecimento à administração pública dos serviços e dos bens relativos à soberania (Anexo XI)",
+      "artigo": "LC 214/2025, art. 142, I",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "21069030",
+          "exceto": null
+        },
+        {
+          "codigo": "36020000",
+          "exceto": null
+        },
+        {
+          "codigo": "84714900",
+          "exceto": null
+        },
+        {
+          "codigo": "84715090",
+          "exceto": null
+        },
+        {
+          "codigo": "84719014",
+          "exceto": null
+        },
+        {
+          "codigo": "85176234",
+          "exceto": null
+        },
+        {
+          "codigo": "8517624",
+          "exceto": null
+        },
+        {
+          "codigo": "85176259",
+          "exceto": null
+        },
+        {
+          "codigo": "85176259",
+          "exceto": null
+        },
+        {
+          "codigo": "85176259",
+          "exceto": null
+        },
+        {
+          "codigo": "8517627",
+          "exceto": null
+        },
+        {
+          "codigo": "852351",
+          "exceto": null
+        },
+        {
+          "codigo": "852351",
+          "exceto": null
+        },
+        {
+          "codigo": "852352",
+          "exceto": null
+        },
+        {
+          "codigo": "85258929",
+          "exceto": null
+        },
+        {
+          "codigo": "85261000",
+          "exceto": null
+        },
+        {
+          "codigo": "8701",
+          "exceto": null
+        },
+        {
+          "codigo": "8709",
+          "exceto": null
+        },
+        {
+          "codigo": "8709",
+          "exceto": null
+        },
+        {
+          "codigo": "87100000",
+          "exceto": null
+        },
+        {
+          "codigo": "8802",
+          "exceto": null
+        },
+        {
+          "codigo": "88026000",
+          "exceto": null
+        },
+        {
+          "codigo": "88040000",
+          "exceto": null
+        },
+        {
+          "codigo": "8805",
+          "exceto": null
+        },
+        {
+          "codigo": "88051000",
+          "exceto": null
+        },
+        {
+          "codigo": "88052100",
+          "exceto": null
+        },
+        {
+          "codigo": "8806",
+          "exceto": null
+        },
+        {
+          "codigo": "89012000",
+          "exceto": null
+        },
+        {
+          "codigo": "89061000",
+          "exceto": null
+        },
+        {
+          "codigo": "901420",
+          "exceto": null
+        },
+        {
+          "codigo": "90318099",
+          "exceto": null
+        },
+        {
+          "codigo": "93012000",
+          "exceto": null
+        },
+        {
+          "codigo": "9306",
+          "exceto": null
+        },
+        {
+          "codigo": "9306",
+          "exceto": null
+        },
+        {
+          "codigo": "9306",
+          "exceto": null
+        },
+        {
+          "codigo": "93062",
+          "exceto": null
+        }
+      ],
+      "nbs": [
+        {
+          "codigo": "115012000",
+          "exceto": null
+        },
+        {
+          "codigo": "115029000",
+          "exceto": null
+        },
+        {
+          "codigo": "115100000",
+          "exceto": null
+        },
+        {
+          "codigo": "120013500",
+          "exceto": null
+        },
+        {
+          "codigo": "120018300",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200044",
+      "descricao": "Operações e prestações de serviços de segurança da informação e segurança cibernética desenvolvidos por sociedade que tenha sócio brasileiro (Anexo XI)",
+      "artigo": "LC 214/2025, art. 142, II",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "21069030",
+          "exceto": null
+        },
+        {
+          "codigo": "36020000",
+          "exceto": null
+        },
+        {
+          "codigo": "84714900",
+          "exceto": null
+        },
+        {
+          "codigo": "84715090",
+          "exceto": null
+        },
+        {
+          "codigo": "84719014",
+          "exceto": null
+        },
+        {
+          "codigo": "85176234",
+          "exceto": null
+        },
+        {
+          "codigo": "8517624",
+          "exceto": null
+        },
+        {
+          "codigo": "85176259",
+          "exceto": null
+        },
+        {
+          "codigo": "85176259",
+          "exceto": null
+        },
+        {
+          "codigo": "85176259",
+          "exceto": null
+        },
+        {
+          "codigo": "8517627",
+          "exceto": null
+        },
+        {
+          "codigo": "852351",
+          "exceto": null
+        },
+        {
+          "codigo": "852351",
+          "exceto": null
+        },
+        {
+          "codigo": "852352",
+          "exceto": null
+        },
+        {
+          "codigo": "85258929",
+          "exceto": null
+        },
+        {
+          "codigo": "85261000",
+          "exceto": null
+        },
+        {
+          "codigo": "8701",
+          "exceto": null
+        },
+        {
+          "codigo": "8709",
+          "exceto": null
+        },
+        {
+          "codigo": "8709",
+          "exceto": null
+        },
+        {
+          "codigo": "87100000",
+          "exceto": null
+        },
+        {
+          "codigo": "8802",
+          "exceto": null
+        },
+        {
+          "codigo": "88026000",
+          "exceto": null
+        },
+        {
+          "codigo": "88040000",
+          "exceto": null
+        },
+        {
+          "codigo": "8805",
+          "exceto": null
+        },
+        {
+          "codigo": "88051000",
+          "exceto": null
+        },
+        {
+          "codigo": "88052100",
+          "exceto": null
+        },
+        {
+          "codigo": "8806",
+          "exceto": null
+        },
+        {
+          "codigo": "89012000",
+          "exceto": null
+        },
+        {
+          "codigo": "89061000",
+          "exceto": null
+        },
+        {
+          "codigo": "901420",
+          "exceto": null
+        },
+        {
+          "codigo": "90318099",
+          "exceto": null
+        },
+        {
+          "codigo": "93012000",
+          "exceto": null
+        },
+        {
+          "codigo": "9306",
+          "exceto": null
+        },
+        {
+          "codigo": "9306",
+          "exceto": null
+        },
+        {
+          "codigo": "9306",
+          "exceto": null
+        },
+        {
+          "codigo": "93062",
+          "exceto": null
+        }
+      ],
+      "nbs": [
+        {
+          "codigo": "115012000",
+          "exceto": null
+        },
+        {
+          "codigo": "115029000",
+          "exceto": null
+        },
+        {
+          "codigo": "115100000",
+          "exceto": null
+        },
+        {
+          "codigo": "120013500",
+          "exceto": null
+        },
+        {
+          "codigo": "120018300",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200045",
+      "descricao": "Operações relacionadas a projetos de reabilitação urbana de zonas históricas e de áreas críticas de recuperação e reconversão urbanística",
+      "artigo": "LC 214/2025, art. 158",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200046",
+      "descricao": "Operações com bens imóveis",
+      "artigo": "LC 214/2025, art. 261",
+      "reducaoCbs": "50",
+      "reducaoIbs": "50",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "A venda de imóvel tem descontos na base, os redutores de ajuste e social. Esta conta não os considera.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200047",
+      "descricao": "Bares e Restaurantes",
+      "artigo": "LC 214/2025, art. 275",
+      "reducaoCbs": "40",
+      "reducaoIbs": "40",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "Gorjeta de até 15% e taxa de aplicativo saem da base. Informe o valor já sem elas.",
+      "ncm": [],
+      "nbs": [
+        {
+          "codigo": "10301",
+          "exceto": null
+        },
+        {
+          "codigo": "10302",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200048",
+      "descricao": "Hotelaria, Parques de Diversão e Parques Temáticos",
+      "artigo": "LC 214/2025, art. 281",
+      "reducaoCbs": "40",
+      "reducaoIbs": "40",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": [
+        {
+          "codigo": "10303",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200049",
+      "descricao": "Transporte coletivo de passageiros rodoviário, ferroviário e hidroviário",
+      "artigo": "LC 214/2025, art. 286",
+      "reducaoCbs": "40",
+      "reducaoIbs": "40",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200050",
+      "descricao": "Serviços de transporte aéreo regional coletivo de passageiros ou de carga",
+      "artigo": "LC 214/2025, art. 287",
+      "reducaoCbs": "40",
+      "reducaoIbs": "40",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200051",
+      "descricao": "Agências de Turismo",
+      "artigo": "LC 214/2025, art. 289, II",
+      "reducaoCbs": "40",
+      "reducaoIbs": "40",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": "Na agência de turismo, o que é repassado aos fornecedores sai da base. Informe só a parte da agência.",
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200052",
+      "descricao": "Prestação de serviços de profissões intelectuais",
+      "artigo": "LC 214/2025, art. 127, I a XVIII",
+      "reducaoCbs": "30",
+      "reducaoIbs": "30",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": [
+        {
+          "codigo": "11301",
+          "exceto": null
+        },
+        {
+          "codigo": "11302",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "200053",
+      "descricao": "Fornecimento de medicamentos registrados na Anvisa, quando classificados como soros ou vacinas",
+      "artigo": "LC 214/2025, art. 146, § 1º, III",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200054",
+      "descricao": "Fornecimento de bem material pela cooperativa de produção agropecuária a associado não sujeito ao regime regular do IBS e da CBS",
+      "artigo": "LC 214/2025, art. 271, § 1º, II",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200055",
+      "descricao": "Fornecimento dos serviços com redução de alíquota de 60% realizado por autônomo",
+      "artigo": "LC 214/2025, art. 128, I, II, VIII, IX, X, XI, XII e XIII",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "200056",
+      "descricao": "Fornecimento dos serviços com redução de alíquota de 30% realizado por autônomo",
+      "artigo": "LC 214/2025, art. 127",
+      "reducaoCbs": "30",
+      "reducaoIbs": "30",
+      "credito": true,
+      "temConta": true,
+      "motivoSemConta": null,
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "221001",
+      "descricao": "Locação, cessão onerosa ou arrendamento de bem imóvel com alíquota sobre a receita bruta",
+      "artigo": "LC 214/2025, art. 487, § 2º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Esta operação com imóvel ou transporte tem alíquota ou base própria. Por isso não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "221002",
+      "descricao": "Incorporação imobiliária submetida ao regime especial de tributação",
+      "artigo": "LC 214/2025, art. 485, I",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Esta operação com imóvel ou transporte tem alíquota ou base própria. Por isso não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "221003",
+      "descricao": "Incorporação imobiliária submetida ao regime especial de tributação",
+      "artigo": "LC 214/2025, art. 485, II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Esta operação com imóvel ou transporte tem alíquota ou base própria. Por isso não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "221004",
+      "descricao": "Alienação de imóvel decorrente de parcelamento do solo",
+      "artigo": "LC 214/2025, art. 486",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Esta operação com imóvel ou transporte tem alíquota ou base própria. Por isso não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "222001",
+      "descricao": "Transporte internacional de passageiros, caso os trechos de ida e volta sejam vendidos em conjunto",
+      "artigo": "LC 214/2025, art. 12 § 8º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Esta operação com imóvel ou transporte tem alíquota ou base própria. Por isso não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "400001",
+      "descricao": "Fornecimento de serviços de transporte público coletivo de passageiros rodoviário e metroviário",
+      "artigo": "LC 214/2025, art. 157",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "400002",
+      "descricao": "Fornecimento de serviços de transporte público coletivo de passageiros rodoviário e metroviário com medição por quilômetro rodado",
+      "artigo": "LC 214/2025, art. 157",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "400003",
+      "descricao": "Bagagens",
+      "artigo": "LC 214/2025, art. 94 I",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "400004",
+      "descricao": "Remessas internacionais",
+      "artigo": "LC 214/2025, art. 94 II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410001",
+      "descricao": "Fornecimento de bonificações quando constem no documento fiscal e que não dependam de evento posterior",
+      "artigo": "LC 214/2025, art. 5º, § 1º, I",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410002",
+      "descricao": "Transferências entre estabelecimentos pertencentes ao mesmo contribuinte",
+      "artigo": "LC 214/2025, art. 6º, II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410003",
+      "descricao": "Doações e amostras grátis sem contraprestação em benefício do doador",
+      "artigo": "LC 214/2025, art. 6º, VIII",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410004",
+      "descricao": "Exportações de bens e serviços",
+      "artigo": "LC 214/2025, art. 8º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410005",
+      "descricao": "Fornecimentos realizados pela União, pelos Estados, pelo Distrito Federal e pelos Municípios",
+      "artigo": "LC 214/2025, art. 9º, I e § 1º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410006",
+      "descricao": "Fornecimentos realizados por entidades religiosas e templos de qualquer culto",
+      "artigo": "LC 214/2025, art. 9º, II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410007",
+      "descricao": "Fornecimentos realizados por partidos políticos, entidades sindicais e instituições de educação e de assistência social",
+      "artigo": "LC 214/2025, art. 9º, III",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410008",
+      "descricao": "Fornecimentos de livros, jornais, periódicos e do papel destinado a sua impressão",
+      "artigo": "LC 214/2025, art. 9º, IV",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410009",
+      "descricao": "Fornecimentos de fonogramas e videofonogramas musicais produzidos no Brasil",
+      "artigo": "LC 214/2025, art. 9º, V",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410010",
+      "descricao": "Fornecimentos de serviço de comunicação nas modalidades de radiodifusão sonora e de sons e imagens de recepção livre e gratuita",
+      "artigo": "LC 214/2025, art. 9º, VI",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410011",
+      "descricao": "Fornecimentos de ouro, quando definido em lei como ativo financeiro ou instrumento cambial",
+      "artigo": "LC 214/2025, art. 9º, VII",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410012",
+      "descricao": "Fornecimento de condomínio edilício não optante pelo regime regular",
+      "artigo": "LC 214/2025, art. 26, § 2º, II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410013",
+      "descricao": "Exportações de combustíveis",
+      "artigo": "LC 214/2025, art. 98",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410014",
+      "descricao": "Fornecimento de produtor rural não contribuinte",
+      "artigo": "LC 214/2025, art. 164",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410015",
+      "descricao": "Fornecimento por transportador autônomo não contribuinte",
+      "artigo": "LC 214/2025, art. 169",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410016",
+      "descricao": "Fornecimento ou aquisição de resíduos sólidos",
+      "artigo": "LC 214/2025, art. 170",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410017",
+      "descricao": "Aquisição de bem móvel com crédito presumido sob condição de revenda realizada",
+      "artigo": "LC 214/2025, art. 171",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410018",
+      "descricao": "Operações relacionadas aos fundos garantidores e executores de políticas públicas",
+      "artigo": "LC 214/2025, art. 213",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410019",
+      "descricao": "Exclusão da gorjeta na base de cálculo no fornecimento de alimentação",
+      "artigo": "LC 214/2025, art. 274, I",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410020",
+      "descricao": "Exclusão do valor de intermediação na base de cálculo no fornecimento de alimentação",
+      "artigo": "LC 214/2025, art. 274, II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410021",
+      "descricao": "Contribuição de que trata o art. 149-A da Constituição Federal",
+      "artigo": "LC 214/2025, art. 12 § 2º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410022",
+      "descricao": "Consolidação da propriedade do bem pelo credor",
+      "artigo": "LC 214/2025, art. 200, I",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410023",
+      "descricao": "Alienação de bens móveis ou imóveis que tenham sido objeto de garantia em que o prestador da garantia não seja contribuinte",
+      "artigo": "LC 214/2025, art. 200, II, a",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410024",
+      "descricao": "Consolidação da propriedade do bem pelo grupo de consórcio",
+      "artigo": "LC 214/2025, art. 204, I",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410025",
+      "descricao": "Alienação de bem que tenha sido objeto de garantia em que o prestador da garantia não seja contribuinte",
+      "artigo": "LC 214/2025, art. 204, II, a",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410026",
+      "descricao": "Doação e amostras grátis com anulação de crédito",
+      "artigo": "LC 214/2025, art. 6º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410027",
+      "descricao": "Exportação de serviço ou de bem imaterial",
+      "artigo": "LC 214/2025, art. 80 II",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410028",
+      "descricao": "Operações com bens imóveis realizadas por pessoas físicas não consideradas contribuintes",
+      "artigo": "LC 214/2025, art. 251, § 1º",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410029",
+      "descricao": "Operações acobertadas somente pelo ICMS",
+      "artigo": "LC 214/2025, art. 4º",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410030",
+      "descricao": "Estorno de crédito por perecimento, deteriorização, roubo, furto ou extravio",
+      "artigo": "LC 214/2025, art. 47, § 6º",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410031",
+      "descricao": "Fornecimento em período anterior ao início de vigência de incidências de CBS e IBS",
+      "artigo": "LC 214/2025, art. 544, VI",
+      "reducaoCbs": "100",
+      "reducaoIbs": "100",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410032",
+      "descricao": "Tributos incidentes na operação que não integram a base de cálculo do IBS e da CBS",
+      "artigo": "LC 214/2025, art. 12, §2º V",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410033",
+      "descricao": "Operações de Fundos de Investimento Imobiliário (FII) e Fundos de Investimento nas Cadeias Produtivas do Agronegócio (Fiagro)",
+      "artigo": "LC 214/2025, art. 26, § 5º-A, I e II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410034",
+      "descricao": "Operações de fundos de investimento",
+      "artigo": "LC 214/2025, art. 26, § 5º-A, III",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410035",
+      "descricao": "Fornecimento realizado por nanoempreendedor",
+      "artigo": "LC 214/2025, art. 26, IV",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410036",
+      "descricao": "Descontos financeiros em nota fatura",
+      "artigo": "LC 214/2025, art. 12, §2º III",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410037",
+      "descricao": "Importação os bens materiais sem incidência de IBS e CBS",
+      "artigo": "LC 214/2025, art. 66, I,III e VII",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "410999",
+      "descricao": "Operações não onerosas sem previsão de tributação, não especificadas anteriormente",
+      "artigo": "LC 214/2025, art. 4º, § 1º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "510001",
+      "descricao": "Operações, sujeitas a diferimento, com energia elétrica, relativas à importação, geração, comercialização, distribuição e transmissão",
+      "artigo": "LC 214/2025, art. 28, § 1º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, o pagamento de CBS e IBS fica para uma etapa seguinte. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "515001",
+      "descricao": "Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas (Anexo IX)",
+      "artigo": "LC 214/2025, art. 138, § 2º",
+      "reducaoCbs": "60",
+      "reducaoIbs": "60",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, o pagamento de CBS e IBS fica para uma etapa seguinte. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "0102",
+          "exceto": null
+        },
+        {
+          "codigo": "0103",
+          "exceto": null
+        },
+        {
+          "codigo": "0104",
+          "exceto": null
+        },
+        {
+          "codigo": "01051",
+          "exceto": null
+        },
+        {
+          "codigo": "01069000",
+          "exceto": null
+        },
+        {
+          "codigo": "0210",
+          "exceto": null
+        },
+        {
+          "codigo": "0309",
+          "exceto": null
+        },
+        {
+          "codigo": "04071",
+          "exceto": null
+        },
+        {
+          "codigo": "0506",
+          "exceto": null
+        },
+        {
+          "codigo": "05111000",
+          "exceto": null
+        },
+        {
+          "codigo": "05119",
+          "exceto": null
+        },
+        {
+          "codigo": "0601",
+          "exceto": null
+        },
+        {
+          "codigo": "0602",
+          "exceto": null
+        },
+        {
+          "codigo": "07",
+          "exceto": null
+        },
+        {
+          "codigo": "07129010",
+          "exceto": null
+        },
+        {
+          "codigo": "10",
+          "exceto": null
+        },
+        {
+          "codigo": "10",
+          "exceto": null
+        },
+        {
+          "codigo": "11",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12",
+          "exceto": null
+        },
+        {
+          "codigo": "12011000",
+          "exceto": null
+        },
+        {
+          "codigo": "1211",
+          "exceto": null
+        },
+        {
+          "codigo": "12130000",
+          "exceto": null
+        },
+        {
+          "codigo": "13019090",
+          "exceto": null
+        },
+        {
+          "codigo": "1302199",
+          "exceto": null
+        },
+        {
+          "codigo": "14019000",
+          "exceto": null
+        },
+        {
+          "codigo": "14049090",
+          "exceto": null
+        },
+        {
+          "codigo": "15",
+          "exceto": null
+        },
+        {
+          "codigo": "21022000",
+          "exceto": null
+        },
+        {
+          "codigo": "2301",
+          "exceto": null
+        },
+        {
+          "codigo": "2302",
+          "exceto": null
+        },
+        {
+          "codigo": "2302",
+          "exceto": null
+        },
+        {
+          "codigo": "2303",
+          "exceto": null
+        },
+        {
+          "codigo": "2303",
+          "exceto": null
+        },
+        {
+          "codigo": "230400",
+          "exceto": null
+        },
+        {
+          "codigo": "230400",
+          "exceto": null
+        },
+        {
+          "codigo": "230500",
+          "exceto": null
+        },
+        {
+          "codigo": "23050000",
+          "exceto": null
+        },
+        {
+          "codigo": "2306",
+          "exceto": null
+        },
+        {
+          "codigo": "2306",
+          "exceto": null
+        },
+        {
+          "codigo": "23080000",
+          "exceto": null
+        },
+        {
+          "codigo": "23080000",
+          "exceto": null
+        },
+        {
+          "codigo": "230990",
+          "exceto": null
+        },
+        {
+          "codigo": "25",
+          "exceto": null
+        },
+        {
+          "codigo": "250100",
+          "exceto": null
+        },
+        {
+          "codigo": "25030010",
+          "exceto": null
+        },
+        {
+          "codigo": "25030090",
+          "exceto": null
+        },
+        {
+          "codigo": "25101010",
+          "exceto": null
+        },
+        {
+          "codigo": "25101090",
+          "exceto": null
+        },
+        {
+          "codigo": "25102010",
+          "exceto": null
+        },
+        {
+          "codigo": "25102090",
+          "exceto": null
+        },
+        {
+          "codigo": "25210000",
+          "exceto": null
+        },
+        {
+          "codigo": "27030000",
+          "exceto": null
+        },
+        {
+          "codigo": "28020000",
+          "exceto": null
+        },
+        {
+          "codigo": "28061020",
+          "exceto": null
+        },
+        {
+          "codigo": "28070010",
+          "exceto": null
+        },
+        {
+          "codigo": "28080010",
+          "exceto": null
+        },
+        {
+          "codigo": "28092011",
+          "exceto": null
+        },
+        {
+          "codigo": "28092019",
+          "exceto": null
+        },
+        {
+          "codigo": "28111920",
+          "exceto": null
+        },
+        {
+          "codigo": "28151100",
+          "exceto": null
+        },
+        {
+          "codigo": "28151200",
+          "exceto": null
+        },
+        {
+          "codigo": "28362010",
+          "exceto": null
+        },
+        {
+          "codigo": "28362090",
+          "exceto": null
+        },
+        {
+          "codigo": "28399010",
+          "exceto": null
+        },
+        {
+          "codigo": "28399050",
+          "exceto": null
+        },
+        {
+          "codigo": "29152100",
+          "exceto": null
+        },
+        {
+          "codigo": "29224",
+          "exceto": null
+        },
+        {
+          "codigo": "293040",
+          "exceto": null
+        },
+        {
+          "codigo": "293040",
+          "exceto": null
+        },
+        {
+          "codigo": "300212",
+          "exceto": null
+        },
+        {
+          "codigo": "300215",
+          "exceto": null
+        },
+        {
+          "codigo": "300242",
+          "exceto": null
+        },
+        {
+          "codigo": "300249",
+          "exceto": null
+        },
+        {
+          "codigo": "30029000",
+          "exceto": null
+        },
+        {
+          "codigo": "30029000",
+          "exceto": null
+        },
+        {
+          "codigo": "3004",
+          "exceto": null
+        },
+        {
+          "codigo": "31",
+          "exceto": null
+        },
+        {
+          "codigo": "31010000",
+          "exceto": null
+        },
+        {
+          "codigo": "3301",
+          "exceto": null
+        },
+        {
+          "codigo": "3507904",
+          "exceto": null
+        },
+        {
+          "codigo": "38029040",
+          "exceto": null
+        },
+        {
+          "codigo": "380400",
+          "exceto": null
+        },
+        {
+          "codigo": "38070000",
+          "exceto": null
+        },
+        {
+          "codigo": "3808",
+          "exceto": null
+        },
+        {
+          "codigo": "3808",
+          "exceto": null
+        },
+        {
+          "codigo": "38210000",
+          "exceto": null
+        },
+        {
+          "codigo": "3824",
+          "exceto": null
+        },
+        {
+          "codigo": "38249971",
+          "exceto": null
+        },
+        {
+          "codigo": "38249977",
+          "exceto": null
+        },
+        {
+          "codigo": "38249979",
+          "exceto": null
+        },
+        {
+          "codigo": "38249989",
+          "exceto": null
+        },
+        {
+          "codigo": "38249989",
+          "exceto": null
+        },
+        {
+          "codigo": "44013900",
+          "exceto": null
+        },
+        {
+          "codigo": "44014",
+          "exceto": null
+        },
+        {
+          "codigo": "44029000",
+          "exceto": null
+        },
+        {
+          "codigo": "47010000",
+          "exceto": null
+        },
+        {
+          "codigo": "53050090",
+          "exceto": null
+        },
+        {
+          "codigo": "68062000",
+          "exceto": null
+        }
+      ],
+      "nbs": [
+        {
+          "codigo": "111051000",
+          "exceto": null
+        },
+        {
+          "codigo": "111091000",
+          "exceto": null
+        },
+        {
+          "codigo": "114031000",
+          "exceto": null
+        },
+        {
+          "codigo": "114032900",
+          "exceto": null
+        },
+        {
+          "codigo": "114044100",
+          "exceto": null
+        },
+        {
+          "codigo": "114052100",
+          "exceto": null
+        },
+        {
+          "codigo": "114052200",
+          "exceto": null
+        },
+        {
+          "codigo": "114052200",
+          "exceto": null
+        },
+        {
+          "codigo": "114059000",
+          "exceto": null
+        },
+        {
+          "codigo": "114109000",
+          "exceto": null
+        },
+        {
+          "codigo": "114109000",
+          "exceto": null
+        },
+        {
+          "codigo": "114109000",
+          "exceto": null
+        },
+        {
+          "codigo": "119011000",
+          "exceto": null
+        },
+        {
+          "codigo": "119011000",
+          "exceto": null
+        }
+      ]
+    },
+    {
+      "codigo": "550001",
+      "descricao": "Exportações de bens materiais",
+      "artigo": "LC 214/2025, art. 82",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550002",
+      "descricao": "Regime de Trânsito",
+      "artigo": "LC 214/2025, art. 84",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550003",
+      "descricao": "Regimes de Depósito (art. 85)",
+      "artigo": "LC 214/2025, art. 85",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550004",
+      "descricao": "Regimes de Depósito (art. 87)",
+      "artigo": "LC 214/2025, art. 87",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550005",
+      "descricao": "Regimes de Depósito (art. 87, Parágrafo único)",
+      "artigo": "LC 214/2025, art. 87, parágrafo único",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550006",
+      "descricao": "Regimes de Permanência Temporária com suspensão total",
+      "artigo": "LC 214/2025, art. 88",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550007",
+      "descricao": "Regimes de Aperfeiçoamento (Recof)",
+      "artigo": "LC 214/2025, art. 90",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550008",
+      "descricao": "Importação de bens para o Regime de Repetro-Temporário",
+      "artigo": "LC 214/2025, art. 93, I",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550009",
+      "descricao": "GNL-Temporário",
+      "artigo": "LC 214/2025, art. 93, II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550010",
+      "descricao": "Repetro-Permanente",
+      "artigo": "LC 214/2025, art. 93, III",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550011",
+      "descricao": "Repetro-Industrialização",
+      "artigo": "LC 214/2025, art. 93, IV e Art. 93, § 4º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550012",
+      "descricao": "Repetro-Nacional",
+      "artigo": "LC 214/2025, art. 93, V",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550013",
+      "descricao": "Repetro-Entreposto",
+      "artigo": "LC 214/2025, art. 93, VI",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550014",
+      "descricao": "Zona de Processamento de Exportação",
+      "artigo": "LC 214/2025, arts. 99 e 100",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550015",
+      "descricao": "Regime Tributário para Incentivo à Modernização e à Ampliação da Estrutura Portuária",
+      "artigo": "LC 214/2025, art. 105",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550016",
+      "descricao": "Regime Especial de Incentivos para o Desenvolvimento da Infraestrutura",
+      "artigo": "LC 214/2025, art. 106",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550017",
+      "descricao": "Regime Tributário para Incentivo à Atividade Naval - Renaval (Art. 107, I)",
+      "artigo": "LC 214/2025, art. 107",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550018",
+      "descricao": "Desoneração da aquisição de bens de capital",
+      "artigo": "LC 214/2025, art. 109",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550019",
+      "descricao": "Importação de bem material por indústria incentivada para utilização na ZFM",
+      "artigo": "LC 214/2025, art. 443",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550020",
+      "descricao": "Áreas de livre comércio",
+      "artigo": "LC 214/2025, art. 461",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550021",
+      "descricao": "Industrialização destinada a exportações",
+      "artigo": "LC 214/2025, art. 82, § 11",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550022",
+      "descricao": "Regime Especial de Incentivos para a Produção de Hidrogênio de Baixa Emissão de Carbono (Rehidro)",
+      "artigo": "LC 214/2025, art. 106, § 7º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550023",
+      "descricao": "Operações com hidrocarbonetos líquidos derivados de petróleo não combustíveis ou de gás natural, inclusive nafta",
+      "artigo": "LC 214/2025, art. 172, § 2º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550024",
+      "descricao": "Regime Tributário para Incentivo à Atividade Naval - Renaval (Art. 107, II)",
+      "artigo": "LC 214/2025, art. 107, II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550025",
+      "descricao": "Regime Tributário para Incentivo à Atividade Naval - Renaval (Art. 107, III)",
+      "artigo": "LC 214/2025, art. 107, III",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550026",
+      "descricao": "Regimes de admissão temporária com suspensão total do pagamento dos tributos (ZFM)",
+      "artigo": "LC 214/2025, art. 89, § 3º, II",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550027",
+      "descricao": "Regimes de Aperfeiçoamento (Drawback)",
+      "artigo": "LC 214/2025, art. 90",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550028",
+      "descricao": "Regimes de Aperfeiçoamento (Admissão temporária)",
+      "artigo": "LC 214/2025, art. 90",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "550029",
+      "descricao": "Zona de Processamento de Exportação",
+      "artigo": "LC 214/2025, art. 102",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Nesta operação, CBS e IBS ficam suspensos. O programa ainda não faz essa conta.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "620001",
+      "descricao": "Tributação monofásica sobre combustíveis",
+      "artigo": "LC 214/2025, art. 172",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [
+        {
+          "codigo": "2207",
+          "exceto": null
+        },
+        {
+          "codigo": "27101241",
+          "exceto": null
+        },
+        {
+          "codigo": "27101249",
+          "exceto": null
+        },
+        {
+          "codigo": "2710125",
+          "exceto": null
+        },
+        {
+          "codigo": "2710191",
+          "exceto": null
+        },
+        {
+          "codigo": "2710192",
+          "exceto": null
+        },
+        {
+          "codigo": "27111",
+          "exceto": null
+        },
+        {
+          "codigo": "27112",
+          "exceto": null
+        },
+        {
+          "codigo": "3826",
+          "exceto": null
+        }
+      ],
+      "nbs": []
+    },
+    {
+      "codigo": "620002",
+      "descricao": "Tributação monofásica com responsabilidade pela retenção sobre combustíveis",
+      "artigo": "LC 214/2025, art. 178",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "620003",
+      "descricao": "Tributação monofásica com responsabilidade de retenção de tributos por terceiros",
+      "artigo": "LC 214/2025, art. 178",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "620004",
+      "descricao": "Tributação monofásica sobre mistura de EAC com gasolina A em percentual superior ao obrigatório",
+      "artigo": "LC 214/2025, art. 179, II, a",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "620005",
+      "descricao": "Tributação monofásica sobre mistura de EAC com gasolina A em percentual inferior ao obrigatório",
+      "artigo": "LC 214/2025, art. 179, II, b",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "620006",
+      "descricao": "Tributação monofásica sobre combustíveis cobrada anteriormente",
+      "artigo": "LC 214/2025, art. 180",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "620007",
+      "descricao": "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico",
+      "artigo": "LC 214/2025, art. 47, § 6º ",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "800001",
+      "descricao": "Fusão, cisão ou incorporação",
+      "artigo": "LC 214/2025, art. 55",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "800002",
+      "descricao": "Transferência de crédito do associado, inclusive as cooperativas singulares",
+      "artigo": "LC 214/2025, art. 272",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "810001",
+      "descricao": "Crédito presumido de IBS sobre o valor apurado nos fornecimentos a partir da ZFM",
+      "artigo": "LC 214/2025, art. 450",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "811001",
+      "descricao": "Anulação de Crédito por Saídas Imunes/Isentas",
+      "artigo": "LC 214/2025, art. 51",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "811002",
+      "descricao": "Débitos de notas fiscais não processadas na apuração",
+      "artigo": "LC 214/2025, art. 45",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "811003",
+      "descricao": "Desenquadramento do Simples Nacional",
+      "artigo": "LC 214/2025, art. 41",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820001",
+      "descricao": "Documento com informações de fornecimento de serviços de planos de assistência à saúde elencados no art. 234 da Lei Complementar nº214, de 2025",
+      "artigo": "LC 214/2025, art. 234",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820002",
+      "descricao": "Documento com informações de fornecimento de serviços de planos de assistência funerária",
+      "artigo": "LC 214/2025, art. 236",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820003",
+      "descricao": "Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos",
+      "artigo": "LC 214/2025, art. 243",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820004",
+      "descricao": "Documento com informações de prestação de serviços de consursos de prognósticos",
+      "artigo": "LC 214/2025, art. 248",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820005",
+      "descricao": "Documento com informações de alienação de bens imóveis",
+      "artigo": "LC 214/2025, art. 254, § 1º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820006",
+      "descricao": "Documento com informações de fornecimento de serviços de exploração de via",
+      "artigo": "LC 214/2025, art. 11, VIII",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820007",
+      "descricao": "Documento com informações de fornecimento de serviços financeiros",
+      "artigo": "LC 214/2025, art. 181",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820008",
+      "descricao": "Documento com informações de fornecimento de serviço continuado, mas com tributação realizada em fatura anterior",
+      "artigo": "LC 214/2025, art. 10, § 3º",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "820009",
+      "descricao": "Fornecimentos declarados e tributados em outro documento",
+      "artigo": "LC 214/2025, art. 60",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": false,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    },
+    {
+      "codigo": "830001",
+      "descricao": "Documento com exclusão da BC da CBS e do IBS de energia elétrica fornecida pela distribuidora à UC",
+      "artigo": "LC 214/2025, art 28, parágrafos 3° e 4°",
+      "reducaoCbs": "0",
+      "reducaoIbs": "0",
+      "credito": true,
+      "temConta": false,
+      "motivoSemConta": "Este código é de ajuste ou de outro documento fiscal, não de uma venda. Por isso não é calculado.",
+      "ressalva": null,
+      "ncm": [],
+      "nbs": []
+    }
+  ]
+}

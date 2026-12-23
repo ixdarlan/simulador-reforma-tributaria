@@ -1,0 +1,58 @@
+using System.Text.Json;
+
+namespace Simulador.Parametros;
+
+// O formato dos arquivos de dados/parametros. Número é sempre texto, com ponto decimal.
+internal sealed record ArquivoDeNormas(List<NormaJson> Normas);
+
+internal sealed record NormaJson(string Id, string Norma, string Url, DateOnly LidoEm);
+
+internal sealed record ParametroJson(string Id, string Valor, string Unidade, DateOnly De, DateOnly Ate, string Situacao, string Regra, List<string> Fontes);
+
+internal sealed record ArquivoDeParametros(List<ParametroJson> Parametros);
+
+internal sealed record ArquivoDeCenarios(List<Cenario> Cenarios, List<ParametroJson> Parametros);
+
+internal sealed record ArquivoDoIcms(List<string> Estados, List<string> OrigemCom7, List<string> DestinoSem7, List<ParametroJson> Parametros);
+
+internal sealed record ArquivoDoSeletivo(List<SeletivoJson> Produtos);
+
+internal sealed record SeletivoJson(string Id, string Nome, List<string> Ncm, List<string>? Exceto, bool Especial, string? MotivoSemConta, List<ParametroJson> Parametros);
+
+internal sealed record ArquivoDeClassificacoes(string Versao, List<ClassificacaoJson> Classificacoes);
+
+internal sealed record ClassificacaoJson(string Codigo, string Descricao, string Artigo, string ReducaoCbs, string ReducaoIbs, bool Credito,
+    bool TemConta, string? MotivoSemConta, string? Ressalva, List<AlcanceJson> Ncm, List<AlcanceJson> Nbs);
+
+internal sealed record AlcanceJson(string Codigo, List<string>? Exceto)
+{
+    public bool Cobre(string produto) =>
+        produto.StartsWith(Codigo, StringComparison.Ordinal) && Exceto?.Any(e => produto.StartsWith(e, StringComparison.Ordinal)) != true;
+}
+
+internal sealed record ArquivoDoSimples(List<string> Limites, List<PeriodoDoSimplesJson> Periodos, List<TetoJson> TetoDoIss);
+
+internal sealed record PeriodoDoSimplesJson(string Id, DateOnly De, DateOnly Ate, string Situacao, List<string> Fontes,
+    Dictionary<string, List<FaixaJson>> Faixas, Dictionary<string, List<Dictionary<string, string>>> Reparticao);
+
+internal sealed record FaixaJson(string Nominal, string Deduzir);
+
+internal sealed record TetoJson(DateOnly De, DateOnly Ate, string Teto, Dictionary<string, string> III, Dictionary<string, string> IV);
+
+/// <summary>Um conjunto de alíquotas possível para 2029 a 2033.</summary>
+public sealed record Cenario(string Id, string Nome, string Descricao);
+
+/// <summary>Lê um arquivo de tabela, da pasta ou de dentro do programa.</summary>
+internal sealed class LeitorDeTabelas(Func<string, Stream> abrir)
+{
+    private static readonly JsonSerializerOptions Opcoes = new(JsonSerializerDefaults.Web)
+    {
+        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict,
+    };
+
+    public T Ler<T>(string arquivo)
+    {
+        using var fluxo = abrir(arquivo);
+        return JsonSerializer.Deserialize<T>(fluxo, Opcoes) ?? throw new InvalidDataException($"{arquivo} está vazio.");
+    }
+}

@@ -1,0 +1,255 @@
+{
+  "parametros": [
+    {
+      "id": "cbs.2026",
+      "valor": "0.9",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Alíquota de teste. Não soma ao preço",
+      "fontes": [
+        "lc214.343",
+        "acordoStf"
+      ]
+    },
+    {
+      "id": "cbs.2027-03",
+      "valor": "10.4",
+      "unidade": "%",
+      "de": "2027-03-01",
+      "ate": "2027-12-31",
+      "situacao": "oficial",
+      "regra": "Referência de 10,5% menos 0,1 ponto",
+      "fontes": [
+        "lc214.347",
+        "rsf61"
+      ]
+    },
+    {
+      "id": "cbs.2028",
+      "valor": "10.4",
+      "unidade": "%",
+      "de": "2028-01-01",
+      "ate": "2028-12-31",
+      "situacao": "projecao",
+      "regra": "Repete 2027. A de 2028 ainda não foi fixada",
+      "fontes": [
+        "lc214.347",
+        "rsf61"
+      ]
+    },
+    {
+      "id": "ibsEstado.2026",
+      "valor": "0.1",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Alíquota de teste. Não soma ao preço",
+      "fontes": [
+        "lc214.343",
+        "acordoStf"
+      ]
+    },
+    {
+      "id": "ibsEstado.2027-03",
+      "valor": "0.05",
+      "unidade": "%",
+      "de": "2027-03-01",
+      "ate": "2028-12-31",
+      "situacao": "oficial",
+      "regra": "Alíquota estadual fixada na lei",
+      "fontes": [
+        "lc214.344"
+      ]
+    },
+    {
+      "id": "ibsMunicipio.2026",
+      "valor": "0",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "No teste, o IBS é só estadual",
+      "fontes": [
+        "lc214.343",
+        "acordoStf"
+      ]
+    },
+    {
+      "id": "ibsMunicipio.2027-03",
+      "valor": "0.05",
+      "unidade": "%",
+      "de": "2027-03-01",
+      "ate": "2028-12-31",
+      "situacao": "oficial",
+      "regra": "Alíquota municipal fixada na lei",
+      "fontes": [
+        "lc214.344"
+      ]
+    },
+    {
+      "id": "fatorIcmsIss.2026",
+      "valor": "100",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2028-12-31",
+      "situacao": "oficial",
+      "regra": "Parte do ICMS e do ISS que ainda vale",
+      "fontes": [
+        "adct128",
+        "lc214.501"
+      ]
+    },
+    {
+      "id": "fatorIcmsIss.2029",
+      "valor": "90",
+      "unidade": "%",
+      "de": "2029-01-01",
+      "ate": "2029-12-31",
+      "situacao": "oficial",
+      "regra": "Parte do ICMS e do ISS que ainda vale",
+      "fontes": [
+        "adct128",
+        "lc214.501"
+      ]
+    },
+    {
+      "id": "fatorIcmsIss.2030",
+      "valor": "80",
+      "unidade": "%",
+      "de": "2030-01-01",
+      "ate": "2030-12-31",
+      "situacao": "oficial",
+      "regra": "Parte do ICMS e do ISS que ainda vale",
+      "fontes": [
+        "adct128",
+        "lc214.501"
+      ]
+    },
+    {
+      "id": "fatorIcmsIss.2031",
+      "valor": "70",
+      "unidade": "%",
+      "de": "2031-01-01",
+      "ate": "2031-12-31",
+      "situacao": "oficial",
+      "regra": "Parte do ICMS e do ISS que ainda vale",
+      "fontes": [
+        "adct128",
+        "lc214.501"
+      ]
+    },
+    {
+      "id": "fatorIcmsIss.2032",
+      "valor": "60",
+      "unidade": "%",
+      "de": "2032-01-01",
+      "ate": "2032-12-31",
+      "situacao": "oficial",
+      "regra": "Parte do ICMS e do ISS que ainda vale",
+      "fontes": [
+        "adct128",
+        "lc214.501"
+      ]
+    },
+    {
+      "id": "fatorIcmsIss.2033",
+      "valor": "0",
+      "unidade": "%",
+      "de": "2033-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Parte do ICMS e do ISS que ainda vale",
+      "fontes": [
+        "adct128",
+        "lc214.501"
+      ]
+    },
+    {
+      "id": "parteDoIbs.2029",
+      "valor": "10",
+      "unidade": "%",
+      "de": "2029-01-01",
+      "ate": "2029-12-31",
+      "situacao": "oficial",
+      "regra": "Parte da alíquota cheia do IBS cobrada no ano",
+      "fontes": [
+        "adct130"
+      ]
+    },
+    {
+      "id": "parteDoIbs.2030",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2030-01-01",
+      "ate": "2030-12-31",
+      "situacao": "oficial",
+      "regra": "Parte da alíquota cheia do IBS cobrada no ano",
+      "fontes": [
+        "adct130"
+      ]
+    },
+    {
+      "id": "parteDoIbs.2031",
+      "valor": "30",
+      "unidade": "%",
+      "de": "2031-01-01",
+      "ate": "2031-12-31",
+      "situacao": "oficial",
+      "regra": "Parte da alíquota cheia do IBS cobrada no ano",
+      "fontes": [
+        "adct130"
+      ]
+    },
+    {
+      "id": "parteDoIbs.2032",
+      "valor": "40",
+      "unidade": "%",
+      "de": "2032-01-01",
+      "ate": "2032-12-31",
+      "situacao": "oficial",
+      "regra": "Parte da alíquota cheia do IBS cobrada no ano",
+      "fontes": [
+        "adct130"
+      ]
+    },
+    {
+      "id": "parteDoIbs.2033",
+      "valor": "100",
+      "unidade": "%",
+      "de": "2033-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Parte da alíquota cheia do IBS cobrada no ano",
+      "fontes": [
+        "adct130"
+      ]
+    },
+    {
+      "id": "rateioEstado.2029",
+      "valor": "863",
+      "unidade": "R$ bi",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "Arrecadação do ICMS em 2025, em bilhões de reais. Divide o IBS entre estado e município",
+      "fontes": [
+        "cgibs14"
+      ]
+    },
+    {
+      "id": "rateioTotal.2029",
+      "valor": "1018",
+      "unidade": "R$ bi",
+      "de": "2029-01-01",
+      "ate": "2033-12-31",
+      "situacao": "projecao",
+      "regra": "Arrecadação do ICMS e do ISS em 2025, em bilhões de reais",
+      "fontes": [
+        "cgibs14"
+      ]
+    }
+  ]
+}

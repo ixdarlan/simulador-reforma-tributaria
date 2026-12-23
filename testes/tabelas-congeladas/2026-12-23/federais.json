@@ -1,0 +1,124 @@
+{
+  "parametros": [
+    {
+      "id": "pis.real.2026",
+      "valor": "1.65",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Lucro Real, com crédito",
+      "fontes": [
+        "l10637"
+      ]
+    },
+    {
+      "id": "cofins.real.2026",
+      "valor": "7.6",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Lucro Real, com crédito",
+      "fontes": [
+        "l10833"
+      ]
+    },
+    {
+      "id": "pis.presumido.2026",
+      "valor": "0.65",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Lucro Presumido, sem crédito",
+      "fontes": [
+        "l9715"
+      ]
+    },
+    {
+      "id": "cofins.presumido.2026",
+      "valor": "3",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Lucro Presumido, sem crédito",
+      "fontes": [
+        "l9718"
+      ]
+    },
+    {
+      "id": "pis.zero.2026",
+      "valor": "0",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "informado",
+      "regra": "Produto de alíquota zero, indicado por você",
+      "fontes": [
+        "usuario"
+      ]
+    },
+    {
+      "id": "cofins.zero.2026",
+      "valor": "0",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "informado",
+      "regra": "Produto de alíquota zero, indicado por você",
+      "fontes": [
+        "usuario"
+      ]
+    },
+    {
+      "id": "pis.realCorte.2026",
+      "valor": "0.165",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "emDisputa",
+      "regra": "Alíquota zero com o corte de 10% da LC 224",
+      "fontes": [
+        "lc224"
+      ]
+    },
+    {
+      "id": "cofins.realCorte.2026",
+      "valor": "0.76",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "emDisputa",
+      "regra": "Alíquota zero com o corte de 10% da LC 224",
+      "fontes": [
+        "lc224"
+      ]
+    },
+    {
+      "id": "pis.presumidoCorte.2026",
+      "valor": "0.065",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "emDisputa",
+      "regra": "Alíquota zero com o corte de 10% da LC 224",
+      "fontes": [
+        "lc224"
+      ]
+    },
+    {
+      "id": "cofins.presumidoCorte.2026",
+      "valor": "0.3",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "emDisputa",
+      "regra": "Alíquota zero com o corte de 10% da LC 224",
+      "fontes": [
+        "lc224"
+      ]
+    }
+  ]
+}
