@@ -74,6 +74,7 @@ internal static partial class Base
         Executar(banco, "PRAGMA foreign_keys = OFF;");
         var scripts = Directory.GetFiles(Path.Combine(sql, "criacao"), "B*.sql")
             .Concat(Directory.GetFiles(Path.Combine(sql, "manutencao"), "V*.sql"))
+            .Where(a => Numero().IsMatch(Path.GetFileName(a)))
             .Select(a => (Arquivo: a, Versao: int.Parse(Numero().Match(Path.GetFileName(a)).Value)))
             .Where(s => s.Versao <= UltimaVersao)
             .OrderBy(s => s.Versao);
@@ -112,9 +113,10 @@ internal static partial class Base
         }
     }
 
+    /// <summary>O comando fica vivo: descartá-lo fecharia o leitor que volta daqui.</summary>
     public static SqliteDataReader Consultar(SqliteConnection banco, string sql)
     {
-        using var comando = banco.CreateCommand();
+        var comando = banco.CreateCommand();
         comando.CommandText = sql;
         return comando.ExecuteReader();
     }
