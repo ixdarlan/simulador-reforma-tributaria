@@ -1,0 +1,172 @@
+using static Simulador.Motor.Arredondamento;
+using static Simulador.Motor.Operando;
+
+namespace Simulador.Motor;
+
+/// <summary>A venda em um período da transição: Seletivo, CBS, IBS e o ICMS ou ISS que ainda restou.</summary>
+public static class CalculoReforma
+{
+    /// <summary>Parte do preço líquido e chega ao preço final.</summary>
+    public static Apuracao Calcular(decimal precoLiquido, Operacao op, Periodo p, Hipoteses h, ITabelas t)
+    {
+        if (op.Vendedor == RegimeVendedor.SimplesNacional)
+        {
+            return SimplesNacional.Venda(precoLiquido, op, p, h, t);
+        }
+        return p.EhTeste ? CalcularTeste(op, p, h, t) : Montar(precoLiquido, op, p, h, t, 0);
+    }
+
+    /// <summary>Acha o preço líquido que leva ao preço final informado.</summary>
+    public static Apuracao CalcularComPrecoFinal(decimal precoFinal, Operacao op, Periodo p, Hipoteses h, ITabelas t)
+    {
+        if (op.Vendedor == RegimeVendedor.SimplesNacional)
+        {
+            return SimplesNacional.VendaComPrecoFinal(precoFinal, op, p, h, t);
+        }
+        if (p.EhTeste)
+        {
+            return CalcularTeste(op, p, h, t);
+        }
+
+        var chute = Dinheiro(precoFinal / FormaFechada.FatorReforma(op, p, h, t), h.Arredondamento);
+        decimal melhor = chute, menorDiferenca = decimal.MaxValue, sobra = 0;
+        for (var centavos = -6; centavos <= 6; centavos++)
+        {
+            var liquido = chute + centavos / 100m;
+            var diferenca = precoFinal - Montar(liquido, op, p, h, t, 0).PrecoFinal;
+            // Em empate, fica o maior preço líquido.
+            if (Math.Abs(diferenca) <= menorDiferenca)
+            {
+                (melhor, menorDiferenca, sobra) = (liquido, Math.Abs(diferenca), diferenca);
+            }
+        }
+        return Montar(melhor, op, p, h, t, sobra);
+    }
+
+    /// <summary>Em 2026 e no começo de 2027, CBS e IBS vão na nota, mas o preço é o de hoje.</summary>
+    private static Apuracao CalcularTeste(Operacao op, Periodo p, Hipoteses h, ITabelas t)
+    {
+        var hoje = CalculoHoje.Calcular(op, h, t);
+        var aliquotas = t.Aliquotas(p, h);
+        var classe = t.Classificacao(op.Classificacao);
+        var teste = new Memoria();
+        void Linha(string id, string titulo, Parametro<decimal> aliquota, decimal reducao)
+        {
+            var efetiva = AliquotaEfetiva.Calcular(aliquota.Valor, reducao, 0, h.Arredondamento);
+            teste.Registrar(id, titulo, "{0} × {1}", [Reais("preço líquido", hoje.PrecoLiquido), Porcento("alíquota", efetiva)],
+                Dinheiro(hoje.PrecoLiquido * Fracao(efetiva), h.Arredondamento), aliquota.Situacao, aliquota.Fontes);
+        }
+        Linha("cbsTeste", "CBS de teste", aliquotas.Cbs, classe.ReducaoCbs);
+        Linha("ibsTeste", "IBS de teste", aliquotas.IbsEstado, classe.ReducaoIbs);
+        return hoje with { Periodo = p.Id, Memoria = [.. hoje.Memoria, .. teste.Linhas] };
+    }
+
+    private static Apuracao Montar(decimal liquido, Operacao op, Periodo p, Hipoteses h, ITabelas t, decimal sobra)
+    {
+        var conta = new Conta(h.Arredondamento);
+        var m = conta.Memoria;
+        var aliquotas = t.Aliquotas(p, h);
+        var classe = t.Classificacao(op.Classificacao);
+        var governo = op.Comprador == TipoComprador.Governo ? t.RedutorDoGoverno(p) : null;
+
+        m.Registrar("precoLiquido", "Preço líquido", h.Preco == HipoteseDePreco.SegurarPreco ? "o que leva ao preço final mantido" : "o mesmo de hoje",
+            [], liquido, Situacao.Oficial, [t.Norma("metodo")]);
+
+        var seletivo = SeletivoDaVenda(op, p, t);
+        if (seletivo is not null)
+        {
+            conta.Cobrar(Tributo.Seletivo, "seletivo", "Imposto Seletivo", "{0} × {1}", liquido, seletivo.Valor, seletivo.Situacao, seletivo.Fontes);
+            m.Registrar("baseNova", "Base de CBS e IBS", "{0} + {1}",
+                [Reais("preço líquido", liquido), Reais("Seletivo", conta[Tributo.Seletivo])], liquido + conta[Tributo.Seletivo],
+                seletivo.Situacao, [t.Norma("lc214.12")]);
+        }
+        var nova = liquido + conta[Tributo.Seletivo];
+
+        void CobrarNovo(Tributo tributo, string id, string titulo, Parametro<decimal> aliquota, decimal reducao)
+        {
+            var efetiva = AliquotaEfetiva.Calcular(aliquota.Valor, reducao, governo?.Valor ?? 0, h.Arredondamento);
+            var formula = "{0} × {1}";
+            var extras = new List<Operando>();
+            if (reducao != 0 || governo is not null)
+            {
+                formula += ", que é {2}";
+                extras.Add(Porcento("alíquota cheia", aliquota.Valor));
+            }
+            if (reducao != 0)
+            {
+                formula += " × (1 − {3})";
+                extras.Add(Porcento("redução", reducao));
+            }
+            if (governo is not null)
+            {
+                formula += $" × (1 − {{{extras.Count + 2}}})";
+                extras.Add(Porcento("redutor do governo", governo.Valor));
+            }
+            var situacao = (Situacao)Math.Max((int)aliquota.Situacao, (int)(governo?.Situacao ?? Situacao.Oficial));
+            IReadOnlyList<Fonte> fontes = [.. aliquota.Fontes, .. reducao != 0 ? classe.Fontes : [], .. governo?.Fontes ?? []];
+            conta.Cobrar(tributo, id, titulo, formula, nova, efetiva, situacao, fontes, [.. extras]);
+        }
+        CobrarNovo(Tributo.Cbs, "cbs", "CBS", aliquotas.Cbs, classe.ReducaoCbs);
+        CobrarNovo(Tributo.IbsEstado, "ibsEstado", "IBS do estado", aliquotas.IbsEstado, classe.ReducaoIbs);
+        CobrarNovo(Tributo.IbsMunicipio, "ibsMunicipio", "IBS do município", aliquotas.IbsMunicipio, classe.ReducaoIbs);
+
+        var novos = conta[Tributo.Cbs] + conta[Tributo.IbsEstado] + conta[Tributo.IbsMunicipio];
+        if (aliquotas.FatorIcmsIss.Valor != 0)
+        {
+            CobrarVelho(op, h, t, conta, aliquotas.FatorIcmsIss, nova, novos);
+        }
+        var velhos = conta[Tributo.Icms] + conta[Tributo.Difal] + conta[Tributo.Fcp] + conta[Tributo.Iss];
+        var final = nova + novos + velhos;
+        m.Registrar("precoFinal", "Preço final", velhos == 0 ? "{0} + {1}" : "{0} + {1} + {2}",
+            [Reais("base de CBS e IBS", nova), Reais("CBS e IBS", novos), Reais("ICMS ou ISS", velhos)], final, m.Situacao, [t.Norma("metodo")]);
+        return conta.Fechar(p.Id, liquido, final, sobra);
+    }
+
+    /// <summary>O ICMS e o ISS são cobrados "por dentro": a alíquota incide sobre o preço que já os contém.</summary>
+    private static void CobrarVelho(Operacao op, Hipoteses h, ITabelas t, Conta conta, Parametro<decimal> fator, decimal nova, decimal novos)
+    {
+        decimal NoAno(decimal aliquota) => Aliquota(aliquota * Fracao(fator.Valor), h.Arredondamento);
+
+        var servico = op.Tipo == TipoOperacao.Servico;
+        var lei = t.Norma(servico ? "lc116" : "lc87");
+        var dentro = nova + (h.NovosNaBaseDoIcmsEIss ? novos : 0);
+        var reducao = servico ? 0 : op.Hoje.ReducaoDaBase;
+        var interna = NoAno(op.Hoje.Icms);
+        var inter = op.EntreEstados ? NoAno(CalculoHoje.Interestadual(op, t)) : 0;
+        var soInterestadual = op.EntreEstados && !op.TemDifal;
+        var fcp = soInterestadual ? 0 : NoAno(op.Hoje.Fcp);
+        var iss = NoAno(op.Hoje.Iss);
+        var cheia = servico ? iss : soInterestadual ? inter : interna + fcp;
+
+        var fica = 1 - Fracao(reducao);
+        var velha = conta.Dinheiro(dentro / (1 - Fracao(cheia) * fica) * fica);
+        var formula = (h.NovosNaBaseDoIcmsEIss ? "({0} + {1})" : "{0}") + (reducao == 0 ? " ÷ (1 − {2})" : " ÷ (1 − {2} × (1 − {3})) × (1 − {3})");
+        conta.Memoria.Registrar("baseVelha", servico ? "Base do ISS" : "Base do ICMS", formula,
+            [Reais("preço sem ICMS e ISS", nova), Reais("CBS e IBS", novos), Porcento("alíquota do ano", cheia), Porcento("redução da base", reducao)],
+            velha, Situacao.EmDisputa, [lei, t.Norma("baseIcms")]);
+
+        IReadOnlyList<Fonte> fontes = [lei, .. fator.Fontes];
+        if (servico)
+        {
+            conta.Cobrar(Tributo.Iss, "iss", "ISS", "{0} × {1}", velha, iss, Situacao.EmDisputa, fontes);
+            return;
+        }
+        conta.Cobrar(Tributo.Icms, "icms", op.EntreEstados ? "ICMS da origem" : "ICMS", "{0} × {1}", velha,
+            op.EntreEstados ? inter : interna, Situacao.EmDisputa, fontes);
+        if (op.TemDifal)
+        {
+            conta.Cobrar(Tributo.Difal, "difal", "DIFAL do destino", "{0} × ({2} − {3})", velha, interna - inter, Situacao.EmDisputa,
+                [t.Norma("cv236"), .. fator.Fontes], Porcento("interna do destino", interna), Porcento("interestadual", inter));
+        }
+        if (fcp != 0)
+        {
+            conta.Cobrar(Tributo.Fcp, "fcp", "Fundo de combate à pobreza", "{0} × {1}", velha, fcp, Situacao.EmDisputa, fontes);
+        }
+    }
+
+    /// <summary>Só o fabricante paga na venda. O importador já pagou na entrada no país.</summary>
+    internal static Parametro<decimal>? SeletivoDaVenda(Operacao op, Periodo p, ITabelas t) =>
+        op.Tipo == TipoOperacao.Mercadoria && op.Papel == PapelDoVendedor.Fabrica && !p.EhTeste
+            ? t.Seletivo(op.Produto, op.CategoriaDoSeletivo, p)?.Aliquota
+            : null;
+}

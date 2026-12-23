@@ -1,0 +1,74 @@
+namespace Simulador.Motor;
+
+/// <summary>A venda hoje e em cada período da transição.</summary>
+public static class Comparador
+{
+    public static Resultado Comparar(Operacao op, Hipoteses h, ITabelas t)
+    {
+        var hoje = CalculoHoje.Calcular(op, h, t);
+        if (MotivoSemConta(op, h, t) is { } motivo)
+        {
+            return new Resultado(hoje, [], [], [], [new Aviso("sem-conta", motivo)]);
+        }
+        var periodos = Periodos(op, h, t);
+        var teste = t.Periodos(h.InicioDaCobranca).Where(p => p.EhTeste).Select(p => p.Id).ToHashSet();
+        return new Resultado(
+            hoje,
+            periodos,
+            [CreditosDoComprador.Calcular(hoje, true, op, t), .. periodos.Select(a => CreditosDoComprador.Calcular(a, teste.Contains(a.Periodo), op, t))],
+            EfeitoDosPontos.Calcular(op, h, t, periodos),
+            Avisos(op, h, t));
+    }
+
+    internal static IReadOnlyList<Apuracao> Periodos(Operacao op, Hipoteses h, ITabelas t)
+    {
+        var hoje = CalculoHoje.Calcular(op, h, t);
+        return [.. t.Periodos(h.InicioDaCobranca).Select(p => h.Preco == HipoteseDePreco.SegurarPreco
+            ? CalculoReforma.CalcularComPrecoFinal(hoje.PrecoFinal, op, p, h, t)
+            : CalculoReforma.Calcular(hoje.PrecoLiquido, op, p, h, t))];
+    }
+
+    private static string? MotivoSemConta(Operacao op, Hipoteses h, ITabelas t)
+    {
+        var classe = t.Classificacao(op.Classificacao);
+        if (!classe.TemConta)
+        {
+            return classe.MotivoSemConta;
+        }
+        return op.Papel == PapelDoVendedor.Fabrica ? SeletivoDoProduto(op, h, t)?.MotivoSemConta : null;
+    }
+
+    private static ProdutoDoSeletivo? SeletivoDoProduto(Operacao op, Hipoteses h, ITabelas t) =>
+        op.Tipo == TipoOperacao.Mercadoria ? t.Seletivo(op.Produto, op.CategoriaDoSeletivo, t.Periodos(h.InicioDaCobranca)[^1]) : null;
+
+    private static List<Aviso> Avisos(Operacao op, Hipoteses h, ITabelas t)
+    {
+        var avisos = new List<Aviso>();
+        void Avisar(bool quando, string codigo, string texto)
+        {
+            if (quando)
+            {
+                avisos.Add(new Aviso(codigo, texto));
+            }
+        }
+
+        var classe = t.Classificacao(op.Classificacao);
+        var simples = op.Vendedor == RegimeVendedor.SimplesNacional;
+        var seletivo = SeletivoDoProduto(op, h, t) is not null;
+        var zero = classe is { ReducaoCbs: 100, ReducaoIbs: 100 };
+        var barOuHotel = classe.Codigo is "200047" or "200048";
+
+        Avisar(zero && !simples, "reducao-100", "Este produto não paga CBS nem IBS. Quem compra também não toma crédito deles.");
+        Avisar(!zero && !classe.DaCreditoAoComprador && op.CompradorEhEmpresa && !simples, "sem-credito", barOuHotel
+            ? "Quem compra de bares e hotéis não toma crédito de CBS e IBS."
+            : "Pela regra deste produto, quem compra não toma crédito de CBS e IBS.");
+        Avisar(classe.Ressalva is not null && !simples, "ressalva", classe.Ressalva ?? "");
+        Avisar(seletivo && op.Papel == PapelDoVendedor.Revende, "seletivo-revenda", "O Seletivo já foi pago pelo fabricante. Aqui ele faz parte do custo.");
+        Avisar(seletivo && op.Papel == PapelDoVendedor.Importa, "seletivo-importacao", "O Seletivo foi pago na entrada no país. Aqui ele faz parte do custo.");
+        Avisar(seletivo && op.Papel == PapelDoVendedor.Fabrica && simples, "seletivo-simples", "O Seletivo é pago fora do DAS. Esta conta mostra só o DAS.");
+        Avisar(op.TemDifal && op.CompradorEhEmpresa && !simples, "difal-comprador", "Se ela for contribuinte do ICMS, quem paga o DIFAL é ela.");
+        Avisar(simples && op.Simples!.Receita12Meses > SimplesNacional.Sublimite, "sublimite", "Nessa faixa, ICMS, ISS e IBS não entram no DAS. Esta conta mostra só a parte de dentro.");
+        Avisar(!simples && CalculoHoje.AliquotaDoIpi(op) != 0, "ipi", "O IPI vai a zero quando a CBS começa, menos para produtos da Zona Franca. A lista ainda não saiu.");
+        return avisos;
+    }
+}
