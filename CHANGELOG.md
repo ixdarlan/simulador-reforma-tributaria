@@ -1,5 +1,30 @@
 # Mudanças
 
+## 1.0.1 (2026-12-24)
+
+Correção de contas. **Se você usou a 1.0.0 em algum destes casos, refaça a simulação.** O arquivo salvo abre como foi salvo: escolha o produto de novo para pegar a regra certa.
+
+| O que estava errado | Exemplo | 1.0.0 | 1.0.1 |
+|---|---|--:|--:|
+| **Alimentos.** 66 produtos que a lei tira das listas saíam com imposto zero ou 60% de desconto: salmão, atum, lagosta, foie gras e outros | Salmão de R$ 1.000,00: imposto em 2033 | 0,00 | 207,70 |
+| **Frete entre cidades, telefone, internet e TV por assinatura.** Saíam com ISS. Pagam ICMS | Frete de R$ 1.000,00, ICMS de 12%: preço em 2033 | 1.096,83 | 1.021,49 |
+| **Aluguel de imóvel.** Saía com ISS e sem o desconto de 70% | Aluguel de R$ 5.000,00: preço em 2033 | 5.842,29 | 5.220,87 |
+| **Obra, corretagem e administração de imóvel.** Saíam sem o desconto de 50% | Corretagem de R$ 1.000,00: preço em 2033 | 1.168,45 | 1.040,98 |
+| **Absorvente.** Saía com 60% de desconto. A lei dá imposto zero | Venda de R$ 1.000,00: imposto em 2033 | 83,07 | 0,00 |
+| **Livro, jornal e revista.** Saíam com imposto cheio. São imunes | Qualquer venda | calculava | avisa, sem calcular |
+| **Simples.** A frase sobre pagar CBS e IBS fora do DAS media as compras sem imposto. Quem compra 80% da receita lia que compensava, e não compensa | Comércio, R$ 600.000,00 em 12 meses: compras para compensar em 2027 | 77,7% | 104,7% |
+
+Os erros apareceram numa releitura da lei. A comparação dos alimentos com a LC 214, produto a produto, agora é um teste automático.
+
+Também mudou:
+
+- O serviço pode pagar ISS, ICMS ou nenhum dos dois. O programa sugere pelo código e diz por quê.
+- PIS e Cofins cumulativos também no Lucro Real, para telecomunicação e transporte de passageiros.
+- Duas dúvidas novas na aba Em aberto: a alíquota zero de alguns peixes e o ICMS na internet.
+- Três exemplos novos: frete, internet e aluguel.
+
+O executável não é assinado: o Windows pode mostrar um aviso ou bloquear a abertura.
+
 ## 1.0.0 (2026-12-23)
 
 Primeira versão.

@@ -65,6 +65,7 @@ O resultado depende da venda. Um **serviço** de R$ 1.000,00 no Lucro Presumido 
 ## Dá para confiar?
 
 - **Contra a Receita.** Seletivo, CBS e IBS foram comparados com a [calculadora oficial](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular): **1.648 valores iguais, nenhuma diferença**. A comparação roda toda semana.
+- **Contra a lei.** Seis listas com desconto, entre elas a cesta básica, são conferidas com a LC 214, produto a produto.
 - **Contra si mesmo.** 6.000 vendas sorteadas são calculadas de dois jeitos independentes.
 - **À mão.** Os casos da metodologia são testes automáticos.
 - **À vista.** A [validação](docs/validacao.md) diz também o que nenhuma prova cobre.
@@ -73,6 +74,8 @@ O resultado depende da venda. Um **serviço** de R$ 1.000,00 no Lucro Presumido 
 
 1. Baixe o `SimuladorReforma.exe` na [página de versões](https://github.com/ixdarlan/simulador-reforma-tributaria/releases/latest).
 2. Abra. Não precisa instalar nada. Windows 10 ou 11, 64 bits.
+
+Usou a 1.0.0? Ela errava em alguns casos, como frete, aluguel e parte dos alimentos. [Veja o que foi corrigido](CHANGELOG.md).
 
 > [!IMPORTANT]
 > O executável **ainda não tem assinatura digital**. O Windows pode avisar que não conhece o programa, e o Controle Inteligente de Aplicativos pode bloqueá-lo. Não desligue proteções por causa dele: se bloquear, dá para compilar do código.
@@ -89,7 +92,7 @@ O programa não acessa a internet. O que você digita fica no seu computador.
 
 - Explica e estima. **Não substitui o contador nem a legislação.**
 - Calcula uma venda, não o imposto do mês.
-- Não calcula substituição tributária, combustíveis, planos de saúde, cigarros, veículos de fábrica nem cashback. Quando não calcula, diz o motivo.
+- Não calcula substituição tributária, combustíveis, planos de saúde, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
 - O ICMS sugerido é o padrão do estado. Confira o do seu produto.
 - Retrato da lei em **24/12/2026**. São [32 pontos em aberto](docs/pontos-em-aberto.md).
 

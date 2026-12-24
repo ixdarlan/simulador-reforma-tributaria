@@ -1,6 +1,6 @@
 # Política de assinatura de código
 
-**Situação: a versão 1.0.0 não é assinada.** O projeto pretende pedir a assinatura gratuita da [SignPath Foundation](https://signpath.org) para código aberto. Esta página diz como será.
+**Situação: as versões publicadas até aqui não são assinadas.** O projeto pretende pedir a assinatura gratuita da [SignPath Foundation](https://signpath.org) para código aberto. Esta página diz como será.
 
 - O executável é compilado pelo GitHub Actions, a partir do código deste repositório ([`publicar.yml`](.github/workflows/publicar.yml)). Nenhum arquivo compilado fora dali é assinado.
 - Antes de assinar, o fluxo roda os testes.
