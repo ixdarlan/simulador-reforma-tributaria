@@ -7,7 +7,8 @@ Correção de contas. **Se você usou a 1.0.0 em algum destes casos, refaça a s
 | O que estava errado | Exemplo | 1.0.0 | 1.0.1 |
 |---|---|--:|--:|
 | **Alimentos.** 66 produtos que a lei tira das listas saíam com imposto zero ou 60% de desconto: salmão, atum, lagosta, foie gras e outros | Salmão de R$ 1.000,00: imposto em 2033 | 0,00 | 207,70 |
-| **Frete entre cidades, telefone, internet e TV por assinatura.** Saíam com ISS. Pagam ICMS | Frete de R$ 1.000,00, ICMS de 12%: preço em 2033 | 1.096,83 | 1.021,49 |
+| **Frete e passageiros entre cidades, telefone, internet e TV por assinatura.** Saíam com ISS. Pagam ICMS | Frete de R$ 1.000,00, ICMS de 12%: preço em 2033 | 1.096,83 | 1.021,49 |
+| **Aluguel de carro, máquina e outros bens; passagem aérea.** Saíam com ISS. Não pagam ISS nem ICMS | Aluguel de carro de R$ 1.000,00: preço em 2033 | 1.168,45 | 1.232,41 |
 | **Aluguel de imóvel.** Saía com ISS e sem o desconto de 70% | Aluguel de R$ 5.000,00: preço em 2033 | 5.842,29 | 5.220,87 |
 | **Obra, corretagem e administração de imóvel.** Saíam sem o desconto de 50% | Corretagem de R$ 1.000,00: preço em 2033 | 1.168,45 | 1.040,98 |
 | **Absorvente.** Saía com 60% de desconto. A lei dá imposto zero | Venda de R$ 1.000,00: imposto em 2033 | 83,07 | 0,00 |
