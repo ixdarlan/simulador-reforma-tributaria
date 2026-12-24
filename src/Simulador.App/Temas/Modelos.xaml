@@ -136,7 +136,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="{DynamicResource Painel}" BorderBrush="{DynamicResource Borda}" BorderThickness="1" CornerRadius="4" Padding="4">
+                    <Border Background="{DynamicResource Painel}" BorderBrush="{DynamicResource Borda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" Padding="4">
                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
                     </Border>
                 </ControlTemplate>
@@ -147,8 +147,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="b" Background="Transparent" CornerRadius="3" Padding="12,7,24,7">
-                        <TextBlock Style="{StaticResource Corpo}" FontFamily="{StaticResource Letra}" FontSize="13" Text="{TemplateBinding Header}" />
+                    <Border x:Name="b" Background="Transparent" CornerRadius="{StaticResource RaioControle}" Padding="12,7,24,7">
+                        <TextBlock Style="{StaticResource Corpo}" FontFamily="{StaticResource Letra}" FontSize="{StaticResource LetraCorpo}" Text="{TemplateBinding Header}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">

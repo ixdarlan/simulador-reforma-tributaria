@@ -1,5 +1,12 @@
 # Mudanças
 
+## Em andamento: 2.0
+
+A janela nova. A versão publicada continua a 1.0.2.
+
+- Cores novas nos dois temas: cinza é o imposto de hoje, violeta é a reforma. No alto contraste, todas vêm do Windows.
+- As regras do visual estão em [`DESIGN.md`](DESIGN.md), com testes de contraste e de medida.
+
 ## 1.0.2 (2026-12-24)
 
 Correção de tela. **As contas não mudam.**

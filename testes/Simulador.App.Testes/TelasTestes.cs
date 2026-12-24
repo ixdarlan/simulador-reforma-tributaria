@@ -1,7 +1,5 @@
-using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using Simulador.App.Telas;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -9,7 +7,7 @@ using Simulador.Relatorio;
 
 namespace Simulador.App.Testes;
 
-public sealed partial class TelasTestes
+public sealed class TelasTestes
 {
     private static readonly TabelasEmbutidas Tabelas = TabelasEmbutidas.Carregar();
 
@@ -397,46 +395,5 @@ public sealed partial class TelasTestes
         Assert.DoesNotContain(vm.ParametrosDasTabelas, p => p.Id == "icms.RJ.2026");
         vm.BuscaNasTabelas = "frete";
         Assert.Equal(["ICMS entre estados, frete aéreo"], vm.ParametrosDasTabelas.Select(p => p.Nome));
-    }
-
-    [Theory]
-    [InlineData("Claro")]
-    [InlineData("Escuro")]
-    public void Contraste_dos_temas(string tema)
-    {
-        var cores = Cor().Matches(File.ReadAllText(Path.Combine(Raiz(), "src", "Simulador.App", "Temas", tema + ".xaml")))
-            .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
-        foreach (var fundo in new[] { "Fundo", "Painel", "Realce" })
-        {
-            foreach (var texto in new[] { "Texto", "Apoio", "Erro" })
-            {
-                Assert.True(Contraste(cores[texto], cores[fundo]) >= 4.5, $"{texto} sobre {fundo}");
-            }
-        }
-        foreach (var fundo in new[] { "Fundo", "Painel" })
-        {
-            foreach (var marca in new[] { "Borda", "ImpostosDeHoje", "Cbs", "Ibs", "Seletivo" })
-            {
-                Assert.True(Contraste(cores[marca], cores[fundo]) >= 3, $"{marca} sobre {fundo}");
-            }
-        }
-    }
-
-    [GeneratedRegex("x:Key=\"(\\w+)\" Color=\"#(\\w{6})\"")]
-    private static partial Regex Cor();
-
-    private static double Contraste(string a, string b)
-    {
-        static double Luz(string hex)
-        {
-            double Canal(int i)
-            {
-                var v = int.Parse(hex.AsSpan(i, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;
-                return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
-            }
-            return 0.2126 * Canal(0) + 0.7152 * Canal(2) + 0.0722 * Canal(4);
-        }
-        var (x, y) = (Luz(a), Luz(b));
-        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
     }
 }

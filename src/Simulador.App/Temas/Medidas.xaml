@@ -1,0 +1,71 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib">
+    <!-- Letra. Cada tamanho anda com a sua linha: 12/16, 13/18, 15/20, 17/23, 20/27 e 28/34. A variante Display entra de 17 para cima -->
+    <FontFamily x:Key="Letra">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="LetraGrande">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <s:Double x:Key="LetraPequena">12</s:Double>
+    <s:Double x:Key="LinhaPequena">16</s:Double>
+    <s:Double x:Key="LetraCorpo">13</s:Double>
+    <s:Double x:Key="LinhaCorpo">18</s:Double>
+    <s:Double x:Key="LetraTitulo">15</s:Double>
+    <s:Double x:Key="LinhaTitulo">20</s:Double>
+    <s:Double x:Key="LetraMedia">17</s:Double>
+    <s:Double x:Key="LinhaMedia">23</s:Double>
+    <s:Double x:Key="LetraNumero">20</s:Double>
+    <s:Double x:Key="LinhaNumero">27</s:Double>
+    <s:Double x:Key="LetraDestaque">28</s:Double>
+    <s:Double x:Key="LinhaDestaque">34</s:Double>
+
+    <!-- Cantos -->
+    <CornerRadius x:Key="RaioControle">6</CornerRadius>
+    <CornerRadius x:Key="RaioPainel">10</CornerRadius>
+
+    <!-- Linhas de 1 px -->
+    <Thickness x:Key="FioInteiro">1</Thickness>
+    <Thickness x:Key="FioAntes">1,0,0,0</Thickness>
+    <Thickness x:Key="FioDepois">0,0,1,0</Thickness>
+    <Thickness x:Key="FioAbaixo">0,0,0,1</Thickness>
+
+    <!-- Espaço: só 2, 4, 6, 8, 12, 16, 24 e 32 -->
+    <Thickness x:Key="Acima2">0,2,0,0</Thickness>
+    <Thickness x:Key="Acima4">0,4,0,0</Thickness>
+    <Thickness x:Key="Acima6">0,6,0,0</Thickness>
+    <Thickness x:Key="Acima8">0,8,0,0</Thickness>
+    <Thickness x:Key="Acima12">0,12,0,0</Thickness>
+    <Thickness x:Key="Acima24">0,24,0,0</Thickness>
+    <Thickness x:Key="Abaixo4">0,0,0,4</Thickness>
+    <Thickness x:Key="Abaixo6">0,0,0,6</Thickness>
+    <Thickness x:Key="Abaixo8">0,0,0,8</Thickness>
+    <Thickness x:Key="Antes6">6,0,0,0</Thickness>
+    <Thickness x:Key="Antes8">8,0,0,0</Thickness>
+    <Thickness x:Key="Depois6">0,0,6,0</Thickness>
+    <Thickness x:Key="Depois8">0,0,8,0</Thickness>
+    <Thickness x:Key="Lados2">2,0</Thickness>
+    <Thickness x:Key="Lados8">8,0</Thickness>
+    <Thickness x:Key="Lados12">12,0</Thickness>
+
+    <!-- Respiros -->
+    <Thickness x:Key="RespiroDaBarra">8,4</Thickness>
+    <Thickness x:Key="RespiroDaPagina">24,16,24,0</Thickness>
+    <Thickness x:Key="RespiroDoFormulario">16,0,16,16</Thickness>
+    <Thickness x:Key="RespiroDaAba">0,8,12,16</Thickness>
+    <Thickness x:Key="RespiroDoLado">24,16,24,24</Thickness>
+    <Thickness x:Key="RespiroBaixo">8,2</Thickness>
+    <Thickness x:Key="RotuloJunto">0,2,0,4</Thickness>
+    <Thickness x:Key="EntreLegendas">6,0,16,0</Thickness>
+    <Thickness x:Key="EntreFraseEGrafico">0,6,0,8</Thickness>
+    <Thickness x:Key="EntreGraficoEAbas">0,6,0,4</Thickness>
+    <Thickness x:Key="EntreTituloEBusca">0,2,0,12</Thickness>
+    <Thickness x:Key="CabecalhoDaMemoria">8,0,12,4</Thickness>
+    <Thickness x:Key="CabecalhoDasTabelas">0,0,12,12</Thickness>
+
+    <!-- Tamanhos -->
+    <s:Double x:Key="AlturaDoControle">30</s:Double>
+    <s:Double x:Key="AlturaDaFrase">54</s:Double>
+    <s:Double x:Key="AlturaDoGrafico">170</s:Double>
+    <s:Double x:Key="AlturaDaLista">300</s:Double>
+    <s:Double x:Key="AlturaDeDuasLinhas">36</s:Double>
+    <s:Double x:Key="LarguraDeLeitura">640</s:Double>
+    <s:Double x:Key="LarguraDaBusca">320</s:Double>
+    <s:Double x:Key="LarguraDoLado">380</s:Double>
+    <GridLength x:Key="ColunaLarga">340</GridLength>
+</ResourceDictionary>

@@ -1,15 +1,39 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="Fundo" Color="#F6F7F9" />
+    <!-- Superfícies -->
+    <SolidColorBrush x:Key="Fundo" Color="#F5F5F7" />
     <SolidColorBrush x:Key="Painel" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="Texto" Color="#1B1F24" />
-    <SolidColorBrush x:Key="Apoio" Color="#59616C" />
-    <SolidColorBrush x:Key="Fio" Color="#D9DDE3" />
-    <SolidColorBrush x:Key="Borda" Color="#858D98" />
-    <SolidColorBrush x:Key="Realce" Color="#ECEFF3" />
+    <SolidColorBrush x:Key="Relevo" Color="#F0EFF3" />
+    <SolidColorBrush x:Key="Realce" Color="#E8E7ED" />
+
+    <!-- Linhas. Marcada contorna a opção escolhida; só difere de Realce no alto contraste -->
+    <SolidColorBrush x:Key="Fio" Color="#E3E2E8" />
+    <SolidColorBrush x:Key="Borda" Color="#84838E" />
+    <SolidColorBrush x:Key="Marcada" Color="#E8E7ED" />
+
+    <!-- Texto -->
+    <SolidColorBrush x:Key="Texto" Color="#1A191E" />
+    <SolidColorBrush x:Key="Apoio" Color="#5C5B65" />
     <SolidColorBrush x:Key="Erro" Color="#B3261E" />
-    <SolidColorBrush x:Key="PrecoLiquido" Color="#C3C9D1" />
-    <SolidColorBrush x:Key="ImpostosDeHoje" Color="#C8501A" />
-    <SolidColorBrush x:Key="Cbs" Color="#1F6FD0" />
-    <SolidColorBrush x:Key="Ibs" Color="#008F74" />
-    <SolidColorBrush x:Key="Seletivo" Color="#6A4CE2" />
+
+    <!-- Gráfico: cinza é hoje, violeta é a reforma -->
+    <SolidColorBrush x:Key="ImpostosDeHoje" Color="#6F6E77" />
+    <SolidColorBrush x:Key="Cbs" Color="#5B35C6" />
+    <SolidColorBrush x:Key="Ibs" Color="#897AE1" />
+    <SolidColorBrush x:Key="Seletivo" Color="#B3316D" />
+    <SolidColorBrush x:Key="PrecoLiquido" Color="#C6C5CD" />
+
+    <!-- O que pede decisão -->
+    <SolidColorBrush x:Key="Acento" Color="#5B35C6" />
+    <SolidColorBrush x:Key="AcentoMouse" Color="#502FAE" />
+    <SolidColorBrush x:Key="TextoNoAcento" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="AvisoFundo" Color="#F1EEFC" />
+    <SolidColorBrush x:Key="AvisoBorda" Color="#C9BFF3" />
+
+    <!-- Botão principal -->
+    <SolidColorBrush x:Key="Principal" Color="#1A191E" />
+    <SolidColorBrush x:Key="TextoNoPrincipal" Color="#FFFFFF" />
+
+    <!-- Estado de arquivo, sempre com a palavra ao lado -->
+    <SolidColorBrush x:Key="Certo" Color="#1E7F55" />
+    <SolidColorBrush x:Key="Atencao" Color="#935F00" />
 </ResourceDictionary>
