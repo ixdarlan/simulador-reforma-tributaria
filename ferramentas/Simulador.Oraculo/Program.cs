@@ -34,7 +34,42 @@ foreach (var (id, data) in periodos)
     }
 }
 
+// Produtos na borda das listas com desconto: a oficial recusa os que ficaram de fora, e o programa precisa recusar os mesmos.
+// Na tilápia, o programa segue o texto da lei, e a base oficial tira o grupo inteiro: é o ponto A31.
+var bordas = new List<string>();
+foreach (var (classe, ncm, nome) in new[]
+{
+    ("200003", "02071411", "peito de frango"),
+    ("200003", "02074300", "foie gras"),
+    ("200003", "03021400", "salmão"),
+    ("200003", "03045100", "filé de tilápia"),
+    ("200014", "07108000", "hortaliça congelada"),
+    ("200034", "03063100", "lagosta"),
+    ("200034", "08140000", "casca de cítrico"),
+    ("200004", "90213991", "prótese de membro"),
+})
+{
+    var (_, recusa) = await Perguntar("2027-03-15", [new JsonObject
+    {
+        ["numero"] = 1,
+        ["cst"] = classe[..3],
+        ["cClassTrib"] = classe,
+        ["ncm"] = ncm,
+        ["quantidade"] = 1,
+        ["unidade"] = "UN",
+        ["baseCalculo"] = 100,
+        ["aliquotasNominais"] = new JsonObject { ["cbs"] = 10.4m, ["ibsEstadual"] = 0.05m, ["ibsMunicipal"] = 0.05m },
+    }]);
+    var programa = tabelas.ClassificacoesDoProduto(ncm).Any(c => c.Codigo == classe);
+    bordas.Add($"| {classe} | {ncm}, {nome} | {(programa ? "aceita" : "recusa")} | {(recusa is null ? "aceita" : "recusa: " + recusa)} |");
+    if (programa != (recusa is null) && ncm != "03045100")
+    {
+        diferencas.Add($"| {classe} {ncm} | na lista | {programa} | {recusa is null} |");
+    }
+}
+
 var texto = new StringBuilder($"# Comparação com a calculadora oficial\n\nContas iguais: **{iguais}**. Diferenças: **{diferencas.Count}**. Classificações que a oficial não aceitou neste formato: {fora.Count}.\n");
+texto.Append("\n## Produtos na borda das listas\n\n| Classificação | Produto | Programa | Oficial |\n|---|---|---|---|\n").AppendJoin('\n', bordas).Append('\n');
 if (diferencas.Count > 0)
 {
     texto.Append("\n## Diferenças\n\n| Caso | Tributo | Programa | Oficial |\n|---|---|--:|--:|\n").AppendJoin('\n', diferencas).Append('\n');
@@ -99,26 +134,10 @@ async Task Comparar(Periodo periodo, string data, Classificacao classe, IReadOnl
             }
             itens.Add(item);
         }
-        var pedido = new JsonObject
+        var (objetos, recusa) = await Perguntar(data, itens);
+        if (recusa is not null)
         {
-            ["id"] = "simulador",
-            ["versao"] = "1.0.0",
-            ["dhFatoGerador"] = data + "T10:00:00-03:00",
-            ["municipio"] = 3550308,
-            ["uf"] = "SP",
-            ["itens"] = itens,
-        };
-        var resposta = await http.PostAsJsonAsync(servidor + "/calculadora/observabilidade/regime-geral", pedido);
-        var corpo = await resposta.Content.ReadAsStringAsync();
-        if (!resposta.IsSuccessStatusCode)
-        {
-            fora[classe.Codigo] = $"HTTP {(int)resposta.StatusCode}: {Curto(corpo)}";
-            continue;
-        }
-        var objetos = JsonNode.Parse(corpo)!["objetos"]!.AsArray();
-        if (objetos.FirstOrDefault(o => o!["erros"] is JsonArray { Count: > 0 }) is { } recusado)
-        {
-            fora[classe.Codigo + (categoria is null ? "" : " " + categoria)] = Curto(recusado["erros"]![0]!["detail"]?.ToString() ?? recusado["erros"]!.ToJsonString());
+            fora[classe.Codigo + (categoria is null ? "" : " " + categoria)] = recusa;
             continue;
         }
         for (var i = 0; i < valores.Length; i++)
@@ -151,6 +170,29 @@ async Task Comparar(Periodo periodo, string data, Classificacao classe, IReadOnl
         fora.Remove(classe.Codigo);
         return;
     }
+}
+
+// As contas de cada item ou, se a oficial não aceitar algum, o motivo.
+async Task<(JsonArray Objetos, string? Recusa)> Perguntar(string data, JsonArray itens)
+{
+    var pedido = new JsonObject
+    {
+        ["id"] = "simulador",
+        ["versao"] = "1.0.0",
+        ["dhFatoGerador"] = data + "T10:00:00-03:00",
+        ["municipio"] = 3550308,
+        ["uf"] = "SP",
+        ["itens"] = itens,
+    };
+    var resposta = await http.PostAsJsonAsync(servidor + "/calculadora/observabilidade/regime-geral", pedido);
+    var corpo = await resposta.Content.ReadAsStringAsync();
+    if (!resposta.IsSuccessStatusCode)
+    {
+        return ([], $"HTTP {(int)resposta.StatusCode}: {Curto(corpo)}");
+    }
+    var objetos = JsonNode.Parse(corpo)!["objetos"]!.AsArray();
+    var recusado = objetos.FirstOrDefault(o => o!["erros"] is JsonArray { Count: > 0 });
+    return (objetos, recusado is null ? null : Curto(recusado["erros"]![0]!["detail"]?.ToString() ?? recusado["erros"]!.ToJsonString()));
 }
 
 void Conferir(string caso, string tributo, decimal nossa, decimal? oficial)

@@ -250,12 +250,7 @@
         {
           "codigo": "0207",
           "exceto": [
-            "02074300"
-          ]
-        },
-        {
-          "codigo": "0207",
-          "exceto": [
+            "02074300",
             "02075300"
           ]
         },
@@ -290,103 +285,37 @@
         {
           "codigo": "0302",
           "exceto": [
-            "03021"
-          ]
-        },
-        {
-          "codigo": "0302",
-          "exceto": [
-            "03023"
-          ]
-        },
-        {
-          "codigo": "0302",
-          "exceto": [
-            "03025100"
-          ]
-        },
-        {
-          "codigo": "0302",
-          "exceto": [
-            "03025200"
-          ]
-        },
-        {
-          "codigo": "0302",
-          "exceto": [
-            "03025300"
-          ]
-        },
-        {
-          "codigo": "0302",
-          "exceto": [
+            "03021",
+            "03023",
+            "03025100",
+            "03025200",
+            "03025300",
             "03029"
           ]
         },
         {
           "codigo": "0303",
           "exceto": [
-            "03031"
-          ]
-        },
-        {
-          "codigo": "0303",
-          "exceto": [
-            "03034"
-          ]
-        },
-        {
-          "codigo": "0303",
-          "exceto": [
-            "03036300"
-          ]
-        },
-        {
-          "codigo": "0303",
-          "exceto": [
-            "03036400"
-          ]
-        },
-        {
-          "codigo": "0303",
-          "exceto": [
-            "03036500"
-          ]
-        },
-        {
-          "codigo": "0303",
-          "exceto": [
+            "03031",
+            "03034",
+            "03036300",
+            "03036400",
+            "03036500",
             "03039"
           ]
         },
         {
           "codigo": "0304",
           "exceto": [
-            "03044"
-          ]
-        },
-        {
-          "codigo": "0304",
-          "exceto": [
-            "03045"
-          ]
-        },
-        {
-          "codigo": "0304",
-          "exceto": [
-            "03047"
-          ]
-        },
-        {
-          "codigo": "0304",
-          "exceto": [
-            "03048"
-          ]
-        },
-        {
-          "codigo": "0304",
-          "exceto": [
-            "03049"
+            "03044100",
+            "03044200",
+            "03045200",
+            "03047100",
+            "03047200",
+            "03047300",
+            "03048100",
+            "03048200",
+            "03048700"
           ]
         },
         {
@@ -598,10 +527,6 @@
           "exceto": null
         },
         {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
           "codigo": "25010020",
           "exceto": null
         },
@@ -640,14 +565,6 @@
           "exceto": null
         },
         {
-          "codigo": "90181980",
-          "exceto": null
-        },
-        {
-          "codigo": "90181980",
-          "exceto": null
-        },
-        {
           "codigo": "90181990",
           "exceto": null
         },
@@ -679,13 +596,6 @@
           "codigo": "90213",
           "exceto": [
             "90213991",
-            "90213991"
-          ]
-        },
-        {
-          "codigo": "90213",
-          "exceto": [
-            "90213999",
             "90213999"
           ]
         },
@@ -704,7 +614,6 @@
         {
           "codigo": "902219",
           "exceto": [
-            "90221991",
             "90221991"
           ]
         },
@@ -747,10 +656,6 @@
           "exceto": null
         },
         {
-          "codigo": "30021221",
-          "exceto": null
-        },
-        {
           "codigo": "30021222",
           "exceto": null
         },
@@ -760,10 +665,6 @@
         },
         {
           "codigo": "30021229",
-          "exceto": null
-        },
-        {
-          "codigo": "30049099",
           "exceto": null
         },
         {
@@ -839,19 +740,7 @@
           "exceto": null
         },
         {
-          "codigo": "391740",
-          "exceto": null
-        },
-        {
           "codigo": "39269030",
-          "exceto": null
-        },
-        {
-          "codigo": "39269030",
-          "exceto": null
-        },
-        {
-          "codigo": "39269040",
           "exceto": null
         },
         {
@@ -891,14 +780,6 @@
           "exceto": null
         },
         {
-          "codigo": "84212990",
-          "exceto": null
-        },
-        {
-          "codigo": "84212990",
-          "exceto": null
-        },
-        {
           "codigo": "84798912",
           "exceto": null
         },
@@ -931,26 +812,6 @@
           "exceto": null
         },
         {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
           "codigo": "90183930",
           "exceto": null
         },
@@ -960,10 +821,6 @@
         },
         {
           "codigo": "90183991",
-          "exceto": null
-        },
-        {
-          "codigo": "90183999",
           "exceto": null
         },
         {
@@ -995,43 +852,7 @@
           "exceto": null
         },
         {
-          "codigo": "90189040",
-          "exceto": null
-        },
-        {
           "codigo": "90189095",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
           "exceto": null
         },
         {
@@ -1055,39 +876,11 @@
           "exceto": null
         },
         {
-          "codigo": "90215000",
-          "exceto": null
-        },
-        {
           "codigo": "90219011",
           "exceto": null
         },
         {
           "codigo": "90219012",
-          "exceto": null
-        },
-        {
-          "codigo": "90219012",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
           "exceto": null
         },
         {
@@ -1104,30 +897,6 @@
         },
         {
           "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219099",
-          "exceto": null
-        },
-        {
-          "codigo": "90219099",
           "exceto": null
         },
         {
@@ -1164,10 +933,6 @@
         },
         {
           "codigo": "90278100",
-          "exceto": null
-        },
-        {
-          "codigo": "90278999",
           "exceto": null
         },
         {
@@ -1308,38 +1073,6 @@
           "exceto": null
         },
         {
-          "codigo": "87082999",
-          "exceto": null
-        },
-        {
-          "codigo": "87082999",
-          "exceto": null
-        },
-        {
-          "codigo": "87082999",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
           "codigo": "87089910",
           "exceto": null
         },
@@ -1436,38 +1169,6 @@
           "exceto": null
         },
         {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "22029900",
-          "exceto": null
-        },
-        {
           "codigo": "22029900",
           "exceto": null
         },
@@ -1528,10 +1229,6 @@
           "exceto": null
         },
         {
-          "codigo": "28352400",
-          "exceto": null
-        },
-        {
           "codigo": "28363000",
           "exceto": null
         },
@@ -1549,10 +1246,6 @@
         },
         {
           "codigo": "29152910",
-          "exceto": null
-        },
-        {
-          "codigo": "29152990",
           "exceto": null
         },
         {
@@ -1596,51 +1289,7 @@
           "exceto": null
         },
         {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
           "codigo": "29225039",
-          "exceto": null
-        },
-        {
-          "codigo": "29225039",
-          "exceto": null
-        },
-        {
-          "codigo": "29225099",
           "exceto": null
         },
         {
@@ -1677,10 +1326,6 @@
         },
         {
           "codigo": "29362210",
-          "exceto": null
-        },
-        {
-          "codigo": "29362290",
           "exceto": null
         },
         {
@@ -2100,10 +1745,6 @@
         {
           "codigo": "122051300",
           "exceto": null
-        },
-        {
-          "codigo": "122051300",
-          "exceto": null
         }
       ]
     },
@@ -2221,10 +1862,6 @@
           "exceto": null
         },
         {
-          "codigo": "30021221",
-          "exceto": null
-        },
-        {
           "codigo": "30021222",
           "exceto": null
         },
@@ -2234,10 +1871,6 @@
         },
         {
           "codigo": "30021229",
-          "exceto": null
-        },
-        {
-          "codigo": "30049099",
           "exceto": null
         },
         {
@@ -2313,19 +1946,7 @@
           "exceto": null
         },
         {
-          "codigo": "391740",
-          "exceto": null
-        },
-        {
           "codigo": "39269030",
-          "exceto": null
-        },
-        {
-          "codigo": "39269030",
-          "exceto": null
-        },
-        {
-          "codigo": "39269040",
           "exceto": null
         },
         {
@@ -2365,14 +1986,6 @@
           "exceto": null
         },
         {
-          "codigo": "84212990",
-          "exceto": null
-        },
-        {
-          "codigo": "84212990",
-          "exceto": null
-        },
-        {
           "codigo": "84798912",
           "exceto": null
         },
@@ -2405,26 +2018,6 @@
           "exceto": null
         },
         {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
-          "codigo": "90183929",
-          "exceto": null
-        },
-        {
           "codigo": "90183930",
           "exceto": null
         },
@@ -2434,10 +2027,6 @@
         },
         {
           "codigo": "90183991",
-          "exceto": null
-        },
-        {
-          "codigo": "90183999",
           "exceto": null
         },
         {
@@ -2469,43 +2058,7 @@
           "exceto": null
         },
         {
-          "codigo": "90189040",
-          "exceto": null
-        },
-        {
           "codigo": "90189095",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
-          "exceto": null
-        },
-        {
-          "codigo": "90189099",
           "exceto": null
         },
         {
@@ -2529,39 +2082,11 @@
           "exceto": null
         },
         {
-          "codigo": "90215000",
-          "exceto": null
-        },
-        {
           "codigo": "90219011",
           "exceto": null
         },
         {
           "codigo": "90219012",
-          "exceto": null
-        },
-        {
-          "codigo": "90219012",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
-          "exceto": null
-        },
-        {
-          "codigo": "90219019",
           "exceto": null
         },
         {
@@ -2578,30 +2103,6 @@
         },
         {
           "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219091",
-          "exceto": null
-        },
-        {
-          "codigo": "90219099",
-          "exceto": null
-        },
-        {
-          "codigo": "90219099",
           "exceto": null
         },
         {
@@ -2638,10 +2139,6 @@
         },
         {
           "codigo": "90278100",
-          "exceto": null
-        },
-        {
-          "codigo": "90278999",
           "exceto": null
         },
         {
@@ -2724,38 +2221,6 @@
         },
         {
           "codigo": "87082999",
-          "exceto": null
-        },
-        {
-          "codigo": "87082999",
-          "exceto": null
-        },
-        {
-          "codigo": "87082999",
-          "exceto": null
-        },
-        {
-          "codigo": "87082999",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
-          "exceto": null
-        },
-        {
-          "codigo": "87089910",
           "exceto": null
         },
         {
@@ -2851,38 +2316,6 @@
           "exceto": null
         },
         {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "21069090",
-          "exceto": null
-        },
-        {
-          "codigo": "22029900",
-          "exceto": null
-        },
-        {
           "codigo": "22029900",
           "exceto": null
         },
@@ -2943,10 +2376,6 @@
           "exceto": null
         },
         {
-          "codigo": "28352400",
-          "exceto": null
-        },
-        {
           "codigo": "28363000",
           "exceto": null
         },
@@ -2964,10 +2393,6 @@
         },
         {
           "codigo": "29152910",
-          "exceto": null
-        },
-        {
-          "codigo": "29152990",
           "exceto": null
         },
         {
@@ -3011,51 +2436,7 @@
           "exceto": null
         },
         {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
-          "codigo": "29224990",
-          "exceto": null
-        },
-        {
           "codigo": "29225039",
-          "exceto": null
-        },
-        {
-          "codigo": "29225039",
-          "exceto": null
-        },
-        {
-          "codigo": "29225099",
           "exceto": null
         },
         {
@@ -3092,10 +2473,6 @@
         },
         {
           "codigo": "29362210",
-          "exceto": null
-        },
-        {
-          "codigo": "29362290",
           "exceto": null
         },
         {
@@ -3187,30 +2564,15 @@
         {
           "codigo": "03061",
           "exceto": [
-            "030611"
-          ]
-        },
-        {
-          "codigo": "03061",
-          "exceto": [
+            "030611",
             "03061500"
           ]
         },
         {
           "codigo": "03063",
           "exceto": [
-            "03063100"
-          ]
-        },
-        {
-          "codigo": "03063",
-          "exceto": [
-            "03063400"
-          ]
-        },
-        {
-          "codigo": "03063",
-          "exceto": [
+            "03063100",
+            "03063400",
             "03063910"
           ]
         },
@@ -3228,10 +2590,6 @@
         },
         {
           "codigo": "030743",
-          "exceto": null
-        },
-        {
-          "codigo": "03074900",
           "exceto": null
         },
         {
@@ -3269,97 +2627,27 @@
         {
           "codigo": "07",
           "exceto": [
+            "0701",
+            "07020000",
+            "0703",
+            "0704",
+            "0705",
+            "0706",
+            "07070000",
+            "0708",
+            "0709",
+            "0710",
             "0711",
+            "07133319",
+            "07133329",
+            "07133399",
+            "07133590",
             "07141000",
             "07142000",
             "07143000",
             "07144000",
             "07145000",
             "07149000"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "07133319"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "07133329"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "07133399"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "07133590"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "0701"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "07020000"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "0703"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "0704"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "0705"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "0706"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "07070000"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "0708"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "0709"
-          ]
-        },
-        {
-          "codigo": "07",
-          "exceto": [
-            "0710"
           ]
         },
         {
@@ -3373,90 +2661,25 @@
         {
           "codigo": "08",
           "exceto": [
-            "0812"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
+            "08011",
+            "0803",
+            "0804",
+            "0805",
+            "0806",
+            "0807",
+            "0808",
+            "0809",
+            "0810",
+            "0811",
+            "0812",
             "08140000"
           ]
         },
         {
-          "codigo": "08",
-          "exceto": [
-            "0803"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "0804"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "0805"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "0806"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "0807"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "0808"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "0809"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "0810"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "0811"
-          ]
-        },
-        {
-          "codigo": "08",
-          "exceto": [
-            "08011"
-          ]
-        },
-        {
           "codigo": "10",
           "exceto": [
-            "100620"
-          ]
-        },
-        {
-          "codigo": "10",
-          "exceto": [
-            "100630"
-          ]
-        },
-        {
-          "codigo": "10",
-          "exceto": [
+            "100620",
+            "100630",
             "10064000"
           ]
         },
@@ -3469,12 +2692,7 @@
         {
           "codigo": "1102",
           "exceto": [
-            "11022000"
-          ]
-        },
-        {
-          "codigo": "1102",
-          "exceto": [
+            "11022000",
             "11029000"
           ]
         },
@@ -3489,25 +2707,15 @@
         {
           "codigo": "11041",
           "exceto": [
+            "11041200",
             "11041900"
           ]
         },
         {
-          "codigo": "11041",
-          "exceto": [
-            "11041200"
-          ]
-        },
-        {
           "codigo": "11042",
           "exceto": [
+            "11042200",
             "11042300"
-          ]
-        },
-        {
-          "codigo": "11042",
-          "exceto": [
-            "11042200"
           ]
         },
         {
@@ -3522,78 +2730,6 @@
         },
         {
           "codigo": "11081200",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
           "exceto": null
         },
         {
@@ -3823,15 +2959,7 @@
           "exceto": null
         },
         {
-          "codigo": "10",
-          "exceto": null
-        },
-        {
           "codigo": "11",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
           "exceto": null
         },
         {
@@ -3883,14 +3011,6 @@
           "exceto": null
         },
         {
-          "codigo": "2302",
-          "exceto": null
-        },
-        {
-          "codigo": "2303",
-          "exceto": null
-        },
-        {
           "codigo": "2303",
           "exceto": null
         },
@@ -3907,10 +3027,6 @@
           "exceto": null
         },
         {
-          "codigo": "230400",
-          "exceto": null
-        },
-        {
           "codigo": "230500",
           "exceto": null
         },
@@ -3920,14 +3036,6 @@
         },
         {
           "codigo": "2306",
-          "exceto": null
-        },
-        {
-          "codigo": "2306",
-          "exceto": null
-        },
-        {
-          "codigo": "23080000",
           "exceto": null
         },
         {
@@ -4043,10 +3151,6 @@
           "exceto": null
         },
         {
-          "codigo": "293040",
-          "exceto": null
-        },
-        {
           "codigo": "300212",
           "exceto": null
         },
@@ -4060,10 +3164,6 @@
         },
         {
           "codigo": "300249",
-          "exceto": null
-        },
-        {
-          "codigo": "30029000",
           "exceto": null
         },
         {
@@ -4107,10 +3207,6 @@
           "exceto": null
         },
         {
-          "codigo": "3808",
-          "exceto": null
-        },
-        {
           "codigo": "38210000",
           "exceto": null
         },
@@ -4128,10 +3224,6 @@
         },
         {
           "codigo": "38249979",
-          "exceto": null
-        },
-        {
-          "codigo": "38249989",
           "exceto": null
         },
         {
@@ -4193,27 +3285,11 @@
           "exceto": null
         },
         {
-          "codigo": "114052200",
-          "exceto": null
-        },
-        {
           "codigo": "114059000",
           "exceto": null
         },
         {
           "codigo": "114109000",
-          "exceto": null
-        },
-        {
-          "codigo": "114109000",
-          "exceto": null
-        },
-        {
-          "codigo": "114109000",
-          "exceto": null
-        },
-        {
-          "codigo": "119011000",
           "exceto": null
         },
         {
@@ -4524,19 +3600,7 @@
           "exceto": null
         },
         {
-          "codigo": "85176259",
-          "exceto": null
-        },
-        {
-          "codigo": "85176259",
-          "exceto": null
-        },
-        {
           "codigo": "8517627",
-          "exceto": null
-        },
-        {
-          "codigo": "852351",
           "exceto": null
         },
         {
@@ -4557,10 +3621,6 @@
         },
         {
           "codigo": "8701",
-          "exceto": null
-        },
-        {
-          "codigo": "8709",
           "exceto": null
         },
         {
@@ -4617,14 +3677,6 @@
         },
         {
           "codigo": "93012000",
-          "exceto": null
-        },
-        {
-          "codigo": "9306",
-          "exceto": null
-        },
-        {
-          "codigo": "9306",
           "exceto": null
         },
         {
@@ -4703,19 +3755,7 @@
           "exceto": null
         },
         {
-          "codigo": "85176259",
-          "exceto": null
-        },
-        {
-          "codigo": "85176259",
-          "exceto": null
-        },
-        {
           "codigo": "8517627",
-          "exceto": null
-        },
-        {
-          "codigo": "852351",
           "exceto": null
         },
         {
@@ -4736,10 +3776,6 @@
         },
         {
           "codigo": "8701",
-          "exceto": null
-        },
-        {
-          "codigo": "8709",
           "exceto": null
         },
         {
@@ -4796,14 +3832,6 @@
         },
         {
           "codigo": "93012000",
-          "exceto": null
-        },
-        {
-          "codigo": "9306",
-          "exceto": null
-        },
-        {
-          "codigo": "9306",
           "exceto": null
         },
         {
@@ -5717,15 +4745,7 @@
           "exceto": null
         },
         {
-          "codigo": "10",
-          "exceto": null
-        },
-        {
           "codigo": "11",
-          "exceto": null
-        },
-        {
-          "codigo": "12",
           "exceto": null
         },
         {
@@ -5777,19 +4797,7 @@
           "exceto": null
         },
         {
-          "codigo": "2302",
-          "exceto": null
-        },
-        {
           "codigo": "2303",
-          "exceto": null
-        },
-        {
-          "codigo": "2303",
-          "exceto": null
-        },
-        {
-          "codigo": "230400",
           "exceto": null
         },
         {
@@ -5806,14 +4814,6 @@
         },
         {
           "codigo": "2306",
-          "exceto": null
-        },
-        {
-          "codigo": "2306",
-          "exceto": null
-        },
-        {
-          "codigo": "23080000",
           "exceto": null
         },
         {
@@ -5929,10 +4929,6 @@
           "exceto": null
         },
         {
-          "codigo": "293040",
-          "exceto": null
-        },
-        {
           "codigo": "300212",
           "exceto": null
         },
@@ -5946,10 +4942,6 @@
         },
         {
           "codigo": "300249",
-          "exceto": null
-        },
-        {
-          "codigo": "30029000",
           "exceto": null
         },
         {
@@ -5993,10 +4985,6 @@
           "exceto": null
         },
         {
-          "codigo": "3808",
-          "exceto": null
-        },
-        {
           "codigo": "38210000",
           "exceto": null
         },
@@ -6014,10 +5002,6 @@
         },
         {
           "codigo": "38249979",
-          "exceto": null
-        },
-        {
-          "codigo": "38249989",
           "exceto": null
         },
         {
@@ -6079,27 +5063,11 @@
           "exceto": null
         },
         {
-          "codigo": "114052200",
-          "exceto": null
-        },
-        {
           "codigo": "114059000",
           "exceto": null
         },
         {
           "codigo": "114109000",
-          "exceto": null
-        },
-        {
-          "codigo": "114109000",
-          "exceto": null
-        },
-        {
-          "codigo": "114109000",
-          "exceto": null
-        },
-        {
-          "codigo": "119011000",
           "exceto": null
         },
         {

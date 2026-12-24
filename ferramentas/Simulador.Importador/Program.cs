@@ -166,8 +166,22 @@ internal static partial class Exportacao
         var acrescentados = raiz.GetProperty("produtos").EnumerateArray().ToLookup(
             p => (p.GetProperty("codigo").GetString()!, p.GetProperty("tipo").GetString()!),
             p => p.GetProperty("prefixos").EnumerateArray().Select(x => (object)new { codigo = x.GetString()!, exceto = (List<string>?)null }));
-        List<object> Alcance(Dictionary<long, List<object>> daBase, long id, string codigo, string tipo) =>
-            [.. daBase.GetValueOrDefault(id, []), .. acrescentados[(codigo, tipo)].SelectMany(x => x)];
+        var excecoes = raiz.GetProperty("excecoes").EnumerateArray().ToLookup(
+            e => (e.GetProperty("codigo").GetString()!, e.GetProperty("tipo").GetString()!),
+            e => (Prefixo: e.GetProperty("prefixo").GetString()!, Exceto: e.GetProperty("exceto").EnumerateArray().Select(x => x.GetString()!)));
+        List<object> Alcance(Dictionary<long, SortedDictionary<string, SortedSet<string>>> daBase, long id, string codigo, string tipo)
+        {
+            var produtos = daBase.GetValueOrDefault(id, []);
+            foreach (var (prefixo, exceto) in excecoes[(codigo, tipo)])
+            {
+                if (!produtos.ContainsKey(prefixo))
+                {
+                    throw new InvalidOperationException($"Correcoes.json muda a exceção de {prefixo} em {codigo}, e a base não tem mais essa linha.");
+                }
+                produtos[prefixo] = [.. exceto];
+            }
+            return [.. produtos.Select(p => new { codigo = p.Key, exceto = p.Value.Count == 0 ? null : p.Value }), .. acrescentados[(codigo, tipo)].SelectMany(x => x)];
+        }
 
         var lista = new List<object>();
         // Tributo 1 é o Seletivo, que tem códigos próprios e repetidos. Aqui entram só os de CBS (2) e IBS (3).
@@ -205,23 +219,27 @@ internal static partial class Exportacao
         return new { versao = "V0074", classificacoes = lista };
     }
 
-    private static Dictionary<long, List<object>> Produtos(SqliteConnection banco, string tipo)
+    /// <summary>
+    /// Por classificação, cada código e o que sai dele. A base repete o código em várias linhas, com uma exceção em cada:
+    /// aqui ele vem uma vez, com todas.
+    /// </summary>
+    private static Dictionary<long, SortedDictionary<string, SortedSet<string>>> Produtos(SqliteConnection banco, string tipo)
     {
         var (p, e) = tipo == "NCM" ? ("NCMA", "ENCM") : ("NBSA", "ENBS");
-        var excecoes = new Dictionary<long, List<string>>();
-        using (var r = Base.Consultar(banco, $"SELECT {e}_{p}_ID, {e}_{tipo}_CD FROM EXCECAO_{tipo}_APLICAVEL WHERE {e}_FIM_VIGENCIA IS NULL OR {e}_FIM_VIGENCIA >= '{Hoje}' ORDER BY 2"))
+        var produtos = new Dictionary<long, SortedDictionary<string, SortedSet<string>>>();
+        using var r = Base.Consultar(banco, $"""
+            SELECT {p}_CLTR_ID, {p}_{tipo}_CD, {e}_{tipo}_CD
+            FROM {tipo}_APLICAVEL LEFT JOIN EXCECAO_{tipo}_APLICAVEL ON {e}_{p}_ID = {p}_ID AND ({e}_FIM_VIGENCIA IS NULL OR {e}_FIM_VIGENCIA >= '{Hoje}')
+            WHERE {p}_FIM_VIGENCIA IS NULL OR {p}_FIM_VIGENCIA >= '{Hoje}'
+            """);
+        while (r.Read())
         {
-            while (r.Read())
+            var daClasse = produtos.TryGetValue(r.GetInt64(0), out var codigos) ? codigos : produtos[r.GetInt64(0)] = new(StringComparer.Ordinal);
+            var exceto = daClasse.TryGetValue(r.GetString(1), out var lista) ? lista : daClasse[r.GetString(1)] = new(StringComparer.Ordinal);
+            if (!r.IsDBNull(2))
             {
-                (excecoes.TryGetValue(r.GetInt64(0), out var lista) ? lista : excecoes[r.GetInt64(0)] = []).Add(r.GetString(1));
+                exceto.Add(r.GetString(2));
             }
-        }
-        var produtos = new Dictionary<long, List<object>>();
-        using var q = Base.Consultar(banco, $"SELECT {p}_ID, {p}_CLTR_ID, {p}_{tipo}_CD FROM {tipo}_APLICAVEL WHERE {p}_FIM_VIGENCIA IS NULL OR {p}_FIM_VIGENCIA >= '{Hoje}' ORDER BY 3, 1");
-        while (q.Read())
-        {
-            var item = new { codigo = q.GetString(2), exceto = excecoes.GetValueOrDefault(q.GetInt64(0)) };
-            (produtos.TryGetValue(q.GetInt64(1), out var lista) ? lista : produtos[q.GetInt64(1)] = []).Add(item);
         }
         return produtos;
     }

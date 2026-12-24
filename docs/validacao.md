@@ -8,6 +8,7 @@ Como o projeto confere as próprias contas, e o que cada prova cobre.
 | Sorteio de 6.000 vendas | O passo a passo contra a forma fechada | [testes/Simulador.Testes](../testes/Simulador.Testes) |
 | Calculadora oficial | Seletivo, CBS e IBS | [oraculo.yml](../.github/workflows/oraculo.yml) |
 | Tabelas | Fonte, situação, vigência sem buraco, repartições que somam 100% | comando `verificar` |
+| Listas com desconto | Cada produto dos anexos I, VII, VIII, XII, XIII e XV, contra o texto da LC 214 | [anexos-lc214.json](../testes/Simulador.Testes/anexos-lc214.json) |
 | Janela | Regras do formulário e contraste das cores; cada exemplo abre e salva igual | [testes/Simulador.App.Testes](../testes/Simulador.App.Testes) |
 | Documentos | Os números de `docs/gerado` são os que o programa calcula; nenhuma ligação interna quebrada | [testes/Simulador.Testes](../testes/Simulador.Testes) |
 

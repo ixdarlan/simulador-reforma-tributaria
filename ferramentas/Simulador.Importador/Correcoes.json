@@ -114,6 +114,25 @@
       "texto": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada."
     }
   ],
+  "excecoes": [
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixo": "0304",
+      "exceto": [
+        "03044100",
+        "03044200",
+        "03045200",
+        "03047100",
+        "03047200",
+        "03047300",
+        "03048100",
+        "03048200",
+        "03048700"
+      ],
+      "motivo": "LC 214/2025, Anexo I, item 20, c: só salmonídeos, atuns, bacalhaus, hadoque e saithe. A base oficial tira os grupos inteiros"
+    }
+  ],
   "produtos": [
     {
       "codigo": "620001",
