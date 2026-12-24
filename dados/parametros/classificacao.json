@@ -1426,7 +1426,13 @@
       "temConta": true,
       "motivoSemConta": null,
       "ressalva": null,
-      "ncm": [],
+      "ncm": [
+        {
+          "codigo": "96190000",
+          "exceto": null,
+          "nome": "Absorvente higiênico"
+        }
+      ],
       "nbs": []
     },
     {
@@ -1689,7 +1695,7 @@
       "credito": true,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": "O aluguel residencial tem um desconto na base, o redutor social. Esta conta não o considera.",
+      "ressalva": "O aluguel residencial tem um desconto na base, o redutor social, que esta conta não considera. Por até 90 dias, ele segue a regra dos hotéis.",
       "ncm": [],
       "nbs": []
     },
@@ -1702,9 +1708,18 @@
       "credito": true,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": "O aluguel residencial tem um desconto na base, o redutor social. Esta conta não o considera.",
+      "ressalva": "O aluguel residencial tem um desconto na base, o redutor social, que esta conta não considera. Por até 90 dias, ele segue a regra dos hotéis.",
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "11002",
+          "exceto": null
+        },
+        {
+          "codigo": "110011210",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200028",
@@ -3888,9 +3903,26 @@
       "credito": true,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": "A venda de imóvel tem descontos na base, os redutores de ajuste e social. Esta conta não os considera.",
+      "ressalva": "A venda de imóvel tem descontos na base, os redutores de ajuste e social, que esta conta não considera. Obra, corretagem e administração não têm.",
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "101",
+          "exceto": null
+        },
+        {
+          "codigo": "110011",
+          "exceto": null
+        },
+        {
+          "codigo": "110012",
+          "exceto": null
+        },
+        {
+          "codigo": "110015",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200047",
@@ -3929,6 +3961,10 @@
         {
           "codigo": "10303",
           "exceto": null
+        },
+        {
+          "codigo": "11002",
+          "exceto": null
         }
       ]
     },
@@ -3943,7 +3979,16 @@
       "motivoSemConta": null,
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "104021",
+          "exceto": null
+        },
+        {
+          "codigo": "104022",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200050",
@@ -3956,7 +4001,16 @@
       "motivoSemConta": null,
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "104023",
+          "exceto": null
+        },
+        {
+          "codigo": "10503",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200051",
@@ -4261,9 +4315,22 @@
       "reducaoIbs": "0",
       "credito": false,
       "temConta": false,
-      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "motivoSemConta": "Livro, jornal e revista são imunes: não pagam CBS nem IBS. O programa ainda não faz essa conta.",
       "ressalva": null,
-      "ncm": [],
+      "ncm": [
+        {
+          "codigo": "4901",
+          "exceto": null
+        },
+        {
+          "codigo": "4902",
+          "exceto": null
+        },
+        {
+          "codigo": "4903",
+          "exceto": null
+        }
+      ],
       "nbs": []
     },
     {

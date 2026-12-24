@@ -174,6 +174,9 @@ public class BuscaTestes
     [InlineData("hotel", "200048")]
     [InlineData("ensino fundamental", "200028")]
     [InlineData("trator rodoviario", "000001")]
+    [InlineData("aluguel de imóvel", "200027")]
+    [InlineData("construção de edificações", "200046")]
+    [InlineData("revista", "410008")]
     public void Tributacao_principal(string texto, string classe) => Assert.Equal(classe, Busca.Buscar(texto)[0].Classificacao.Codigo);
 
     [Theory]
@@ -185,7 +188,28 @@ public class BuscaTestes
     [InlineData("advogado")]
     [InlineData("refrigerante")]
     [InlineData("escola")]
+    [InlineData("frete")]
+    [InlineData("internet")]
+    [InlineData("aluguel de carro")]
+    [InlineData("passagem aérea")]
     public void Nome_do_dia_a_dia_acha_alguma_coisa(string texto) => Assert.NotEmpty(Busca.Buscar(texto));
+
+    [Fact]
+    public void Aluguel_traz_imovel() => Assert.Contains(Busca.Buscar("aluguel"), p => p is { Codigo: "11002", Classificacao.Codigo: "200027" });
+
+    /// <summary>O nome do dia a dia não esconde quem digita o nome oficial.</summary>
+    [Fact]
+    public void Direito_de_passagem_nao_vira_passageiro() => Assert.Equal("110011210", Busca.Buscar("direito de passagem")[0].Codigo);
+
+    /// <summary>O grupo sai da busca quando a regra passa a olhar mais dígitos. Quem já tinha salvado continua com o nome.</summary>
+    [Theory]
+    [InlineData("0302", "200003")]
+    [InlineData("10402", "000001")]
+    public void Codigo_de_grupo_salvo_continua_com_nome(string codigo, string classe)
+    {
+        Assert.DoesNotContain(Busca.Buscar(codigo, 50), p => p.Codigo == codigo);
+        Assert.Equal(classe, Busca.PorCodigo(codigo, null)?.Classificacao.Codigo);
+    }
 
     [Fact]
     public void Cerveja_vem_no_comeco() => Assert.Contains(Busca.Buscar("cerveja", 2), p => p.Codigo == "22030000");

@@ -166,6 +166,13 @@ public sealed class TabelasEmbutidas : ITabelas
         ? _alcances.SelectMany(c => c.Nbs).SelectMany(Codigos)
         : _alcances.SelectMany(c => c.Ncm).SelectMany(Codigos).Concat(_seletivo.SelectMany(s => s.Ncm.Concat(s.Exceto ?? [])));
 
+    /// <summary>Os produtos que têm nome próprio dentro do código, cada um com a sua regra.</summary>
+    internal IEnumerable<(string Nome, Classificacao Classificacao)> NomesProprios(string codigo, bool servico) =>
+        from c in _alcances
+        from a in servico ? c.Nbs : c.Ncm
+        where a.Nome is not null && a.Codigo == codigo
+        select (a.Nome, _classificacoes[c.Codigo]);
+
     private static IEnumerable<string> Codigos(AlcanceJson a) => [a.Codigo, .. a.Exceto ?? []];
 
     // De 2029 em diante a lei dá ICMS (ou ISS) e IBS somados, e a parte do IBS cresce a cada ano.

@@ -27,14 +27,17 @@ public sealed record ProdutoEncontrado(string Codigo, string Nome, bool Servico,
 /// <summary>Acha produto por nome ou código, sem acento e sem diferença de maiúscula.</summary>
 public sealed class BuscaDeProdutos
 {
-    private sealed record Item(string Codigo, string Nome, bool Servico, string[] Palavras, string[] PalavrasDoCaminho);
+    /// <summary>A classificação só vem quando o produto tem nome próprio dentro do código.</summary>
+    private sealed record Item(string Codigo, string Nome, bool Servico, string[] Palavras, string[] PalavrasDoCaminho, bool NaBusca, Classificacao? Propria = null);
 
     private const string RegraGeral = "000001";
-    private const string Combustivel = "620001";
+
+    // Combustível e livro vêm na frente mesmo sem conta: mostrar a tributação integral seria pior.
+    private static readonly string[] NaFrenteSemConta = ["620001", "410008"];
 
     // Reduções que valem pelo que o produto é. As outras dependem de quem compra, de quem vende ou do uso.
     private static readonly string[] DoProprioProduto =
-        ["200003", "200014", "200028", "200029", "200032", "200034", "200035", "200047", "200048"];
+        ["200003", "200014", "200027", "200028", "200029", "200032", "200034", "200035", "200046", "200047", "200048"];
 
     // O nome do dia a dia e o nome da tabela oficial.
     private static readonly Dictionary<string, string> Sinonimos = new()
@@ -44,7 +47,7 @@ public sealed class BuscaDeProdutos
         ["smartphone"] = "telefone inteligente",
         ["televisao"] = "aparelho receptor televisao",
         ["geladeira"] = "refrigerador",
-        ["carro"] = "automovel passageiro",
+        ["carro"] = "automo passageiro",
         ["moto"] = "motocicleta",
         ["remedio"] = "medicamento",
         ["hotel"] = "hospedagem visitante",
@@ -61,6 +64,12 @@ public sealed class BuscaDeProdutos
         ["refrigerante"] = "agua adicionada acucar",
         ["pinga"] = "cachaca",
         ["absorvente"] = "absorvente higienico",
+        ["revista"] = "publicacao periodica",
+        ["aluguel"] = "locacao",
+        ["frete"] = "transporte carga",
+        ["passagem"] = "servico transporte passageiro",
+        ["aerea"] = "aere",
+        ["internet"] = "rede mundial computador",
     };
 
     private readonly TabelasEmbutidas _tabelas;
@@ -80,33 +89,36 @@ public sealed class BuscaDeProdutos
         IEnumerable<Item> achados;
         if (ehCodigo)
         {
-            achados = _itens.Where(i => i.Codigo.StartsWith(digitos, StringComparison.Ordinal)).OrderBy(i => i.Codigo.Length).ThenBy(i => i.Codigo, StringComparer.Ordinal);
+            achados = _itens
+                .Where(i => i.NaBusca && i.Codigo.StartsWith(digitos, StringComparison.Ordinal))
+                .OrderBy(i => i.Codigo.Length)
+                .ThenBy(i => i.Codigo, StringComparer.Ordinal);
         }
         else
         {
-            string[] palavras = [.. Palavras(texto).SelectMany(p => Sinonimos.TryGetValue(p, out var oficial) ? oficial.Split(' ').Select(Singular) : [p])];
-            if (palavras.Length == 0)
-            {
-                return [];
-            }
-            achados = _itens
-                .Select(i => (Item: i, Nota: Nota(i, palavras)))
-                .Where(x => x.Nota > 0)
-                .OrderByDescending(x => x.Nota)
-                .ThenBy(x => x.Item.Codigo.Length)
-                .ThenBy(x => x.Item.Codigo, StringComparer.Ordinal)
-                .Select(x => x.Item);
+            var digitadas = Palavras(texto);
+            string[] oficiais = [.. digitadas.SelectMany(p => Sinonimos.TryGetValue(p, out var oficial) ? oficial.Split(' ').Select(Singular) : [p])];
+            achados = PorNome(oficiais).Concat(PorNome(digitadas)).Distinct();
         }
         return [.. achados.Take(maximo).SelectMany(Principais).Take(maximo)];
     }
+
+    private IEnumerable<Item> PorNome(string[] palavras) => _itens
+        .Where(i => i.NaBusca)
+        .Select(i => (Item: i, Nota: Nota(i, palavras)))
+        .Where(x => x.Nota > 0)
+        .OrderByDescending(x => x.Nota)
+        .ThenBy(x => x.Item.Codigo.Length)
+        .ThenBy(x => x.Item.Codigo, StringComparer.Ordinal)
+        .Select(x => x.Item);
 
     /// <summary>Todas as tributações possíveis de um código. A primeira é a que vale se ninguém escolher.</summary>
     public IReadOnlyList<Classificacao> Tributacoes(string codigo)
     {
         var classes = _tabelas.ClassificacoesDoProduto(codigo);
-        if (classes.FirstOrDefault(c => c.Codigo == Combustivel) is { } combustivel)
+        if (classes.FirstOrDefault(c => NaFrenteSemConta.Contains(c.Codigo)) is { } semConta)
         {
-            return [combustivel, _tabelas.Classificacao(RegraGeral)];
+            return [semConta, _tabelas.Classificacao(RegraGeral)];
         }
         var comConta = classes.Where(c => c.TemConta).ToList();
         var proprias = DoProprioProduto.Select(p => comConta.Find(c => c.Codigo == p)).OfType<Classificacao>().ToList();
@@ -114,19 +126,21 @@ public sealed class BuscaDeProdutos
     }
 
     /// <summary>O produto de um caso guardado. Nulo se o código não está nas tabelas.</summary>
-    public ProdutoEncontrado? PorCodigo(string codigo, string? categoria)
+    public ProdutoEncontrado? PorCodigo(string codigo, string? categoria, string? classificacao = null)
     {
-        if (_itens.Find(i => i.Codigo == codigo) is not { } item)
-        {
-            return null;
-        }
-        var opcoes = Principais(item).ToList();
-        return opcoes.Find(o => o.Seletivo?.Id == categoria) ?? opcoes[0];
+        var opcoes = _itens.Where(i => i.Codigo == codigo).SelectMany(Principais).ToList();
+        return opcoes.Find(o => o.Seletivo?.Id == categoria && o.Classificacao.Codigo == classificacao)
+            ?? opcoes.Find(o => o.Seletivo?.Id == categoria)
+            ?? opcoes.FirstOrDefault();
     }
 
     /// <summary>O produto com a tributação principal. Quando o Seletivo depende do tipo, um resultado para cada.</summary>
     private IEnumerable<ProdutoEncontrado> Principais(Item item)
     {
+        if (item.Propria is not null)
+        {
+            return [new ProdutoEncontrado(item.Codigo, item.Nome, item.Servico, item.Propria, null)];
+        }
         var classe = Tributacoes(item.Codigo)[0];
         var seletivos = item.Servico ? [] : _tabelas.OpcoesDoSeletivo(item.Codigo);
         return seletivos.Count == 0
@@ -134,13 +148,14 @@ public sealed class BuscaDeProdutos
             : seletivos.Select((s, i) => new ProdutoEncontrado(item.Codigo, i == 0 ? item.Nome : s.Nome, item.Servico, classe, s));
     }
 
-    // Só entra o código que tem uma resposta: se a regra depende de mais dígitos, quem aparece são os filhos.
+    // A busca só mostra o código que tem uma resposta: se a regra depende de mais dígitos, quem aparece são os filhos.
+    // O grupo fica guardado para abrir um arquivo salvo quando a regra ainda não descia tanto.
     private void Indexar(IReadOnlyDictionary<string, string> nomes, bool servico)
     {
         var ambiguos = _tabelas.PrefixosComRegra(servico).SelectMany(c => Enumerable.Range(1, c.Length - 1).Select(n => c[..n])).ToHashSet();
         foreach (var (codigo, nome) in nomes)
         {
-            if (codigo.Length < 4 || ambiguos.Contains(codigo))
+            if (codigo.Length < 4)
             {
                 continue;
             }
@@ -150,7 +165,8 @@ public sealed class BuscaDeProdutos
             {
                 visivel = $"{pai.TrimEnd('.', ':')}: {char.ToLowerInvariant(nome[0])}{nome[1..]}";
             }
-            _itens.Add(new Item(codigo, visivel.TrimEnd('.', ':'), servico, Palavras(nome), Palavras(string.Join(' ', pais))));
+            _itens.Add(new Item(codigo, visivel.TrimEnd('.', ':'), servico, Palavras(nome), Palavras(string.Join(' ', pais)), !ambiguos.Contains(codigo)));
+            _itens.AddRange(_tabelas.NomesProprios(codigo, servico).Select(p => new Item(codigo, p.Nome, servico, Palavras(p.Nome), [], true, p.Classificacao)));
         }
     }
 

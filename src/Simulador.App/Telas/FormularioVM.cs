@@ -415,7 +415,7 @@ public sealed class FormularioVM : Observavel
             (_textos["Pis"], _textos["Cofins"]) = (FormatoBr.Aliquota(op.Hoje.PisInformado), FormatoBr.Aliquota(op.Hoje.CofinsInformado));
         }
         _tributacao = _tabelas.Classificacao(op.Classificacao);
-        _produto = op.Produto is { } codigo ? _busca.PorCodigo(codigo, op.CategoriaDoSeletivo) : null;
+        _produto = op.Produto is { } codigo ? _busca.PorCodigo(codigo, op.CategoriaDoSeletivo, op.Classificacao) : null;
         _textoDaBusca = "";
         _achados = [];
         AvisarTudo();

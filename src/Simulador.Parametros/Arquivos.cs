@@ -24,7 +24,8 @@ internal sealed record ArquivoDeClassificacoes(string Versao, List<Classificacao
 internal sealed record ClassificacaoJson(string Codigo, string Descricao, string Artigo, string ReducaoCbs, string ReducaoIbs, bool Credito,
     bool TemConta, string? MotivoSemConta, string? Ressalva, List<AlcanceJson> Ncm, List<AlcanceJson> Nbs);
 
-internal sealed record AlcanceJson(string Codigo, List<string>? Exceto)
+/// <summary>O nome só vem quando o mesmo código tem dois produtos com regras diferentes, como a fralda e o absorvente.</summary>
+internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? Nome = null)
 {
     public bool Cobre(string produto) =>
         produto.StartsWith(Codigo, StringComparison.Ordinal) && Exceto?.Any(e => produto.StartsWith(e, StringComparison.Ordinal)) != true;

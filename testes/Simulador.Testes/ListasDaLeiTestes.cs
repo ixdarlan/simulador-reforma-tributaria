@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Simulador.Motor;
 using Simulador.Parametros;
 
 namespace Simulador.Testes;
@@ -52,6 +53,75 @@ public class ListasDaLeiTestes
             where codigo.Count() > 1
             select $"{classe.GetProperty("codigo").GetString()}: {codigo.Key}";
         Assert.Empty(repetidos);
+    }
+
+    [Theory]
+    [InlineData("49019900")] // livro
+    [InlineData("49021000")] // jornal
+    [InlineData("49030000")] // livro infantil
+    public void Livro_jornal_e_revista_sao_imunes(string ncm)
+    {
+        var regra = Busca.Tributacoes(ncm)[0];
+        Assert.Equal(("410008", false), (regra.Codigo, regra.TemConta));
+        Assert.StartsWith("Livro, jornal e revista são imunes", regra.MotivoSemConta);
+    }
+
+    [Theory]
+    [InlineData("110021000")] // casa
+    [InlineData("110022000")] // loja
+    [InlineData("110011210")] // passagem de cabos, postes e dutos
+    public void Aluguel_de_imovel_tem_reducao_de_70(string nbs) => Assert.Equal("200027", Tributacoes(nbs)[0]);
+
+    [Theory]
+    [InlineData("101011100")] // casa
+    [InlineData("101021100")] // estrada
+    [InlineData("101061100")] // instalação elétrica
+    [InlineData("110011100")] // administração de imóvel
+    [InlineData("110012100")] // corretagem
+    [InlineData("110015000")] // condomínio
+    public void Obra_corretagem_e_administracao_de_imovel_tem_reducao_de_50(string nbs) => Assert.Equal("200046", Tributacoes(nbs)[0]);
+
+    /// <summary>O código não diz quem vende nem de onde o avião sai. A pessoa escolhe.</summary>
+    [Theory]
+    [InlineData("104021110", "200049", "000001")] // ônibus entre cidades
+    [InlineData("104022110", "200049", "000001")] // barco
+    [InlineData("104023100", "200050", "000001")] // avião
+    [InlineData("105031000", "200050", "000001")] // carga aérea
+    [InlineData("11002", "200048", "200027")] // aluguel residencial de até 90 dias
+    public void Regra_que_depende_do_caso_fica_como_opcao(string nbs, string opcao, string primeira)
+    {
+        Assert.Equal(primeira, Tributacoes(nbs)[0]);
+        Assert.Contains(opcao, Tributacoes(nbs));
+    }
+
+    [Fact]
+    public void Absorvente_e_fralda_tem_o_mesmo_codigo()
+    {
+        Assert.Equal(["200035", "200013"], Busca.Buscar("9619.00.00").Select(p => p.Classificacao.Codigo));
+        Assert.Equal(("Absorvente higiênico", "200013"), Busca.Buscar("absorvente") is [var a, ..] ? (a.Nome, a.Classificacao.Codigo) : default);
+        Assert.Equal("200035", Busca.Buscar("fralda")[0].Classificacao.Codigo);
+    }
+
+    [Fact]
+    public void Absorvente_salvo_abre_como_absorvente()
+    {
+        var op = Casos.Mercadoria() with { Valor = 100, Produto = "96190000", Classificacao = "200013" };
+        Assert.Equal("Absorvente higiênico", Busca.PorCodigo(op.Produto, null, op.Classificacao)!.Nome);
+        Assert.Equal("200035", Busca.PorCodigo(op.Produto, null, "200035")!.Classificacao.Codigo);
+
+        var periodos = Comparador.Comparar(op, new(), Casos.Tabelas).Periodos;
+        Assert.Equal((90.76m, 74.42m), (periodos.Single(p => p.Periodo == "2027-03").PrecoFinal, periodos[^1].PrecoFinal));
+    }
+
+    /// <summary>O que o programa muda na base oficial precisa dizer por quê.</summary>
+    [Fact]
+    public void Toda_correcao_diz_o_motivo()
+    {
+        using var arquivo = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repositorio.Raiz, "ferramentas", "Simulador.Importador", "Correcoes.json")));
+        foreach (var bloco in new[] { "creditos", "excecoes", "produtos" })
+        {
+            Assert.All(arquivo.RootElement.GetProperty(bloco).EnumerateArray(), c => Assert.Contains("LC 214/2025", c.GetProperty("motivo").GetString()));
+        }
     }
 
     /// <summary>Produto por produto. O que sobra está no arquivo, com o motivo.</summary>

@@ -158,6 +158,34 @@ public sealed partial class TelasTestes
     }
 
     [Fact]
+    public void Absorvente_salvo_volta_como_absorvente()
+    {
+        var vm = Nova();
+        vm.Formulario.TextoDaBusca = "absorvente";
+        vm.Formulario.Produto = vm.Formulario.Achados[0];
+        vm.Calcular();
+
+        var outra = Nova();
+        Assert.True(outra.Abrir(vm.ParaSalvar()));
+        Assert.Equal("Absorvente higiênico · 9619.00.00", outra.Formulario.NomeDoProduto);
+        Assert.Equal("Sem CBS e IBS", outra.Formulario.ResumoDaTributacao);
+    }
+
+    [Theory]
+    [InlineData("livro")]
+    [InlineData("jornal")]
+    [InlineData("revista")]
+    public void Livro_diz_que_e_imune_em_vez_de_calcular(string texto)
+    {
+        var vm = Nova();
+        vm.Formulario.TextoDaBusca = texto;
+        vm.Formulario.Produto = vm.Formulario.Achados.First(p => p.Codigo.StartsWith("490", StringComparison.Ordinal));
+        vm.Calcular();
+        Assert.False(vm.TemConta);
+        Assert.StartsWith("Livro, jornal e revista são imunes", vm.Frase);
+    }
+
+    [Fact]
     public void Trocar_uma_hipotese_muda_a_conta_e_da_para_voltar()
     {
         var vm = Nova();

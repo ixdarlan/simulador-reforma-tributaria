@@ -16,14 +16,14 @@
       "codigos": [
         "200046"
       ],
-      "texto": "A venda de imóvel tem descontos na base, os redutores de ajuste e social. Esta conta não os considera."
+      "texto": "A venda de imóvel tem descontos na base, os redutores de ajuste e social, que esta conta não considera. Obra, corretagem e administração não têm."
     },
     {
       "codigos": [
         "200026",
         "200027"
       ],
-      "texto": "O aluguel residencial tem um desconto na base, o redutor social. Esta conta não o considera."
+      "texto": "O aluguel residencial tem um desconto na base, o redutor social, que esta conta não considera. Por até 90 dias, ele segue a regra dos hotéis."
     },
     {
       "codigos": [
@@ -112,6 +112,10 @@
     {
       "codigo": "000005",
       "texto": "Combustíveis têm imposto por litro, e o valor ainda não saiu. Por isso esta venda não é calculada."
+    },
+    {
+      "codigo": "410008",
+      "texto": "Livro, jornal e revista são imunes: não pagam CBS nem IBS. O programa ainda não faz essa conta."
     }
   ],
   "excecoes": [
@@ -160,6 +164,45 @@
       "motivo": "LC 214/2025, art. 133: medicamento registrado na Anvisa. A lista com redução de 100% (200009) não está ligada a código"
     },
     {
+      "codigo": "410008",
+      "tipo": "ncm",
+      "prefixos": [
+        "4901",
+        "4902",
+        "4903"
+      ],
+      "motivo": "LC 214/2025, art. 9º, IV: livro, jornal e periódico são imunes"
+    },
+    {
+      "codigo": "200013",
+      "tipo": "ncm",
+      "prefixos": [
+        "96190000"
+      ],
+      "nome": "Absorvente higiênico",
+      "motivo": "LC 214/2025, art. 147: absorvente, tampão e coletor menstrual. A fralda tem o mesmo código e outra regra (200035)"
+    },
+    {
+      "codigo": "200027",
+      "tipo": "nbs",
+      "prefixos": [
+        "11002",
+        "110011210"
+      ],
+      "motivo": "LC 214/2025, art. 261, parágrafo único: aluguel. O direito de passagem segue a mesma regra (art. 252, § 1º)"
+    },
+    {
+      "codigo": "200046",
+      "tipo": "nbs",
+      "prefixos": [
+        "101",
+        "110011",
+        "110012",
+        "110015"
+      ],
+      "motivo": "LC 214/2025, arts. 252, IV e V, e 261: construção civil, corretagem e administração de imóvel. O que entra em cada uma está no Decreto 12.955/2026, art. 360, §§ 12-A e 13"
+    },
+    {
       "codigo": "200047",
       "tipo": "nbs",
       "prefixos": [
@@ -172,9 +215,28 @@
       "codigo": "200048",
       "tipo": "nbs",
       "prefixos": [
-        "10303"
+        "10303",
+        "11002"
       ],
-      "motivo": "LC 214/2025, art. 281: hotéis, parques e semelhantes"
+      "motivo": "LC 214/2025, art. 281: hotéis, parques e semelhantes. O aluguel residencial de até 90 dias segue a mesma regra (art. 253)"
+    },
+    {
+      "codigo": "200049",
+      "tipo": "nbs",
+      "prefixos": [
+        "104021",
+        "104022"
+      ],
+      "motivo": "LC 214/2025, art. 286: transporte coletivo entre cidades, por terra e água. Só opção: vale para linha autorizada, permitida ou concedida"
+    },
+    {
+      "codigo": "200050",
+      "tipo": "nbs",
+      "prefixos": [
+        "104023",
+        "10503"
+      ],
+      "motivo": "LC 214/2025, art. 287: aviação regional, de passageiro ou carga. Só opção: depende da rota"
     },
     {
       "codigo": "200052",

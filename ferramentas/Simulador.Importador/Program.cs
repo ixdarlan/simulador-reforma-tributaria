@@ -165,7 +165,7 @@ internal static partial class Exportacao
         var nbs = Produtos(banco, "NBS");
         var acrescentados = raiz.GetProperty("produtos").EnumerateArray().ToLookup(
             p => (p.GetProperty("codigo").GetString()!, p.GetProperty("tipo").GetString()!),
-            p => p.GetProperty("prefixos").EnumerateArray().Select(x => (object)new { codigo = x.GetString()!, exceto = (List<string>?)null }));
+            p => p.GetProperty("prefixos").EnumerateArray().Select(x => Linha(x.GetString()!, null, p.TryGetProperty("nome", out var nome) ? nome.GetString() : null)));
         var excecoes = raiz.GetProperty("excecoes").EnumerateArray().ToLookup(
             e => (e.GetProperty("codigo").GetString()!, e.GetProperty("tipo").GetString()!),
             e => (Prefixo: e.GetProperty("prefixo").GetString()!, Exceto: e.GetProperty("exceto").EnumerateArray().Select(x => x.GetString()!)));
@@ -180,8 +180,10 @@ internal static partial class Exportacao
                 }
                 produtos[prefixo] = [.. exceto];
             }
-            return [.. produtos.Select(p => new { codigo = p.Key, exceto = p.Value.Count == 0 ? null : p.Value }), .. acrescentados[(codigo, tipo)].SelectMany(x => x)];
+            return [.. produtos.Select(p => Linha(p.Key, p.Value.Count == 0 ? null : p.Value, null)), .. acrescentados[(codigo, tipo)].SelectMany(x => x)];
         }
+        static object Linha(string codigo, IReadOnlyCollection<string>? exceto, string? nome) =>
+            nome is null ? new { codigo, exceto } : new { codigo, exceto, nome };
 
         var lista = new List<object>();
         // Tributo 1 é o Seletivo, que tem códigos próprios e repetidos. Aqui entram só os de CBS (2) e IBS (3).
