@@ -562,8 +562,12 @@ public sealed class FormularioVM : Observavel
         }
     }
 
+    // O WPF entrega o "mudou tudo" em ordem sorteada a cada abertura do programa. Nas caixas que trocam de lista a
+    // ordem importa: a escolhida por item (SelectedItem) precisa chegar antes da lista; a escolhida por valor, depois.
     private void AvisarTudo()
     {
+        Avisar(nameof(Tributacao));
+        Avisar(nameof(Anexos));
         Avisar();
         Mudou?.Invoke();
     }
