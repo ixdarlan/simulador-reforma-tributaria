@@ -48,6 +48,22 @@ public static class SimplesNacional
             fora.Cbs.Valor + fora.IbsEstado.Valor + fora.IbsMunicipio.Valor);
     }
 
+    /// <summary>O mesmo empate, com as compras medidas pelo valor da nota, que é o número que a empresa conhece.</summary>
+    public static decimal ComprasNaNotaParaEmpatar(DadosDoSimples dados, Periodo p, Hipoteses h, ITabelas t, decimal icmsDasCompras)
+    {
+        var compra = new Operacao
+        {
+            Tipo = TipoOperacao.Mercadoria,
+            Valor = 1,
+            Vendedor = RegimeVendedor.LucroReal,
+            Comprador = TipoComprador.SimplesNacional,
+            Origem = "",
+            Destino = "",
+            Hoje = new() { Icms = icmsDasCompras },
+        };
+        return ComprasParaEmpatar(dados, p, h, t) * FormaFechada.FatorReforma(compra, p, h, t);
+    }
+
     internal static Apuracao VendaHoje(Operacao op, Hipoteses h, ITabelas t) =>
         Dividir(CalculoHoje.Id, op.ValorDaOperacao, op, t.Periodos(h.InicioDaCobranca)[0], h, t);
 

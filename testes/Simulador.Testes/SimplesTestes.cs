@@ -86,4 +86,42 @@ public class SimplesTestes
     [InlineData("2033", 65.6)]
     public void Ponto_de_empate(string periodo, double esperado) => Assert.Equal((decimal)esperado,
         decimal.Round(SimplesNacional.ComprasParaEmpatar(new(AnexoSimples.I, 600_000, 0), Casos.Periodo(periodo), new(), Casos.Tabelas), 1));
+
+    /// <summary>O mesmo empate, medido pelo valor da nota de compra: é o número que a empresa conhece.</summary>
+    [Theory]
+    [InlineData("2027-03", 18, 104.7)]
+    [InlineData("2027-03", 12, 97.6)]
+    [InlineData("2027-03", 7, 92.3)]
+    [InlineData("2029", 18, 100.5)]
+    [InlineData("2031", 18, 96.2)]
+    [InlineData("2033", 18, 83.9)]
+    [InlineData("2033", 7, 83.9)]
+    public void Empate_pelo_valor_da_nota(string periodo, int icms, double esperado) => Assert.Equal((decimal)esperado,
+        decimal.Round(SimplesNacional.ComprasNaNotaParaEmpatar(new(AnexoSimples.I, 600_000, 0), Casos.Periodo(periodo), new(), Casos.Tabelas, icms), 1));
+
+    /// <summary>Prova pelo caminho comprido: no empate, o que se paga por fora é igual ao que sai do DAS.</summary>
+    [Theory]
+    [InlineData("2027-03", 18, true)]
+    [InlineData("2027-03", 18, false)]
+    [InlineData("2030", 12, true)]
+    [InlineData("2032", 20.5, false)]
+    [InlineData("2033", 18, true)]
+    public void No_empate_dentro_e_fora_do_DAS_custam_o_mesmo(string periodo, double icms, bool novosNaBase)
+    {
+        const decimal receita = 1_000_000;
+        var (p, h, t) = (Casos.Periodo(periodo), new Hipoteses { NovosNaBaseDoIcmsEIss = novosNaBase }, Casos.Tabelas);
+        var dados = new DadosDoSimples(AnexoSimples.I, 600_000, receita);
+        var das = SimplesNacional.Calcular(dados, p, t).Percentuais;
+        decimal NoDas(params Tributo[] tributos) => tributos.Sum(x => das.GetValueOrDefault(x)) / 100;
+        var aliquotas = t.Aliquotas(p, h);
+        var novos = (aliquotas.Cbs.Valor + aliquotas.IbsEstado.Valor + aliquotas.IbsMunicipio.Valor) / 100;
+
+        var nota = receita * SimplesNacional.ComprasNaNotaParaEmpatar(dados, p, h, t, (decimal)icms) / 100;
+        var compra = CalculoReforma.CalcularComPrecoFinal(decimal.Round(nota, 2),
+            Casos.Mercadoria() with { Hoje = new() { Icms = (decimal)icms } }, p, h with { Preco = HipoteseDePreco.SegurarPreco }, t);
+
+        var debito = receita * (1 - NoDas(Tributo.Icms)) / (1 + novos) * novos;
+        var credito = compra.Valor(Tributo.Cbs) + compra.Ibs;
+        Assert.InRange(debito - credito - receita * NoDas(Tributo.Cbs, Tributo.IbsDoDas), -1m, 1m);
+    }
 }

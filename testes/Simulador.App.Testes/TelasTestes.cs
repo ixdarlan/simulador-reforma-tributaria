@@ -124,7 +124,20 @@ public sealed partial class TelasTestes
         vm.Formulario.Vendedor = RegimeVendedor.SimplesNacional;
         vm.Calcular();
         Assert.False(vm.Desatualizado);
-        Assert.Contains("77,7%", vm.Empate);
+        Assert.Contains("não compensa só pelas compras", vm.Empate);
+    }
+
+    [Fact]
+    public void Empate_diz_que_e_pelo_valor_da_nota()
+    {
+        var vm = Nova();
+        vm.Formulario.Vendedor = RegimeVendedor.SimplesNacional;
+        vm.Formulario.Receita12Meses = "600.000,00";
+        vm.Calcular();
+        vm.Periodo = "2031";
+        Assert.Contains("passarem de 96,2% da receita, pelo valor da nota e com ICMS de 18% nas compras.", vm.Empate);
+        vm.Periodo = "2033";
+        Assert.Contains("passarem de 83,9% da receita, pelo valor da nota.", vm.Empate);
     }
 
     [Fact]

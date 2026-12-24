@@ -52,7 +52,7 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A13** | Como calcular o DIFAL de quem compra para uso próprio | Duas leituras da LC 87. Em R$ 1.000,00 (12% e 18%): 64,39 ou 73,17 | Não calcula. A tela avisa que quem paga é o comprador | Estados |
 | **A14** | Desde quando o ISS sai da base do PIS e da Cofins | O STF tirou em 21/10/2026, por 6 a 5. Falta a modulação | Mantém dentro. Com a opção ligada: PIS/Cofins de 36,50 para 34,68 (−1,82); preço líquido de 913,50 para 915,32 | STF |
 | **A15** | Produtos com alíquota zero de PIS/Cofins depois da LC 224 | Pagam uma parte desde 01/04/2026: 0,165% + 0,76%, ou 0,065% + 0,30%. Há ação no STF (ADI 8.002) | O usuário escolhe: normal, zero, zero com o corte da LC 224, ou informa | STF, Receita |
-| **A16** | Qual é a base da CBS e do IBS quando a empresa do Simples paga por fora do DAS | A regra geral tira ICMS e ISS da base, mas no Simples eles estão dentro do DAS | Tira o valor do ICMS ou ISS que está no DAS. Marcado como interpretação. Só mexe no ponto de empate do Simples: sem tirar, o de 2027 passa de 77,7% para 79,9% | CGIBS, Receita |
+| **A16** | Qual é a base da CBS e do IBS quando a empresa do Simples paga por fora do DAS | A regra geral tira ICMS e ISS da base, mas no Simples eles estão dentro do DAS | Tira o valor do ICMS ou ISS que está no DAS. Marcado como interpretação. Só mexe no ponto de empate do Simples: sem tirar, o de 2027 passa de 104,7% para 107,6%, pelo valor da nota e com ICMS de 18% | CGIBS, Receita |
 | **A17** | Como arredondar | Nenhuma norma fixa. A calculadora oficial usa metade para o par, por convenção dela | Metade para o par, com opção de metade para cima | CGIBS, Receita |
 
 ## 5. Produtos e regimes

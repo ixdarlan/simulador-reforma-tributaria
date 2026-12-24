@@ -166,17 +166,22 @@ Quando o ISS efetivo passa de 5% (4,5% em 2029; 4%; 3,5%; 3% em 2032), ele para 
 | De março de 2027 em diante | Só o que está no DAS, para qualquer empresa do regime regular | O ICMS efetivo dentro do DAS, até 2032 |
 
 ### 6.5 Vale a pena pagar CBS e IBS por fora?
-Para quem vende a consumidor final, com o preço fixo. `d` = CBS e IBS dentro do DAS; `i` = ICMS ou ISS dentro do DAS, que sai da base (A16); `t` = CBS + IBS do regime regular; `c` = compras com crédito, sem o tributo. Tudo como fração da receita:
+Para quem vende a consumidor final, com o preço fixo. `d` = CBS e IBS dentro do DAS; `i` = ICMS ou ISS dentro do DAS, que sai da base (A16); `t` = CBS + IBS do regime regular; `c` = compras com crédito, sem impostos. Tudo como fração da receita:
 
 `empata quando c = (1 − i) ÷ (1 + t) − d ÷ t`
 
-| Ano | CBS + IBS no DAS (`d`) | ICMS no DAS (`i`) | CBS + IBS por fora (`t`) | Compras com crédito para empatar |
-|---|--:|--:|--:|--:|
-| 2027 (mar–dez) | 1,1144% | 2,4086% | 10,5% | **77,7%** da receita |
-| 2029 | 1,3553% | 2,1678% | 11,08% | **75,8%** da receita |
-| 2033 | 3,5231% | — | 27,91% | **65,6%** da receita |
+Quem tem uma empresa conhece as compras pelo valor da nota, com os impostos. É esse o número que a tela mostra:
 
-*Exemplo do Anexo I com receita de R$ 600.000,00 em 12 meses. Abaixo desse nível de compras, ficar no DAS é melhor. A conta não inclui o efeito de vender para empresa que quer crédito, que puxa para o outro lado.*
+`c pelo valor da nota = c × (1 + t) ÷ (1 − ICMS das compras × parte do ICMS que resta no ano)`
+
+| Ano | CBS + IBS no DAS (`d`) | ICMS no DAS (`i`) | CBS + IBS por fora (`t`) | Compras para empatar, sem impostos (`c`) | Pelo valor da nota, com ICMS de 18% |
+|---|--:|--:|--:|--:|--:|
+| 2027 (mar–dez) | 1,1144% | 2,4086% | 10,5% | 77,7% da receita | **104,7%** da receita |
+| 2029 | 1,3553% | 2,1678% | 11,08% | 75,8% da receita | **100,5%** da receita |
+| 2031 | 1,8370% | 1,6861% | 14,82% | 73,2% da receita | **96,2%** da receita |
+| 2033 | 3,5231% | — | 27,91% | 65,6% da receita | **83,9%** da receita |
+
+*Exemplo do Anexo I com receita de R$ 600.000,00 em 12 meses. Abaixo desse nível de compras, ficar no DAS é melhor. Acima de 100%, as compras sozinhas não bastam. O programa usa o ICMS padrão do estado de quem vende. A conta não inclui o efeito de vender para empresa que quer crédito, que puxa para o outro lado.*
 
 ### 6.6 Uma venda só
 O programa aplica a alíquota efetiva à venda:

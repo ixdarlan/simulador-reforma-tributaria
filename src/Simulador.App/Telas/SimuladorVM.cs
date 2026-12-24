@@ -113,7 +113,7 @@ public sealed class SimuladorVM : Observavel
 
     public Quadro? Das => VendeNoSimples ? Quadro.DoDas(Resultado!, Periodo) : null;
 
-    /// <summary>A partir de quanto de compras vale pagar CBS e IBS fora do DAS.</summary>
+    /// <summary>A partir de quanto de compras, pelo valor da nota, vale pagar CBS e IBS fora do DAS.</summary>
     public string Empate
     {
         get
@@ -127,12 +127,14 @@ public sealed class SimuladorVM : Observavel
             {
                 return "A escolha de pagar CBS e IBS fora do DAS começa junto com a cobrança. Escolha um período a partir dela.";
             }
-            var c = decimal.Round(SimplesNacional.ComprasParaEmpatar(Operacao!.Simples!, periodo, HipotesesDaConta, _tabelas), 1);
+            var icms = _tabelas.IcmsInterno(Operacao!.Origem).Valor;
+            var c = decimal.Round(SimplesNacional.ComprasNaNotaParaEmpatar(Operacao.Simples!, periodo, HipotesesDaConta, _tabelas, icms), 1);
+            var comIcms = _tabelas.Aliquotas(periodo, HipotesesDaConta).FatorIcmsIss.Valor == 0 ? "" : $" e com ICMS de {FormatoBr.Porcento(icms)} nas compras";
             var conta = c switch
             {
                 >= 100 => "Pagar CBS e IBS fora do DAS não compensa só pelas compras.",
                 <= 0 => "Pagar CBS e IBS fora do DAS compensa mesmo sem compras com crédito.",
-                _ => $"Pagar CBS e IBS fora do DAS só compensa se as compras com crédito passarem de {FormatoBr.Porcento(c)} da receita.",
+                _ => $"Pagar CBS e IBS fora do DAS só compensa se as compras com crédito passarem de {FormatoBr.Porcento(c)} da receita, pelo valor da nota{comIcms}.",
             };
             return conta + " Vender para empresas que querem crédito cheio também pesa a favor, e não está nesta conta.";
         }
