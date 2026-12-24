@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.0.2 (2026-12-24)
+
+Correção de tela. **As contas não mudam.**
+
+- **Tributação na reforma** ficava em branco ao trocar um produto por outro com desconto diferente. O mesmo no **Anexo do Simples**, ao passar de mercadoria para serviço. O valor calculado estava certo; a caixa é que não mostrava a escolha. Acontecia em cerca de metade das vezes que o programa era aberto, desde a 1.0.0.
+
+O executável não é assinado: o Windows pode mostrar um aviso ou bloquear a abertura.
+
 ## 1.0.1 (2026-12-24)
 
 Correção de contas. **Se você usou a 1.0.0 em algum destes casos, refaça a simulação.** O arquivo salvo abre como foi salvo: escolha o produto de novo para pegar a regra certa.
