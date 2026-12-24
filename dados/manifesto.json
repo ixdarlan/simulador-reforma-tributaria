@@ -1,5 +1,5 @@
 {
-  "tabelas": "2026-12-23",
+  "tabelas": "2026-12-24",
   "origem": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
   "versaoDaCalculadora": "1.7.3",
   "versaoDaBase": "V0074",
@@ -13,13 +13,14 @@
   "sha256": {
     "cenarios.json": "8a53e85d0ad823c54eeebce5d87e078a7ac1aa94759f5bc16b1922d8471032e3",
     "classificacao.json": "79dcba10886e0d37280a35b7ef1bf8297fe20918b6a9e87fc6da2877cb8d3544",
-    "federais.json": "f2b73966d431f8a80b29f783fda7a5b371e9536fcc5e06657ddf0cf33158855c",
-    "icms.json": "2b8c775a3a58638b366c90f8ad3403b2c0d24d270bf635b3865b360f6647d77d",
+    "federais.json": "95d89e5a49ab29ad48cf08020a99253d1c763a6fae671003e76851467fa558e0",
+    "icms.json": "836f062eaa285c0121afd04e0544801f5af930f70cb296b01915ec529a44ee68",
     "nbs.json": "1e6afbb1771e68fb15123696432f2c00ec037218cb3b5482beb6f8061d287cdb",
     "ncm.json": "4059eb20353124375c230587a5173b7cb80d2bf8382ce5553a454b9e9b041d4b",
-    "normas.json": "56d01989d8ffea3a7be587a279a908bd6471c50f910bd217c854d600cbb8dddb",
+    "normas.json": "d75146ac5f7822f2d86208282ae6fdec5d21d29b34bfa67b24587540ebacf092",
     "regimes.json": "be3aad3e796f991912c6e68e2d5969678cdc37f597348fcf4951c659256df529",
     "seletivo.json": "981292dbcb4a51bce0653679efcb427a01fa40df54853af5450090bcdd004657",
+    "servicos.json": "a4ee25cb65808e1c0611cfbc4557d43a6cea0f36a14b5fea8a9d0e62d6db9f77",
     "simples.json": "58c00ba7aba0d54af5d6d5e02a02e894d8fb8ba0a66d216696999fbf09407386",
     "transicao.json": "fe51ea0659edeb215edae1cf1ee0138bb5add8b811c8ea0527f67cabd604aa35"
   }

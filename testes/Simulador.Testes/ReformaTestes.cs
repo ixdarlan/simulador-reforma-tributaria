@@ -156,9 +156,11 @@ public class ProvaPorSorteio
         for (var i = 0; i < quantas; i++)
         {
             var servico = s.Next(3) == 0;
+            ServicoSemIss? semIss = servico ? new ServicoSemIss?[] { null, ServicoSemIss.Icms, ServicoSemIss.Nenhum }[s.Next(3)] : null;
             var entreEstados = Moeda();
             var op = (servico ? Casos.Servico() : Casos.Mercadoria()) with
             {
+                SemIss = semIss,
                 Valor = 10 + s.Next(0, 999_900) / 100m,
                 Vendedor = Moeda() ? RegimeVendedor.LucroReal : RegimeVendedor.LucroPresumido,
                 Comprador = (TipoComprador)s.Next(5),
@@ -167,7 +169,7 @@ public class ProvaPorSorteio
                 Papel = PapelDoVendedor.Fabrica,
                 Produto = s.Next(4) == 0 ? "22030000" : null,
                 Classificacao = new[] { "000001", "200028", "200052" }[s.Next(3)],
-                Hoje = servico
+                Hoje = servico && semIss is null
                     ? new() { Iss = s.Next(200, 501) / 100m }
                     : new() { Icms = s.Next(12, 24), Fcp = s.Next(3), Ipi = Moeda() ? 0 : s.Next(1, 16), ReducaoDaBase = Moeda() ? 0 : s.Next(10, 60) },
             };
@@ -205,8 +207,9 @@ public class ProvaPorSorteio
     public void Extremos_fecham(string valor)
     {
         var v = decimal.Parse(valor, CultureInfo.InvariantCulture);
-        foreach (var op in new[] { Casos.Mercadoria() with { Valor = v }, Casos.Servico() with { Valor = v }, Casos.DoSimples(AnexoSimples.I, 600_000, 0) with { Valor = v } })
+        foreach (var venda in new[] { Casos.Mercadoria(), Casos.Servico(), Casos.Frete(), Casos.Aluguel(), Casos.DoSimples(AnexoSimples.I, 600_000, 0) })
         {
+            var op = venda with { Valor = v };
             foreach (var preco in Enum.GetValues<HipoteseDePreco>())
             {
                 var r = Comparador.Comparar(op, new() { Preco = preco }, Casos.Tabelas);

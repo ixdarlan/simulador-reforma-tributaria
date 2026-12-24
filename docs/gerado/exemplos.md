@@ -25,6 +25,26 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.032,25 em març
 | CBS e IBS de teste, fora do preço | — | 6,40 | 6,40 | — | — | — | — | — | — | — |
 | Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
+## aluguel-de-imovel
+
+Serviço de R$ 5.000,00, Lucro Presumido, para empresa no Lucro Presumido.
+
+Repassando todo o imposto, o preço vai de R$ 5.000,00 para R$ 4.969,25 em março de 2027. Em 2033, R$ 5.220,87 (projeção).
+
+![Régua da transição de aluguel-de-imovel](figuras/aluguel-de-imovel.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| PIS e Cofins | 182,50 | 182,50 | 182,50 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 150,31 | 150,31 | 133,11 | 133,11 | 133,11 | 133,11 | 133,11 |
+| IBS | — | — | — | 1,44 | 1,44 | 27,03 | 54,05 | 81,08 | 108,11 | 270,26 |
+| **Total de impostos** | **182,50** | **182,50** | **182,50** | **151,75** | **151,75** | **160,14** | **187,16** | **214,19** | **241,22** | **403,37** |
+| Preço líquido | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 |
+| **Preço final** | **5.000,00** | **5.000,00** | **5.000,00** | **4.969,25** | **4.969,25** | **4.977,64** | **5.004,66** | **5.031,69** | **5.058,72** | **5.220,87** |
+| Imposto sobre o preço líquido | 3,79% | 3,79% | 3,79% | 3,15% | 3,15% | 3,32% | 3,89% | 4,45% | 5,01% | 8,37% |
+| CBS e IBS de teste, fora do preço | — | 14,46 | 14,46 | — | — | — | — | — | — | — |
+| Situação | oficial | oficial | oficial | oficial | projeção | projeção | projeção | projeção | projeção | projeção |
+
 ## arroz
 
 Mercadoria de R$ 100,00, Lucro Real, para consumidor final, de SP para SP.
@@ -90,6 +110,48 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.001,96 em març
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.001,96** | **1.001,96** | **998,93** | **1.000,84** | **1.002,74** | **1.004,63** | **1.015,48** |
 | Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 9,68% | 9,68% | 9,35% | 9,56% | 9,77% | 9,98% | 11,16% |
 | CBS e IBS de teste, fora do preço | — | 3,66 | 3,66 | — | — | — | — | — | — | — |
+| Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## frete-entre-estados
+
+Serviço de R$ 1.000,00, Lucro Real, para empresa no Lucro Real, de SP para BA.
+
+Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.002,78 em março de 2027. Em 2033, R$ 1.079,53 (projeção).
+
+![Régua da transição de frete-entre-estados](figuras/frete-entre-estados.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ICMS | 70,00 | 70,00 | 70,00 | 70,19 | 70,19 | 63,03 | 56,55 | 49,93 | 43,18 | — |
+| PIS e Cofins | 86,02 | 86,02 | 86,02 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 87,77 | 87,77 | 77,73 | 77,73 | 77,73 | 77,73 | 77,73 |
+| IBS | — | — | — | 0,84 | 0,84 | 15,79 | 31,56 | 47,35 | 63,13 | 157,82 |
+| **Total de impostos** | **156,02** | **156,02** | **156,02** | **158,80** | **158,80** | **156,55** | **165,84** | **175,01** | **184,04** | **235,55** |
+| Preço líquido | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 |
+| **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.002,78** | **1.002,78** | **1.000,53** | **1.009,82** | **1.018,99** | **1.028,02** | **1.079,53** |
+| Imposto sobre o preço líquido | 18,49% | 18,49% | 18,49% | 18,82% | 18,82% | 18,55% | 19,65% | 20,74% | 21,81% | 27,91% |
+| CBS e IBS de teste, fora do preço | — | 8,44 | 8,44 | — | — | — | — | — | — | — |
+| Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+
+## internet
+
+Serviço de R$ 500,00, Lucro Real, para consumidor final, de SP para SP.
+
+Repassando todo o imposto, o preço vai de R$ 500,00 para R$ 532,34 em março de 2027. Em 2033, R$ 505,29 (projeção).
+
+![Régua da transição de internet](figuras/internet.svg)
+
+| | Hoje | 2026 | jan–fev/2027 | mar–dez/2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ICMS | 90,00 | 90,00 | 90,00 | 95,82 | 95,82 | 84,83 | 75,06 | 65,39 | 55,81 | — |
+| PIS e Cofins | 14,96 | 14,96 | 14,96 | — | — | — | — | — | — | — |
+| CBS | — | — | — | 41,08 | 41,08 | 36,38 | 36,38 | 36,38 | 36,38 | 36,38 |
+| IBS | — | — | — | 0,40 | 0,40 | 7,39 | 14,77 | 22,16 | 29,55 | 73,87 |
+| **Total de impostos** | **104,96** | **104,96** | **104,96** | **137,30** | **137,30** | **128,60** | **126,21** | **123,93** | **121,74** | **110,25** |
+| Preço líquido | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 |
+| **Preço final** | **500,00** | **500,00** | **500,00** | **532,34** | **532,34** | **523,64** | **521,25** | **518,97** | **516,78** | **505,29** |
+| Imposto sobre o preço líquido | 26,57% | 26,57% | 26,57% | 34,76% | 34,76% | 32,55% | 31,95% | 31,37% | 30,82% | 27,91% |
+| CBS e IBS de teste, fora do preço | — | 3,96 | 3,96 | — | — | — | — | — | — | — |
 | Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## mercadoria-entre-estados

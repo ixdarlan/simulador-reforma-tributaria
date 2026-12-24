@@ -74,6 +74,24 @@ flowchart LR
 
 Em obra, o material aplicado sai da base do ISS (art. 7º, § 2º). O programa não trata esse caso.
 
+**Serviço que hoje não paga ISS.** Pelo código NBS, o programa sugere o imposto certo e diz por quê. Dá para trocar: o frete dentro da cidade, por exemplo, paga ISS.
+
+| Serviço | Paga hoje | PIS e Cofins | De um estado para outro | Base legal |
+|---|---|---|---|---|
+| Frete entre cidades | ICMS | Do regime | 7% ou 12% | LC 87, art. 2º, II; RSF 22/1989 |
+| Frete aéreo entre cidades | ICMS | Do regime | 4% | LC 87, art. 2º, II; RSF 95/1996 |
+| Passageiros entre cidades, por terra ou água | ICMS | Cumulativos | A alíquota interna de onde a viagem começa | LC 87, arts. 2º, II, e 11, § 8º |
+| Passagem aérea nacional | Nenhum dos dois | Cumulativos | — | STF, ADI 1.600 |
+| Telefonia, internet e TV por assinatura | ICMS | Cumulativos | A alíquota interna do destino | LC 87, art. 2º, III |
+| Aluguel de imóvel | Nenhum dos dois | Do regime | — | LC 116, lista de serviços |
+| Aluguel de bens móveis | Nenhum dos dois | Do regime | — | STF, Súmula Vinculante 31 |
+
+- Com ICMS, valem os passos 3 a 9 da mercadoria, sem IPI e sem DIFAL. Com nenhum dos dois, `basePC = VO` e `N = VO − vPIS − vCofins`. Na reforma, a segunda conta não tem os passos 6 a 8 da seção 4.
+- **Cumulativos** quer dizer 0,65% e 3% mesmo no Lucro Real (Lei 10.833, art. 10, VIII, XII e XVI).
+- O ICMS de telefonia, internet e TV não dá crédito a quem só usa o serviço (LC 87, art. 33, IV).
+- O estado pode ter alíquota própria para o serviço. O programa sugere a padrão e avisa.
+- Transporte internacional não tem regra própria aqui: entra como serviço comum, com ISS.
+
 ## 4. Reforma
 
 O ponto de partida é o preço líquido `N`, igual ao de hoje.
@@ -134,13 +152,13 @@ A tela sempre diz qual das duas está mostrando. Comparar "18% de ICMS" com "27,
 | Comprador | Créditos hoje | De mar/2027 a 2032 | 2033 |
 |---|---|---|---|
 | Pessoa física, governo, empresa do Simples | — | — | — |
-| Lucro Real, para revender ou usar como insumo | ICMS + 9,25% × (preço − ICMS) | ICMS + CBS + IBS | CBS + IBS |
+| Lucro Real, para revender ou usar como insumo | ICMS + 9,25% × (preço − ICMS da nota) | ICMS + CBS + IBS | CBS + IBS |
 | Lucro Presumido, para revender ou industrializar | ICMS | ICMS + CBS + IBS | CBS + IBS |
 | Lucro Real ou Presumido, para uso da própria empresa | — | CBS + IBS | CBS + IBS |
 
 - ISS nunca dá crédito. Uso pessoal de sócio ou empregado também não (LC 214, art. 57).
 - IPI: quem industrializa toma crédito; quem revende, não. O programa trata o comprador como quem revende.
-- Serviço dá 9,25% hoje só quando é insumo de quem compra. O programa pergunta.
+- Serviço dá 9,25% hoje só quando é insumo de quem compra. O programa pergunta. O frete dá também o ICMS.
 - Vendedor do Simples: o crédito segue a seção 6.4.
 - Operações sem direito a crédito (bares, hotéis, redução de 100%): crédito zero de CBS e IBS.
 

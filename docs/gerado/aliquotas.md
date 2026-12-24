@@ -2,7 +2,7 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-23. São 97 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-24. São 100 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 
@@ -81,6 +81,8 @@ Tabelas de 2026-12-23. São 97 valores, cada um com vigência, situação e font
 | `cofins.real.2026` | 7,6% | 01/01/2026 | 28/02/2027 | oficial | Lucro Real, com crédito | [Lei 10.833/2003](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
 | `pis.presumido.2026` | 0,65% | 01/01/2026 | 28/02/2027 | oficial | Lucro Presumido, sem crédito | [Lei 9.715/1998](https://www.planalto.gov.br/ccivil_03/leis/l9715.htm) |
 | `cofins.presumido.2026` | 3% | 01/01/2026 | 28/02/2027 | oficial | Lucro Presumido, sem crédito | [Lei 9.718/1998](https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm) |
+| `pis.cumulativo.2026` | 0,65% | 01/01/2026 | 28/02/2027 | oficial | Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real | [Lei 9.715/1998](https://www.planalto.gov.br/ccivil_03/leis/l9715.htm); [Lei 10.637/2002, art. 8º](https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm); [Lei 10.833/2003, arts. 10 e 15](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
+| `cofins.cumulativo.2026` | 3% | 01/01/2026 | 28/02/2027 | oficial | Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real | [Lei 9.718/1998](https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm); [Lei 10.833/2003, arts. 10 e 15](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
 | `pis.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
 | `cofins.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
 | `pis.realCorte.2026` | 0,165% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
@@ -123,6 +125,7 @@ Tabelas de 2026-12-23. São 97 valores, cada um com vigência, situação e font
 | `interestadual.importado.2026` | 4% | 01/01/2026 | 31/12/2033 | oficial | Produto importado, ou com mais de 40% de conteúdo importado | [RSF 22/1989 e RSF 13/2012](https://www2.camara.leg.br/legin/fed/ressen/1989/resolucao-22-19-maio-1989-481183-publicacaooriginal-1-pl.html) |
 | `interestadual.reduzida.2026` | 7% | 01/01/2026 | 31/12/2033 | oficial | Do Sul e Sudeste, menos ES, para Norte, Nordeste, Centro-Oeste e ES | [RSF 22/1989 e RSF 13/2012](https://www2.camara.leg.br/legin/fed/ressen/1989/resolucao-22-19-maio-1989-481183-publicacaooriginal-1-pl.html) |
 | `interestadual.geral.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Demais vendas entre estados | [RSF 22/1989 e RSF 13/2012](https://www2.camara.leg.br/legin/fed/ressen/1989/resolucao-22-19-maio-1989-481183-publicacaooriginal-1-pl.html) |
+| `interestadual.aereo.2026` | 4% | 01/01/2026 | 31/12/2033 | oficial | Frete aéreo entre estados | [RSF 95/1996](https://www2.camara.leg.br/legin/fed/ressen/1996/resolucao-95-13-dezembro-1996-394989-publicacaooriginal-1-pl.html) |
 
 ## Governo
 

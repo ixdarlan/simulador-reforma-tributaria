@@ -46,6 +46,7 @@ public sealed class BuscaDeProdutos
         ["celular"] = "telefone inteligente",
         ["smartphone"] = "telefone inteligente",
         ["televisao"] = "aparelho receptor televisao",
+        ["tv"] = "televisao",
         ["geladeira"] = "refrigerador",
         ["carro"] = "automo passageiro",
         ["moto"] = "motocicleta",
@@ -67,7 +68,7 @@ public sealed class BuscaDeProdutos
         ["revista"] = "publicacao periodica",
         ["aluguel"] = "locacao",
         ["frete"] = "transporte carga",
-        ["passagem"] = "servico transporte passageiro",
+        ["passagem"] = "transporte nacional passageiro",
         ["aerea"] = "aere",
         ["internet"] = "rede mundial computador",
     };

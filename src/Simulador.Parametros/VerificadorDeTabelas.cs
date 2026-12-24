@@ -35,6 +35,9 @@ public static class VerificadorDeTabelas
                 case "simples.json":
                     VerificarSimples(raiz, erros);
                     break;
+                case "servicos.json":
+                    VerificarServicos(raiz, normas, erros);
+                    break;
                 case "seletivo.json":
                     parametros.AddRange(raiz.GetProperty("produtos").EnumerateArray().SelectMany(p => p.GetProperty("parametros").EnumerateArray()));
                     break;
@@ -86,19 +89,57 @@ public static class VerificadorDeTabelas
         {
             erros.Add($"{id}: valor não é um número com ponto decimal");
         }
-        if (!Situacoes.Contains(Texto(p, "situacao")))
+        VerificarOrigem(id, p, normas, erros);
+        if (Texto(p, "situacao") == "projecao" && Texto(p, "regra").Length == 0)
+        {
+            erros.Add($"{id}: projeção sem a regra de cálculo");
+        }
+    }
+
+    private static void VerificarOrigem(string id, JsonElement e, HashSet<string> normas, List<string> erros)
+    {
+        if (!Situacoes.Contains(Texto(e, "situacao")))
         {
             erros.Add($"{id}: situação desconhecida");
         }
-        var fontes = p.TryGetProperty("fontes", out var f) && f.ValueKind == JsonValueKind.Array ? f.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : [];
+        var fontes = Lista(e, "fontes").Select(x => x.GetString() ?? "").ToList();
         if (fontes.Count == 0)
         {
             erros.Add($"{id}: sem fonte");
         }
         erros.AddRange(fontes.Where(x => !normas.Contains(x)).Select(x => $"{id}: fonte desconhecida, {x}"));
-        if (Texto(p, "situacao") == "projecao" && Texto(p, "regra").Length == 0)
+    }
+
+    private static void VerificarServicos(JsonElement raiz, HashSet<string> normas, List<string> erros)
+    {
+        var vistos = new List<(string Id, AlcanceJson Alcance)>();
+        foreach (var servico in Lista(raiz, "servicos"))
         {
-            erros.Add($"{id}: projeção sem a regra de cálculo");
+            var id = Texto(servico, "id");
+            void Exigir(bool certo, string problema)
+            {
+                if (!certo)
+                {
+                    erros.Add($"servico {id}: {problema}");
+                }
+            }
+            Exigir(Texto(servico, "imposto") is "icms" or "nenhum", "imposto desconhecido");
+            Exigir(Texto(servico, "entreEstados") is "" or "interestadual" or "aereo" or "origem", "alíquota entre estados desconhecida");
+            Exigir(Texto(servico, "explicacao").Length > 0, "sem explicação");
+            VerificarOrigem($"servico {id}", servico, normas, erros);
+
+            var alcances = Lista(servico, "nbs").Select(a => new AlcanceJson(Texto(a, "codigo"), [.. Lista(a, "exceto").Select(x => x.GetString() ?? "")])).ToList();
+            Exigir(alcances.Count > 0, "sem código");
+            foreach (var alcance in alcances)
+            {
+                foreach (var codigo in alcance.Exceto!.Prepend(alcance.Codigo))
+                {
+                    Exigir(codigo.Length > 0 && codigo.All(char.IsAsciiDigit), $"código que não é só número, {codigo}");
+                }
+                var dono = vistos.Find(v => v.Alcance.Cobre(alcance.Codigo) || alcance.Cobre(v.Alcance.Codigo)).Id;
+                Exigir(dono is null, $"{alcance.Codigo} já está em {dono}");
+                vistos.Add((id, alcance));
+            }
         }
     }
 
@@ -174,6 +215,9 @@ public static class VerificadorDeTabelas
         }
         erros.AddRange(esperados.Keys.Select(n => $"{n}: está no manifesto e não na pasta"));
     }
+
+    private static IEnumerable<JsonElement> Lista(JsonElement e, string campo) =>
+        e.TryGetProperty(campo, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray() : [];
 
     private static string Texto(JsonElement e, string campo) =>
         e.TryGetProperty(campo, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";

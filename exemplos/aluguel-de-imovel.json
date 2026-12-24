@@ -1,0 +1,16 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "servico",
+    "semIss": "nenhum",
+    "valor": "5000.00",
+    "vendedor": "lucroPresumido",
+    "comprador": "lucroPresumido",
+    "origem": "SP",
+    "destino": "SP",
+    "classificacao": "200027",
+    "produto": "110022000",
+    "hoje": {}
+  },
+  "hipoteses": {}
+}

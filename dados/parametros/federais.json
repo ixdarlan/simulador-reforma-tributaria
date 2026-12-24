@@ -49,6 +49,33 @@
       ]
     },
     {
+      "id": "pis.cumulativo.2026",
+      "valor": "0.65",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real",
+      "fontes": [
+        "l9715",
+        "l10637.8",
+        "l10833.10"
+      ]
+    },
+    {
+      "id": "cofins.cumulativo.2026",
+      "valor": "3",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real",
+      "fontes": [
+        "l9718",
+        "l10833.10"
+      ]
+    },
+    {
       "id": "pis.zero.2026",
       "valor": "0",
       "unidade": "%",

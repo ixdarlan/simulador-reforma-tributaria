@@ -110,6 +110,8 @@ public class ValidadorTestes
         Assert.Empty(Validador.Validar(Casos.Mercadoria(), new()));
         Assert.Empty(Validador.Validar(Casos.Servico(), new()));
         Assert.Empty(Validador.Validar(Casos.DoSimples(AnexoSimples.I, 0, 0), new()));
+        Assert.Empty(Validador.Validar(Casos.Frete(), new()));
+        Assert.Empty(Validador.Validar(Casos.Aluguel(), new()));
     }
 
     [Fact]
@@ -124,6 +126,10 @@ public class ValidadorTestes
     [InlineData(1)]
     [InlineData(6)]
     public void Iss_fora_de_2_a_5_e_erro(int iss) => Erro("Iss", "O ISS vai de 2% a 5%.", Casos.Servico() with { Hoje = new() { Iss = iss } });
+
+    [Fact]
+    public void Servico_que_paga_ICMS_confere_a_aliquota_dele() =>
+        Erro("Icms", "Confira a alíquota: passou de 40%.", Casos.Frete() with { Hoje = new() { Icms = 41 } });
 
     [Fact]
     public void Receita_acima_do_limite_do_simples_e_erro() =>

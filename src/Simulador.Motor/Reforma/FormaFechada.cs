@@ -12,9 +12,9 @@ public static class FormaFechada
     {
         var (pis, cofins) = CalculoHoje.AliquotasDePisCofins(op, t);
         var pc = Fracao(pis.Valor + cofins.Valor);
-        if (op.Tipo == TipoOperacao.Servico)
+        if (!op.PagaIcms)
         {
-            var iss = Fracao(op.Hoje.Iss);
+            var iss = op.PagaIss ? Fracao(op.Hoje.Iss) : 0;
             return h.IssForaDoPisCofins ? 1 / ((1 - iss) * (1 - pc)) : 1 / (1 - iss - pc);
         }
         var q = Fracao(CalculoHoje.AliquotaDoIpi(op));
@@ -34,7 +34,7 @@ public static class FormaFechada
             + Efetiva(aliquotas.IbsMunicipio.Valor, classe.ReducaoIbs));
         var seletivo = Fracao(CalculoReforma.SeletivoDaVenda(op, p, t)?.Valor ?? 0);
         var fator = aliquotas.FatorIcmsIss.Valor;
-        var velho = op.Tipo == TipoOperacao.Servico ? Fracao(op.Hoje.Iss) * Fracao(fator) : IcmsCheio(op, t, fator);
+        var velho = op.PagaIss ? Fracao(op.Hoje.Iss) * Fracao(fator) : op.PagaIcms ? IcmsCheio(op, t, fator) : 0;
         var g = 1 / (1 - velho);
         return (1 + seletivo) * (h.NovosNaBaseDoIcmsEIss ? (1 + novos) * g : novos + g);
     }

@@ -3,10 +3,10 @@ using Simulador.Parametros;
 
 namespace Simulador.Testes;
 
-/// <summary>As vendas de exemplo, sempre com as tabelas congeladas de 2026-12-23.</summary>
+/// <summary>As vendas de exemplo, sempre com as tabelas congeladas de 2026-12-24.</summary>
 internal static class Casos
 {
-    public static TabelasEmbutidas Tabelas { get; } = TabelasEmbutidas.DePasta(Path.Combine(Repositorio.Raiz, "testes", "tabelas-congeladas", "2026-12-23"));
+    public static TabelasEmbutidas Tabelas { get; } = TabelasEmbutidas.DePasta(Path.Combine(Repositorio.Raiz, "testes", "tabelas-congeladas", "2026-12-24"));
 
     public static Operacao Mercadoria() => new()
     {
@@ -28,6 +28,34 @@ internal static class Casos
         Origem = "SP",
         Destino = "SP",
         Hoje = new TributosDeHoje { Iss = 5 },
+    };
+
+    /// <summary>Entre cidades, por estrada.</summary>
+    public static Operacao Frete() => Servico() with
+    {
+        Vendedor = RegimeVendedor.LucroReal,
+        SemIss = ServicoSemIss.Icms,
+        Produto = "105011210",
+        Hoje = new TributosDeHoje { Icms = 12 },
+    };
+
+    public static Operacao Internet() => Servico() with
+    {
+        Valor = 500,
+        Vendedor = RegimeVendedor.LucroReal,
+        SemIss = ServicoSemIss.Icms,
+        Produto = "117022200",
+        Hoje = new TributosDeHoje { Icms = 18, PisCofins = PisCofinsHoje.Cumulativo },
+    };
+
+    public static Operacao Aluguel() => Servico() with
+    {
+        Valor = 5000,
+        Comprador = TipoComprador.LucroPresumido,
+        SemIss = ServicoSemIss.Nenhum,
+        Produto = "110022000",
+        Classificacao = "200027",
+        Hoje = new TributosDeHoje(),
     };
 
     /// <summary>H5: SP para BA, 500,00.</summary>
@@ -56,6 +84,7 @@ internal static class Casos
         public Classificacao Classificacao(string codigo) => Tabelas.Classificacao(codigo);
         public IReadOnlyList<Classificacao> ClassificacoesDoProduto(string codigo) => Tabelas.ClassificacoesDoProduto(codigo);
         public ProdutoDoSeletivo? Seletivo(string? ncm, string? categoria, Periodo p) => seletivo == 0 ? null : new("teste", "Teste", P("seletivo", seletivo), null);
+        public RegraDoServico? RegraDoServico(string? nbs) => Tabelas.RegraDoServico(nbs);
         public Parametro<decimal> IcmsInterno(string uf) => Tabelas.IcmsInterno(uf);
         public Parametro<decimal> Fcp(string uf) => Tabelas.Fcp(uf);
         public decimal IcmsInterestadual(string origem, string destino, bool importado) => Tabelas.IcmsInterestadual(origem, destino, importado);

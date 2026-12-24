@@ -19,6 +19,7 @@ public sealed class TabelasEmbutidas : ITabelas
     private readonly Dictionary<string, Classificacao> _classificacoes;
     private readonly List<ClassificacaoJson> _alcances;
     private readonly List<SeletivoJson> _seletivo;
+    private readonly List<(ServicoJson Linha, RegraDoServico Regra)> _servicos;
 
     private TabelasEmbutidas(LeitorDeTabelas leitor)
     {
@@ -40,6 +41,9 @@ public sealed class TabelasEmbutidas : ITabelas
         _classificacoes = _alcances.ToDictionary(c => c.Codigo, c => new Classificacao(
             c.Codigo, c.Descricao, Numero(c.ReducaoCbs), Numero(c.ReducaoIbs), c.Credito, c.TemConta, c.MotivoSemConta, c.Ressalva,
             [_normas["lc214"] with { Norma = c.Artigo }, _normas["baseOficial"]]));
+        _servicos = [.. leitor.Ler<ArquivoDeServicos>("servicos.json").Servicos.Select(s => (s, new RegraDoServico(
+            Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.SemCredito, s.Explicacao,
+            Enum.Parse<Situacao>(s.Situacao, ignoreCase: true), [.. s.Fontes.Select(Norma)], s.Ponto)))];
         Ncm = leitor.Ler<Dictionary<string, string>>("ncm.json");
         Nbs = leitor.Ler<Dictionary<string, string>>("nbs.json");
         Versao = _normas.Values.Max(n => n.LidoEm).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -123,6 +127,18 @@ public sealed class TabelasEmbutidas : ITabelas
     /// <summary>Todos os que a NCM pode ser: o vinho comum e o do Porto têm o mesmo código.</summary>
     public IReadOnlyList<ProdutoDoSeletivo> OpcoesDoSeletivo(string ncm) => [.. SeletivosDoProduto(ncm).Select(s => ParaMotor(s, new(2027, 12, 31)))];
 
+    public RegraDoServico? RegraDoServico(string? nbs) => Servico(nbs).Regra;
+
+    /// <summary>O ICMS e o FCP a sugerir para um serviço. De um estado para outro, cada um tem a sua regra.</summary>
+    public (decimal Icms, decimal Fcp) IcmsDoServico(string? nbs, string origem, string destino) =>
+        (origem == destino ? null : Servico(nbs).Linha?.EntreEstados) switch
+        {
+            "interestadual" => (IcmsInterestadual(origem, destino, importado: false), 0),
+            "aereo" => (Vigente("interestadual.aereo", Fim).Valor, 0),
+            "origem" => (IcmsInterno(origem).Valor, Fcp(origem).Valor),
+            _ => (IcmsInterno(destino).Valor, Fcp(destino).Valor),
+        };
+
     public Parametro<decimal> IcmsInterno(string uf) => Vigente($"icms.{uf}", Fim);
 
     public Parametro<decimal> Fcp(string uf) => _series.ContainsKey($"fcp.{uf}")
@@ -163,7 +179,7 @@ public sealed class TabelasEmbutidas : ITabelas
     internal static string Serie(string id) => id[..id.LastIndexOf('.')];
 
     internal IEnumerable<string> PrefixosComRegra(bool servico) => servico
-        ? _alcances.SelectMany(c => c.Nbs).SelectMany(Codigos)
+        ? _alcances.SelectMany(c => c.Nbs).Concat(_servicos.SelectMany(s => s.Linha.Nbs)).SelectMany(Codigos)
         : _alcances.SelectMany(c => c.Ncm).SelectMany(Codigos).Concat(_seletivo.SelectMany(s => s.Ncm.Concat(s.Exceto ?? [])));
 
     /// <summary>Os produtos que têm nome próprio dentro do código, cada um com a sua regra.</summary>
@@ -209,8 +225,18 @@ public sealed class TabelasEmbutidas : ITabelas
     private Parametro<decimal> Federal(string tributo, RegimeVendedor regime, PisCofinsHoje modo)
     {
         var nome = regime == RegimeVendedor.LucroReal ? "real" : "presumido";
-        return Vigente($"{tributo}.{modo switch { PisCofinsHoje.Zero => "zero", PisCofinsHoje.ZeroComCorte => nome + "Corte", _ => nome }}", new(2026, 12, 31));
+        var serie = modo switch
+        {
+            PisCofinsHoje.Zero => "zero",
+            PisCofinsHoje.ZeroComCorte => nome + "Corte",
+            PisCofinsHoje.Cumulativo => "cumulativo",
+            _ => nome,
+        };
+        return Vigente($"{tributo}.{serie}", new(2026, 12, 31));
     }
+
+    private (ServicoJson? Linha, RegraDoServico? Regra) Servico(string? nbs) =>
+        nbs is null ? default : _servicos.FirstOrDefault(s => s.Linha.Nbs.Any(a => a.Cobre(nbs)));
 
     // Entre as regras comuns vale a de código mais longo. As especiais, como a do vinho do Porto, somam como opção.
     private List<SeletivoJson> SeletivosDoProduto(string? ncm)

@@ -58,7 +58,7 @@ public class RelatorioTestes
         foreach (var op in new[]
         {
             Casos.Mercadoria() with { Classificacao = "200034", Comprador = TipoComprador.Governo, Hoje = new() { Icms = 18, ReducaoDaBase = 30, Ipi = 5, Fcp = 2 }, Papel = PapelDoVendedor.Fabrica },
-            Casos.ParaBahia(), Casos.Servico(), Casos.DoSimples(AnexoSimples.III, 3_000_000, 0),
+            Casos.ParaBahia(), Casos.Servico(), Casos.DoSimples(AnexoSimples.III, 3_000_000, 0), Casos.Frete(), Casos.Aluguel(),
         })
         {
             var r = Comparar(op);
@@ -86,11 +86,22 @@ public class RelatorioTestes
     [Fact]
     public void Caso_salvo_abre_igual()
     {
-        foreach (var op in new[] { Casos.Mercadoria(), Casos.Servico(), Casos.DoSimples(AnexoSimples.II, 600_000, 50_000), Casos.ParaBahia() with { Produto = "22030000", CategoriaDoSeletivo = "cerveja" } })
+        foreach (var op in new[] { Casos.Mercadoria(), Casos.Servico(), Casos.DoSimples(AnexoSimples.II, 600_000, 50_000), Casos.ParaBahia() with { Produto = "22030000", CategoriaDoSeletivo = "cerveja" }, Casos.Frete(), Casos.Internet(), Casos.Aluguel() })
         {
             var caso = new Caso(op, new() { Cenario = "personalizado", CbsPersonalizada = 9.5m, IbsPersonalizado = 18, InicioDaCobranca = Hipoteses.Janeiro });
             Assert.Equal(caso, ArquivoDeCaso.Ler(ArquivoDeCaso.Escrever(caso), Casos.Tabelas));
         }
+    }
+
+    /// <summary>Quem não usa o campo novo grava o mesmo texto da versão 1.0.0.</summary>
+    [Fact]
+    public void Arquivo_so_cita_o_imposto_de_hoje_quando_nao_e_ISS()
+    {
+        static string Escrever(Operacao op) => ArquivoDeCaso.Escrever(new(op, new()));
+        Assert.DoesNotContain("semIss", Escrever(Casos.Servico()));
+        Assert.DoesNotContain("semIss", Escrever(Casos.Mercadoria()));
+        Assert.Contains("\"semIss\": \"icms\"", Escrever(Casos.Frete()));
+        Assert.Contains("\"semIss\": \"nenhum\"", Escrever(Casos.Aluguel()));
     }
 
     [Theory]

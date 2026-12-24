@@ -18,22 +18,32 @@ public static class CalculoHoje
         var conta = new Conta(h.Arredondamento);
         var m = conta.Memoria;
         var vo = RegistrarOperacao(op, m, t);
-        var servico = op.Tipo == TipoOperacao.Servico;
-        if (servico)
+        if (op.PagaIss)
         {
             conta.Cobrar(Tributo.Iss, "iss", "ISS", "{0} × {1}", vo, op.Hoje.Iss, Situacao.Informado, [t.Norma("lc116")]);
         }
-        else
+        else if (op.PagaIcms)
         {
             CobrarIcms(op, t, conta, vo);
+        }
+        else
+        {
+            RegistrarSemImposto(op, m, t);
         }
 
         var icms = conta[Tributo.Icms] + conta[Tributo.Difal] + conta[Tributo.Fcp];
         var iss = conta[Tributo.Iss];
         var basePisCofins = vo - icms - (h.IssForaDoPisCofins ? iss : 0);
-        m.Registrar("basePisCofins", "Base de PIS e Cofins", servico && !h.IssForaDoPisCofins ? "{0}" : "{0} − {1}",
-            [Reais("valor da operação", vo), Reais(servico ? "ISS" : "ICMS, DIFAL e FCP", icms + iss)], basePisCofins,
-            servico ? Situacao.EmDisputa : Situacao.Oficial, servico ? [t.Norma("tema118")] : [t.Norma("tema69"), t.Norma("stj1372")]);
+        var imposto = op.PagaIss ? "ISS" : "ICMS, DIFAL e FCP";
+        IReadOnlyList<Fonte> leiDaBase = op switch
+        {
+            { PagaIss: true } => [t.Norma("tema118")],
+            { PagaIcms: false } => ReceitaBruta(t),
+            { Tipo: TipoOperacao.Servico } => [t.Norma("tema69")],
+            _ => [t.Norma("tema69"), t.Norma("stj1372")],
+        };
+        m.Registrar("basePisCofins", "Base de PIS e Cofins", op.PagaIcms || (op.PagaIss && h.IssForaDoPisCofins) ? "{0} − {1}" : "{0}",
+            [Reais("valor da operação", vo), Reais(imposto, icms + iss)], basePisCofins, op.PagaIss ? Situacao.EmDisputa : Situacao.Oficial, leiDaBase);
 
         var (pis, cofins) = AliquotasDePisCofins(op, t);
         conta.Cobrar(Tributo.Pis, "pis", "PIS", "{0} × {1}", basePisCofins, pis.Valor, pis.Situacao, pis.Fontes);
@@ -41,10 +51,10 @@ public static class CalculoHoje
 
         var ipi = conta[Tributo.Ipi];
         var liquido = vo - icms - iss - conta[Tributo.Pis] - conta[Tributo.Cofins];
-        m.Registrar("precoLiquido", "Preço líquido", "{0} − {1} − {2} − {3}",
+        m.Registrar("precoLiquido", "Preço líquido", op.PagaIss || op.PagaIcms ? "{0} − {1} − {2} − {3}" : "{0} − {2} − {3}",
             [
                 Reais("valor da operação", vo),
-                Reais(servico ? "ISS" : "ICMS, DIFAL e FCP", icms + iss),
+                Reais(imposto, icms + iss),
                 Reais("PIS", conta[Tributo.Pis]),
                 Reais("Cofins", conta[Tributo.Cofins]),
             ],
@@ -57,7 +67,7 @@ public static class CalculoHoje
     /// <summary>O IPI fica fora da base do ICMS só na venda entre contribuintes, para revenda ou indústria.</summary>
     internal static bool IpiEntraNaBaseDoIcms(Operacao op) => !(op.CompradorEhEmpresa && op.CompradorRevende);
 
-    internal static decimal AliquotaDoIpi(Operacao op) => op.Papel == PapelDoVendedor.Revende ? 0 : op.Hoje.Ipi;
+    internal static decimal AliquotaDoIpi(Operacao op) => op.Tipo == TipoOperacao.Servico || op.Papel == PapelDoVendedor.Revende ? 0 : op.Hoje.Ipi;
 
     internal static decimal Interestadual(Operacao op, ITabelas t) =>
         op.Hoje.IcmsInterestadual ?? t.IcmsInterestadual(op.Origem, op.Destino, op.ProdutoImportado);
@@ -74,14 +84,37 @@ public static class CalculoHoje
             new("cofins.informado", op.Hoje.CofinsInformado, Situacao.Informado, regra, fontes));
     }
 
+    /// <summary>
+    /// A lei por trás do ICMS de hoje ou, no serviço que não paga nada, da falta dele.
+    /// Quem troca o que a tabela sugere vira a fonte, menos no que está em disputa.
+    /// </summary>
+    internal static (Situacao Situacao, IReadOnlyList<Fonte> Fontes) LeiDoImposto(Operacao op, ITabelas t)
+    {
+        if (op.Tipo == TipoOperacao.Mercadoria)
+        {
+            return (Situacao.Informado, [t.Norma("lc87")]);
+        }
+        return t.RegraDoServico(op.Produto) is { } regra && (regra.SemIss == op.SemIss || regra.Situacao == Situacao.EmDisputa)
+            ? (regra.Situacao, regra.Fontes)
+            : (Situacao.Informado, [t.Norma(op.PagaIcms ? "lc87.2" : "usuario")]);
+    }
+
+    internal static void RegistrarSemImposto(Operacao op, Memoria m, ITabelas t)
+    {
+        var (situacao, fontes) = LeiDoImposto(op, t);
+        m.Registrar("semImposto", "ISS e ICMS", "este serviço não paga nenhum dos dois", [], 0, situacao, fontes);
+    }
+
     internal static decimal RegistrarOperacao(Operacao op, Memoria m, ITabelas t)
     {
         var extras = op.Frete + op.Seguro + op.Outras;
         var formula = "{0}" + (extras != 0 ? " + {1}" : "") + (op.Desconto != 0 ? " − {2}" : "");
         return m.Registrar("valorDaOperacao", "Valor da operação", formula,
             [Reais("valor", op.Valor), Reais("frete, seguro e outras", extras), Reais("desconto", op.Desconto)],
-            op.ValorDaOperacao, Situacao.Oficial, [t.Norma(op.Tipo == TipoOperacao.Servico ? "lc116" : "lc87")]);
+            op.ValorDaOperacao, Situacao.Oficial, op.PagaIss ? [t.Norma("lc116")] : op.PagaIcms ? [t.Norma("lc87")] : ReceitaBruta(t));
     }
+
+    private static IReadOnlyList<Fonte> ReceitaBruta(ITabelas t) => [t.Norma("l9718"), t.Norma("l10833")];
 
     private static void CobrarIcms(Operacao op, ITabelas t, Conta conta, decimal vo)
     {
@@ -106,7 +139,8 @@ public static class CalculoHoje
 
         if (!op.EntreEstados)
         {
-            conta.Cobrar(Tributo.Icms, "icms", "ICMS", "{0} × {1}", baseIcms, op.Hoje.Icms, Situacao.Informado, lei);
+            var (situacao, fontes) = LeiDoImposto(op, t);
+            conta.Cobrar(Tributo.Icms, "icms", "ICMS", "{0} × {1}", baseIcms, op.Hoje.Icms, situacao > Situacao.Informado ? situacao : Situacao.Informado, fontes);
         }
         else
         {

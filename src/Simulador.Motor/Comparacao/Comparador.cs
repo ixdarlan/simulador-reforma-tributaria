@@ -55,6 +55,7 @@ public static class Comparador
         var classe = t.Classificacao(op.Classificacao);
         var simples = op.Vendedor == RegimeVendedor.SimplesNacional;
         var seletivo = SeletivoDoProduto(op, h, t) is not null;
+        var servico = op.Tipo == TipoOperacao.Servico;
         var zero = classe is { ReducaoCbs: 100, ReducaoIbs: 100 };
         var barOuHotel = classe.Codigo is "200047" or "200048";
 
@@ -67,6 +68,8 @@ public static class Comparador
         Avisar(seletivo && op.Papel == PapelDoVendedor.Importa, "seletivo-importacao", "O Seletivo foi pago na entrada no país. Aqui ele faz parte do custo.");
         Avisar(seletivo && op.Papel == PapelDoVendedor.Fabrica && simples, "seletivo-simples", "O Seletivo é pago fora do DAS. Esta conta mostra só o DAS.");
         Avisar(op.TemDifal && op.CompradorEhEmpresa && !simples, "difal-comprador", "Se ela for contribuinte do ICMS, quem paga o DIFAL é ela.");
+        Avisar(servico && op.PagaIcms && op.Origem != op.Destino && !simples, "servico-entre-estados", "De um estado para outro, vale a alíquota do campo ICMS. Se houver DIFAL, ele fica de fora desta conta.");
+        Avisar(servico && simples && t.RegraDoServico(op.Produto) is not null, "simples-sem-iss", "O DAS desta conta traz a parte do ISS, que este serviço não paga. Confira o anexo e as regras do Simples para ele.");
         Avisar(simples && op.Simples!.Receita12Meses > SimplesNacional.Sublimite, "sublimite", "Nessa faixa, ICMS, ISS e IBS não entram no DAS. Esta conta mostra só a parte de dentro.");
         Avisar(!simples && CalculoHoje.AliquotaDoIpi(op) != 0, "ipi", "O IPI vai a zero quando a CBS começa, menos para produtos da Zona Franca. A lista ainda não saiu.");
         return avisos;

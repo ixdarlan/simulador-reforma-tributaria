@@ -1,0 +1,19 @@
+{
+  "formato": 1,
+  "operacao": {
+    "tipo": "servico",
+    "semIss": "icms",
+    "valor": "500.00",
+    "vendedor": "lucroReal",
+    "comprador": "consumidorFinal",
+    "origem": "SP",
+    "destino": "SP",
+    "classificacao": "000001",
+    "produto": "117022200",
+    "hoje": {
+      "icms": "18",
+      "pisCofins": "cumulativo"
+    }
+  },
+  "hipoteses": {}
+}

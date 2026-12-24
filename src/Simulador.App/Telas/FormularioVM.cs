@@ -39,6 +39,7 @@ public sealed class FormularioVM : Observavel
     private TipoComprador _comprador;
     private AnexoSimples _anexo;
     private PisCofinsHoje _pisCofins;
+    private ServicoSemIss? _semIss;
     private string _origem = "SP", _destino = "SP", _textoDaBusca = "";
     private ProdutoEncontrado? _produto;
     private Classificacao _tributacao;
@@ -67,6 +68,7 @@ public sealed class FormularioVM : Observavel
     public static IReadOnlyList<Opcao<PisCofinsHoje>> OpcoesDePisCofins { get; } =
     [
         new(PisCofinsHoje.Normal, "Normal do regime"),
+        new(PisCofinsHoje.Cumulativo, "Cumulativo, mesmo no Lucro Real"),
         new(PisCofinsHoje.Zero, "Alíquota zero"),
         new(PisCofinsHoje.ZeroComCorte, "Zero com o corte da LC 224"),
         new(PisCofinsHoje.Informado, "Informar"),
@@ -116,7 +118,9 @@ public sealed class FormularioVM : Observavel
 
     public bool IcmsInformado => _icmsInformado;
 
-    public string OrigemDoIcms => _icmsInformado ? "informado por você" : "padrão do estado";
+    public string OrigemDoIcms => _icmsInformado ? "informado por você"
+        : Servico ? "sugestão: o estado pode ter alíquota própria"
+        : "padrão do estado";
 
     public bool Servico
     {
@@ -127,6 +131,17 @@ public sealed class FormularioVM : Observavel
     public bool Mercadoria { get => !Servico; set => MudarTipo(value, servico: false); }
 
     public bool Detalhes { get => _detalhes; set => Mudar(ref _detalhes, value); }
+
+    // O que o serviço paga hoje.
+    public bool PagaIss { get => _semIss is null; set => MudarImposto(value, null); }
+
+    public bool PagaIcms { get => _semIss == ServicoSemIss.Icms; set => MudarImposto(value, ServicoSemIss.Icms); }
+
+    public bool PagaNenhum { get => _semIss == ServicoSemIss.Nenhum; set => MudarImposto(value, ServicoSemIss.Nenhum); }
+
+    public string ExplicacaoDoServico => Regra?.Explicacao ?? "";
+
+    public bool TemExplicacaoDoServico => Regra is not null;
 
     public bool ProdutoImportado { get => _importado; set => Escolher(ref _importado, value); }
 
@@ -155,49 +170,27 @@ public sealed class FormularioVM : Observavel
 
     public PisCofinsHoje PisCofins { get => _pisCofins; set => Escolher(ref _pisCofins, value); }
 
-    public string Origem
-    {
-        get => _origem;
-        set
-        {
-            _icmsInterestadual = null;
-            Escolher(ref _origem, value);
-        }
-    }
+    public string Origem { get => _origem; set => MudarEstado(ref _origem, value); }
 
-    /// <summary>O ICMS sugerido acompanha o destino. O que a pessoa digitou, não.</summary>
-    public string Destino
-    {
-        get => _destino;
-        set
-        {
-            if (value == _destino)
-            {
-                return;
-            }
-            _icmsInterestadual = null;
-            _destino = value;
-            if (!_icmsInformado)
-            {
-                SugerirIcms();
-            }
-            AvisarTudo();
-        }
-    }
+    public string Destino { get => _destino; set => MudarEstado(ref _destino, value); }
 
     public bool NoSimples => Vendedor == RegimeVendedor.SimplesNacional;
 
     public bool ForaDoSimples => !NoSimples;
 
-    public bool VerIcms => Mercadoria && ForaDoSimples;
+    public bool VerImpostoDoServico => Servico && ForaDoSimples;
 
-    public bool VerIss => Servico && ForaDoSimples;
+    public bool VerIcms => ForaDoSimples && (Mercadoria || PagaIcms);
 
-    public bool VerIpi => VerIcms && Papel != PapelDoVendedor.Revende;
+    public bool VerIss => VerImpostoDoServico && PagaIss;
+
+    public bool VerEstados => Mercadoria || VerIcms;
+
+    public bool VerIpi => Mercadoria && ForaDoSimples && Papel != PapelDoVendedor.Revende;
 
     public bool VerPisCofins => ForaDoSimples && PisCofins == PisCofinsHoje.Informado;
 
-    public bool VerImportado => VerIcms && Origem != Destino;
+    public bool VerImportado => Mercadoria && ForaDoSimples && Origem != Destino;
 
     public bool VerUsoDaCompra => Comprador is TipoComprador.LucroReal or TipoComprador.LucroPresumido or TipoComprador.SimplesNacional;
 
@@ -242,6 +235,8 @@ public sealed class FormularioVM : Observavel
             _tributacao = value?.Classificacao ?? _tabelas.Classificacao(RegraGeral);
             _textoDaBusca = "";
             _achados = [];
+            SeguirARegra();
+            AtualizarIcms();
             AvisarTudo();
         }
     }
@@ -345,6 +340,7 @@ public sealed class FormularioVM : Observavel
         var op = new Operacao
         {
             Tipo = Servico ? TipoOperacao.Servico : TipoOperacao.Mercadoria,
+            SemIss = VerImpostoDoServico ? _semIss : null,
             Valor = Ler("Valor"),
             Frete = Ler("Frete"),
             Seguro = Ler("Seguro"),
@@ -402,10 +398,21 @@ public sealed class FormularioVM : Observavel
         {
             (_textos["Receita12Meses"], _textos["ReceitaDoMes"]) = (FormatoBr.Numero(s.Receita12Meses), FormatoBr.Numero(s.ReceitaDoMes));
         }
+        _tributacao = _tabelas.Classificacao(op.Classificacao);
+        _produto = op.Produto is { } codigo ? _busca.PorCodigo(codigo, op.CategoriaDoSeletivo, op.Classificacao) : null;
+        if (op.Simples is null)
+        {
+            _semIss = op.SemIss;
+        }
+        else
+        {
+            // Quem está no Simples não guarda a escolha: ela volta da tabela.
+            SeguirARegra();
+        }
         SugerirIcms();
         if (VerIcms)
         {
-            _icmsInformado = op.Hoje.Icms != _tabelas.IcmsInterno(op.Destino).Valor || op.Hoje.Fcp != _tabelas.Fcp(op.Destino).Valor;
+            _icmsInformado = (op.Hoje.Icms, op.Hoje.Fcp) != IcmsSugerido();
             (_textos["Icms"], _textos["Fcp"]) = (FormatoBr.Aliquota(op.Hoje.Icms), N(op.Hoje.Fcp));
         }
         (_textos["ReducaoDaBase"], _textos["Ipi"]) = (N(op.Hoje.ReducaoDaBase), N(op.Hoje.Ipi));
@@ -414,8 +421,6 @@ public sealed class FormularioVM : Observavel
         {
             (_textos["Pis"], _textos["Cofins"]) = (FormatoBr.Aliquota(op.Hoje.PisInformado), FormatoBr.Aliquota(op.Hoje.CofinsInformado));
         }
-        _tributacao = _tabelas.Classificacao(op.Classificacao);
-        _produto = op.Produto is { } codigo ? _busca.PorCodigo(codigo, op.CategoriaDoSeletivo, op.Classificacao) : null;
         _textoDaBusca = "";
         _achados = [];
         AvisarTudo();
@@ -439,19 +444,68 @@ public sealed class FormularioVM : Observavel
         }
     }
 
+    private void MudarImposto(bool acendeu, ServicoSemIss? imposto)
+    {
+        if (acendeu)
+        {
+            Escolher(ref _semIss, imposto);
+        }
+    }
+
+    private void MudarEstado(ref string campo, string estado)
+    {
+        if (estado != campo)
+        {
+            campo = estado;
+            _icmsInterestadual = null;
+            AtualizarIcms();
+            AvisarTudo();
+        }
+    }
+
     private void TrocarTipo(bool servico)
     {
         _servico = servico;
         _anexo = Anexos[0].Valor;
+        _icmsInformado = false;
+    }
+
+    private RegraDoServico? Regra => Servico ? _tabelas.RegraDoServico(Produto?.Codigo) : null;
+
+    /// <summary>O que o serviço escolhido paga hoje. A pessoa pode trocar depois.</summary>
+    private void SeguirARegra()
+    {
+        _semIss = Regra?.SemIss;
+        if (Regra is { Cumulativo: true })
+        {
+            _pisCofins = PisCofinsHoje.Cumulativo;
+        }
+        else if (_pisCofins == PisCofinsHoje.Cumulativo)
+        {
+            _pisCofins = PisCofinsHoje.Normal;
+        }
+    }
+
+    // O ICMS sugerido acompanha a venda. O que a pessoa digitou, não.
+    private void AtualizarIcms()
+    {
+        if (!_icmsInformado)
+        {
+            SugerirIcms();
+        }
     }
 
     private void SugerirIcms()
     {
         _icmsInformado = false;
-        _textos["Icms"] = FormatoBr.Aliquota(_tabelas.IcmsInterno(Destino).Valor);
-        var fcp = _tabelas.Fcp(Destino).Valor;
+        var (icms, fcp) = IcmsSugerido();
+        _textos["Icms"] = FormatoBr.Aliquota(icms);
         _textos["Fcp"] = fcp == 0 ? "" : FormatoBr.Aliquota(fcp);
     }
+
+    private (decimal Icms, decimal Fcp) IcmsSugerido() => Servico
+        ? _tabelas.IcmsDoServico(Produto?.Codigo, Origem, Destino)
+        : (_tabelas.IcmsInterno(Destino).Valor, _tabelas.Fcp(Destino).Valor);
 
     private static string Maiuscula(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
 

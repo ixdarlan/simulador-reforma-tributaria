@@ -91,10 +91,34 @@
       "lidoEm": "2026-12-23"
     },
     {
+      "id": "lc87.2",
+      "norma": "LC 87/1996, art. 2º",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
+      "lidoEm": "2026-12-24"
+    },
+    {
+      "id": "lc87.11",
+      "norma": "LC 87/1996, art. 11",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
+      "lidoEm": "2026-12-24"
+    },
+    {
+      "id": "lc87.33",
+      "norma": "LC 87/1996, art. 33, IV",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
+      "lidoEm": "2026-12-24"
+    },
+    {
       "id": "rsf22",
       "norma": "RSF 22/1989 e RSF 13/2012",
       "url": "https://www2.camara.leg.br/legin/fed/ressen/1989/resolucao-22-19-maio-1989-481183-publicacaooriginal-1-pl.html",
       "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "rsf95",
+      "norma": "RSF 95/1996",
+      "url": "https://www2.camara.leg.br/legin/fed/ressen/1996/resolucao-95-13-dezembro-1996-394989-publicacaooriginal-1-pl.html",
+      "lidoEm": "2026-12-24"
     },
     {
       "id": "cv236",
@@ -103,10 +127,22 @@
       "lidoEm": "2026-12-23"
     },
     {
+      "id": "cv78",
+      "norma": "Convênio ICMS 78/15",
+      "url": "https://www.confaz.fazenda.gov.br/legislacao/convenios/2015/CV078_15",
+      "lidoEm": "2026-12-24"
+    },
+    {
       "id": "lc116",
       "norma": "LC 116/2003",
       "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm",
       "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "lc116.lista",
+      "norma": "LC 116/2003, lista de serviços",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm",
+      "lidoEm": "2026-12-24"
     },
     {
       "id": "l10637",
@@ -115,10 +151,22 @@
       "lidoEm": "2026-12-23"
     },
     {
+      "id": "l10637.8",
+      "norma": "Lei 10.637/2002, art. 8º",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm",
+      "lidoEm": "2026-12-24"
+    },
+    {
       "id": "l10833",
       "norma": "Lei 10.833/2003",
       "url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
       "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "l10833.10",
+      "norma": "Lei 10.833/2003, arts. 10 e 15",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
+      "lidoEm": "2026-12-24"
     },
     {
       "id": "l9715",
@@ -131,6 +179,12 @@
       "norma": "Lei 9.718/1998",
       "url": "https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm",
       "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "l12485",
+      "norma": "Lei 12.485/2011, art. 2º",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12485.htm",
+      "lidoEm": "2026-12-24"
     },
     {
       "id": "ripi",
@@ -161,6 +215,24 @@
       "norma": "STF, Tema 118 (ISS na base do PIS e da Cofins)",
       "url": "https://www.felsberg.com.br/stf-iss-base-calculo-pis-cofins-tema-118/",
       "lidoEm": "2026-12-23"
+    },
+    {
+      "id": "adi1600",
+      "norma": "STF, ADI 1.600",
+      "url": "https://noticias.stf.jus.br/postsnoticias/plenario-derruba-cobranca-de-icms-em-passagens-aereas-com-foto/",
+      "lidoEm": "2026-12-24"
+    },
+    {
+      "id": "sv31",
+      "norma": "STF, Súmula Vinculante 31",
+      "url": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26&sumula=1286",
+      "lidoEm": "2026-12-24"
+    },
+    {
+      "id": "sumula334",
+      "norma": "STJ, Súmula 334",
+      "url": "https://arquivocidadao.stj.jus.br/index.php/sumula-334?sf_culture=pt_BR",
+      "lidoEm": "2026-12-24"
     },
     {
       "id": "lc224",

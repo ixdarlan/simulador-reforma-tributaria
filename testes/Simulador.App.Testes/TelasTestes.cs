@@ -157,6 +157,125 @@ public sealed partial class TelasTestes
         Assert.Equal("000001", f.Tributacao.Codigo);
     }
 
+    private static SimuladorVM Vendendo(string servico)
+    {
+        var vm = Nova();
+        vm.Formulario.TextoDaBusca = servico;
+        vm.Formulario.Produto = vm.Formulario.Achados.First(p => p.Servico);
+        vm.Calcular();
+        return vm;
+    }
+
+    [Fact]
+    public void Frete_troca_para_ICMS_e_deixa_corrigir()
+    {
+        var vm = Vendendo("frete");
+        var f = vm.Formulario;
+        Assert.Equal((true, true, true, false), (f.PagaIcms, f.VerIcms, f.VerEstados, f.VerIss));
+        Assert.Equal((false, false), (f.VerIpi, f.VerImportado));
+        Assert.Equal("Frete entre cidades paga ICMS. Dentro da cidade, ISS.", f.ExplicacaoDoServico);
+        Assert.Equal((ServicoSemIss.Icms, 18m), (vm.Operacao!.SemIss, vm.Operacao.Hoje.Icms));
+
+        f.PagaIss = true;
+        vm.Calcular();
+        Assert.Equal((true, false, false), (f.VerIss, f.VerIcms, f.VerEstados));
+        Assert.Equal((null, 5m, 0m), (vm.Operacao!.SemIss, vm.Operacao.Hoje.Iss, vm.Operacao.Hoje.Icms));
+    }
+
+    [Theory]
+    [InlineData("frete", "SP", "BA", "7,00")]
+    [InlineData("frete", "BA", "SP", "12,00")]
+    [InlineData("transporte aéreo de cargas", "SP", "BA", "4,00")]
+    [InlineData("passagem de ônibus", "BA", "SP", "20,50")]
+    [InlineData("internet", "SP", "BA", "20,50")]
+    public void O_icms_sugerido_segue_o_servico_e_os_dois_estados(string servico, string origem, string destino, string icms)
+    {
+        var f = Vendendo(servico).Formulario;
+        f.Destino = destino;
+        f.Origem = origem;
+        Assert.Equal(icms, f.Icms);
+        Assert.Equal("sugestão: o estado pode ter alíquota própria", f.OrigemDoIcms);
+        f.Icms = "15";
+        f.Origem = "RJ";
+        Assert.Equal("15", f.Icms);
+    }
+
+    [Fact]
+    public void Trocar_de_mercadoria_para_servico_esquece_o_icms_digitado()
+    {
+        var f = Nova().Formulario;
+        f.Icms = "25";
+        f.TextoDaBusca = "frete";
+        f.Produto = f.Achados.First(p => p.Servico);
+        Assert.Equal(("18,00", false), (f.Icms, f.IcmsInformado));
+    }
+
+    [Fact]
+    public void Internet_vai_para_o_cumulativo_e_volta()
+    {
+        var vm = Vendendo("internet");
+        Assert.Equal(PisCofinsHoje.Cumulativo, vm.Operacao!.Hoje.PisCofins);
+        Assert.Contains(FormularioVM.OpcoesDePisCofins, o => o.Valor == PisCofinsHoje.Cumulativo);
+        vm.Formulario.Produto = null;
+        Assert.Equal((PisCofinsHoje.Normal, true), (vm.Formulario.PisCofins, vm.Formulario.PagaIss));
+    }
+
+    [Fact]
+    public void Aluguel_de_imovel_nao_pede_ISS_nem_ICMS()
+    {
+        var vm = Vendendo("aluguel de imóvel");
+        var f = vm.Formulario;
+        Assert.Equal((true, true, false, false, false), (f.VerImpostoDoServico, f.PagaNenhum, f.VerIss, f.VerIcms, f.VerEstados));
+        Assert.Equal(ServicoSemIss.Nenhum, vm.Operacao!.SemIss);
+        Assert.Contains("4.969,25", Com("5.000,00").Frase);
+
+        SimuladorVM Com(string valor)
+        {
+            f.Valor = valor;
+            f.Vendedor = RegimeVendedor.LucroPresumido;
+            vm.Calcular();
+            return vm;
+        }
+    }
+
+    [Fact]
+    public void Servico_sem_regra_nao_explica_nada()
+    {
+        var f = Vendendo("advogado").Formulario;
+        Assert.Equal((true, true, false), (f.VerImpostoDoServico, f.PagaIss, f.TemExplicacaoDoServico));
+        Assert.False(Nova().Formulario.VerImpostoDoServico);
+    }
+
+    /// <summary>O DAS já traz o imposto. A escolha volta quando a pessoa sai do Simples, mesmo num arquivo salvo.</summary>
+    [Fact]
+    public void No_Simples_a_escolha_some_e_volta_com_o_regime()
+    {
+        var vm = Vendendo("internet");
+        vm.Formulario.Vendedor = RegimeVendedor.SimplesNacional;
+        vm.Calcular();
+        Assert.False(vm.Formulario.VerImpostoDoServico || vm.Formulario.VerIcms || vm.Formulario.VerEstados);
+        Assert.Null(vm.Operacao!.SemIss);
+        Assert.Contains(vm.Avisos, a => a.Contains("a parte do ISS, que este serviço não paga"));
+
+        var outra = Nova();
+        Assert.True(outra.Abrir(vm.ParaSalvar()));
+        outra.Formulario.Vendedor = RegimeVendedor.LucroReal;
+        Assert.Equal((true, PisCofinsHoje.Cumulativo), (outra.Formulario.PagaIcms, outra.Formulario.PisCofins));
+    }
+
+    /// <summary>A 1.0.0 gravava todo serviço com ISS: o arquivo abre como foi salvo, com a explicação ao lado.</summary>
+    [Fact]
+    public void Frete_salvo_com_ISS_continua_com_ISS()
+    {
+        var vm = Vendendo("frete");
+        vm.Formulario.PagaIss = true;
+        vm.Calcular();
+        var outra = Nova();
+        Assert.True(outra.Abrir(vm.ParaSalvar()));
+        Assert.Equal((true, true), (outra.Formulario.PagaIss, outra.Formulario.TemExplicacaoDoServico));
+        Assert.Equal(vm.ParaSalvar(), outra.ParaSalvar());
+    }
+
     [Fact]
     public void Absorvente_salvo_volta_como_absorvente()
     {
@@ -251,6 +370,8 @@ public sealed partial class TelasTestes
         vm.BuscaNasTabelas = "icms sp";
         Assert.Contains(vm.ParametrosDasTabelas, p => p.Id == "icms.SP.2026");
         Assert.DoesNotContain(vm.ParametrosDasTabelas, p => p.Id == "icms.RJ.2026");
+        vm.BuscaNasTabelas = "frete";
+        Assert.Equal(["ICMS entre estados, frete aéreo"], vm.ParametrosDasTabelas.Select(p => p.Nome));
     }
 
     [Theory]

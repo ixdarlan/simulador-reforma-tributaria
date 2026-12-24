@@ -28,6 +28,9 @@ internal static class Capturas
         new("todos-os-periodos", "mercadoria", Ajustar: (_, vm) => vm.TodosOsPeriodos = true),
         new("segurando-o-preco", "servico-segurando-o-preco", "2033"),
         new("entre-estados", "mercadoria-entre-estados", Ajustar: (j, _) => j.RolagemDoFormulario.ScrollToEnd()),
+        new("frete", "frete-entre-estados", Ajustar: (j, _) => j.RolagemDoFormulario.ScrollToEnd()),
+        new("internet", "internet", "2033", Aba: 3, Ajustar: (j, _) => j.RolagemDoFormulario.ScrollToEnd()),
+        new("aluguel", "aluguel-de-imovel", Aba: 2, Ajustar: (j, _) => j.RolagemDoFormulario.ScrollToEnd()),
         new("busca", "mercadoria", Ajustar: (_, vm) => vm.Formulario.TextoDaBusca = "arroz"),
         new("erro", "mercadoria", Ajustar: (_, vm) =>
         {

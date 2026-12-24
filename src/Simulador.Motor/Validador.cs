@@ -36,11 +36,11 @@ public static class Validador
             Exigir(receita <= LimiteDoSimples, "Receita12Meses", "O Simples vai até R$ 4.800.000,00 em 12 meses.");
             Exigir((op.Simples?.ReceitaDoMes ?? 0) is >= 0 and <= MaiorValor, "ReceitaDoMes", positivos);
         }
-        else if (op.Tipo == TipoOperacao.Servico)
+        else if (op.PagaIss)
         {
             Exigir(hoje.Iss is >= 2 and <= 5, "Iss", "O ISS vai de 2% a 5%.");
         }
-        else
+        else if (op.PagaIcms)
         {
             Exigir(hoje.Icms >= 0 && hoje.Fcp >= 0, "Icms", positivos);
             Exigir(hoje.Icms + hoje.Fcp <= 40, "Icms", "Confira a alíquota: passou de 40%.");

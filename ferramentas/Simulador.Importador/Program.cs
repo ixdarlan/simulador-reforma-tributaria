@@ -39,12 +39,13 @@ void Gravar(string nome, object conteudo) =>
 
 void GravarManifesto(string commit)
 {
+    using var normas = JsonDocument.Parse(File.ReadAllText(Path.Combine(destino, "normas.json")));
     var arquivos = Directory.GetFiles(destino, "*.json").Order(StringComparer.Ordinal).ToDictionary(
         a => Path.GetFileName(a),
         a => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(a))));
     var manifesto = new
     {
-        tabelas = "2026-12-23",
+        tabelas = normas.RootElement.GetProperty("normas").EnumerateArray().Max(n => n.GetProperty("lidoEm").GetString()),
         origem = "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
         versaoDaCalculadora = "1.7.3",
         versaoDaBase = "V0074",

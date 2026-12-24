@@ -9,7 +9,11 @@ public enum PapelDoVendedor { Revende, Fabrica, Importa }
 
 public enum TipoComprador { ConsumidorFinal, LucroReal, LucroPresumido, SimplesNacional, Governo }
 
-public enum PisCofinsHoje { Normal, Zero, ZeroComCorte, Informado }
+/// <summary>Cumulativo: a receita que paga 0,65% e 3% mesmo no Lucro Real, como a de telefonia.</summary>
+public enum PisCofinsHoje { Normal, Zero, ZeroComCorte, Informado, Cumulativo }
+
+/// <summary>O que um serviço paga hoje quando não paga ISS.</summary>
+public enum ServicoSemIss { Icms, Nenhum }
 
 public enum HipoteseDePreco { RepassarTudo, SegurarPreco }
 
@@ -25,6 +29,9 @@ public enum Situacao { Oficial, Informado, Interpretacao, EmDisputa, Projecao }
 public sealed record Operacao
 {
     public required TipoOperacao Tipo { get; init; }
+
+    /// <summary>Só em serviço. Nulo = paga ISS.</summary>
+    public ServicoSemIss? SemIss { get; init; }
     public required decimal Valor { get; init; }
     public decimal Frete { get; init; }
     public decimal Seguro { get; init; }
@@ -54,6 +61,11 @@ public sealed record Operacao
     public bool CompradorEhEmpresa =>
         Comprador is TipoComprador.LucroReal or TipoComprador.LucroPresumido or TipoComprador.SimplesNacional;
 
+    public bool PagaIss => Tipo == TipoOperacao.Servico && SemIss is null;
+
+    public bool PagaIcms => Tipo == TipoOperacao.Mercadoria || SemIss == ServicoSemIss.Icms;
+
+    /// <summary>Só mercadoria. No serviço, vale a alíquota do campo, e o DIFAL fica de fora.</summary>
     public bool EntreEstados => Tipo == TipoOperacao.Mercadoria && Origem != Destino;
 
     /// <summary>Paga o ICMS da origem e, no destino, o DIFAL e o FCP.</summary>

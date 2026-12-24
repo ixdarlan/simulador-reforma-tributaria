@@ -416,6 +416,18 @@
       "fontes": [
         "rsf22"
       ]
+    },
+    {
+      "id": "interestadual.aereo.2026",
+      "valor": "4",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Frete aéreo entre estados",
+      "fontes": [
+        "rsf95"
+      ]
     }
   ]
 }

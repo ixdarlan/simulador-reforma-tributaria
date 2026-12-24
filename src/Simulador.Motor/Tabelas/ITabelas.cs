@@ -27,6 +27,16 @@ public sealed record Classificacao(
 /// <summary>Produto do Imposto Seletivo. Sem alíquota quando a conta dele não está no programa.</summary>
 public sealed record ProdutoDoSeletivo(string Id, string Nome, Parametro<decimal>? Aliquota, string? MotivoSemConta);
 
+/// <summary>Um serviço que hoje não paga ISS, e o que muda na conta por isso. O ponto é o código do que está em aberto.</summary>
+public sealed record RegraDoServico(
+    ServicoSemIss SemIss,
+    bool Cumulativo,
+    bool SemCreditoDeIcms,
+    string Explicacao,
+    Situacao Situacao,
+    IReadOnlyList<Fonte> Fontes,
+    string? Ponto);
+
 public sealed record FaixaDoSimples(decimal Ate, decimal Nominal, decimal Deduzir, IReadOnlyDictionary<Tributo, decimal> Reparticao);
 
 public sealed record TabelaDoSimples(
@@ -38,7 +48,7 @@ public sealed record TabelaDoSimples(
 /// <summary>Tudo o que vem da lei. O motor não tem alíquota escrita dentro dele.</summary>
 public interface ITabelas
 {
-    /// <summary>A data em que as normas foram lidas, como "2026-12-23".</summary>
+    /// <summary>O dia da última leitura das normas, como "2026-12-24".</summary>
     string Versao { get; }
     IReadOnlyList<Periodo> Periodos(DateOnly inicioDaCobranca);
     AliquotasDoPeriodo Aliquotas(Periodo periodo, Hipoteses hipoteses);
@@ -48,6 +58,9 @@ public interface ITabelas
 
     /// <summary>Nulo quando o produto não paga Seletivo.</summary>
     ProdutoDoSeletivo? Seletivo(string? ncm, string? categoria, Periodo periodo);
+
+    /// <summary>Nulo quando vale a regra comum: serviço paga ISS.</summary>
+    RegraDoServico? RegraDoServico(string? nbs);
     Parametro<decimal> IcmsInterno(string uf);
     Parametro<decimal> Fcp(string uf);
     decimal IcmsInterestadual(string origem, string destino, bool importado);

@@ -17,17 +17,18 @@ public static class CreditosDoComprador
             return 0;
         }
         var doSimples = op.Vendedor == RegimeVendedor.SimplesNacional;
-        var icms = op is { CompradorRevende: true, Tipo: TipoOperacao.Mercadoria } ? a.Valor(Tributo.Icms) : 0;
+        var semCredito = op.Tipo == TipoOperacao.Servico && t.RegraDoServico(op.Produto) is { SemCreditoDeIcms: true };
+        var icms = op is { CompradorRevende: true, PagaIcms: true } && !semCredito ? a.Valor(Tributo.Icms) : 0;
         if (!sistemaDeHoje)
         {
             return icms + (doSimples || t.Classificacao(op.Classificacao).DaCreditoAoComprador ? a.Valor(Tributo.Cbs) + a.Ibs : 0);
         }
-        if (op is not { Comprador: TipoComprador.LucroReal, CompradorRevende: true } || op.Hoje.PisCofins != PisCofinsHoje.Normal)
+        if (op is not { Comprador: TipoComprador.LucroReal, CompradorRevende: true } || op.Hoje.PisCofins is not (PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo))
         {
             return icms;
         }
-        // O ICMS sai da base do crédito, menos na compra de quem está no Simples.
+        // O ICMS da nota sai da base do crédito, dê ele crédito ou não. Só não sai na compra de quem está no Simples.
         var aliquota = t.Pis(RegimeVendedor.LucroReal, PisCofinsHoje.Normal).Valor + t.Cofins(RegimeVendedor.LucroReal, PisCofinsHoje.Normal).Valor;
-        return icms + Arredondamento.Dinheiro((a.PrecoFinal - (doSimples ? 0 : icms)) * Arredondamento.Fracao(aliquota), MidpointRounding.ToEven);
+        return icms + Arredondamento.Dinheiro((a.PrecoFinal - (doSimples ? 0 : a.Valor(Tributo.Icms))) * Arredondamento.Fracao(aliquota), MidpointRounding.ToEven);
     }
 }

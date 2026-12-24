@@ -138,7 +138,7 @@
                             </WrapPanel>
                         </StackPanel>
 
-                        <StackPanel Visibility="{Binding Mercadoria, Converter={StaticResource Ver}}">
+                        <StackPanel Visibility="{Binding VerEstados, Converter={StaticResource Ver}}">
                             <TextBlock Style="{StaticResource Grupo}" Text="De onde para onde" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -155,6 +155,14 @@
 
                         <StackPanel Visibility="{Binding ForaDoSimples, Converter={StaticResource Ver}}">
                             <TextBlock Style="{StaticResource Grupo}" Text="Impostos de hoje" />
+                            <StackPanel Visibility="{Binding VerImpostoDoServico, Converter={StaticResource Ver}}" Margin="0,0,0,8">
+                                <WrapPanel>
+                                    <RadioButton Content="ISS" GroupName="impostoDoServico" IsChecked="{Binding PagaIss}" AutomationProperties.Name="Hoje este serviço paga ISS" />
+                                    <RadioButton Content="ICMS" GroupName="impostoDoServico" IsChecked="{Binding PagaIcms}" AutomationProperties.Name="Hoje este serviço paga ICMS" />
+                                    <RadioButton Content="Nenhum dos dois" GroupName="impostoDoServico" IsChecked="{Binding PagaNenhum}" AutomationProperties.Name="Hoje este serviço não paga ISS nem ICMS" />
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource Suave}" Text="{Binding ExplicacaoDoServico}" Margin="0,2,0,0" Visibility="{Binding TemExplicacaoDoServico, Converter={StaticResource Ver}}" />
+                            </StackPanel>
                             <StackPanel Visibility="{Binding VerIcms, Converter={StaticResource Ver}}">
                                 <UniformGrid Columns="3">
                                     <StackPanel Margin="0,0,6,0">

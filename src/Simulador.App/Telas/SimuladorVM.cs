@@ -282,6 +282,7 @@ public sealed record ParametroNaTela(ParametroListado Origem)
         ["geral"] = "geral",
         ["reduzida"] = "para Norte, Nordeste, Centro-Oeste e ES",
         ["importado"] = "de produto importado",
+        ["aereo"] = "frete aéreo",
         ["cgibs"] = "27,91%",
         ["teto"] = "26,5%",
         ["mantida"] = "29,2%",

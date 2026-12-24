@@ -127,7 +127,7 @@ public static class Textos
     public static string DescreverVenda(Operacao op)
     {
         var o = op.Tipo == TipoOperacao.Servico ? "Serviço" : "Mercadoria";
-        var onde = op.Tipo == TipoOperacao.Servico ? "" : $", de {op.Origem} para {op.Destino}";
+        var onde = op.PagaIcms ? $", de {op.Origem} para {op.Destino}" : "";
         return $"{o} de {Reais(op.ValorDaOperacao)}, {op.Vendedor.Nome()}, para {Minusculo(op.Comprador.Nome())}{onde}";
     }
 

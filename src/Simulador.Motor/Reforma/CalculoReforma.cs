@@ -113,7 +113,14 @@ public static class CalculoReforma
         var novos = conta[Tributo.Cbs] + conta[Tributo.IbsEstado] + conta[Tributo.IbsMunicipio];
         if (aliquotas.FatorIcmsIss.Valor != 0)
         {
-            CobrarVelho(op, h, t, conta, aliquotas.FatorIcmsIss, nova, novos);
+            if (op.PagaIss || op.PagaIcms)
+            {
+                CobrarVelho(op, h, t, conta, aliquotas.FatorIcmsIss, nova, novos);
+            }
+            else
+            {
+                CalculoHoje.RegistrarSemImposto(op, m, t);
+            }
         }
         var velhos = conta[Tributo.Icms] + conta[Tributo.Difal] + conta[Tributo.Fcp] + conta[Tributo.Iss];
         var final = nova + novos + velhos;
@@ -127,26 +134,24 @@ public static class CalculoReforma
     {
         decimal NoAno(decimal aliquota) => Aliquota(aliquota * Fracao(fator.Valor), h.Arredondamento);
 
-        var servico = op.Tipo == TipoOperacao.Servico;
-        var lei = t.Norma(servico ? "lc116" : "lc87");
         var dentro = nova + (h.NovosNaBaseDoIcmsEIss ? novos : 0);
-        var reducao = servico ? 0 : op.Hoje.ReducaoDaBase;
+        var reducao = op.PagaIss ? 0 : op.Hoje.ReducaoDaBase;
         var interna = NoAno(op.Hoje.Icms);
         var inter = op.EntreEstados ? NoAno(CalculoHoje.Interestadual(op, t)) : 0;
         var soInterestadual = op.EntreEstados && !op.TemDifal;
         var fcp = soInterestadual ? 0 : NoAno(op.Hoje.Fcp);
         var iss = NoAno(op.Hoje.Iss);
-        var cheia = servico ? iss : soInterestadual ? inter : interna + fcp;
+        var cheia = op.PagaIss ? iss : soInterestadual ? inter : interna + fcp;
 
         var fica = 1 - Fracao(reducao);
         var velha = conta.Dinheiro(dentro / (1 - Fracao(cheia) * fica) * fica);
         var formula = (h.NovosNaBaseDoIcmsEIss ? "({0} + {1})" : "{0}") + (reducao == 0 ? " ÷ (1 − {2})" : " ÷ (1 − {2} × (1 − {3})) × (1 − {3})");
-        conta.Memoria.Registrar("baseVelha", servico ? "Base do ISS" : "Base do ICMS", formula,
+        conta.Memoria.Registrar("baseVelha", op.PagaIss ? "Base do ISS" : "Base do ICMS", formula,
             [Reais("preço sem ICMS e ISS", nova), Reais("CBS e IBS", novos), Porcento("alíquota do ano", cheia), Porcento("redução da base", reducao)],
-            velha, Situacao.EmDisputa, [lei, t.Norma("baseIcms")]);
+            velha, Situacao.EmDisputa, [t.Norma(op.PagaIss ? "lc116" : "lc87"), t.Norma("baseIcms")]);
 
-        IReadOnlyList<Fonte> fontes = [lei, .. fator.Fontes];
-        if (servico)
+        IReadOnlyList<Fonte> fontes = [.. op.PagaIss ? [t.Norma("lc116")] : CalculoHoje.LeiDoImposto(op, t).Fontes, .. fator.Fontes];
+        if (op.PagaIss)
         {
             conta.Cobrar(Tributo.Iss, "iss", "ISS", "{0} × {1}", velha, iss, Situacao.EmDisputa, fontes);
             return;

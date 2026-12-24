@@ -31,6 +31,12 @@ internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? 
         produto.StartsWith(Codigo, StringComparison.Ordinal) && Exceto?.Any(e => produto.StartsWith(e, StringComparison.Ordinal)) != true;
 }
 
+internal sealed record ArquivoDeServicos(List<ServicoJson> Servicos);
+
+/// <summary>EntreEstados diz de onde sai o ICMS de um estado para outro: "interestadual", "aereo" ou "origem". Sem ele, vale o do destino.</summary>
+internal sealed record ServicoJson(string Id, List<AlcanceJson> Nbs, string Imposto, string? EntreEstados, bool Cumulativo, bool SemCredito,
+    string Situacao, string Explicacao, List<string> Fontes, string? Ponto);
+
 internal sealed record ArquivoDoSimples(List<string> Limites, List<PeriodoDoSimplesJson> Periodos, List<TetoJson> TetoDoIss);
 
 internal sealed record PeriodoDoSimplesJson(string Id, DateOnly De, DateOnly Ate, string Situacao, List<string> Fontes,

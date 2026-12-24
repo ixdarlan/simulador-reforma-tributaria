@@ -1,0 +1,188 @@
+{
+  "servicos": [
+    {
+      "id": "frete",
+      "nbs": [
+        {
+          "codigo": "10501"
+        },
+        {
+          "codigo": "10502",
+          "exceto": [
+            "105023"
+          ]
+        },
+        {
+          "codigo": "10504"
+        }
+      ],
+      "imposto": "icms",
+      "entreEstados": "interestadual",
+      "cumulativo": false,
+      "semCredito": false,
+      "situacao": "oficial",
+      "explicacao": "Frete entre cidades paga ICMS. Dentro da cidade, ISS.",
+      "fontes": [
+        "lc87.2",
+        "lc116.lista"
+      ]
+    },
+    {
+      "id": "freteAereo",
+      "nbs": [
+        {
+          "codigo": "10503"
+        }
+      ],
+      "imposto": "icms",
+      "entreEstados": "aereo",
+      "cumulativo": false,
+      "semCredito": false,
+      "situacao": "oficial",
+      "explicacao": "Frete entre cidades paga ICMS. Dentro da cidade, ISS.",
+      "fontes": [
+        "lc87.2",
+        "lc116.lista"
+      ]
+    },
+    {
+      "id": "passageiros",
+      "nbs": [
+        {
+          "codigo": "104021"
+        },
+        {
+          "codigo": "104022"
+        },
+        {
+          "codigo": "104029"
+        }
+      ],
+      "imposto": "icms",
+      "entreEstados": "origem",
+      "cumulativo": true,
+      "semCredito": false,
+      "situacao": "oficial",
+      "explicacao": "Transporte de passageiros entre cidades paga ICMS.",
+      "fontes": [
+        "lc87.2",
+        "lc87.11",
+        "lc116.lista"
+      ]
+    },
+    {
+      "id": "passagemAerea",
+      "nbs": [
+        {
+          "codigo": "104023"
+        }
+      ],
+      "imposto": "nenhum",
+      "cumulativo": true,
+      "semCredito": false,
+      "situacao": "oficial",
+      "explicacao": "Passagem aérea não paga ICMS nem ISS, por decisão do STF.",
+      "fontes": [
+        "adi1600",
+        "lc116.lista"
+      ]
+    },
+    {
+      "id": "telefonia",
+      "nbs": [
+        {
+          "codigo": "11701"
+        }
+      ],
+      "imposto": "icms",
+      "cumulativo": true,
+      "semCredito": true,
+      "situacao": "oficial",
+      "explicacao": "Telefonia paga ICMS.",
+      "fontes": [
+        "lc87.2",
+        "lc87.33"
+      ]
+    },
+    {
+      "id": "internet",
+      "nbs": [
+        {
+          "codigo": "11702"
+        }
+      ],
+      "imposto": "icms",
+      "cumulativo": true,
+      "semCredito": true,
+      "situacao": "emDisputa",
+      "explicacao": "Os estados cobram ICMS. A Súmula 334 do STJ diz que não cabe no provedor de acesso.",
+      "fontes": [
+        "lc87.2",
+        "sumula334",
+        "lc87.33"
+      ],
+      "ponto": "A32"
+    },
+    {
+      "id": "tvPorAssinatura",
+      "nbs": [
+        {
+          "codigo": "1170622"
+        },
+        {
+          "codigo": "1170623"
+        },
+        {
+          "codigo": "1170624"
+        }
+      ],
+      "imposto": "icms",
+      "cumulativo": true,
+      "semCredito": true,
+      "situacao": "oficial",
+      "explicacao": "TV por assinatura paga ICMS. O estado pode cobrar menos: confira.",
+      "fontes": [
+        "lc87.2",
+        "l12485",
+        "cv78",
+        "lc87.33"
+      ]
+    },
+    {
+      "id": "aluguelDeImovel",
+      "nbs": [
+        {
+          "codigo": "11002"
+        }
+      ],
+      "imposto": "nenhum",
+      "cumulativo": false,
+      "semCredito": false,
+      "situacao": "oficial",
+      "explicacao": "Aluguel de imóvel não está na lista do ISS.",
+      "fontes": [
+        "lc116.lista"
+      ]
+    },
+    {
+      "id": "aluguelDeBensMoveis",
+      "nbs": [
+        {
+          "codigo": "11101"
+        },
+        {
+          "codigo": "11102"
+        }
+      ],
+      "imposto": "nenhum",
+      "cumulativo": false,
+      "semCredito": false,
+      "situacao": "oficial",
+      "explicacao": "Aluguel de bens móveis não paga ISS, por decisão do STF.",
+      "fontes": [
+        "sv31",
+        "lc116.lista"
+      ]
+    }
+  ]
+}

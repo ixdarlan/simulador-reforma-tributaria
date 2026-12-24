@@ -42,12 +42,38 @@ public sealed class VerificadorTestes : IDisposable
     public void Recusa_reparticao_que_nao_soma_100() => Assert.Equal(["simples I faixa 1: soma 99,90"],
         Verificar("simples.json", """{"periodos":[{"reparticao":{"I":[{"irpj":"5.5","icms":"94.4"}]}}]}"""));
 
+    // O que a linha certa tem, com um pedaço trocado.
+    private IReadOnlyList<string> Servico(string certo = "", string errado = "")
+    {
+        const string linha = """{"id":"frete","nbs":[{"codigo":"10501"}],"imposto":"icms","entreEstados":"interestadual","cumulativo":false,"semCredito":false,"situacao":"oficial","explicacao":"Paga ICMS.","fontes":["n"]}""";
+        Assert.Contains(certo, linha);
+        return Verificar("servicos.json", $$"""{"servicos":[{{(certo.Length == 0 ? linha : linha.Replace(certo, errado))}}]}""");
+    }
+
+    [Fact]
+    public void Aceita_servico_certo() => Assert.Empty(Servico());
+
+    [Theory]
+    [InlineData("\"icms\"", "\"iss\"", "imposto desconhecido")]
+    [InlineData("\"interestadual\"", "\"metade\"", "alíquota entre estados desconhecida")]
+    [InlineData("\"oficial\"", "\"certo\"", "situação desconhecida")]
+    [InlineData("[\"n\"]", "[]", "sem fonte")]
+    [InlineData("[\"n\"]", "[\"x\"]", "fonte desconhecida, x")]
+    [InlineData("Paga ICMS.", "", "sem explicação")]
+    [InlineData("\"10501\"", "\"1.0501\"", "código que não é só número, 1.0501")]
+    [InlineData("[{\"codigo\":\"10501\"}]", "[]", "sem código")]
+    public void Recusa_servico_errado(string certo, string errado, string problema) => Assert.Equal([$"servico frete: {problema}"], Servico(certo, errado));
+
+    [Fact]
+    public void Recusa_codigo_em_dois_servicos() => Assert.Equal(["servico b: 10501 já está em a"],
+        Verificar("servicos.json", """{"servicos":[{"id":"a","nbs":[{"codigo":"10501"}],"imposto":"icms","situacao":"oficial","explicacao":"x","fontes":["n"]},{"id":"b","nbs":[{"codigo":"10501"}],"imposto":"nenhum","situacao":"oficial","explicacao":"x","fontes":["n"]}]}"""));
+
     [Fact]
     public void Tabelas_do_programa_e_congeladas_estao_certas()
     {
         Assert.Empty(VerificadorDeTabelas.Verificar(Path.Combine(Repositorio.Raiz, "dados", "parametros")));
-        Assert.Empty(VerificadorDeTabelas.Verificar(Path.Combine(Repositorio.Raiz, "testes", "tabelas-congeladas", "2026-12-23")));
-        Assert.Equal("2026-12-23", TabelasEmbutidas.Carregar().Versao);
+        Assert.Empty(VerificadorDeTabelas.Verificar(Path.Combine(Repositorio.Raiz, "testes", "tabelas-congeladas", "2026-12-24")));
+        Assert.Equal("2026-12-24", TabelasEmbutidas.Carregar().Versao);
     }
 }
 
