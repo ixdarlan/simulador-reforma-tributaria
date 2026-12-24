@@ -44,7 +44,7 @@ public sealed class TabelasEmbutidas : ITabelas
             [_normas["lc214"] with { Norma = c.Artigo }, _normas["baseOficial"]]));
         _duvidas = [.. from c in _alcances from a in c.Ncm where a.Ponto is not null select (a, new DuvidaDoProduto(c.Codigo, a.Ponto!))];
         _servicos = [.. leitor.Ler<ArquivoDeServicos>("servicos.json").Servicos.Select(s => (s, new RegraDoServico(
-            Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.SemCredito, s.Explicacao,
+            Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.Telecomunicacao, s.Explicacao,
             Enum.Parse<Situacao>(s.Situacao, ignoreCase: true), [.. s.Fontes.Select(Norma)], s.Ponto)))];
         Ncm = leitor.Ler<Dictionary<string, string>>("ncm.json");
         Nbs = leitor.Ler<Dictionary<string, string>>("nbs.json");

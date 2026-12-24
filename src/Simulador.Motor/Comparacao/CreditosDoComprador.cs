@@ -17,8 +17,9 @@ public static class CreditosDoComprador
             return 0;
         }
         var doSimples = op.Vendedor == RegimeVendedor.SimplesNacional;
-        var semCredito = op.Tipo == TipoOperacao.Servico && t.RegraDoServico(op.Produto) is { SemCreditoDeIcms: true };
-        var icms = op is { CompradorRevende: true, PagaIcms: true } && !semCredito ? a.Valor(Tributo.Icms) : 0;
+        // Quem só usa telefone e internet não aproveita o ICMS deles (LC 87, art. 33, IV).
+        var telecomunicacao = op.Tipo == TipoOperacao.Servico && t.RegraDoServico(op.Produto) is { Telecomunicacao: true };
+        var icms = op is { CompradorRevende: true, PagaIcms: true } && !telecomunicacao ? a.Valor(Tributo.Icms) : 0;
         if (!sistemaDeHoje)
         {
             return icms + (doSimples || t.Classificacao(op.Classificacao).DaCreditoAoComprador ? a.Valor(Tributo.Cbs) + a.Ibs : 0);

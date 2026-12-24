@@ -87,19 +87,20 @@ public class ComparacaoTestes
     public void Efeito_do_file_que_a_base_oficial_recusa(string classe, double menor, double maior) =>
         Efeito(Comparar(Casos.Peixe() with { Classificacao = classe }), "A31", "2033", (decimal)menor, (decimal)maior);
 
+    /// <summary>Com ICMS é telecomunicação, e PIS e Cofins são cumulativos: 505,29. Sem ele, 9,25%: 580,39. Com ISS de 5%: 548,42.</summary>
     [Theory]
-    [InlineData(ServicoSemIss.Icms, 0, 110.92)]
-    [InlineData(ServicoSemIss.Nenhum, -110.92, 0)]
-    [InlineData(null, -78.94, 31.98)] // com ISS de 5%
+    [InlineData(ServicoSemIss.Icms, 0, 75.10)]
+    [InlineData(ServicoSemIss.Nenhum, -75.10, 0)]
+    [InlineData(null, -43.13, 31.97)]
     public void Efeito_do_ICMS_na_internet(ServicoSemIss? paga, double menor, double maior)
     {
-        var hoje = Casos.Internet().Hoje with { Icms = paga == ServicoSemIss.Icms ? 18 : 0, Iss = paga is null ? 5 : 0 };
+        var hoje = paga == ServicoSemIss.Icms ? Casos.Internet().Hoje : new TributosDeHoje { Iss = paga is null ? 5 : 0 };
         Efeito(Comparar(Casos.Internet() with { SemIss = paga, Hoje = hoje }), "A32", "2033", (decimal)menor, (decimal)maior);
     }
 
     [Fact]
     public void Ponto_do_produto_so_aparece_no_produto_dele() => Assert.All(
-        new[] { Casos.Mercadoria(), Casos.Frete(), Casos.Aluguel(), Casos.Peixe() with { Produto = "03043100" }, Casos.DoSimples(AnexoSimples.III, 600_000, 0) with { Produto = "117022200" } },
+        new[] { Casos.Mercadoria(), Casos.Frete(), Casos.Aluguel(), Casos.Peixe() with { Produto = "03043100" }, Casos.Internet() with { Produto = "117021000" }, Casos.DoSimples(AnexoSimples.III, 600_000, 0) with { Produto = "117022200" } },
         op => Assert.DoesNotContain(Comparar(op).Abertos, e => e.Ponto is "A31" or "A32"));
 
     [Fact]

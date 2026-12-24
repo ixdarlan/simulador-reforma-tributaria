@@ -35,14 +35,14 @@ foreach (var (id, data) in periodos)
 }
 
 // Produtos na borda das listas com desconto: a oficial recusa os que ficaram de fora, e o programa precisa recusar os mesmos.
-// Na tilápia, o programa segue o texto da lei, e a base oficial tira o grupo inteiro: é o ponto A31.
+// Na carne de tilápia, o programa segue o texto da lei, e a base oficial tira o grupo inteiro: é o ponto A31.
 var bordas = new List<string>();
 foreach (var (classe, ncm, nome) in new[]
 {
     ("200003", "02071411", "peito de frango"),
     ("200003", "02074300", "foie gras"),
     ("200003", "03021400", "salmão"),
-    ("200003", "03045100", "filé de tilápia"),
+    ("200003", "03045100", "carne de tilápia"),
     ("200014", "07108000", "hortaliça congelada"),
     ("200034", "03063100", "lagosta"),
     ("200034", "08140000", "casca de cítrico"),

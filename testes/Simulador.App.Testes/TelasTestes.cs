@@ -227,9 +227,9 @@ public sealed partial class TelasTestes
         var internet = Vendendo("internet");
         Assert.Contains(internet.Abertos, p => p.Codigo == "A32");
         internet.Trocar("A32");
-        Assert.True(internet.Formulario.PagaNenhum);
+        Assert.Equal((true, PisCofinsHoje.Normal), (internet.Formulario.PagaNenhum, internet.Formulario.PisCofins));
         internet.Trocar("A32");
-        Assert.True(internet.Formulario.PagaIcms);
+        Assert.Equal((true, PisCofinsHoje.Cumulativo), (internet.Formulario.PagaIcms, internet.Formulario.PisCofins));
 
         var peixe = Nova();
         peixe.Formulario.TextoDaBusca = "03047400";

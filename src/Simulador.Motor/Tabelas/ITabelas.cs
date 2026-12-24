@@ -34,11 +34,21 @@ public sealed record DuvidaDoProduto(string Classificacao, string Ponto);
 public sealed record RegraDoServico(
     ServicoSemIss SemIss,
     bool Cumulativo,
-    bool SemCreditoDeIcms,
+    bool Telecomunicacao,
     string Explicacao,
     Situacao Situacao,
     IReadOnlyList<Fonte> Fontes,
-    string? Ponto);
+    string? Ponto)
+{
+    /// <summary>
+    /// O regime de PIS e Cofins depois de trocar o imposto. Telecomunicação paga ICMS e é cumulativa; sem ICMS, vale o normal.
+    /// A alíquota zero e a informada são escolha de quem usa, e ficam.
+    /// </summary>
+    public PisCofinsHoje PisCofins(ServicoSemIss? imposto, PisCofinsHoje atual) =>
+        !Telecomunicacao || atual is not (PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo) ? atual
+        : imposto == ServicoSemIss.Icms ? PisCofinsHoje.Cumulativo
+        : PisCofinsHoje.Normal;
+}
 
 public sealed record FaixaDoSimples(decimal Ate, decimal Nominal, decimal Deduzir, IReadOnlyDictionary<Tributo, decimal> Reparticao);
 

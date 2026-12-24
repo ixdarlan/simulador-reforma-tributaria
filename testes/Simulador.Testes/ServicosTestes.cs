@@ -103,6 +103,7 @@ public class ServicosSemIssTestes
     [InlineData("110022000", ServicoSemIss.Icms, Situacao.Informado, "LC 87/1996")]
     [InlineData("117022200", ServicoSemIss.Icms, Situacao.EmDisputa, "STJ, Súmula 334")]
     [InlineData("117022200", ServicoSemIss.Nenhum, Situacao.EmDisputa, "STJ, Súmula 334")]
+    [InlineData("117021000", ServicoSemIss.Icms, Situacao.Informado, "LC 87/1996")] // a rede que liga os provedores: a súmula não trata dela
     [InlineData(null, ServicoSemIss.Nenhum, Situacao.Informado, "Informado por você")]
     public void Situacao_do_imposto_de_hoje(string? produto, ServicoSemIss paga, Situacao situacao, string norma)
     {
@@ -178,6 +179,8 @@ public class RegrasDosServicosTestes
     [InlineData("104029000", ServicoSemIss.Icms)] // outro transporte entre cidades
     [InlineData("117013100", ServicoSemIss.Icms)] // celular
     [InlineData("117022200", ServicoSemIss.Icms)] // internet
+    [InlineData("117021000", ServicoSemIss.Icms)] // a rede que liga os provedores
+    [InlineData("117029000", ServicoSemIss.Icms)] // telefonia pela internet
     [InlineData("117062200", ServicoSemIss.Icms)] // TV por assinatura
     [InlineData("104023100", ServicoSemIss.Nenhum)] // passagem aérea
     [InlineData("110022000", ServicoSemIss.Nenhum)] // aluguel de sala
@@ -204,11 +207,22 @@ public class RegrasDosServicosTestes
     [InlineData("117062300", true, true)]
     [InlineData("110021000", false, false)]
     [InlineData("111021000", false, false)]
-    public void Cumulativo_e_credito_de_ICMS(string nbs, bool cumulativo, bool semCredito)
+    public void Cumulativo_e_telecomunicacao(string nbs, bool cumulativo, bool telecomunicacao)
     {
         var regra = Casos.Tabelas.RegraDoServico(nbs)!;
-        Assert.Equal((cumulativo, semCredito), (regra.Cumulativo, regra.SemCreditoDeIcms));
+        Assert.Equal((cumulativo, telecomunicacao), (regra.Cumulativo, regra.Telecomunicacao));
     }
+
+    /// <summary>Para a Receita, telecomunicação é cumulativa, e a conexão à internet não é (SC Cosit 2/2021).</summary>
+    [Theory]
+    [InlineData("117022200", ServicoSemIss.Icms, PisCofinsHoje.Normal, PisCofinsHoje.Cumulativo)]
+    [InlineData("117022200", ServicoSemIss.Nenhum, PisCofinsHoje.Cumulativo, PisCofinsHoje.Normal)]
+    [InlineData("117022200", null, PisCofinsHoje.Cumulativo, PisCofinsHoje.Normal)]
+    [InlineData("117022200", ServicoSemIss.Nenhum, PisCofinsHoje.Zero, PisCofinsHoje.Zero)] // escolha da pessoa
+    [InlineData("104021110", null, PisCofinsHoje.Cumulativo, PisCofinsHoje.Cumulativo)] // ônibus: é cumulativo também com ISS
+    [InlineData("105011210", ServicoSemIss.Icms, PisCofinsHoje.Normal, PisCofinsHoje.Normal)]
+    public void PIS_e_Cofins_da_telecomunicacao_acompanham_o_ICMS(string nbs, ServicoSemIss? imposto, PisCofinsHoje atual, PisCofinsHoje esperado) =>
+        Assert.Equal(esperado, Casos.Tabelas.RegraDoServico(nbs)!.PisCofins(imposto, atual));
 
     [Theory]
     [InlineData("105011210", "SP", "SP", "18", "0")]
@@ -270,6 +284,6 @@ public class BuscaDeServicosTestes
 
     [Fact]
     public void Todo_codigo_da_tabela_de_servicos_existe() => Assert.All(
-        new[] { "10501", "10502", "105023", "10503", "10504", "104021", "104022", "104023", "104029", "11701", "11702", "1170622", "1170623", "1170624", "11002", "11101", "11102" },
+        new[] { "10501", "10502", "105023", "10503", "10504", "104021", "104022", "104023", "104029", "11701", "117021", "117022", "117029", "1170622", "1170623", "1170624", "11002", "11101", "11102" },
         c => Assert.Contains(Casos.Tabelas.Nbs.Keys, n => n.StartsWith(c, StringComparison.Ordinal)));
 }

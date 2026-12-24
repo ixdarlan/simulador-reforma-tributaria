@@ -45,7 +45,7 @@ public sealed class VerificadorTestes : IDisposable
     // O que a linha certa tem, com um pedaço trocado.
     private IReadOnlyList<string> Servico(string certo = "", string errado = "")
     {
-        const string linha = """{"id":"frete","nbs":[{"codigo":"10501"}],"imposto":"icms","entreEstados":"interestadual","cumulativo":false,"semCredito":false,"situacao":"oficial","explicacao":"Paga ICMS.","fontes":["n"]}""";
+        const string linha = """{"id":"frete","nbs":[{"codigo":"10501"}],"imposto":"icms","entreEstados":"interestadual","cumulativo":false,"telecomunicacao":false,"situacao":"oficial","explicacao":"Paga ICMS.","fontes":["n"]}""";
         Assert.Contains(certo, linha);
         return Verificar("servicos.json", $$"""{"servicos":[{{(certo.Length == 0 ? linha : linha.Replace(certo, errado))}}]}""");
     }

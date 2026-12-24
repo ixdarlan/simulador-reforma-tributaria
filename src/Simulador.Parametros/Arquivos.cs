@@ -40,7 +40,7 @@ internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? 
 internal sealed record ArquivoDeServicos(List<ServicoJson> Servicos);
 
 /// <summary>EntreEstados diz de onde sai o ICMS de um estado para outro: "interestadual", "aereo" ou "origem". Sem ele, vale o do destino.</summary>
-internal sealed record ServicoJson(string Id, List<AlcanceJson> Nbs, string Imposto, string? EntreEstados, bool Cumulativo, bool SemCredito,
+internal sealed record ServicoJson(string Id, List<AlcanceJson> Nbs, string Imposto, string? EntreEstados, bool Cumulativo, bool Telecomunicacao,
     string Situacao, string Explicacao, List<string> Fontes, string? Ponto);
 
 internal sealed record ArquivoDoSimples(List<string> Limites, List<PeriodoDoSimplesJson> Periodos, List<TetoJson> TetoDoIss);

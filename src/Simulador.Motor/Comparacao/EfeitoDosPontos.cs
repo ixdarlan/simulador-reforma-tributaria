@@ -38,7 +38,7 @@ public static class EfeitoDosPontos
         {
             yield return (duvida.Ponto, new[] { duvida.Classificacao, "000001" }.Where(c => c != op.Classificacao).Select(c => op with { Classificacao = c }));
         }
-        if (op.Tipo == TipoOperacao.Servico && t.RegraDoServico(op.Produto)?.Ponto is { } ponto)
+        if (op.Tipo == TipoOperacao.Servico && t.RegraDoServico(op.Produto) is { Ponto: { } ponto } regra)
         {
             var (icms, fcp) = t.IcmsDoServico(op.Produto, op.Origem, op.Destino);
             Operacao[] possiveis =
@@ -46,7 +46,9 @@ public static class EfeitoDosPontos
                 op with { SemIss = ServicoSemIss.Icms, Hoje = op.Hoje with { Icms = icms, Fcp = fcp } },
                 op with { SemIss = ServicoSemIss.Nenhum },
             ];
-            yield return (ponto, possiveis.Where(o => o.SemIss != op.SemIss));
+            yield return (ponto, possiveis
+                .Where(o => o.SemIss != op.SemIss)
+                .Select(o => o with { Hoje = o.Hoje with { PisCofins = regra.PisCofins(o.SemIss, o.Hoje.PisCofins) } }));
         }
     }
 

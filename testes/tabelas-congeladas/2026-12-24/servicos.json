@@ -19,7 +19,7 @@
       "imposto": "icms",
       "entreEstados": "interestadual",
       "cumulativo": false,
-      "semCredito": false,
+      "telecomunicacao": false,
       "situacao": "oficial",
       "explicacao": "Frete entre cidades paga ICMS. Dentro da cidade, ISS.",
       "fontes": [
@@ -37,7 +37,7 @@
       "imposto": "icms",
       "entreEstados": "aereo",
       "cumulativo": false,
-      "semCredito": false,
+      "telecomunicacao": false,
       "situacao": "oficial",
       "explicacao": "Frete entre cidades paga ICMS. Dentro da cidade, ISS.",
       "fontes": [
@@ -61,7 +61,7 @@
       "imposto": "icms",
       "entreEstados": "origem",
       "cumulativo": true,
-      "semCredito": false,
+      "telecomunicacao": false,
       "situacao": "oficial",
       "explicacao": "Transporte de passageiros entre cidades paga ICMS.",
       "fontes": [
@@ -79,7 +79,7 @@
       ],
       "imposto": "nenhum",
       "cumulativo": true,
-      "semCredito": false,
+      "telecomunicacao": false,
       "situacao": "oficial",
       "explicacao": "Passagem aérea não paga ICMS nem ISS, por decisão do STF.",
       "fontes": [
@@ -88,17 +88,23 @@
       ]
     },
     {
-      "id": "telefonia",
+      "id": "telecomunicacoes",
       "nbs": [
         {
           "codigo": "11701"
+        },
+        {
+          "codigo": "117021"
+        },
+        {
+          "codigo": "117029"
         }
       ],
       "imposto": "icms",
       "cumulativo": true,
-      "semCredito": true,
+      "telecomunicacao": true,
       "situacao": "oficial",
-      "explicacao": "Telefonia paga ICMS.",
+      "explicacao": "Telecomunicação paga ICMS.",
       "fontes": [
         "lc87.2",
         "lc87.33"
@@ -108,12 +114,12 @@
       "id": "internet",
       "nbs": [
         {
-          "codigo": "11702"
+          "codigo": "117022"
         }
       ],
       "imposto": "icms",
       "cumulativo": true,
-      "semCredito": true,
+      "telecomunicacao": true,
       "situacao": "emDisputa",
       "explicacao": "Os estados cobram ICMS. A Súmula 334 do STJ diz que não cabe no provedor de acesso.",
       "fontes": [
@@ -138,7 +144,7 @@
       ],
       "imposto": "icms",
       "cumulativo": true,
-      "semCredito": true,
+      "telecomunicacao": true,
       "situacao": "oficial",
       "explicacao": "TV por assinatura paga ICMS. O estado pode cobrar menos: confira.",
       "fontes": [
@@ -157,7 +163,7 @@
       ],
       "imposto": "nenhum",
       "cumulativo": false,
-      "semCredito": false,
+      "telecomunicacao": false,
       "situacao": "oficial",
       "explicacao": "Aluguel de imóvel não está na lista do ISS.",
       "fontes": [
@@ -176,7 +182,7 @@
       ],
       "imposto": "nenhum",
       "cumulativo": false,
-      "semCredito": false,
+      "telecomunicacao": false,
       "situacao": "oficial",
       "explicacao": "Aluguel de bens móveis não paga ISS, por decisão do STF.",
       "fontes": [

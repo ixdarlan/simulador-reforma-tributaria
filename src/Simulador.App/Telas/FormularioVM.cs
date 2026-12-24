@@ -462,9 +462,11 @@ public sealed class FormularioVM : Observavel
 
     private void MudarImposto(bool acendeu, ServicoSemIss? imposto)
     {
-        if (acendeu)
+        if (acendeu && imposto != _semIss)
         {
-            Escolher(ref _semIss, imposto);
+            _semIss = imposto;
+            _pisCofins = Regra?.PisCofins(imposto, _pisCofins) ?? _pisCofins;
+            AvisarTudo();
         }
     }
 

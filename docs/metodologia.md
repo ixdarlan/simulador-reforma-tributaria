@@ -88,6 +88,7 @@ Em obra, o material aplicado sai da base do ISS (art. 7º, § 2º). O programa n
 
 - Com ICMS, valem os passos 3 a 9 da mercadoria, sem IPI e sem DIFAL. Com nenhum dos dois, `basePC = VO` e `N = VO − vPIS − vCofins`. Na reforma, a segunda conta não tem os passos 6 a 8 da seção 4.
 - **Cumulativos** quer dizer 0,65% e 3% mesmo no Lucro Real (Lei 10.833, art. 10, VIII, XII e XVI).
+- **Na internet, PIS e Cofins acompanham o ICMS.** Com ICMS, ela é tratada como telecomunicação, que é cumulativa. Sem ICMS, como conexão, que no Lucro Real paga 9,25% ([SC Cosit 2/2021](https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?visao=anotado&idAto=115051)).
 - O ICMS de telefonia, internet e TV não dá crédito a quem só usa o serviço (LC 87, art. 33, IV).
 - O estado pode ter alíquota própria para o serviço. O programa sugere a padrão e avisa.
 - Transporte internacional não tem regra própria aqui: entra como serviço comum, com ISS.

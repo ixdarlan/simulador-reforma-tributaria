@@ -68,7 +68,7 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A24** | IBS das sociedades de futebol (SAF) | A tabela da lei e o art. 293 não batem | Não calcula | Congresso |
 | **A25** | Crédito para quem compra de bares e hotéis | A lei veda. A base oficial marca que há | Segue a lei. Divergência registrada nos testes | Receita |
 | **A31** | Se filé de merluza, linguado, garoupa, cação e outros peixes têm alíquota zero | A LC 214 (Anexo I) tira da cesta só salmonídeos, atuns, bacalhaus, hadoque e saithe. A base oficial recusa também estes: 43 códigos da posição 0304 | Segue a lei: zero, marcado como interpretação. Mostra o valor do outro jeito | Receita, CGIBS |
-| **A32** | Se o acesso à internet paga ICMS hoje | Os estados cobram. A [Súmula 334 do STJ](https://arquivocidadao.stj.jus.br/index.php/sumula-334?sf_culture=pt_BR) diz que não cabe no provedor de acesso | Sugere ICMS, marcado "em disputa", e deixa trocar. Mostra o valor do outro jeito | STJ, estados |
+| **A32** | Se o acesso à internet paga ICMS hoje | Os estados cobram. A [Súmula 334 do STJ](https://arquivocidadao.stj.jus.br/index.php/sumula-334?sf_culture=pt_BR) diz que não cabe no provedor de acesso | Sugere ICMS, marcado "em disputa", e deixa trocar. Sem ICMS, o PIS e a Cofins de quem está no Lucro Real passam a 9,25%. Mostra o valor do outro jeito | STJ, estados |
 
 ## 6. Operação e contexto
 
