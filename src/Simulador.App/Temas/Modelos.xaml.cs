@@ -32,7 +32,7 @@ public partial class Modelos : ResourceDictionary
     {
         if (quem is FrameworkElement { Tag: string codigo } botao && Window.GetWindow(botao)?.DataContext is SimuladorVM vm)
         {
-            vm.Hipoteses.Trocar(codigo);
+            vm.Trocar(codigo);
         }
     }
 }

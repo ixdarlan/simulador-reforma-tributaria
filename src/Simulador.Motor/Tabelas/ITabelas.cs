@@ -27,6 +27,9 @@ public sealed record Classificacao(
 /// <summary>Produto do Imposto Seletivo. Sem alíquota quando a conta dele não está no programa.</summary>
 public sealed record ProdutoDoSeletivo(string Id, string Nome, Parametro<decimal>? Aliquota, string? MotivoSemConta);
 
+/// <summary>Um produto que a lei põe numa classificação, e a base oficial não aceita nela.</summary>
+public sealed record DuvidaDoProduto(string Classificacao, string Ponto);
+
 /// <summary>Um serviço que hoje não paga ISS, e o que muda na conta por isso. O ponto é o código do que está em aberto.</summary>
 public sealed record RegraDoServico(
     ServicoSemIss SemIss,
@@ -56,11 +59,17 @@ public interface ITabelas
     Classificacao Classificacao(string codigo);
     IReadOnlyList<Classificacao> ClassificacoesDoProduto(string ncmOuNbs);
 
+    /// <summary>Nulo quando a lei e a base oficial dizem o mesmo.</summary>
+    DuvidaDoProduto? DuvidaDoProduto(string? ncm);
+
     /// <summary>Nulo quando o produto não paga Seletivo.</summary>
     ProdutoDoSeletivo? Seletivo(string? ncm, string? categoria, Periodo periodo);
 
     /// <summary>Nulo quando vale a regra comum: serviço paga ISS.</summary>
     RegraDoServico? RegraDoServico(string? nbs);
+
+    /// <summary>O ICMS e o FCP a sugerir para um serviço. De um estado para outro, cada um tem a sua regra.</summary>
+    (decimal Icms, decimal Fcp) IcmsDoServico(string? nbs, string origem, string destino);
     Parametro<decimal> IcmsInterno(string uf);
     Parametro<decimal> Fcp(string uf);
     decimal IcmsInterestadual(string origem, string destino, bool importado);

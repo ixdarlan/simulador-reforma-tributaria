@@ -58,6 +58,9 @@ internal static class Casos
         Hoje = new TributosDeHoje(),
     };
 
+    /// <summary>Filé de merluza: a lei dá alíquota zero, e a base oficial não.</summary>
+    public static Operacao Peixe() => Mercadoria() with { Produto = "03047400", Classificacao = "200003" };
+
     /// <summary>H5: SP para BA, 500,00.</summary>
     public static Operacao ParaBahia() => Mercadoria() with { Valor = 500, Destino = "BA", Hoje = new TributosDeHoje { Icms = 20.5m } };
 
@@ -84,7 +87,9 @@ internal static class Casos
         public Classificacao Classificacao(string codigo) => Tabelas.Classificacao(codigo);
         public IReadOnlyList<Classificacao> ClassificacoesDoProduto(string codigo) => Tabelas.ClassificacoesDoProduto(codigo);
         public ProdutoDoSeletivo? Seletivo(string? ncm, string? categoria, Periodo p) => seletivo == 0 ? null : new("teste", "Teste", P("seletivo", seletivo), null);
+        public DuvidaDoProduto? DuvidaDoProduto(string? ncm) => Tabelas.DuvidaDoProduto(ncm);
         public RegraDoServico? RegraDoServico(string? nbs) => Tabelas.RegraDoServico(nbs);
+        public (decimal Icms, decimal Fcp) IcmsDoServico(string? nbs, string origem, string destino) => Tabelas.IcmsDoServico(nbs, origem, destino);
         public Parametro<decimal> IcmsInterno(string uf) => Tabelas.IcmsInterno(uf);
         public Parametro<decimal> Fcp(string uf) => Tabelas.Fcp(uf);
         public decimal IcmsInterestadual(string origem, string destino, bool importado) => Tabelas.IcmsInterestadual(origem, destino, importado);

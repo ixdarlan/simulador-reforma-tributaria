@@ -54,7 +54,7 @@ public static class CalculoReforma
         {
             var efetiva = AliquotaEfetiva.Calcular(aliquota.Valor, reducao, 0, h.Arredondamento);
             teste.Registrar(id, titulo, "{0} × {1}", [Reais("preço líquido", hoje.PrecoLiquido), Porcento("alíquota", efetiva)],
-                Dinheiro(hoje.PrecoLiquido * Fracao(efetiva), h.Arredondamento), aliquota.Situacao, aliquota.Fontes);
+                Dinheiro(hoje.PrecoLiquido * Fracao(efetiva), h.Arredondamento), MaisFraca(aliquota.Situacao, DoEnquadramento(op, t)), aliquota.Fontes);
         }
         Linha("cbsTeste", "CBS de teste", aliquotas.Cbs, classe.ReducaoCbs);
         Linha("ibsTeste", "IBS de teste", aliquotas.IbsEstado, classe.ReducaoIbs);
@@ -102,7 +102,7 @@ public static class CalculoReforma
                 formula += $" × (1 − {{{extras.Count + 2}}})";
                 extras.Add(Porcento("redutor do governo", governo.Valor));
             }
-            var situacao = (Situacao)Math.Max((int)aliquota.Situacao, (int)(governo?.Situacao ?? Situacao.Oficial));
+            var situacao = MaisFraca(aliquota.Situacao, MaisFraca(governo?.Situacao ?? Situacao.Oficial, DoEnquadramento(op, t)));
             IReadOnlyList<Fonte> fontes = [.. aliquota.Fontes, .. reducao != 0 ? classe.Fontes : [], .. governo?.Fontes ?? []];
             conta.Cobrar(tributo, id, titulo, formula, nova, efetiva, situacao, fontes, [.. extras]);
         }
@@ -128,6 +128,11 @@ public static class CalculoReforma
             [Reais("base de CBS e IBS", nova), Reais("CBS e IBS", novos), Reais("ICMS ou ISS", velhos)], final, m.Situacao, [t.Norma("metodo")]);
         return conta.Fechar(p.Id, liquido, final, sobra);
     }
+
+    private static Situacao MaisFraca(Situacao a, Situacao b) => a > b ? a : b;
+
+    /// <summary>Quando a lei e a base oficial não batem, a classificação do produto é uma leitura da lei.</summary>
+    private static Situacao DoEnquadramento(Operacao op, ITabelas t) => t.DuvidaDoProduto(op.Produto) is null ? Situacao.Oficial : Situacao.Interpretacao;
 
     /// <summary>O ICMS e o ISS são cobrados "por dentro": a alíquota incide sobre o preço que já os contém.</summary>
     private static void CobrarVelho(Operacao op, Hipoteses h, ITabelas t, Conta conta, Parametro<decimal> fator, decimal nova, decimal novos)

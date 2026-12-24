@@ -1,22 +1,23 @@
 namespace Simulador.Motor;
 
-/// <summary>Refaz a conta trocando uma hipótese por vez e guarda quanto o preço muda.</summary>
+/// <summary>Refaz a conta trocando uma escolha por vez e guarda quanto o preço muda.</summary>
 public static class EfeitoDosPontos
 {
     public static IReadOnlyList<EfeitoDePonto> Calcular(Operacao op, Hipoteses h, ITabelas t, IReadOnlyList<Apuracao> atual)
     {
-        var alternativas = new (string Ponto, Hipoteses[] Trocas)[]
-        {
-            ("A1", [h with { InicioDaCobranca = h.InicioDaCobranca == Hipoteses.Marco ? Hipoteses.Janeiro : Hipoteses.Marco }]),
-            ("A4", [.. new[] { "teto", "cgibs", "mantida" }.Where(c => c != h.Cenario).Select(c => h with { Cenario = c })]),
-            ("A9", [h with { NovosNaBaseDoIcmsEIss = !h.NovosNaBaseDoIcmsEIss }]),
-            ("A14", [h with { IssForaDoPisCofins = !h.IssForaDoPisCofins }]),
-            ("A17", [h with { Arredondamento = h.Arredondamento == MidpointRounding.ToEven ? MidpointRounding.AwayFromZero : MidpointRounding.ToEven }]),
-        };
+        IEnumerable<(string Ponto, IEnumerable<(Operacao Op, Hipoteses H)> Trocas)> alternativas =
+        [
+            ("A1", [(op, h with { InicioDaCobranca = h.InicioDaCobranca == Hipoteses.Marco ? Hipoteses.Janeiro : Hipoteses.Marco })]),
+            ("A4", new[] { "teto", "cgibs", "mantida" }.Where(c => c != h.Cenario).Select(c => (op, h with { Cenario = c }))),
+            ("A9", [(op, h with { NovosNaBaseDoIcmsEIss = !h.NovosNaBaseDoIcmsEIss })]),
+            ("A14", [(op, h with { IssForaDoPisCofins = !h.IssForaDoPisCofins })]),
+            ("A17", [(op, h with { Arredondamento = h.Arredondamento == MidpointRounding.ToEven ? MidpointRounding.AwayFromZero : MidpointRounding.ToEven })]),
+            .. DoProduto(op, t).Select(p => (p.Ponto, p.Trocas.Select(o => (o, h)))),
+        ];
         var efeitos = new List<EfeitoDePonto>();
         foreach (var (ponto, trocas) in alternativas)
         {
-            var outros = trocas.Select(troca => Comparador.Periodos(op, troca, t)).ToList();
+            var outros = trocas.Select(troca => Comparador.Periodos(troca.Op, troca.H, t)).ToList();
             foreach (var a in atual)
             {
                 var mudancas = outros.Select(o => Preco(Correspondente(o, a.Periodo), h) - Preco(a, h)).ToList();
@@ -28,6 +29,25 @@ public static class EfeitoDosPontos
             }
         }
         return efeitos;
+    }
+
+    /// <summary>O que está em aberto por causa do produto: a alíquota zero de um peixe ou o ICMS da internet.</summary>
+    private static IEnumerable<(string Ponto, IEnumerable<Operacao> Trocas)> DoProduto(Operacao op, ITabelas t)
+    {
+        if (op.Tipo == TipoOperacao.Mercadoria && t.DuvidaDoProduto(op.Produto) is { } duvida)
+        {
+            yield return (duvida.Ponto, new[] { duvida.Classificacao, "000001" }.Where(c => c != op.Classificacao).Select(c => op with { Classificacao = c }));
+        }
+        if (op.Tipo == TipoOperacao.Servico && t.RegraDoServico(op.Produto)?.Ponto is { } ponto)
+        {
+            var (icms, fcp) = t.IcmsDoServico(op.Produto, op.Origem, op.Destino);
+            Operacao[] possiveis =
+            [
+                op with { SemIss = ServicoSemIss.Icms, Hoje = op.Hoje with { Icms = icms, Fcp = fcp } },
+                op with { SemIss = ServicoSemIss.Nenhum },
+            ];
+            yield return (ponto, possiveis.Where(o => o.SemIss != op.SemIss));
+        }
     }
 
     /// <summary>Repassando, o que varia é o preço final. Segurando, é o que sobra para quem vende.</summary>

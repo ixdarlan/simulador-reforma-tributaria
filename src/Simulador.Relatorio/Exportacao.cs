@@ -62,7 +62,7 @@ public static class Exportacao
                 Linha(linha.Titulo, t.Colunas.Select((_, c) => TabelaDoResultado.Escrever(linha, c)));
             }
             Linha("Situação", t.SituacaoDasColunas.Select(s => s.Nome()));
-            var abertos = Textos.Abertos(r, h);
+            var abertos = Textos.Abertos(r, op, h);
             texto.Append(abertos.Count > 0 ? "\nPontos em aberto que mexem nesta venda\n" : "");
             foreach (var p in abertos)
             {

@@ -30,6 +30,18 @@ public class ListasDaLeiTestes
     [InlineData("02071411", "200003")] // peito de frango
     public void Excecao_da_lei_vale(string ncm, string primeiraOpcao) => Assert.Equal(primeiraOpcao, Tributacoes(ncm)[0]);
 
+    /// <summary>A lei tira da cesta só alguns filés do 0304. A base oficial tira grupos inteiros.</summary>
+    [Fact]
+    public void Files_em_que_a_lei_e_a_base_oficial_nao_batem()
+    {
+        var emDuvida = Casos.Tabelas.Ncm.Keys.Where(c => c.Length == 8 && Casos.Tabelas.DuvidaDoProduto(c) is not null).ToList();
+        Assert.Equal(43, emDuvida.Count);
+        Assert.All(emDuvida, c => Assert.Equal((new DuvidaDoProduto("200003", "A31"), "200003"), (Casos.Tabelas.DuvidaDoProduto(c), Tributacoes(c)[0])));
+        Assert.Null(Casos.Tabelas.DuvidaDoProduto("03043100")); // filé de tilápia fresco: as duas dão zero
+        Assert.Null(Casos.Tabelas.DuvidaDoProduto("03044100")); // filé de salmão: nenhuma dá
+        Assert.Null(Casos.Tabelas.DuvidaDoProduto(null));
+    }
+
     [Fact]
     public void Tomate_nao_oferece_60()
     {

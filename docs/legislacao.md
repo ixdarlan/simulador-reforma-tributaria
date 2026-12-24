@@ -1,6 +1,6 @@
 # Legislação
 
-O que as normas dizem e que o cálculo usa, com link. Retrato de **23/12/2026**: o assunto muda por semana. O que ainda não está resolvido fica em [pontos em aberto](pontos-em-aberto.md).
+O que as normas dizem e que o cálculo usa, com link. Retrato de **24/12/2026**: o assunto muda por semana. O que ainda não está resolvido fica em [pontos em aberto](pontos-em-aberto.md).
 
 > **Como ler a coluna "Leitura"**
 >
@@ -55,7 +55,7 @@ O ritmo do IBS (10, 20, 30, 40 e 100%) sai do art. 130, § 3º, V, do ADCT, que 
 | Norma | O que fixa para o simulador | Leitura |
 |---|---|---|
 | [LC 87/1996](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm) | ICMS: base, imposto por dentro, DIFAL, ST | Oficial |
-| RSF 22/1989 e RSF 13/2012 | Alíquotas interestaduais: 12%, 7% e 4% (importados) | Oficial |
+| RSF 22/1989, RSF 95/1996 e RSF 13/2012 | Alíquotas interestaduais: 12%, 7% e 4% (frete aéreo e importados) | Oficial |
 | [Convênio ICMS 236/21](https://www.confaz.fazenda.gov.br/legislacao/convenios/2021/CV236_21) | DIFAL para não contribuinte: base única | Oficial |
 | [Convênio ICMS 142/18](https://www.confaz.fazenda.gov.br/legislacao/convenios/2018/CV142_18) | Substituição tributária: base e cálculo | Oficial |
 | [Protocolo ICMS 41/08](https://www.confaz.fazenda.gov.br/legislacao/protocolos/2008/pt041_08) | Fórmula da MVA ajustada | Oficial |
@@ -92,7 +92,7 @@ Os artigos são da LC 214/2025, salvo indicação.
 | 60% | Educação, saúde, dispositivos médicos, medicamentos, alimentos, higiene, produtos agropecuários e insumos, cultura, comunicação institucional, desporto, segurança | Art. 128; Anexos II a XI |
 | 40% | Bares e restaurantes, hotéis e parques, agências de turismo, transporte intermunicipal e aéreo regional | Regimes específicos |
 | 30% | Dezoito profissões regulamentadas (advogado, contador, engenheiro e outras) | Art. 127 |
-| 50% e 70% | Venda e locação de imóveis | Regime de imóveis |
+| 50% e 70% | 50%: venda de imóvel, obra, corretagem e administração. 70%: aluguel | Art. 261 |
 
 A lista completa, código a código, está em [tabela de alíquotas](gerado/aliquotas.md).
 
@@ -171,7 +171,7 @@ Leitura **secundária**: as respostas dos fiscos não foram abertas uma a uma. P
 2. **Anexos do Simples em dobro** na página compilada da LC 214. Vale a versão com a redação da LC 227.
 3. **Futebol (SAF):** a tabela fala em IBS crescente até 2032, e o art. 293 fixa 1% cheio. Não fecha.
 4. **Redistribuição do teto do ISS:** três linhas publicadas somam 99,99 ou 100,01, e o PIS do Anexo IV está em 6,54 quando a conta dá 6,53. São arredondamentos da própria lei. O programa usa o número publicado.
-5. **Base oficial × lei:** a tabela da calculadora marca crédito para o comprador em bares e hotéis, e a lei veda (arts. 276 e 283). O programa segue a lei.
+5. **Base oficial × lei:** a tabela da calculadora marca crédito para o comprador em bares e hotéis, e a lei veda (arts. 276 e 283). A mesma tabela recusa a alíquota zero para 43 códigos de peixe em filé ou pedaço que a lei deixa na cesta (A31). Nos dois casos, o programa segue a lei.
 
 ## 7. O que acompanhar
 

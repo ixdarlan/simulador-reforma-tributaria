@@ -143,11 +143,20 @@ public sealed class SimuladorVM : Observavel
     public IReadOnlyList<LinhaNaTela> Memoria =>
         [.. DoPeriodo?.Memoria.Select(l => new LinhaNaTela(l.Titulo, Textos.Conta(l), Textos.Valor(l), l.Situacao.Nome(), l.Fontes)) ?? []];
 
-    public IReadOnlyList<PontoEmAberto> Abertos => TemConta ? Textos.Abertos(Resultado!, HipotesesDaConta) : [];
+    public IReadOnlyList<PontoEmAberto> Abertos => TemConta ? Textos.Abertos(Resultado!, Operacao!, HipotesesDaConta) : [];
 
     public string RotuloDosAbertos => $"Em aberto ({Abertos.Count})";
 
     public bool NadaEmAberto => Abertos.Count == 0;
+
+    /// <summary>Troca a escolha de um ponto em aberto pela outra possível: na venda ou nas hipóteses.</summary>
+    public void Trocar(string ponto)
+    {
+        if (!Formulario.Trocar(ponto))
+        {
+            Hipoteses.Trocar(ponto);
+        }
+    }
 
     // Painéis.
     public Painel Painel

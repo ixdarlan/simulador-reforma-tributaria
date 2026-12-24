@@ -91,7 +91,7 @@ O programa não acessa a internet. O que você digita fica no seu computador.
 - Calcula uma venda, não o imposto do mês.
 - Não calcula substituição tributária, combustíveis, planos de saúde, cigarros, veículos de fábrica nem cashback. Quando não calcula, diz o motivo.
 - O ICMS sugerido é o padrão do estado. Confira o do seu produto.
-- Retrato da lei em **23/12/2026**. São [30 pontos em aberto](docs/pontos-em-aberto.md).
+- Retrato da lei em **24/12/2026**. São [32 pontos em aberto](docs/pontos-em-aberto.md).
 
 ## Para desenvolver
 

@@ -220,6 +220,31 @@ public sealed partial class TelasTestes
         Assert.Equal((PisCofinsHoje.Normal, true), (vm.Formulario.PisCofins, vm.Formulario.PagaIss));
     }
 
+    /// <summary>"Trocar", na aba Em aberto: o que é do produto muda no formulário, e não nas hipóteses.</summary>
+    [Fact]
+    public void Trocar_o_ponto_do_produto_muda_o_formulario()
+    {
+        var internet = Vendendo("internet");
+        Assert.Contains(internet.Abertos, p => p.Codigo == "A32");
+        internet.Trocar("A32");
+        Assert.True(internet.Formulario.PagaNenhum);
+        internet.Trocar("A32");
+        Assert.True(internet.Formulario.PagaIcms);
+
+        var peixe = Nova();
+        peixe.Formulario.TextoDaBusca = "03047400";
+        peixe.Formulario.Produto = peixe.Formulario.Achados[0];
+        peixe.Calcular();
+        Assert.Contains(peixe.Abertos, p => p.Codigo == "A31");
+        peixe.Trocar("A31");
+        Assert.Equal("000001", peixe.Formulario.Tributacao.Codigo);
+        Assert.Contains(peixe.Formulario.Tributacao, peixe.Formulario.Tributacoes);
+        peixe.Trocar("A31");
+        Assert.Equal("200003", peixe.Formulario.Tributacao.Codigo);
+
+        Assert.All(new[] { internet, peixe }, vm => Assert.Equal(new Hipoteses(), vm.Hipoteses.Atual));
+    }
+
     [Fact]
     public void Aluguel_de_imovel_nao_pede_ISS_nem_ICMS()
     {
@@ -309,7 +334,7 @@ public sealed partial class TelasTestes
     {
         var vm = Nova();
         var antes = vm.Resultado!.Periodos[^1].PrecoFinal;
-        vm.Hipoteses.Trocar("A4");
+        vm.Trocar("A4");
         vm.Calcular();
         Assert.NotEqual(antes, vm.Resultado!.Periodos[^1].PrecoFinal);
         Assert.Contains("29,2%", vm.Observacao);

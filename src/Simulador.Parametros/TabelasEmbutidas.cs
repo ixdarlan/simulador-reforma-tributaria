@@ -18,6 +18,7 @@ public sealed class TabelasEmbutidas : ITabelas
     private readonly ArquivoDoSimples _simples;
     private readonly Dictionary<string, Classificacao> _classificacoes;
     private readonly List<ClassificacaoJson> _alcances;
+    private readonly List<(AlcanceJson Alcance, DuvidaDoProduto Duvida)> _duvidas;
     private readonly List<SeletivoJson> _seletivo;
     private readonly List<(ServicoJson Linha, RegraDoServico Regra)> _servicos;
 
@@ -41,6 +42,7 @@ public sealed class TabelasEmbutidas : ITabelas
         _classificacoes = _alcances.ToDictionary(c => c.Codigo, c => new Classificacao(
             c.Codigo, c.Descricao, Numero(c.ReducaoCbs), Numero(c.ReducaoIbs), c.Credito, c.TemConta, c.MotivoSemConta, c.Ressalva,
             [_normas["lc214"] with { Norma = c.Artigo }, _normas["baseOficial"]]));
+        _duvidas = [.. from c in _alcances from a in c.Ncm where a.Ponto is not null select (a, new DuvidaDoProduto(c.Codigo, a.Ponto!))];
         _servicos = [.. leitor.Ler<ArquivoDeServicos>("servicos.json").Servicos.Select(s => (s, new RegraDoServico(
             Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.SemCredito, s.Explicacao,
             Enum.Parse<Situacao>(s.Situacao, ignoreCase: true), [.. s.Fontes.Select(Norma)], s.Ponto)))];
@@ -116,6 +118,8 @@ public sealed class TabelasEmbutidas : ITabelas
             .OrderByDescending(c => c.TemConta)];
     }
 
+    public DuvidaDoProduto? DuvidaDoProduto(string? ncm) => ncm is null ? null : _duvidas.Find(d => d.Alcance.EmDuvida(ncm)).Duvida;
+
     public ProdutoDoSeletivo? Seletivo(string? ncm, string? categoria, Periodo periodo)
     {
         var produto = categoria is not null
@@ -129,7 +133,6 @@ public sealed class TabelasEmbutidas : ITabelas
 
     public RegraDoServico? RegraDoServico(string? nbs) => Servico(nbs).Regra;
 
-    /// <summary>O ICMS e o FCP a sugerir para um serviço. De um estado para outro, cada um tem a sua regra.</summary>
     public (decimal Icms, decimal Fcp) IcmsDoServico(string? nbs, string origem, string destino) =>
         (origem == destino ? null : Servico(nbs).Linha?.EntreEstados) switch
         {

@@ -24,11 +24,17 @@ internal sealed record ArquivoDeClassificacoes(string Versao, List<Classificacao
 internal sealed record ClassificacaoJson(string Codigo, string Descricao, string Artigo, string ReducaoCbs, string ReducaoIbs, bool Credito,
     bool TemConta, string? MotivoSemConta, string? Ressalva, List<AlcanceJson> Ncm, List<AlcanceJson> Nbs);
 
-/// <summary>O nome só vem quando o mesmo código tem dois produtos com regras diferentes, como a fralda e o absorvente.</summary>
-internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? Nome = null)
+/// <summary>
+/// O nome só vem quando o mesmo código tem dois produtos com regras diferentes, como a fralda e o absorvente.
+/// O ponto, quando a lei e a base oficial não batem: ForaDaBase é o que só a base tira.
+/// </summary>
+internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? Nome = null, string? Ponto = null, List<string>? ForaDaBase = null)
 {
-    public bool Cobre(string produto) =>
-        produto.StartsWith(Codigo, StringComparison.Ordinal) && Exceto?.Any(e => produto.StartsWith(e, StringComparison.Ordinal)) != true;
+    public bool Cobre(string produto) => produto.StartsWith(Codigo, StringComparison.Ordinal) && !Contem(Exceto, produto);
+
+    public bool EmDuvida(string produto) => Cobre(produto) && Contem(ForaDaBase, produto);
+
+    private static bool Contem(List<string>? prefixos, string produto) => prefixos?.Any(p => produto.StartsWith(p, StringComparison.Ordinal)) == true;
 }
 
 internal sealed record ArquivoDeServicos(List<ServicoJson> Servicos);

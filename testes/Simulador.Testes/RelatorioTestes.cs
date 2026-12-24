@@ -69,9 +69,33 @@ public class RelatorioTestes
     [Fact]
     public void Pontos_em_aberto_vem_do_maior_efeito_para_o_menor()
     {
-        var pontos = Textos.Abertos(Comparar(Casos.Mercadoria()), new());
+        var pontos = Textos.Abertos(Comparar(Casos.Mercadoria()), Casos.Mercadoria(), new());
         Assert.Equal(["A4", "A9", "A1"], pontos.Take(3).Select(p => p.Codigo));
         Assert.Contains("Em 2033, o preço pode ficar entre R$ 941,36 e R$ 961,45", pontos[0].Efeito);
+    }
+
+    [Theory]
+    [InlineData("200003", "alíquota zero")]
+    [InlineData("000001", "tributação integral")]
+    [InlineData("200034", "outra tributação")]
+    public void Ponto_do_file_diz_o_que_esta_em_uso(string classe, string uso)
+    {
+        var op = Casos.Peixe() with { Classificacao = classe };
+        var ponto = Textos.Abertos(Comparar(op), op, new()).Single(p => p.Codigo == "A31");
+        Assert.Equal("Alíquota zero deste peixe", ponto.Titulo);
+        Assert.Equal($"A lei dá alíquota zero. A calculadora oficial ainda não aceita. Você está usando: {uso}.", ponto.Explicacao);
+    }
+
+    [Theory]
+    [InlineData(ServicoSemIss.Icms, "ICMS")]
+    [InlineData(ServicoSemIss.Nenhum, "nem ICMS nem ISS")]
+    [InlineData(null, "ISS")]
+    public void Ponto_da_internet_diz_o_que_esta_em_uso(ServicoSemIss? paga, string uso)
+    {
+        var op = Casos.Internet() with { SemIss = paga };
+        var ponto = Textos.Abertos(Comparar(op), op, new()).Single(p => p.Codigo == "A32");
+        Assert.Equal("ICMS na internet", ponto.Titulo);
+        Assert.Equal($"Os estados cobram. A Súmula 334 do STJ diz que não cabe no provedor de acesso. Você está usando: {uso}.", ponto.Explicacao);
     }
 
     [Fact]

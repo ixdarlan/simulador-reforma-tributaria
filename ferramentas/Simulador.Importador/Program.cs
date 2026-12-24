@@ -169,19 +169,20 @@ internal static partial class Exportacao
             p => p.GetProperty("prefixos").EnumerateArray().Select(x => Linha(x.GetString()!, null, p.TryGetProperty("nome", out var nome) ? nome.GetString() : null)));
         var excecoes = raiz.GetProperty("excecoes").EnumerateArray().ToLookup(
             e => (e.GetProperty("codigo").GetString()!, e.GetProperty("tipo").GetString()!),
-            e => (Prefixo: e.GetProperty("prefixo").GetString()!, Exceto: e.GetProperty("exceto").EnumerateArray().Select(x => x.GetString()!)));
+            e => (Prefixo: e.GetProperty("prefixo").GetString()!, Exceto: e.GetProperty("exceto").EnumerateArray().Select(x => x.GetString()!).ToList(), Ponto: e.GetProperty("ponto").GetString()!));
         List<object> Alcance(Dictionary<long, SortedDictionary<string, SortedSet<string>>> daBase, long id, string codigo, string tipo)
         {
-            var produtos = daBase.GetValueOrDefault(id, []);
-            foreach (var (prefixo, exceto) in excecoes[(codigo, tipo)])
+            var produtos = daBase.GetValueOrDefault(id, []).ToDictionary(p => p.Key, p => Linha(p.Key, p.Value.Count == 0 ? null : p.Value, null));
+            foreach (var (prefixo, exceto, ponto) in excecoes[(codigo, tipo)])
             {
                 if (!produtos.ContainsKey(prefixo))
                 {
                     throw new InvalidOperationException($"Correcoes.json muda a exceção de {prefixo} em {codigo}, e a base não tem mais essa linha.");
                 }
-                produtos[prefixo] = [.. exceto];
+                // O que a base tira a mais fica anotado: é o que está em aberto.
+                produtos[prefixo] = new { codigo = prefixo, exceto, ponto, foraDaBase = daBase[id][prefixo] };
             }
-            return [.. produtos.Select(p => Linha(p.Key, p.Value.Count == 0 ? null : p.Value, null)), .. acrescentados[(codigo, tipo)].SelectMany(x => x)];
+            return [.. produtos.Values, .. acrescentados[(codigo, tipo)].SelectMany(x => x)];
         }
         static object Linha(string codigo, IReadOnlyCollection<string>? exceto, string? nome) =>
             nome is null ? new { codigo, exceto } : new { codigo, exceto, nome };

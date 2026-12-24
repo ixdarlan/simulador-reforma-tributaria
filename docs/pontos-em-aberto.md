@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-São **30 pontos** que as normas não resolviam em 23/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais.
+São **32 pontos** que as normas não resolviam em 24/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais.
 
 ## 1. O que já dá para afirmar
 
@@ -67,6 +67,8 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A23** | Se o IS entra na receita bruta do Simples | A calculadora oficial deixou de fora; a nota técnica põe na fórmula | Deixa fora, como a calculadora | Comitê Gestor do Simples |
 | **A24** | IBS das sociedades de futebol (SAF) | A tabela da lei e o art. 293 não batem | Não calcula | Congresso |
 | **A25** | Crédito para quem compra de bares e hotéis | A lei veda. A base oficial marca que há | Segue a lei. Divergência registrada nos testes | Receita |
+| **A31** | Se filé de merluza, linguado, garoupa, cação e outros peixes têm alíquota zero | A LC 214 (Anexo I) tira da cesta só salmonídeos, atuns, bacalhaus, hadoque e saithe. A base oficial recusa também estes: 43 códigos da posição 0304 | Segue a lei: zero, marcado como interpretação. Mostra o valor do outro jeito | Receita, CGIBS |
+| **A32** | Se o acesso à internet paga ICMS hoje | Os estados cobram. A [Súmula 334 do STJ](https://arquivocidadao.stj.jus.br/index.php/sumula-334?sf_culture=pt_BR) diz que não cabe no provedor de acesso | Sugere ICMS, marcado "em disputa", e deixa trocar. Mostra o valor do outro jeito | STJ, estados |
 
 ## 6. Operação e contexto
 

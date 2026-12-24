@@ -38,7 +38,7 @@ public sealed class RelatorioPdf
         var pdf = new RelatorioPdf(normal, forte, id);
         pdf.Resposta(op, h, r, periodo);
         pdf.Memoria(r.Periodos.First(p => p.Periodo == periodo));
-        pdf.Sustentacao(h, r);
+        pdf.Sustentacao(op, h, r);
         return pdf._doc.Gerar("Simulador da Reforma Tributária: " + Textos.DescreverVenda(op), "Simulador da Reforma Tributária " + id.VersaoDoPrograma, id.GeradoEm);
     }
 
@@ -87,7 +87,7 @@ public sealed class RelatorioPdf
         Fontes(a.Memoria.SelectMany(l => l.Fontes));
     }
 
-    private void Sustentacao(Hipoteses h, Resultado r)
+    private void Sustentacao(Operacao op, Hipoteses h, Resultado r)
     {
         NovaPagina("Todos os períodos");
         Tabela(TabelaDoResultado.Montar(r), 6.9, 104, comSituacao: true);
@@ -104,7 +104,7 @@ public sealed class RelatorioPdf
         {
             Paragrafo(texto, _normal, 9.5, Tinta);
         }
-        var abertos = Textos.Abertos(r, h);
+        var abertos = Textos.Abertos(r, op, h);
         if (abertos.Count > 0)
         {
             _y += 8;

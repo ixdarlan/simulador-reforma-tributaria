@@ -161,7 +161,7 @@ public static class Textos
         _ => Porcento((h.CbsPersonalizada ?? 0) + (h.IbsPersonalizado ?? 0)),
     };
 
-    public static IReadOnlyList<PontoEmAberto> Abertos(Resultado r, Hipoteses h)
+    public static IReadOnlyList<PontoEmAberto> Abertos(Resultado r, Operacao op, Hipoteses h)
     {
         var lista = new List<PontoEmAberto>();
         foreach (var grupo in r.Abertos.GroupBy(e => e.Ponto).OrderByDescending(g => g.Max(e => e.Maior - e.Menor)))
@@ -175,6 +175,10 @@ public static class Textos
                     $"Nenhuma lei trata. Fiscos estaduais dizem que entram. Você está usando: {(h.NovosNaBaseDoIcmsEIss ? "entram" : "ficam fora")}."),
                 "A14" => ("ISS na base do PIS e da Cofins",
                     $"O STF ainda não terminou o Tema 118. Você está usando: {(h.IssForaDoPisCofins ? "fora" : "dentro")}."),
+                "A31" => ("Alíquota zero deste peixe",
+                    $"A lei dá alíquota zero. A calculadora oficial ainda não aceita. Você está usando: {op.Classificacao switch { "200003" => "alíquota zero", "000001" => "tributação integral", _ => "outra tributação" }}."),
+                "A32" => ("ICMS na internet",
+                    $"Os estados cobram. A Súmula 334 do STJ diz que não cabe no provedor de acesso. Você está usando: {op.SemIss switch { ServicoSemIss.Icms => "ICMS", ServicoSemIss.Nenhum => "nem ICMS nem ISS", _ => "ISS" }}."),
                 _ => ("Arredondamento do meio centavo",
                     $"A calculadora oficial leva para o par. Você está usando: {(h.Arredondamento == MidpointRounding.ToEven ? "metade para o par" : "metade para cima")}."),
             };

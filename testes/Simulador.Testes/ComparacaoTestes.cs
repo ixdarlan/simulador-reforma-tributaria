@@ -81,6 +81,39 @@ public class ComparacaoTestes
     public void Efeito_do_inicio_quando_a_hipotese_ja_e_janeiro() =>
         Efeito(Comparar(Casos.Mercadoria(), new() { InicioDaCobranca = Hipoteses.Janeiro }), "A1", "2027", -2.78m, 0);
 
+    [Theory]
+    [InlineData("200003", 0, 207.70)]
+    [InlineData("000001", -207.70, 0)]
+    public void Efeito_do_file_que_a_base_oficial_recusa(string classe, double menor, double maior) =>
+        Efeito(Comparar(Casos.Peixe() with { Classificacao = classe }), "A31", "2033", (decimal)menor, (decimal)maior);
+
+    [Theory]
+    [InlineData(ServicoSemIss.Icms, 0, 110.92)]
+    [InlineData(ServicoSemIss.Nenhum, -110.92, 0)]
+    [InlineData(null, -78.94, 31.98)] // com ISS de 5%
+    public void Efeito_do_ICMS_na_internet(ServicoSemIss? paga, double menor, double maior)
+    {
+        var hoje = Casos.Internet().Hoje with { Icms = paga == ServicoSemIss.Icms ? 18 : 0, Iss = paga is null ? 5 : 0 };
+        Efeito(Comparar(Casos.Internet() with { SemIss = paga, Hoje = hoje }), "A32", "2033", (decimal)menor, (decimal)maior);
+    }
+
+    [Fact]
+    public void Ponto_do_produto_so_aparece_no_produto_dele() => Assert.All(
+        new[] { Casos.Mercadoria(), Casos.Frete(), Casos.Aluguel(), Casos.Peixe() with { Produto = "03043100" }, Casos.DoSimples(AnexoSimples.III, 600_000, 0) with { Produto = "117022200" } },
+        op => Assert.DoesNotContain(Comparar(op).Abertos, e => e.Ponto is "A31" or "A32"));
+
+    [Fact]
+    public void Aliquota_zero_em_duvida_e_interpretacao()
+    {
+        static Situacao Da(Operacao op, string periodo, string linha) => Comparar(op).Periodos.Single(p => p.Periodo == periodo).Memoria.Single(l => l.Id == linha).Situacao;
+        foreach (var (periodo, linha) in new[] { ("2026", "cbsTeste"), ("2027-03", "cbs"), ("2027-03", "ibsEstado") })
+        {
+            Assert.Equal(Situacao.Interpretacao, Da(Casos.Peixe(), periodo, linha));
+            Assert.Equal(Situacao.Oficial, Da(Casos.Peixe() with { Produto = "03043100" }, periodo, linha));
+        }
+        Assert.Equal(Situacao.Projecao, Da(Casos.Peixe(), "2033", "cbs"));
+    }
+
     [Fact]
     public void Segurando_o_preco_todos_os_periodos_ficam_iguais() => Assert.All(
         Comparar(Casos.Servico(), new() { Preco = HipoteseDePreco.SegurarPreco }).Periodos, p => Assert.Equal(1000m, p.PrecoFinal + p.SobraDeArredondamento));

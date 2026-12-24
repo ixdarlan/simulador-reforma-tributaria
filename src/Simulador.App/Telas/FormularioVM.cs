@@ -318,6 +318,22 @@ public sealed class FormularioVM : Observavel
         AvisarTudo();
     }
 
+    /// <summary>Troca o que está em aberto por causa do produto. Falso quando o ponto não é do formulário.</summary>
+    public bool Trocar(string ponto)
+    {
+        if (ponto == Regra?.Ponto)
+        {
+            MudarImposto(true, PagaIcms ? ServicoSemIss.Nenhum : ServicoSemIss.Icms);
+            return true;
+        }
+        if (_tabelas.DuvidaDoProduto(Produto?.Codigo) is { } duvida && ponto == duvida.Ponto)
+        {
+            Tributacao = _tabelas.Classificacao(Tributacao.Codigo == duvida.Classificacao ? RegraGeral : duvida.Classificacao);
+            return true;
+        }
+        return false;
+    }
+
     /// <summary>A venda pronta para o motor, ou nulo quando algum campo está errado.</summary>
     public Operacao? Montar(Hipoteses h)
     {
