@@ -70,6 +70,17 @@
     <Style x:Key="Grupo" TargetType="TextBlock" BasedOn="{StaticResource Titulo}">
         <Setter Property="Margin" Value="0,24,0,6" />
     </Style>
+    <!-- Título de um trecho do formulário -->
+    <Style x:Key="Trecho" TargetType="TextBlock" BasedOn="{StaticResource Corpo}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="{StaticResource EntreTrechos}" />
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="Margin" Value="{StaticResource EntreTrechosEstreitos}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="Problema" TargetType="TextBlock" BasedOn="{StaticResource Suave}">
         <Setter Property="Foreground" Value="{DynamicResource Erro}" />
         <Setter Property="Margin" Value="0,4,0,0" />
@@ -325,7 +336,7 @@
                         <Border x:Name="erro" Visibility="Collapsed" BorderBrush="{DynamicResource Erro}" BorderThickness="{StaticResource LinhaDeFoco}" CornerRadius="{StaticResource RaioCampo}" />
                         <!-- O respiro é daqui: o Padding da caixa o WPF repassa para a rolagem, e contaria duas vezes -->
                         <DockPanel Margin="{StaticResource Lados8}">
-                            <TextBlock x:Name="unidade" DockPanel.Dock="Right" Text="{TemplateBinding c:Campo.Unidade}" Foreground="{DynamicResource Apoio}" Margin="{StaticResource Antes6}" VerticalAlignment="Center" />
+                            <ContentPresenter x:Name="unidade" DockPanel.Dock="Right" Content="{TemplateBinding c:Campo.Unidade}" TextElement.Foreground="{DynamicResource Apoio}" Margin="{StaticResource Antes6}" VerticalAlignment="Center" />
                             <Grid>
                                 <TextBlock x:Name="dica" Text="{TemplateBinding c:Campo.Dica}" Foreground="{DynamicResource Apoio}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed" IsHitTestVisible="False" />
                                 <!-- O WPF põe 2 px de cada lado do texto; aqui eles saem -->
@@ -336,6 +347,9 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="dica" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="c:Campo.Escolhido" Value="True">
+                            <Setter TargetName="dica" Property="Foreground" Value="{DynamicResource Texto}" />
                         </Trigger>
                         <Trigger Property="c:Campo.Unidade" Value="">
                             <Setter TargetName="unidade" Property="Visibility" Value="Collapsed" />
@@ -457,15 +471,15 @@
                 <ControlTemplate TargetType="c:Campo">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="{DynamicResource ColunaDoNome}" />
+                            <ColumnDefinition Width="{StaticResource ColunaDoNome}" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" MinHeight="{StaticResource AlturaDaOpcao}" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{TemplateBinding Nome}" Margin="{StaticResource Depois8}" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{TemplateBinding Nome}" Margin="{StaticResource Depois4}" VerticalAlignment="Center" />
                         <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
                         <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Problema}" Text="{TemplateBinding Erro}" />
                         <WrapPanel x:Name="nota" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Acima4}">
@@ -927,6 +941,23 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <!-- O que abre por cima da página. A sombra fica em uma caixa atrás, para o texto não ser desenhado com ela -->
+    <Style x:Key="Flutuante" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border Background="{DynamicResource Painel}" CornerRadius="{StaticResource RaioPainel}" Effect="{DynamicResource Sombra}" />
+                        <Border Style="{StaticResource Moldura}" Padding="4">
+                            <ContentPresenter />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="ScrollViewer">
         <Setter Property="Template">
             <Setter.Value>
@@ -944,6 +975,22 @@
                         <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}" CanContentScroll="{TemplateBinding CanContentScroll}" CanHorizontallyScroll="False" CanVerticallyScroll="False" />
                         <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Minimum="0" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" AutomationProperties.AutomationId="VerticalScrollBar" />
                         <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" Minimum="0" Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}" Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" AutomationProperties.AutomationId="HorizontalScrollBar" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A barra anda dentro do respiro da direita: quando ela aparece, os campos não encolhem -->
+    <Style x:Key="RolagemNoRespiro" TargetType="ScrollViewer">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid Background="{TemplateBinding Background}">
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}" CanContentScroll="{TemplateBinding CanContentScroll}" CanHorizontallyScroll="False" CanVerticallyScroll="False" />
+                        <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Margin="{StaticResource PontasDaRolagem}" Minimum="0" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" AutomationProperties.AutomationId="VerticalScrollBar" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

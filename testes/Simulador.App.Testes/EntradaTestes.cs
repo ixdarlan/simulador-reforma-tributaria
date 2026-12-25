@@ -1,0 +1,199 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Simulador.App.Controles;
+using Simulador.App.Paginas;
+using Simulador.App.Telas;
+using Simulador.Motor;
+using Simulador.Parametros;
+
+namespace Simulador.App.Testes;
+
+/// <summary>O formulário da venda, na janela de verdade.</summary>
+public sealed class EntradaTestes
+{
+    private static EntradaDaVenda Entrada(JanelaPrincipal janela) => Palco.Dentro<EntradaDaVenda>(janela.Conteudo).Single();
+
+    private static Campo Linha(JanelaPrincipal janela, string nome) => Palco.Dentro<Campo>(janela.Conteudo).Single(c => c.Nome == nome && c.IsVisible);
+
+    private static string Letras(DependencyObject onde) => string.Join(" | ", Palco.Dentro<TextBlock>(onde).Where(t => t.IsVisible).Select(t => t.Text));
+
+    [Fact]
+    public void Formulario_cabe_sem_rolar() => Palco.Abrir(1280, (_, janela) =>
+        Assert.Equal(0, Entrada(janela).RolagemDoFormulario.ScrollableHeight));
+
+    [Theory]
+    [InlineData(1024)]
+    [InlineData(1280)]
+    public void Achados_flutuam_sem_empurrar_os_campos(double largura) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        List<Rect> Campos() => [.. Palco.Dentro<Campo>(janela.Conteudo).Select(c => Palco.Onde(c, janela))];
+        var (antes, entrada) = (Campos(), Entrada(janela));
+        Assert.False(entrada.Flutua.IsVisible);
+        vm.Venda.Formulario.TextoDaBusca = "arroz";
+        Palco.Assentar();
+        Assert.Equal(antes, Campos());
+
+        // Logo abaixo do campo, por cima de tudo e inteira dentro da janela.
+        var (lista, busca) = (Palco.Onde(entrada.Achados, janela), Palco.Onde(entrada.Busca, janela));
+        Assert.True(entrada.Achados.IsVisible);
+        Assert.InRange(lista.Top - busca.Bottom, 0, 12);
+        Assert.True(new Rect(janela.RenderSize).Contains(lista));
+        foreach (var ponto in new[] { new Point(lista.Left + 20, lista.Top + 20), new Point(lista.Right - 20, lista.Bottom - 20) })
+        {
+            Assert.True(entrada.Achados.IsAncestorOf((DependencyObject)janela.InputHitTest(ponto)));
+        }
+    });
+
+    /// <summary>A lista aberta taparia os campos de baixo de quem já foi para outro lugar.</summary>
+    [Fact]
+    public void Achados_somem_quando_a_pessoa_sai_da_busca() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var f = vm.Venda.Formulario;
+        f.TextoDaBusca = "arroz";
+        f.BuscaAberta = false;
+        Palco.Assentar();
+        Assert.Equal((false, "arroz"), (Entrada(janela).Flutua.IsVisible, f.TextoDaBusca));
+        f.TextoDaBusca = "arroz b";
+        Palco.Assentar();
+        Assert.True(Entrada(janela).Achados.IsVisible);
+    });
+
+    [Fact]
+    public void Busca_sem_achado_diz_o_que_fazer() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Venda.Formulario.TextoDaBusca = "xyzw";
+        Palco.Assentar();
+        Assert.Contains("Não achei \"xyzw\". Tente o código NCM que está na nota de compra.", Letras(Entrada(janela)));
+    });
+
+    /// <summary>O maior nome da base tem mais de mil letras.</summary>
+    [Fact]
+    public void Produto_de_nome_longo_fica_em_uma_linha() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var f = vm.Venda.Formulario;
+        double Escolher(ProdutoEncontrado p)
+        {
+            f.Produto = p;
+            Palco.Assentar();
+            return Linha(janela, "Produto").ActualHeight;
+        }
+        ProdutoEncontrado Achar(string texto)
+        {
+            f.TextoDaBusca = texto;
+            return f.Achados[0];
+        }
+        var curto = Escolher(Achar("arroz"));
+        Assert.Contains("NCM 1006", Letras(Entrada(janela)));
+        var maior = Achar("arroz") with { Nome = string.Join(" ", Enumerable.Repeat("partes de máquinas", 60)) };
+        Assert.Equal(curto, Escolher(maior));
+        Assert.Contains(maior.Nome, $"{Entrada(janela).Busca.ToolTip}");
+        Assert.Contains(maior.Nome, AutomationProperties.GetName(Entrada(janela).Busca));
+    });
+
+    [Fact]
+    public void Erro_marca_so_o_campo_errado() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Venda.Formulario.Fcp = "abc";
+        vm.Venda.Calcular();
+        Palco.Assentar();
+        Assert.Equal((FormularioVM.NaoEntendi, ""), (Linha(janela, "FCP").Erro, Linha(janela, "ICMS").Erro));
+        var caixa = Palco.Dentro<TextBox>(Linha(janela, "FCP")).Single();
+        Assert.Equal((true, FormularioVM.NaoEntendi), (Campo.GetComErro(caixa), AutomationProperties.GetHelpText(caixa)));
+        Assert.Contains(FormularioVM.NaoEntendi, Letras(Linha(janela, "FCP")));
+    });
+
+    [Fact]
+    public void Tirar_o_frete_e_os_outros_zera_e_recolhe() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var f = vm.Venda.Formulario;
+        var antes = vm.Venda.ParaSalvar();
+        f.Detalhes = true;
+        (f.Frete, f.Desconto) = ("100,00", "abc");
+        vm.Venda.Calcular();
+        Palco.Assentar();
+        Assert.True(Linha(janela, "Frete").IsVisible);
+        f.TirarDetalhes();
+        vm.Venda.Calcular();
+        Palco.Assentar();
+        Assert.DoesNotContain(Palco.Dentro<Campo>(janela.Conteudo), c => c.Nome == "Frete" && c.IsVisible);
+        Assert.Equal((false, antes), (vm.Venda.Desatualizado, vm.Venda.ParaSalvar()));
+    });
+
+    /// <summary>Cada caixa do formulário tem nome próprio para o leitor de tela, mesmo quando a linha tem duas.</summary>
+    [Fact]
+    public void Toda_caixa_tem_nome() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        foreach (var arrumar in Situacoes(vm.Venda.Formulario))
+        {
+            arrumar();
+            Palco.Assentar();
+            var nomes = Palco.Dentro<Control>(Entrada(janela)).Where(c => c is TextBox or ComboBox or CheckBox or RadioButton && c.IsVisible).Select(AutomationProperties.GetName).ToList();
+            Assert.DoesNotContain("", nomes);
+            Assert.Equal(nomes.Distinct(), nomes);
+        }
+    });
+
+    /// <summary>Só os nomes das duas receitas do Simples precisam de duas linhas.</summary>
+    [Fact]
+    public void Nome_e_dica_dos_campos_cabem_na_janela_estreita() => Palco.Abrir(1024, (vm, janela) =>
+    {
+        foreach (var arrumar in Situacoes(vm.Venda.Formulario))
+        {
+            arrumar();
+            Palco.Assentar();
+            foreach (var linha in Palco.Dentro<Campo>(Entrada(janela)).Where(c => c.IsVisible && c.Nota.Length == 0 && !c.Nome.StartsWith("Receita", StringComparison.Ordinal)))
+            {
+                Assert.True(linha.ActualHeight <= 30, $"{linha.Nome}: {linha.ActualHeight}");
+            }
+            Assert.All(Palco.Dentro<TextBlock>(Entrada(janela)).Where(t => t.Name == "dica" && t.IsVisible), Cabe);
+        }
+    });
+
+    /// <summary>Na janela estreita, o que está escolhido aparece inteiro.</summary>
+    [Fact]
+    public void Opcao_escolhida_cabe_na_caixa_fechada() => Palco.Abrir(1024, (vm, janela) =>
+    {
+        foreach (var arrumar in Situacoes(vm.Venda.Formulario))
+        {
+            arrumar();
+            Palco.Assentar();
+            foreach (var caixa in Palco.Dentro<ComboBox>(Entrada(janela)).Where(c => c.IsVisible && c.Name != "Tributacao"))
+            {
+                var espaco = Palco.Dentro<ContentPresenter>(caixa).First(p => p.Content == caixa.SelectionBoxItem).ActualWidth;
+                Assert.All(caixa.Items.Cast<object>(), opcao => Cabe($"{opcao}", caixa.FontFamily, caixa.FontSize, espaco));
+            }
+        }
+    });
+
+    [Fact]
+    public void Toda_escolha_do_motor_tem_opcao_no_formulario()
+    {
+        Assert.Equal(Enum.GetValues<TipoComprador>(), FormularioVM.Compradores.Select(o => o.Valor));
+        Assert.Equal(Enum.GetValues<PisCofinsHoje>().Order(), FormularioVM.OpcoesDePisCofins.Select(o => o.Valor).Order());
+    }
+
+    private static void Cabe(TextBlock texto) => Cabe(texto.Text, texto.FontFamily, texto.FontSize, texto.ActualWidth);
+
+    private static void Cabe(string texto, FontFamily letra, double tamanho, double espaco)
+    {
+        var medida = new TextBlock { Text = texto, FontFamily = letra, FontSize = tamanho };
+        TextOptions.SetTextFormattingMode(medida, TextFormattingMode.Display);
+        medida.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+        Assert.True(medida.DesiredSize.Width <= espaco + 0.5, string.Create(CultureInfo.InvariantCulture, $"{texto}: {medida.DesiredSize.Width} em {espaco}"));
+    }
+
+    // As formas que o formulário toma, uma depois da outra.
+    private static Action[] Situacoes(FormularioVM f) =>
+    [
+        () => f.Detalhes = true,
+        () => (f.Papel, f.PisCofins, f.Destino) = (PapelDoVendedor.Fabrica, PisCofinsHoje.Informado, "BA"),
+        () => f.Comprador = TipoComprador.LucroReal,
+        () => f.Vendedor = RegimeVendedor.SimplesNacional,
+        () => f.Servico = true,
+        () => f.Vendedor = RegimeVendedor.LucroPresumido,
+        () => f.PagaIcms = true,
+    ];
+}

@@ -45,21 +45,26 @@ public sealed class DesenhoPeloNome : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>"1006.30 · Sem CBS e IBS", embaixo do nome na busca.</summary>
+/// <summary>"1006.30, sem CBS e IBS", embaixo do nome na busca.</summary>
 public sealed class DetalheDoProduto : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value is ProdutoEncontrado p ? $"{p.CodigoFormatado} · {FormularioVM.Resumir(p.Classificacao, p.Seletivo)}" : "";
+        value is ProdutoEncontrado p ? $"{p.CodigoFormatado}, {FormularioVM.Resumir(p.Classificacao, p.Seletivo)}" : "";
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>"Integral" ou "Redução de 60%". O nome do campo já diz que é a tributação.</summary>
 public sealed class ResumoDaTributacao : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        var texto = value is Classificacao c ? FormularioVM.Resumir(c, null) : " ";
-        return char.ToUpper(texto[0], culture) + texto[1..];
+        if (value is not Classificacao c)
+        {
+            return "";
+        }
+        var texto = FormularioVM.Resumir(c, null);
+        return texto == FormularioVM.Integral ? "Integral" : char.ToUpper(texto[0], culture) + texto[1..];
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();

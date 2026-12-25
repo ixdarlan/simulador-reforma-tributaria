@@ -6,7 +6,6 @@ using System.Windows.Media;
 using Simulador.App.Controles;
 using Simulador.App.Paginas;
 using Simulador.App.Telas;
-using Simulador.Parametros;
 using Simulador.Relatorio;
 
 namespace Simulador.App.Testes;
@@ -14,32 +13,6 @@ namespace Simulador.App.Testes;
 /// <summary>A janela de verdade, aberta longe da tela: o menu, a troca de página e as larguras.</summary>
 public sealed class JanelaTestes
 {
-    private static readonly TabelasEmbutidas Tabelas = TabelasEmbutidas.Carregar();
-
-    private static void Abrir(double largura, Action<JanelaVM, JanelaPrincipal> teste) => Palco.Rodar(() =>
-    {
-        var vm = new JanelaVM(Tabelas);
-        var janela = new JanelaPrincipal(vm)
-        {
-            Width = largura,
-            Height = largura > 1100 ? 760 : 640,
-            WindowStartupLocation = WindowStartupLocation.Manual,
-            Left = -4000,
-            ShowInTaskbar = false,
-            ShowActivated = false,
-        };
-        janela.Show();
-        try
-        {
-            Palco.Assentar();
-            teste(vm, janela);
-        }
-        finally
-        {
-            janela.Close();
-        }
-    });
-
     private static void Ir(JanelaVM vm, Pagina pagina)
     {
         vm.Ir(pagina);
@@ -50,7 +23,7 @@ public sealed class JanelaTestes
 
     /// <summary>Sem o desenho da página, o WPF escreveria o nome da classe no lugar dela.</summary>
     [Fact]
-    public void Menu_so_tem_pagina_que_existe() => Abrir(1280, (vm, janela) =>
+    public void Menu_so_tem_pagina_que_existe() => Palco.Abrir(1280, (vm, janela) =>
     {
         Assert.Equal(Enum.GetValues<Pagina>(), vm.Menu.Select(i => i.Pagina).Order());
         foreach (var item in vm.Menu)
@@ -73,7 +46,7 @@ public sealed class JanelaTestes
     });
 
     [Fact]
-    public void Periodo_continua_ao_trocar_de_pagina() => Abrir(1280, (vm, janela) =>
+    public void Periodo_continua_ao_trocar_de_pagina() => Palco.Abrir(1280, (vm, janela) =>
     {
         var antes = vm.Venda.ParaSalvar();
         (vm.Venda.Periodo, vm.Venda.Medida, vm.Venda.Aba) = ("2031", Medida.PrecoFinal, Aba.Conta);
@@ -92,7 +65,7 @@ public sealed class JanelaTestes
     [Theory]
     [InlineData(1024, 52, false)]
     [InlineData(1280, 216, true)]
-    public void Janela_estreita_mostra_so_icones(double largura, double menu, bool comNome) => Abrir(largura, (vm, janela) =>
+    public void Janela_estreita_mostra_so_icones(double largura, double menu, bool comNome) => Palco.Abrir(largura, (vm, janela) =>
     {
         Assert.Equal((menu, !comNome), (janela.Lateral.ActualWidth, vm.Estreita));
         var letras = Letras(janela.Lateral);
@@ -107,11 +80,11 @@ public sealed class JanelaTestes
     [Theory]
     [InlineData(1024)]
     [InlineData(1280)]
-    public void Hipoteses_ficam_no_lugar_da_entrada(double largura) => Abrir(largura, (vm, janela) =>
+    public void Hipoteses_ficam_no_lugar_da_entrada(double largura) => Palco.Abrir(largura, (vm, janela) =>
     {
         var entrada = Palco.Dentro<EntradaDaVenda>(janela.Conteudo).Single();
         var conta = Palco.Dentro<ResultadoDaVenda>(janela.Conteudo).Single();
-        Rect Onde(FrameworkElement e) => e.TransformToAncestor(janela).TransformBounds(new(e.RenderSize));
+        Rect Onde(FrameworkElement e) => Palco.Onde(e, janela);
         var (antes, lugar) = (Onde(conta), Onde(entrada));
         Ir(vm, Pagina.Hipoteses);
         Assert.False(entrada.IsVisible);
@@ -122,7 +95,7 @@ public sealed class JanelaTestes
     });
 
     [Fact]
-    public void Topo_diz_onde_a_pessoa_esta() => Abrir(1280, (vm, janela) =>
+    public void Topo_diz_onde_a_pessoa_esta() => Palco.Abrir(1280, (vm, janela) =>
     {
         Assert.Equal(("Uma venda / ", "Mercadoria de R$ 1.000,00"), (vm.Caminho, vm.Titulo));
         vm.Venda.Formulario.Servico = true;

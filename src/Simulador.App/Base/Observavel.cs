@@ -32,8 +32,8 @@ public sealed class Comando(Action<object?> fazer) : ICommand
     public void Execute(object? parameter) => fazer(parameter);
 }
 
-/// <summary>Uma opção de lista: o valor e o nome que a pessoa lê.</summary>
-public sealed record Opcao<T>(T Valor, string Nome)
+/// <summary>Uma opção de lista: o valor, o nome que a pessoa lê e, na lista aberta, o que ela quer dizer.</summary>
+public sealed record Opcao<T>(T Valor, string Nome, string Detalhe = "")
 {
     public override string ToString() => Nome;
 }

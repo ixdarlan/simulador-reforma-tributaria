@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace Simulador.App.Controles;
 
@@ -21,14 +22,17 @@ public sealed class Campo : ContentControl
     /// <summary>O que aparece no campo vazio.</summary>
     public static readonly DependencyProperty DicaProperty = DependencyProperty.RegisterAttached("Dica", typeof(string), typeof(Campo), new(""));
 
-    /// <summary>"%" ou "R$", dentro do campo.</summary>
-    public static readonly DependencyProperty UnidadeProperty = DependencyProperty.RegisterAttached("Unidade", typeof(string), typeof(Campo), new(""));
+    /// <summary>A dica é o que já foi escolhido, como o nome do produto: aparece com a cor de texto, e não apagada.</summary>
+    public static readonly DependencyProperty EscolhidoProperty = DependencyProperty.RegisterAttached("Escolhido", typeof(bool), typeof(Campo), new(false));
+
+    /// <summary>"%" ou um desenho pequeno, no fim do campo.</summary>
+    public static readonly DependencyProperty UnidadeProperty = DependencyProperty.RegisterAttached("Unidade", typeof(object), typeof(Campo), new(""));
 
     /// <summary>Passa do Campo para a caixa que está nele.</summary>
     public static readonly DependencyProperty ComErroProperty = DependencyProperty.RegisterAttached(
         "ComErro", typeof(bool), typeof(Campo), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
 
-    private bool _nomeDaqui;
+    private string _nomeDado = "";
 
     public string Nome { get => (string)GetValue(NomeProperty); set => SetValue(NomeProperty, value); }
 
@@ -43,9 +47,13 @@ public sealed class Campo : ContentControl
 
     public static void SetDica(DependencyObject quem, string valor) => quem.SetValue(DicaProperty, valor);
 
-    public static string GetUnidade(DependencyObject quem) => (string)quem.GetValue(UnidadeProperty);
+    public static bool GetEscolhido(DependencyObject quem) => (bool)quem.GetValue(EscolhidoProperty);
 
-    public static void SetUnidade(DependencyObject quem, string valor) => quem.SetValue(UnidadeProperty, valor);
+    public static void SetEscolhido(DependencyObject quem, bool valor) => quem.SetValue(EscolhidoProperty, valor);
+
+    public static object GetUnidade(DependencyObject quem) => quem.GetValue(UnidadeProperty);
+
+    public static void SetUnidade(DependencyObject quem, object valor) => quem.SetValue(UnidadeProperty, valor);
 
     public static bool GetComErro(DependencyObject quem) => (bool)quem.GetValue(ComErroProperty);
 
@@ -54,7 +62,6 @@ public sealed class Campo : ContentControl
     protected override void OnContentChanged(object oldContent, object newContent)
     {
         base.OnContentChanged(oldContent, newContent);
-        _nomeDaqui = false;
         LigarAoLeitor();
     }
 
@@ -64,15 +71,16 @@ public sealed class Campo : ContentControl
     private void LigarAoLeitor()
     {
         SetComErro(this, Erro.Length > 0);
-        if (Content is not FrameworkElement caixa)
+        foreach (var caixa in Content is Panel linha ? linha.Children.OfType<Control>() : new[] { Content }.OfType<FrameworkElement>())
         {
-            return;
+            // Só mexe no nome que saiu daqui: o que a página escreveu ou ligou fica.
+            var nome = AutomationProperties.GetName(caixa);
+            if ((nome.Length == 0 || nome == _nomeDado) && !BindingOperations.IsDataBound(caixa, AutomationProperties.NameProperty))
+            {
+                AutomationProperties.SetName(caixa, Nome);
+            }
+            AutomationProperties.SetHelpText(caixa, Erro.Length > 0 ? Erro : Nota);
         }
-        if (_nomeDaqui || AutomationProperties.GetName(caixa).Length == 0)
-        {
-            AutomationProperties.SetName(caixa, Nome);
-            _nomeDaqui = true;
-        }
-        AutomationProperties.SetHelpText(caixa, Erro.Length > 0 ? Erro : Nota);
+        _nomeDado = Nome;
     }
 }

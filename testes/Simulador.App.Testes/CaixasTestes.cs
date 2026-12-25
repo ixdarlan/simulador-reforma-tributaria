@@ -47,11 +47,11 @@ public sealed class CaixasTestes
         var f = new SimuladorVM(Tabelas).Formulario;
         f.Vendedor = RegimeVendedor.SimplesNacional;
         var caixa = Caixa(f, listaAntes, nameof(f.Anexos), Selector.SelectedValueProperty, nameof(f.Anexo));
-        Assert.Equal((AnexoSimples.I, "Anexo I, comércio"), (f.Anexo, $"{caixa.SelectionBoxItem}"));
+        Assert.Equal((AnexoSimples.I, "I, comércio"), (f.Anexo, $"{caixa.SelectionBoxItem}"));
         f.Servico = true;
-        Assert.Equal((AnexoSimples.III, "Anexo III, serviços"), (f.Anexo, $"{caixa.SelectionBoxItem}"));
+        Assert.Equal((AnexoSimples.III, "III, serviços"), (f.Anexo, $"{caixa.SelectionBoxItem}"));
         f.Mercadoria = true;
-        Assert.Equal((AnexoSimples.I, "Anexo I, comércio"), (f.Anexo, $"{caixa.SelectionBoxItem}"));
+        Assert.Equal((AnexoSimples.I, "I, comércio"), (f.Anexo, $"{caixa.SelectionBoxItem}"));
         Assert.False(Validation.GetHasError(caixa));
     });
 

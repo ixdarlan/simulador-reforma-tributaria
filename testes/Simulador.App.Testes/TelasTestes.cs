@@ -53,7 +53,7 @@ public sealed class TelasTestes
         var f = Nova().Formulario;
         f.Destino = "BA";
         Assert.Equal("20,50", f.Icms);
-        Assert.Equal("padrão do estado", f.OrigemDoIcms);
+        Assert.Equal("20,5% é o ICMS padrão de BA. Troque se o produto tiver outra alíquota.", f.NotaDoIcms);
         Assert.True(f.VerImportado);
     }
 
@@ -64,7 +64,7 @@ public sealed class TelasTestes
         f.Icms = "12";
         f.Destino = "BA";
         Assert.Equal("12", f.Icms);
-        Assert.Equal("informado por você", f.OrigemDoIcms);
+        Assert.Equal("ICMS informado por você.", f.NotaDoIcms);
         f.VoltarAoPadraoDoEstado();
         Assert.Equal("20,50", f.Icms);
         Assert.False(f.IcmsInformado);
@@ -89,9 +89,9 @@ public sealed class TelasTestes
         f.Servico = true;
         f.Mercadoria = false;
         Assert.True(f.Servico);
-        f.CompradorParaUso = true;
-        f.CompradorRevende = false;
-        Assert.True(f.CompradorParaUso);
+        f.PagaIcms = true;
+        f.PagaIss = false;
+        Assert.True(f.PagaIcms);
     }
 
     [Theory]
@@ -103,14 +103,14 @@ public sealed class TelasTestes
         var vm = Nova();
         vm.Formulario.Valor = valor;
         vm.Calcular();
-        Assert.Equal(esperado, vm.Formulario.ErroValor);
-        Assert.Equal("", vm.Formulario.ErroIcms);
+        Assert.Equal(esperado, vm.Formulario.Erros["Valor"]);
+        Assert.Equal("", vm.Formulario.Erros["Icms"]);
         Assert.True(vm.Desatualizado);
         Assert.Contains("1.002,78", vm.Frase);
 
         vm.Formulario.Valor = "2.000,00";
         vm.Calcular();
-        Assert.Equal("", vm.Formulario.ErroValor);
+        Assert.Equal("", vm.Formulario.Erros["Valor"]);
         Assert.False(vm.Desatualizado);
     }
 
@@ -145,8 +145,8 @@ public sealed class TelasTestes
         f.TextoDaBusca = "arroz";
         f.Produto = f.Achados.First(p => p.Codigo == "100630");
         Assert.Equal("200003", f.Tributacao.Codigo);
-        Assert.Equal("Sem CBS e IBS", f.ResumoDaTributacao);
-        Assert.False(f.TemAchados);
+        Assert.Equal((100m, "NCM 1006.30"), (f.Tributacao.ReducaoCbs, f.CodigoDoProduto));
+        Assert.False(f.MostrarAchados);
 
         f.TextoDaBusca = "escola";
         f.Produto = f.Achados.First(p => p.Servico);
@@ -192,7 +192,7 @@ public sealed class TelasTestes
         f.Destino = destino;
         f.Origem = origem;
         Assert.Equal(icms, f.Icms);
-        Assert.Equal("sugestão: o estado pode ter alíquota própria", f.OrigemDoIcms);
+        Assert.Equal($"{icms.Replace(",00", "").TrimEnd('0')}% é a sugestão para {destino}. O estado pode ter alíquota própria.", f.NotaDoIcms);
         f.Icms = "15";
         f.Origem = "RJ";
         Assert.Equal("15", f.Icms);
@@ -309,8 +309,8 @@ public sealed class TelasTestes
 
         var outra = Nova();
         Assert.True(outra.Abrir(vm.ParaSalvar()));
-        Assert.Equal("Absorvente higiênico · 9619.00.00", outra.Formulario.NomeDoProduto);
-        Assert.Equal("Sem CBS e IBS", outra.Formulario.ResumoDaTributacao);
+        Assert.Equal(("Absorvente higiênico", "NCM 9619.00.00"), (outra.Formulario.Produto?.Nome, outra.Formulario.CodigoDoProduto));
+        Assert.Equal(100, outra.Formulario.Tributacao.ReducaoCbs);
     }
 
     [Theory]

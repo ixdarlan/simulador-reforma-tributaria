@@ -25,6 +25,30 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
+    <!-- O mesmo para as outras listas: a explicação só aparece na lista aberta -->
+    <DataTemplate x:Key="ItemComDetalhe">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="detalhe" Style="{StaticResource Suave}" Text="{Binding Detalhe}" MaxWidth="{StaticResource LarguraDaDica}" HorizontalAlignment="Left" Visibility="Collapsed" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsVisible, RelativeSource={RelativeSource AncestorType=ComboBoxItem}, FallbackValue=False}" Value="True">
+                <Setter TargetName="detalhe" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Detalhe}" Value="">
+                <Setter TargetName="detalhe" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Um produto na lista da busca -->
+    <DataTemplate x:Key="ItemDaBusca">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" TextTrimming="CharacterEllipsis" MaxHeight="{StaticResource AlturaDeDuasLinhas}" />
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding Converter={StaticResource Detalhe}}" />
+        </StackPanel>
+    </DataTemplate>
+
     <DataTemplate x:Key="Normas">
         <TextBlock Style="{StaticResource Suave}" HorizontalAlignment="Left"><Hyperlink NavigateUri="{Binding Url}" RequestNavigate="AbrirNorma"><Run Text="{Binding Norma, Mode=OneWay}" /></Hyperlink><Run Text="{Binding LidoEm, Mode=OneWay, StringFormat=' · lido em {0:dd/MM/yyyy}'}" /></TextBlock>
     </DataTemplate>
@@ -400,38 +424,6 @@
             </Trigger>
         </DataTemplate.Triggers>
     </DataTemplate>
-
-    <Style x:Key="Recolhido" TargetType="Expander">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Expander">
-                    <StackPanel>
-                        <ToggleButton IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Content="{TemplateBinding Header}" FocusVisualStyle="{StaticResource Foco}" HorizontalAlignment="Left">
-                            <ToggleButton.Template>
-                                <ControlTemplate TargetType="ToggleButton">
-                                    <StackPanel Orientation="Horizontal" Background="Transparent">
-                                        <Path x:Name="seta" Data="M0,0 L4,4 L0,8" Stroke="{DynamicResource Apoio}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="2,0,8,0" Width="8" Height="8" />
-                                        <TextBlock Style="{StaticResource Corpo}" Text="{TemplateBinding Content}" />
-                                    </StackPanel>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsChecked" Value="True">
-                                            <Setter TargetName="seta" Property="Data" Value="M0,2 L4,6 L8,2" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </ToggleButton.Template>
-                        </ToggleButton>
-                        <ContentPresenter x:Name="corpo" Visibility="Collapsed" />
-                    </StackPanel>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsExpanded" Value="True">
-                            <Setter TargetName="corpo" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
 
     <Style TargetType="ContextMenu">
         <Setter Property="FontFamily" Value="{StaticResource Letra}" />

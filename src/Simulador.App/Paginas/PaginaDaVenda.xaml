@@ -7,7 +7,8 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <p:EntradaDaVenda DataContext="{Binding Formulario}">
+        <!-- Na frente, para a lista da busca passar por cima do resultado -->
+        <p:EntradaDaVenda DataContext="{Binding Formulario}" Panel.ZIndex="1">
             <p:EntradaDaVenda.Style>
                 <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
                     <Style.Triggers>

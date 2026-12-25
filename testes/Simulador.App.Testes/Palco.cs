@@ -3,7 +3,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Simulador.App.Base;
+using Simulador.App.Telas;
 using Simulador.App.Temas;
+using Simulador.Parametros;
 
 namespace Simulador.App.Testes;
 
@@ -13,6 +15,8 @@ namespace Simulador.App.Testes;
 /// </summary>
 internal static class Palco
 {
+    private static readonly Lazy<TabelasEmbutidas> Tabelas = new(TabelasEmbutidas.Carregar);
+
     private static readonly Lazy<Dispatcher> Linha = new(() =>
     {
         var pronto = new TaskCompletionSource<Dispatcher>();
@@ -42,6 +46,34 @@ internal static class Palco
     });
 
     public static void Rodar(Action teste) => Linha.Value.Invoke(teste);
+
+    /// <summary>A janela de verdade, longe da tela e sem tomar o foco de quem está usando o computador.</summary>
+    public static void Abrir(double largura, Action<JanelaVM, JanelaPrincipal> teste) => Rodar(() =>
+    {
+        var vm = new JanelaVM(Tabelas.Value);
+        var janela = new JanelaPrincipal(vm)
+        {
+            Width = largura,
+            Height = largura > 1100 ? 760 : 640,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -4000,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+        };
+        janela.Show();
+        try
+        {
+            Assentar();
+            teste(vm, janela);
+        }
+        finally
+        {
+            janela.Close();
+        }
+    });
+
+    /// <summary>Onde o elemento está na janela.</summary>
+    public static Rect Onde(FrameworkElement elemento, Window janela) => elemento.TransformToAncestor(janela).TransformBounds(new(elemento.RenderSize));
 
     /// <summary>Deixa o WPF terminar o que ficou na fila: ligações, medidas e desenho.</summary>
     public static void Assentar() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);

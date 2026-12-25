@@ -4,6 +4,10 @@
 
 A janela nova. A versão publicada continua a 1.0.2.
 
+- Janela com menu à esquerda. As hipóteses abrem no lugar do formulário, com o resultado ao lado; as tabelas têm página própria.
+- Gráfico em pontos: cada ponto vale um valor redondo, escrito no título. Ponto vazado é projeção.
+- Formulário em lista: uma venda simples cabe na tela sem rolar. Os achados da busca abrem por cima, sem empurrar os campos.
+- Cada erro aparece embaixo do próprio campo.
 - Cores novas nos dois temas: cinza é o imposto de hoje, violeta é a reforma. No alto contraste, todas vêm do Windows.
 - Botões, campos e listas redesenhados, com foco visível no teclado. As animações param se o Windows estiver com elas desligadas.
 - Colunas de números alinhadas: todos os algarismos têm a mesma largura.

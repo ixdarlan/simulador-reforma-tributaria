@@ -6,10 +6,17 @@ using Simulador.Relatorio;
 
 namespace Simulador.App.Telas;
 
+/// <summary>O erro de cada campo. Campo certo devolve texto vazio.</summary>
+public sealed class ErrosDoFormulario(Dictionary<string, string> erros)
+{
+    public string this[string campo] => erros.GetValueOrDefault(campo, "");
+}
+
 /// <summary>A venda, como a pessoa a digita.</summary>
 public sealed class FormularioVM : Observavel
 {
     public const string NaoEntendi = "Não entendi este número. Exemplo: 1.234,56.";
+    public const string Integral = "tributação integral";
     private const string RegraGeral = "000001";
 
     private readonly TabelasEmbutidas _tabelas;
@@ -32,7 +39,7 @@ public sealed class FormularioVM : Observavel
         ["ReceitaDoMes"] = "50.000,00",
     };
 
-    private bool _servico, _importado, _icmsInformado, _detalhes;
+    private bool _servico, _importado, _icmsInformado, _detalhes, _buscaAberta;
     private bool _revende = true;
     private RegimeVendedor _vendedor = RegimeVendedor.LucroReal;
     private PapelDoVendedor _papel;
@@ -44,7 +51,6 @@ public sealed class FormularioVM : Observavel
     private ProdutoEncontrado? _produto;
     private Classificacao _tributacao;
     private IReadOnlyList<ProdutoEncontrado> _achados = [];
-    private Dictionary<string, string> _erros = [];
     private decimal? _icmsInterestadual;
     private (string? Produto, IReadOnlyList<Classificacao> Lista)? _tributacoes;
 
@@ -61,27 +67,40 @@ public sealed class FormularioVM : Observavel
 
     public static IReadOnlyList<Opcao<RegimeVendedor>> Vendedores { get; } = [.. Enum.GetValues<RegimeVendedor>().Select(v => new Opcao<RegimeVendedor>(v, v.Nome()))];
 
-    public static IReadOnlyList<Opcao<TipoComprador>> Compradores { get; } = [.. Enum.GetValues<TipoComprador>().Select(v => new Opcao<TipoComprador>(v, v.Nome()))];
+    public static IReadOnlyList<Opcao<TipoComprador>> Compradores { get; } =
+    [
+        new(TipoComprador.ConsumidorFinal, "Consumidor final"),
+        new(TipoComprador.LucroReal, "Lucro Real"),
+        new(TipoComprador.LucroPresumido, "Lucro Presumido"),
+        new(TipoComprador.SimplesNacional, "Simples Nacional"),
+        new(TipoComprador.Governo, "Governo"),
+    ];
+
+    public static IReadOnlyList<Opcao<bool>> UsosDaCompra { get; } =
+    [
+        new(true, "Revenda ou insumo", "Vai revender ou usar na produção"),
+        new(false, "Uso próprio", "Fica com o produto"),
+    ];
 
     public static IReadOnlyList<Opcao<PapelDoVendedor>> Papeis { get; } = [.. Enum.GetValues<PapelDoVendedor>().Select(v => new Opcao<PapelDoVendedor>(v, v.Nome()))];
 
     public static IReadOnlyList<Opcao<PisCofinsHoje>> OpcoesDePisCofins { get; } =
     [
         new(PisCofinsHoje.Normal, "Normal do regime"),
-        new(PisCofinsHoje.Cumulativo, "Cumulativo, mesmo no Lucro Real"),
+        new(PisCofinsHoje.Cumulativo, "Cumulativo", "Mesmo que a empresa esteja no Lucro Real"),
         new(PisCofinsHoje.Zero, "Alíquota zero"),
-        new(PisCofinsHoje.ZeroComCorte, "Zero com o corte da LC 224"),
-        new(PisCofinsHoje.Informado, "Informar"),
+        new(PisCofinsHoje.ZeroComCorte, "Zero com o corte", "A LC 224 cobra 10% da alíquota normal"),
+        new(PisCofinsHoje.Informado, "Informar", "Digitar as duas alíquotas"),
     ];
 
     private static readonly Opcao<AnexoSimples>[] AnexosDeMercadoria =
-        [new(AnexoSimples.I, "Anexo I, comércio"), new(AnexoSimples.II, "Anexo II, indústria")];
+        [new(AnexoSimples.I, "I, comércio"), new(AnexoSimples.II, "II, indústria")];
 
     private static readonly Opcao<AnexoSimples>[] AnexosDeServico =
     [
-        new(AnexoSimples.III, "Anexo III, serviços"),
-        new(AnexoSimples.IV, "Anexo IV, serviços sem CPP"),
-        new(AnexoSimples.V, "Anexo V, serviços técnicos"),
+        new(AnexoSimples.III, "III, serviços"),
+        new(AnexoSimples.IV, "IV, sem a CPP", "Limpeza, vigilância, obras e advocacia: a contribuição patronal é paga à parte"),
+        new(AnexoSimples.V, "V, serviços técnicos"),
     ];
 
     public IReadOnlyList<Opcao<AnexoSimples>> Anexos => Servico ? AnexosDeServico : AnexosDeMercadoria;
@@ -118,9 +137,21 @@ public sealed class FormularioVM : Observavel
 
     public bool IcmsInformado => _icmsInformado;
 
-    public string OrigemDoIcms => _icmsInformado ? "informado por você"
-        : Servico ? "sugestão: o estado pode ter alíquota própria"
-        : "padrão do estado";
+    /// <summary>De onde veio o ICMS que está no campo, e quando desconfiar dele.</summary>
+    public string NotaDoIcms
+    {
+        get
+        {
+            if (_icmsInformado)
+            {
+                return "ICMS informado por você.";
+            }
+            var aliquota = FormatoBr.Porcento(IcmsSugerido().Icms);
+            return Servico
+                ? $"{aliquota} é a sugestão para {Destino}. O estado pode ter alíquota própria."
+                : $"{aliquota} é o ICMS padrão de {Destino}. Troque se o produto tiver outra alíquota.";
+        }
+    }
 
     public bool Servico
     {
@@ -130,7 +161,20 @@ public sealed class FormularioVM : Observavel
 
     public bool Mercadoria { get => !Servico; set => MudarTipo(value, servico: false); }
 
-    public bool Detalhes { get => _detalhes; set => Mudar(ref _detalhes, value); }
+    /// <summary>Frete, seguro, outras despesas e desconto estão na tela.</summary>
+    public bool Detalhes
+    {
+        get => _detalhes;
+        set
+        {
+            if (Mudar(ref _detalhes, value))
+            {
+                Avisar(nameof(AcaoDosDetalhes));
+            }
+        }
+    }
+
+    public string AcaoDosDetalhes => Detalhes ? "Tirar" : "Adicionar";
 
     // O que o serviço paga hoje.
     public bool PagaIss { get => _semIss is null; set => MudarImposto(value, null); }
@@ -145,9 +189,7 @@ public sealed class FormularioVM : Observavel
 
     public bool ProdutoImportado { get => _importado; set => Escolher(ref _importado, value); }
 
-    public bool CompradorRevende { get => _revende; set => MudarUso(value, revende: true); }
-
-    public bool CompradorParaUso { get => !_revende; set => MudarUso(value, revende: false); }
+    public bool CompradorRevende { get => _revende; set => Escolher(ref _revende, value); }
 
     public RegimeVendedor Vendedor { get => _vendedor; set => Escolher(ref _vendedor, value); }
 
@@ -201,8 +243,9 @@ public sealed class FormularioVM : Observavel
         {
             if (Mudar(ref _textoDaBusca, value))
             {
-                Achados = value.Trim().Length < 2 ? [] : _busca.Buscar(value);
-                Avisar(nameof(NadaEncontrado));
+                Achados = Buscando ? _busca.Buscar(value) : [];
+                BuscaAberta = true;
+                AvisarABusca();
             }
         }
     }
@@ -210,17 +253,29 @@ public sealed class FormularioVM : Observavel
     public IReadOnlyList<ProdutoEncontrado> Achados
     {
         get => _achados;
-        private set
+        private set => Mudar(ref _achados, value);
+    }
+
+    /// <summary>Falso quando a pessoa foi para outro lugar: a lista fecha e o texto fica.</summary>
+    public bool BuscaAberta
+    {
+        get => _buscaAberta;
+        set
         {
-            _achados = value;
-            Avisar(nameof(Achados));
-            Avisar(nameof(TemAchados));
+            if (Mudar(ref _buscaAberta, value))
+            {
+                AvisarABusca();
+            }
         }
     }
 
-    public bool TemAchados => Achados.Count > 0;
+    public bool ListaAberta => BuscaAberta && Buscando;
 
-    public bool NadaEncontrado => Achados.Count == 0 && TextoDaBusca.Trim().Length >= 2;
+    public bool MostrarAchados => ListaAberta && Achados.Count > 0;
+
+    public bool NadaEncontrado => ListaAberta && Achados.Count == 0;
+
+    public string SemAchado => $"Não achei \"{TextoDaBusca.Trim()}\". Tente o código {(Servico ? "NBS que está na nota de serviço" : "NCM que está na nota de compra")}.";
 
     public ProdutoEncontrado? Produto
     {
@@ -243,7 +298,15 @@ public sealed class FormularioVM : Observavel
 
     public bool TemProduto => Produto is not null;
 
-    public string NomeDoProduto => Produto is null ? "" : $"{Produto.Nome} · {Produto.CodigoFormatado}";
+    /// <summary>"NCM 1006.30", embaixo do campo.</summary>
+    public string CodigoDoProduto => Produto is null ? "" : $"{(Produto.Servico ? "NBS" : "NCM")} {Produto.CodigoFormatado}";
+
+    public string NomeDoItem => Servico ? "Serviço" : "Produto";
+
+    /// <summary>O produto escolhido ou, sem ele, o que dá para procurar.</summary>
+    public string DicaDaBusca => Produto?.Nome ?? (Servico ? "Nome ou NBS" : "Nome ou NCM");
+
+    public string NomeDaBusca => Produto is null ? $"{NomeDoItem}: buscar por nome, NCM ou NBS" : $"{NomeDoItem}: {Produto.Nome}";
 
     /// <summary>As tributações que cabem no produto ou, sem produto, todas as que o programa calcula.</summary>
     public IReadOnlyList<Classificacao> Tributacoes
@@ -275,15 +338,13 @@ public sealed class FormularioVM : Observavel
         }
     }
 
-    public string ResumoDaTributacao => Maiuscula(Resumir(Tributacao, Produto?.Seletivo));
-
     /// <summary>"sem CBS e IBS", "redução de 60%" ou "tributação integral".</summary>
     public static string Resumir(Classificacao c, ProdutoDoSeletivo? seletivo)
     {
         var regra = c switch
         {
             { TemConta: false } => "ainda sem cálculo",
-            { ReducaoCbs: 0, ReducaoIbs: 0 } => "tributação integral",
+            { ReducaoCbs: 0, ReducaoIbs: 0 } => Integral,
             { ReducaoCbs: 100, ReducaoIbs: 100 } => "sem CBS e IBS",
             _ when c.ReducaoCbs == c.ReducaoIbs => $"redução de {FormatoBr.Porcento(c.ReducaoCbs)}",
             _ => $"redução de {FormatoBr.Porcento(c.ReducaoCbs)} na CBS e {FormatoBr.Porcento(c.ReducaoIbs)} no IBS",
@@ -296,21 +357,15 @@ public sealed class FormularioVM : Observavel
         };
     }
 
-    public string ErroValor => Erro("Valor");
+    /// <summary>O que está errado em cada campo.</summary>
+    public ErrosDoFormulario Erros { get; private set; } = new([]);
 
-    public string ErroDesconto => Erro("Frete", "Seguro", "Outras", "Desconto");
-
-    public string ErroReceita => Erro("Receita12Meses", "ReceitaDoMes");
-
-    public string ErroIcms => Erro("Icms", "Fcp");
-
-    public string ErroReducao => Erro("ReducaoDaBase");
-
-    public string ErroIss => Erro("Iss");
-
-    public string ErroIpi => Erro("Ipi");
-
-    public string ErroPisCofins => Erro("PisCofins", "Pis", "Cofins");
+    /// <summary>Zera o frete e os outros. Escondido, o valor continuaria na conta sem ninguém ver.</summary>
+    public void TirarDetalhes()
+    {
+        (Frete, Seguro, Outras, Desconto) = ("", "", "", "");
+        Detalhes = false;
+    }
 
     public void VoltarAoPadraoDoEstado()
     {
@@ -390,11 +445,8 @@ public sealed class FormularioVM : Observavel
         {
             erros.TryAdd(erro.Campo, erro.Texto);
         }
-        _erros = erros;
-        foreach (var campo in new[] { nameof(ErroValor), nameof(ErroDesconto), nameof(ErroReceita), nameof(ErroIcms), nameof(ErroReducao), nameof(ErroIss), nameof(ErroIpi), nameof(ErroPisCofins) })
-        {
-            Avisar(campo);
-        }
+        Erros = new(erros);
+        Avisar(nameof(Erros));
         return erros.Count > 0 ? null : op;
     }
 
@@ -449,14 +501,6 @@ public sealed class FormularioVM : Observavel
         {
             TrocarTipo(servico);
             Produto = null;
-        }
-    }
-
-    private void MudarUso(bool acendeu, bool revende)
-    {
-        if (acendeu)
-        {
-            Escolher(ref _revende, revende);
         }
     }
 
@@ -525,9 +569,16 @@ public sealed class FormularioVM : Observavel
         ? _tabelas.IcmsDoServico(Produto?.Codigo, Origem, Destino)
         : (_tabelas.IcmsInterno(Destino).Valor, _tabelas.Fcp(Destino).Valor);
 
-    private static string Maiuscula(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
+    // Com uma letra a lista não diria nada.
+    private bool Buscando => TextoDaBusca.Trim().Length >= 2;
 
-    private string Erro(params string[] campos) => campos.Select(c => _erros.GetValueOrDefault(c)).FirstOrDefault(e => e is not null) ?? "";
+    private void AvisarABusca()
+    {
+        Avisar(nameof(ListaAberta));
+        Avisar(nameof(MostrarAchados));
+        Avisar(nameof(NadaEncontrado));
+        Avisar(nameof(SemAchado));
+    }
 
     private string Texto([CallerMemberName] string campo = "") => _textos[campo];
 
@@ -546,7 +597,7 @@ public sealed class FormularioVM : Observavel
         if (_textos[campo] != valor)
         {
             _icmsInformado = true;
-            Avisar(nameof(OrigemDoIcms));
+            Avisar(nameof(NotaDoIcms));
             Avisar(nameof(IcmsInformado));
             Gravar(valor, campo);
         }
