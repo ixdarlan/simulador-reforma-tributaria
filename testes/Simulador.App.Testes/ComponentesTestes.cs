@@ -118,6 +118,24 @@ public sealed class ComponentesTestes
         Assert.True(((ISelectionItemProvider)opcao.GetPattern(PatternInterface.SelectionItem)).IsSelected);
     });
 
+    [Fact]
+    public void Icones_existem_e_cabem_em_16_por_16() => Palco.Rodar(() =>
+    {
+        string[] nomes =
+        [
+            "Painel", "Etiqueta", "Comparar", "Alvo", "Bifurca", "Sacola", "Caixa", "Banco", "Carteira", "Barras", "Camadas", "Papel", "Lista",
+            "Losango", "Ajustes", "Tabela", "Lupa", "Desfazer", "Refazer", "Seta", "Fechar", "Lapis", "Igual", "Interrogacao", "Traco", "Baixar",
+        ];
+        Assert.Equal(26, nomes.Length);
+        var traco = new Pen(Brushes.Black, 1.4);
+        Assert.All(nomes, nome =>
+        {
+            var area = Assert.IsAssignableFrom<Geometry>(Application.Current.TryFindResource("Icone" + nome)).GetRenderBounds(traco);
+            Assert.True(new Rect(0, 0, 16, 16).Contains(area), $"{nome} passa da grade: {area}");
+            Assert.True(Math.Max(area.Width, area.Height) >= 7, $"{nome} está pequeno demais: {area}");
+        });
+    });
+
     /// <summary>Na Segoe UI Variable, o 1 é mais estreito que o 8. Em coluna, os centavos ficariam desalinhados.</summary>
     [Fact]
     public void Numeros_da_tabela_tem_a_mesma_largura() => Palco.Rodar(() =>

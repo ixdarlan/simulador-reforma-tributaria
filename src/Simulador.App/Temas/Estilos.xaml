@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:b="clr-namespace:Simulador.App.Base" xmlns:c="clr-namespace:Simulador.App.Controles">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Medidas.xaml" />
+        <ResourceDictionary Source="Icones.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <BooleanToVisibilityConverter x:Key="Ver" />
@@ -86,6 +87,17 @@
         <Setter Property="FocusVisualStyle" Value="{StaticResource Foco}" />
     </Style>
 
+    <!-- Ícone: a cor é a do texto em volta -->
+    <Style x:Key="Icone" TargetType="Path">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Stroke" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
+        <Setter Property="StrokeThickness" Value="1.4" />
+    </Style>
+    <DataTemplate x:Key="Desenho">
+        <Path Style="{StaticResource Icone}" Data="{Binding}" />
+    </DataTemplate>
+
     <!-- Caixa de um painel -->
     <Style x:Key="Moldura" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Painel}" />
@@ -135,7 +147,9 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
+    <!-- O conteúdo é o desenho, como em Content="{StaticResource IconeDesfazer}". O nome vai na dica e no leitor de tela -->
     <Style x:Key="DeIcone" TargetType="Button" BasedOn="{StaticResource Discreto}">
+        <Setter Property="ContentTemplate" Value="{StaticResource Desenho}" />
         <Setter Property="Width" Value="{StaticResource AlturaDoControle}" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource Apoio}" />

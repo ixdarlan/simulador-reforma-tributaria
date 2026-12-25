@@ -11,6 +11,8 @@ namespace Simulador.App;
 /// <summary>Cada componente em cada estado, nos dois temas, em uma página só. Serve para conferir o desenho.</summary>
 internal sealed class Mostruario : UniformGrid
 {
+    private static readonly string[] Poses = ["normal", "mouse", "apertado", "foco", "desligado"];
+
     private readonly List<Action> _poses = [];
 
     public Mostruario()
@@ -33,6 +35,9 @@ internal sealed class Mostruario : UniformGrid
         Secao("Botão", Botoes("Comum", "Salvar"));
         Secao("Botão de decisão", Botoes("Decisao", "Trocar"));
         Secao("Ligação", Botoes("Ligacao", "Voltar ao padrão"));
+        var icones = new ResourceDictionary { Source = new("pack://application:,,,/SimuladorReforma;component/Temas/Icones.xaml") };
+        Secao("Botão de ícone", Poses.Select(e => Pose(e, Botao("DeIcone", icones["IconeDesfazer"]!))));
+        Secao("Ícones", Juntar(Orientation.Vertical, 12, [.. icones.Keys.Cast<string>().Order().Chunk(13).Select(l => Juntar(Orientation.Horizontal, 24, [.. l.Select(i => Desenho(icones[i]!))]))]));
         Secao("Campo", [
             .. new[] { "normal", "mouse", "foco", "desligado" }.Select(e => Pose(e, Numero("1.000,00"))),
             Pose("erro", new Campo { Width = 170, Erro = "Não entendi este número. Exemplo: 1.234,56.", Content = Numero("abc") }),
@@ -65,14 +70,21 @@ internal sealed class Mostruario : UniformGrid
         return folha;
     }
 
-    private IEnumerable<UIElement> Botoes(string estilo, string texto) =>
-        new[] { "normal", "mouse", "apertado", "foco", "desligado" }.Select(e => Pose(e, Botao(estilo, texto)));
+    private IEnumerable<UIElement> Botoes(string estilo, string texto) => Poses.Select(e => Pose(e, Botao(estilo, texto)));
 
-    private static Button Botao(string estilo, string texto)
+    private static Button Botao(string estilo, object conteudo)
     {
-        var botao = new Button { Content = texto };
+        var botao = new Button { Content = conteudo };
         botao.SetResourceReference(StyleProperty, estilo);
         return botao;
+    }
+
+    private static ContentControl Desenho(object icone)
+    {
+        var desenho = new ContentControl { Content = icone, Focusable = false };
+        desenho.SetResourceReference(ContentControl.ContentTemplateProperty, "Desenho");
+        desenho.SetResourceReference(Control.ForegroundProperty, "Texto");
+        return desenho;
     }
 
     private static TextBox Numero(string texto)

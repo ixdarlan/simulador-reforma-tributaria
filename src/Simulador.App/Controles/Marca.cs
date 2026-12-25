@@ -13,8 +13,6 @@ public sealed class Marca : FrameworkElement
     public static readonly DependencyProperty SituacaoProperty = DependencyProperty.Register(
         nameof(Situacao), typeof(Situacao), typeof(Marca), new FrameworkPropertyMetadata(Situacao.Oficial, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static readonly Geometry Lapis = Geometry.Parse("M2.5,13.5 L3.3,10.3 L10.7,2.9 L13.1,5.3 L5.7,12.7 Z");
-
     public Marca()
     {
         (Width, Height) = (12, 12);
@@ -50,7 +48,7 @@ public sealed class Marca : FrameworkElement
                 break;
             default:
                 dc.PushTransform(new ScaleTransform(0.75, 0.75));
-                dc.DrawGeometry(null, new(tinta, 1.7), Lapis);
+                dc.DrawGeometry(null, new(tinta, 1.7), (Geometry)FindResource("IconeLapis"));
                 dc.Pop();
                 break;
         }
