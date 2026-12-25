@@ -43,7 +43,7 @@
 
     <!-- Um produto na lista da busca -->
     <DataTemplate x:Key="ItemDaBusca">
-        <StackPanel>
+        <StackPanel ToolTip="{Binding NomeInteiro}">
             <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" TextTrimming="CharacterEllipsis" MaxHeight="{StaticResource AlturaDeDuasLinhas}" />
             <TextBlock Style="{StaticResource Suave}" Text="{Binding Converter={StaticResource Detalhe}}" />
         </StackPanel>

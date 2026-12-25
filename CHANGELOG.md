@@ -18,6 +18,8 @@ O arquivo salvo abre como foi salvo. Se for um destes casos, escolha o produto d
 - Janela com menu à esquerda. As hipóteses abrem no lugar do formulário, com o resultado ao lado; as tabelas têm página própria.
 - Gráfico em pontos: cada ponto vale um valor redondo, escrito no título. Ponto vazado é projeção.
 - Formulário em lista: uma venda simples cabe na tela sem rolar. Os achados da busca abrem por cima, sem empurrar os campos.
+- A busca entende a palavra do dia a dia. "Frango", "sabonete", "aluguel" e "frete" trazem primeiro o que a pessoa quis dizer, com nome curto. O texto oficial da tabela aparece ao passar o mouse.
+- O código que na tabela se chama só "Outros" ou "Congelado" aparece com o nome do grupo: "Suco de laranja: congelado".
 - Cada erro aparece embaixo do próprio campo.
 - A resposta tem dois níveis: o preço em letra grande e, embaixo, o último ano e os avisos da venda.
 - Tabela de impostos com a diferença contra hoje e a situação de cada um. O total continua à vista quando a lista rola.

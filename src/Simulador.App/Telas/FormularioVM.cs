@@ -334,6 +334,9 @@ public sealed class FormularioVM : Observavel
 
     public string NomeDaBusca => Produto is null ? $"{NomeDoItem}: buscar por nome, NCM ou NBS" : $"{NomeDoItem}: {Produto.Nome}";
 
+    /// <summary>O nome curto é do programa. O da tabela, que é o que vale para a lei, aparece ao passar o mouse.</summary>
+    public string TextoDaTabela => Produto?.NomeInteiro ?? NomeDaBusca;
+
     /// <summary>As tributações que cabem no produto ou, sem produto, todas as que o programa calcula.</summary>
     public IReadOnlyList<Classificacao> Tributacoes
     {

@@ -3,11 +3,17 @@ using Simulador.Motor;
 
 namespace Simulador.Parametros;
 
-/// <summary>Um produto ou serviço com uma das tributações que ele pode ter.</summary>
-public sealed record ProdutoEncontrado(string Codigo, string Nome, bool Servico, Classificacao Classificacao, ProdutoDoSeletivo? Seletivo)
+/// <summary>
+/// Um produto ou serviço com uma das tributações que ele pode ter.
+/// O nome pode ser curto ("Sofá e poltrona de madeira"); aí o oficial traz o texto da tabela.
+/// </summary>
+public sealed record ProdutoEncontrado(string Codigo, string Nome, bool Servico, Classificacao Classificacao, ProdutoDoSeletivo? Seletivo, string? NomeOficial = null)
 {
     /// <summary>"1006.30" ou "1.2201.11.00".</summary>
     public string CodigoFormatado => Servico ? Pontuar(Codigo, 1, 5, 7) : Pontuar(Codigo, 4, 6);
+
+    /// <summary>O nome e, na linha de baixo, o texto da tabela oficial.</summary>
+    public string NomeInteiro => NomeOficial is null ? Nome : $"{Nome}\n{(Servico ? "NBS" : "NCM")} {CodigoFormatado}: {NomeOficial}";
 
     private static string Pontuar(string codigo, params int[] cortes)
     {
@@ -27,8 +33,15 @@ public sealed record ProdutoEncontrado(string Codigo, string Nome, bool Servico,
 /// <summary>Acha produto por nome ou código, sem acento e sem diferença de maiúscula.</summary>
 public sealed class BuscaDeProdutos
 {
-    /// <summary>A classificação só vem quando o produto é a parte do código que tem regra própria.</summary>
-    private sealed record Item(string Codigo, string Nome, bool Servico, string[] Palavras, string[] PalavrasDoCaminho, bool NaBusca, Classificacao? Propria = null);
+    /// <summary>
+    /// Palavras é o nome com o grupo que o explica; Proprias, só o nome deste código; DoCaminho, os grupos acima dele.
+    /// A classificação só vem quando o produto é a parte do código que tem regra própria.
+    /// </summary>
+    private sealed record Item(string Codigo, string Nome, string Oficial, bool Servico, string[] Palavras, string[] Proprias, string[] DoCaminho,
+        bool NaBusca, Classificacao? Propria, Atalho? Atalho);
+
+    /// <summary>A palavra do dia a dia que leva a um código. Só ajuda a achar: a regra continua a da tabela. A chave pode ter mais de uma palavra: "batata frita".</summary>
+    private sealed record Atalho(int Ordem, string Nome, string[][] Chaves, string[] Todas);
 
     private const string RegraGeral = "000001";
 
@@ -39,47 +52,39 @@ public sealed class BuscaDeProdutos
     private static readonly string[] DoProprioProduto =
         ["200003", "200014", "200027", "200028", "200029", "200032", "200034", "200035", "200046", "200047", "200048"];
 
-    // O nome do dia a dia e o nome da tabela oficial.
-    private static readonly Dictionary<string, string> Sinonimos = new()
-    {
-        ["notebook"] = "maquina automatica processamento dados portateis",
-        ["celular"] = "telefone inteligente",
-        ["smartphone"] = "telefone inteligente",
-        ["televisao"] = "aparelho receptor televisao",
-        ["tv"] = "televisao",
-        ["geladeira"] = "refrigerador",
-        ["carro"] = "automo passageiro",
-        ["moto"] = "motocicleta",
-        ["remedio"] = "medicamento",
-        ["hotel"] = "hospedagem visitante",
-        ["pousada"] = "hospedagem visitante",
-        ["escola"] = "ensino",
-        ["educacao"] = "ensino",
-        ["faculdade"] = "educacional superior",
-        ["advogado"] = "juridico",
-        ["contador"] = "contabil",
-        ["dentista"] = "odontologico",
-        ["lanchonete"] = "refeicao",
-        ["diesel"] = "oleo diesel",
-        ["etanol"] = "alcool etilico",
-        ["refrigerante"] = "agua adicionada acucar",
-        ["pinga"] = "cachaca",
-        ["absorvente"] = "absorvente higienico",
-        ["revista"] = "publicacao periodica",
-        ["aluguel"] = "locacao",
-        ["frete"] = "transporte carga",
-        ["passagem"] = "transporte nacional passageiro",
-        ["aerea"] = "aere",
-        ["internet"] = "rede mundial computador",
-    };
+    // No começo do nome, estas palavras não dizem de que produto se trata: "Outros", "De algodão", "Congelado".
+    private static readonly HashSet<string> NaoDizemNada = [.. Palavras("""
+        a à ao aos as às até com contra da das de do dos em na nas no nos noutra noutro para por que sem tendo não unicamente simplesmente especialmente biaxialmente
+        outro outra próprio própria inferior superior total capaz aberto acondicionado acondicionada acrílico acrílica adicionado adicionada alimentado alimentada anidro
+        apresentado apresentada automático automática autopropulsado autopropulsada baritado bifásico branco branqueado bruto calcinado calcinada cardado circular cobrindo
+        combinado combinada concebido concebida congelado congelada constituído constituída corado crepado crepada cru crua curtido descafeinado descascado desossado desossada
+        destinado destinada digital dividido elétrico eletrolítico equipado estampado estanhado estirado estofado eviscerado eviscerada feito fixo forjado forjada fresco fresca
+        frigorífico funcionando fundido galvanizado galvanizada híbrido horizontal impregnado impregnada industrial inteiro inteira isotérmico lavado lavada liquefeito líquido
+        manual mecânico mecânica metalizado moído monocilíndrico monofásico montado montada munido munida obtido obtida oco ondulado parboilizado penteado pintado piquelado
+        piquelada plena polido portátil prateado pré prenhe quebrado recoberto reforçado reforçada refinado reforma retorcido revestido revestida saturado seco seca semibranqueado
+        semibranqueada sensibilizado simples síncrono soldado sólido tinto torrado trifásico triturado triturada tubular vivo viva vulcanizado
+        """)];
+
+    // Entre as palavras digitadas, estas só ligam as outras.
+    private static readonly HashSet<string> Ligacoes = [.. Palavras("a ao aos as com da das de do dos e em na nas no nos o os ou para pra por um uma")];
 
     private readonly TabelasEmbutidas _tabelas;
     private readonly Lazy<List<Item>> _itens;
+    private readonly Lazy<HashSet<string>> _palavras;
+    private readonly List<(string Palavra, string[] Oficial)> _sinonimos;
 
     public BuscaDeProdutos(TabelasEmbutidas tabelas)
     {
         _tabelas = tabelas;
-        _itens = new(() => [.. Indexar(tabelas.Ncm, servico: false), .. Indexar(tabelas.Nbs, servico: true)]);
+        var arquivo = LeitorDeTabelas.DoPrograma.Ler<ArquivoDeAtalhos>("atalhos.json");
+        _sinonimos = [.. arquivo.Sinonimos.Select(s => (Palavras(s.Palavra)[0], Palavras(s.Oficial)))];
+        var atalhos = arquivo.Atalhos.Select((a, i) =>
+        {
+            string[][] chaves = [.. a.Chaves.Select(Palavras)];
+            return (Produto: (a.Codigo, a.Classificacao), Atalho: new Atalho(i, a.Nome, chaves, [.. chaves.SelectMany(c => c), .. (a.Extras ?? []).Append(a.Nome).SelectMany(Palavras)]));
+        }).ToDictionary(x => x.Produto, x => x.Atalho);
+        _itens = new(() => [.. Indexar(tabelas.Ncm, servico: false, atalhos), .. Indexar(tabelas.Nbs, servico: true, atalhos)]);
+        _palavras = new(() => [.. _itens.Value.SelectMany(i => i.Palavras), .. _sinonimos.Select(s => s.Palavra)]);
     }
 
     /// <summary>Monta a lista antes de alguém procurar. Leva meio segundo: o programa chama fora da tela, depois de abrir.</summary>
@@ -99,21 +104,36 @@ public sealed class BuscaDeProdutos
         }
         else
         {
-            var digitadas = Palavras(texto);
-            string[] oficiais = [.. digitadas.SelectMany(p => Sinonimos.TryGetValue(p, out var oficial) ? oficial.Split(' ').Select(Singular) : [p])];
-            achados = PorNome(oficiais).Concat(PorNome(digitadas)).Distinct();
+            var digitadas = SemLigacao(Palavras(texto));
+            string[] oficiais = [.. digitadas.SelectMany(p => _sinonimos.Find(s => Reconhece(s.Palavra, p)).Oficial ?? [p])];
+            achados = PeloAtalho(digitadas).Concat(PorNome(oficiais));
+            if (!oficiais.SequenceEqual(digitadas))
+            {
+                achados = achados.Concat(PorNome(digitadas));
+            }
+            achados = achados.Distinct();
         }
         return [.. achados.Take(maximo).SelectMany(Principais).Take(maximo)];
     }
 
-    private IEnumerable<Item> PorNome(string[] palavras) => _itens.Value
-        .Where(i => i.NaBusca)
-        .Select(i => (Item: i, Nota: Nota(i, palavras)))
-        .Where(x => x.Nota > 0)
-        .OrderByDescending(x => x.Nota)
-        .ThenBy(x => x.Item.Codigo.Length)
-        .ThenBy(x => x.Item.Codigo, StringComparer.Ordinal)
-        .Select(x => x.Item);
+    /// <summary>Quem digita "aluguel de carro" acerta duas palavras de um atalho e uma dos outros: o de duas vem antes.</summary>
+    private IEnumerable<Item> PeloAtalho(string[] digitadas) => _itens.Value
+        .Where(i => i.Atalho is { } a && a.Chaves.Any(c => c.All(p => digitadas.Any(d => Reconhece(p, d)))) && digitadas.All(d => a.Todas.Any(p => Comeca(p, d))))
+        .OrderByDescending(i => digitadas.Count(d => i.Atalho!.Todas.Any(p => Igual(p, d))))
+        .ThenBy(i => i.Atalho!.Ordem);
+
+    /// <summary>Quem fica longe do primeiro só tem a palavra de passagem: a tabela cita "pós de arroz" no estojo de maquiagem.</summary>
+    private IEnumerable<Item> PorNome(string[] palavras)
+    {
+        var notas = _itens.Value.Where(i => i.NaBusca).Select(i => (Item: i, Nota: Nota(i, palavras))).Where(x => x.Nota > 0).ToList();
+        var maior = notas.Select(x => x.Nota).DefaultIfEmpty().Max();
+        return notas
+            .Where(x => x.Nota * 5 >= maior * 3)
+            .OrderByDescending(x => x.Nota)
+            .ThenBy(x => x.Item.Codigo.Length)
+            .ThenBy(x => x.Item.Codigo, StringComparer.Ordinal)
+            .Select(x => x.Item);
+    }
 
     /// <summary>Todas as tributações possíveis de um código. A primeira é a que vale se ninguém escolher.</summary>
     public IReadOnlyList<Classificacao> Tributacoes(string codigo)
@@ -142,65 +162,92 @@ public sealed class BuscaDeProdutos
     /// <summary>O produto com a tributação principal. Quando o Seletivo depende do tipo, um resultado para cada.</summary>
     private IEnumerable<ProdutoEncontrado> Principais(Item item)
     {
-        if (item.Propria is not null)
-        {
-            return [new ProdutoEncontrado(item.Codigo, item.Nome, item.Servico, item.Propria, null)];
-        }
-        var classe = Tributacoes(item.Codigo)[0];
-        var seletivos = item.Servico ? [] : _tabelas.OpcoesDoSeletivo(item.Codigo);
+        var classe = item.Propria ?? Tributacoes(item.Codigo)[0];
+        var seletivos = item.Servico || item.Propria is not null ? [] : _tabelas.OpcoesDoSeletivo(item.Codigo);
         return seletivos.Count == 0
-            ? [new ProdutoEncontrado(item.Codigo, item.Nome, item.Servico, classe, null)]
-            : seletivos.Select((s, i) => new ProdutoEncontrado(item.Codigo, i == 0 ? item.Nome : s.Nome, item.Servico, classe, s));
+            ? [Produto(item.Nome, null)]
+            : seletivos.Select((s, i) => Produto(i == 0 ? item.Nome : s.Nome, s));
+
+        ProdutoEncontrado Produto(string nome, ProdutoDoSeletivo? seletivo) =>
+            new(item.Codigo, nome, item.Servico, classe, seletivo, item.Oficial == nome ? null : item.Oficial);
     }
 
     // A busca só mostra o código que tem uma resposta: se a regra depende de mais dígitos, quem aparece são os filhos.
     // O grupo fica guardado para abrir um arquivo salvo quando a regra ainda não descia tanto.
-    private IEnumerable<Item> Indexar(IReadOnlyDictionary<string, string> nomes, bool servico)
+    private IEnumerable<Item> Indexar(IReadOnlyDictionary<string, string> nomes, bool servico, Dictionary<(string, string?), Atalho> atalhos)
     {
+        var posicao = servico ? 5 : 4; // antes da posição só há capítulo, e capítulo não é produto
         var ambiguos = _tabelas.PrefixosComRegra(servico).SelectMany(c => Enumerable.Range(1, c.Length - 1).Select(n => c[..n])).ToHashSet();
-        foreach (var (codigo, nome) in nomes)
+        var repetidos = nomes.Where(n => n.Key.Length >= posicao).GroupBy(n => n.Value.TrimEnd('.', ':'), n => n.Key).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        foreach (var codigo in nomes.Keys.Where(c => c.Length >= posicao))
         {
-            if (codigo.Length < 4)
-            {
-                continue;
-            }
-            var pais = Enumerable.Range(2, codigo.Length - 2).Reverse().Select(n => nomes.GetValueOrDefault(codigo[..n])).OfType<string>().ToList();
-            var visivel = nome;
-            if (PrecisaDoPai(nome) && pais.Find(p => !PrecisaDoPai(p)) is { } pai)
-            {
-                visivel = Juntar(pai.TrimEnd('.', ':'), nome);
-            }
-            visivel = visivel.TrimEnd('.', ':');
-            var caminho = Palavras(string.Join(' ', pais));
+            string[] Nomes(int de) => [.. Enumerable.Range(de, codigo.Length - de + 1).Select(n => nomes.GetValueOrDefault(codigo[..n])).OfType<string>().Select(n => n.TrimEnd('.', ':'))];
+            string[] caminho = Nomes(posicao);
+            var (proprio, visivel, naTela) = NomeNaBusca(caminho, repetidos);
+            var oficial = caminho.Distinct().Aggregate(Juntar);
+            var grupos = Palavras(string.Join(' ', Nomes(2)[..^1]));
             var naBusca = !ambiguos.Contains(codigo);
-            yield return new Item(codigo, visivel, servico, Palavras(nome), caminho, naBusca);
-            foreach (var (classe, proprio, condicao) in _tabelas.Partes(codigo))
+            var atalho = atalhos.GetValueOrDefault((codigo, null));
+            var nome = atalho?.Nome ?? naTela;
+            var semGrupo = atalho?.Nome ?? (PrecisaDoGrupo(proprio) ? naTela : proprio); // a condição já diz de qual dos dois se trata
+            yield return new Item(codigo, nome, oficial, servico, Palavras(visivel), Palavras(proprio), grupos, naBusca, null, atalho);
+            foreach (var (classe, nomeDaParte, condicao) in _tabelas.Partes(codigo))
             {
-                yield return proprio is null
-                    ? new Item(codigo, Juntar(char.ToUpperInvariant(condicao![0]) + condicao[1..], visivel), servico, Palavras($"{nome} {condicao}"), caminho, naBusca, classe)
-                    : new Item(codigo, proprio, servico, Palavras(proprio), [], naBusca, classe);
+                var daParte = atalhos.GetValueOrDefault((codigo, classe.Codigo));
+                yield return nomeDaParte is null
+                    ? new Item(codigo, daParte?.Nome ?? Juntar(char.ToUpperInvariant(condicao![0]) + condicao[1..], semGrupo), oficial, servico,
+                        Palavras($"{visivel} {condicao}"), Palavras($"{proprio} {condicao}"), grupos, naBusca, classe, daParte)
+                    : new Item(codigo, daParte?.Nome ?? nomeDaParte, oficial, servico, Palavras(nomeDaParte), Palavras(nomeDaParte), [], naBusca, classe, daParte);
             }
         }
     }
 
+    /// <summary>
+    /// O nome da tabela pressupõe o do grupo: "Congelado" é suco de laranja. Quando o nome sozinho não diz nada, o grupo vem antes.
+    /// Quando diz, mas aparece em mais de um lugar ("Batatas" frescas, congeladas e em conserva), o grupo vem depois.
+    /// </summary>
+    private static (string Proprio, string Visivel, string NaTela) NomeNaBusca(string[] caminho, HashSet<string> repetidos)
+    {
+        var (proprio, grupos) = (caminho[^1], caminho[..^1]);
+        if (grupos.Length > 0 && PrecisaDoGrupo(proprio))
+        {
+            var grupo = Array.FindLast(grupos, g => !PrecisaDoGrupo(g)) ?? grupos[0];
+            return (proprio, Juntar(grupo, proprio), Juntar(Encurtar(grupo), proprio));
+        }
+        if (repetidos.Contains(proprio) && Array.FindLast(grupos, g => g != proprio && Palavras(g) is not ["outro" or "outra"]) is { } outro)
+        {
+            return (proprio, Juntar(proprio, outro), Juntar(proprio, outro));
+        }
+        return (proprio, proprio, proprio);
+    }
+
     private static string Juntar(string antes, string nome) => $"{antes}: {char.ToLowerInvariant(nome[0])}{nome[1..]}";
 
-    /// <summary>"Outros" ou "Com motor a gasolina" não dizem de que produto se trata.</summary>
-    private static bool PrecisaDoPai(string nome) =>
-        nome.Split(' ')[0] is "Outro" or "Outros" or "Outra" or "Outras" or "Outros," or "Outras," or "De" or "Do" or "Da" or "Com" or "Sem" or "Para" or "Que" or "Em" or "Não" or "Próprios" or "Próprias";
+    /// <summary>Há grupo com um parágrafo de nome. Na lista vai o começo; o texto inteiro fica na dica.</summary>
+    private static string Encurtar(string grupo)
+    {
+        if (grupo.Length <= 60)
+        {
+            return grupo;
+        }
+        var pausa = grupo.LastIndexOfAny([',', ';', '('], 45);
+        return grupo[..(pausa >= 20 ? pausa : grupo.LastIndexOf(' ', 45))].TrimEnd() + "…";
+    }
 
-    /// <summary>Todas as palavras precisam aparecer. Vale mais no nome do que no grupo, e mais no começo.</summary>
+    private static bool PrecisaDoGrupo(string nome) => Palavras(nome) is not [var primeira, ..] || NaoDizemNada.Contains(primeira);
+
+    /// <summary>Todas as palavras precisam aparecer. Vale mais no começo do nome, inteira e no nome do próprio código; quase nada no grupo.</summary>
     private static int Nota(Item item, string[] palavras)
     {
         var nota = 0;
         foreach (var palavra in palavras)
         {
-            var posicao = Array.FindIndex(item.Palavras, p => p.StartsWith(palavra, StringComparison.Ordinal));
+            var posicao = Array.FindIndex(item.Palavras, p => Comeca(p, palavra));
             if (posicao >= 0)
             {
-                nota += 100 - Math.Min(posicao, 20) * 3 + (item.Palavras[posicao] == palavra ? 20 : 0);
+                nota += 100 - Math.Min(posicao, 20) * 3 + (Igual(item.Palavras[posicao], palavra) ? 20 : 0) + (item.Proprias.Any(p => Comeca(p, palavra)) ? 10 : 0);
             }
-            else if (item.PalavrasDoCaminho.Any(p => p.StartsWith(palavra, StringComparison.Ordinal)))
+            else if (item.DoCaminho.Any(p => Comeca(p, palavra)))
             {
                 nota += 10;
             }
@@ -211,6 +258,21 @@ public sealed class BuscaDeProdutos
         }
         return nota;
     }
+
+    /// <summary>
+    /// A chave ou o sinônimo, mesmo pela metade: "sabon" já é sabonete. Mas a palavra que a tabela tem inteira vale por ela mesma: "bola" não é bolacha.
+    /// </summary>
+    private bool Reconhece(string palavra, string digitada) =>
+        Igual(palavra, digitada) || (digitada.Length > 2 && Comeca(palavra, digitada) && !_palavras.Value.Contains(digitada));
+
+    /// <summary>A palavra digitada pode estar pela metade.</summary>
+    private static bool Comeca(string palavra, string digitada) => palavra.StartsWith(digitada, StringComparison.Ordinal) || Igual(palavra, digitada);
+
+    /// <summary>Sem o plural, "cofres" vira "cofr" e "perfis" vira "perfi": quem digita "cofre" ou "perfil" está certo.</summary>
+    private static bool Igual(string palavra, string digitada) => palavra == digitada
+        || (digitada.Length == palavra.Length + 1 && digitada.StartsWith(palavra, StringComparison.Ordinal) && (palavra[^1], digitada[^1]) is ('r' or 'z', 'e') or ('i', 'l'));
+
+    private static string[] SemLigacao(string[] palavras) => palavras.Where(p => !Ligacoes.Contains(p)).ToArray() is { Length: > 0 } certas ? certas : palavras;
 
     private static string[] Palavras(string texto)
     {
@@ -234,9 +296,9 @@ public sealed class BuscaDeProdutos
     /// <summary>De "feijoes" para "feijao", já sem acento. Serve só para comparar.</summary>
     private static string Singular(string p) => p switch
     {
-        { Length: > 4 } when p.EndsWith("oes", StringComparison.Ordinal) || p.EndsWith("aes", StringComparison.Ordinal) => p[..^3] + "ao",
-        { Length: > 4 } when p.EndsWith("ais", StringComparison.Ordinal) => p[..^2] + "l",
-        { Length: > 4 } when p.EndsWith("eis", StringComparison.Ordinal) => p[..^2] + "l",
+        { Length: > 3 } when p.EndsWith("oes", StringComparison.Ordinal) || p.EndsWith("aes", StringComparison.Ordinal) => p[..^3] + "ao",
+        { Length: > 4 } when p.EndsWith("ais", StringComparison.Ordinal) || p.EndsWith("eis", StringComparison.Ordinal) || p.EndsWith("ois", StringComparison.Ordinal) => p[..^2] + "l",
+        { Length: > 4 } when p.EndsWith("ns", StringComparison.Ordinal) => p[..^2] + "m",
         { Length: > 4 } when p.EndsWith("res", StringComparison.Ordinal) || p.EndsWith("zes", StringComparison.Ordinal) => p[..^2],
         { Length: > 3 } when p.EndsWith('s') && !p.EndsWith("ss", StringComparison.Ordinal) => p[..^1],
         _ => p,

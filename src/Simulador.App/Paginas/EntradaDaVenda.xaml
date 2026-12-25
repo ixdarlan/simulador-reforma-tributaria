@@ -16,7 +16,7 @@
                         <c:Campo.Acao>
                             <Button Style="{StaticResource Ligacao}" Content="Tirar" Click="TirarProduto" AutomationProperties.Name="Tirar o produto" />
                         </c:Campo.Acao>
-                        <TextBox x:Name="Busca" Text="{Binding TextoDaBusca, UpdateSourceTrigger=PropertyChanged}" c:Campo.Dica="{Binding DicaDaBusca}" c:Campo.Escolhido="{Binding TemProduto}" ToolTip="{Binding NomeDaBusca}" AutomationProperties.Name="{Binding NomeDaBusca}" PreviewKeyDown="TeclaNaBusca" GotKeyboardFocus="VoltouABusca" LostKeyboardFocus="SaiuDaBusca">
+                        <TextBox x:Name="Busca" Text="{Binding TextoDaBusca, UpdateSourceTrigger=PropertyChanged}" c:Campo.Dica="{Binding DicaDaBusca}" c:Campo.Escolhido="{Binding TemProduto}" ToolTip="{Binding TextoDaTabela}" AutomationProperties.Name="{Binding NomeDaBusca}" PreviewKeyDown="TeclaNaBusca" GotKeyboardFocus="VoltouABusca" LostKeyboardFocus="SaiuDaBusca">
                             <c:Campo.Unidade>
                                 <Path Style="{StaticResource Icone}" Data="{StaticResource IconeLupa}" />
                             </c:Campo.Unidade>

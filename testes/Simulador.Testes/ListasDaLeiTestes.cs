@@ -141,7 +141,7 @@ public class ListasDaLeiTestes
     [InlineData("38089419", "000001", "Água sanitária", "200035")]
     [InlineData("08021200", "000001", "Se for fruta regional: amêndoas: sem casca", "200034")]
     [InlineData("20021000", "000001", "Sem sal nem outro ingrediente: tomates inteiros ou em pedaços", "200034")]
-    [InlineData("20041000", "000001", "Sem sal nem outro ingrediente: batatas", "200034")]
+    [InlineData("20041000", "000001", "Sem sal nem outro ingrediente: batata pré-frita congelada", "200034")]
     [InlineData("20057000", "000001", "Sem sal nem outro ingrediente: azeitonas", "200034")]
     [InlineData("20081100", "000001", "Sem sal nem outro ingrediente: amendoins", "200034")]
     [InlineData("20088000", "000001", "Em polpa, sem açúcar nem conservante: morangos", "200034")]

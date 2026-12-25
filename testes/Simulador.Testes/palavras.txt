@@ -1,0 +1,93 @@
+arroz;100630
+feijão;07133319
+leite;04012010
+pão;19059090
+café;0901
+açúcar;17019900
+óleo de soja;15079011
+farinha de trigo;11010010
+ovo;04072100
+carne;02013000
+frango;02071300
+peixe;03048990
+queijo;04061010
+manteiga;04051000
+banana;0803
+tomate;07020000
+batata;0701
+biscoito;19053100
+chocolate;1806
+macarrão;19021900
+ração;23091000
+refrigerante;22021000
+cerveja;22030000
+vinho;22042100
+água mineral;22011000
+cigarro;24022000
+sabonete;34011190
+shampoo;33051000
+creme dental;33061000
+papel higiênico;48181000
+fralda;96190000
+absorvente;96190000
+detergente;34025000
+remédio;30049099
+celular;85171300
+notebook;84713012
+televisão;85287200
+geladeira;84181000
+fogão;73211100
+máquina de lavar;84501100
+sofá;94016100
+mesa;94036000
+cadeira;94016900
+camiseta;61091000
+calça;62034200
+tênis;64041100
+sapato;64039990
+carro;87032310
+moto;8711
+pneu;40111000
+gasolina;2710125
+diesel;27101921
+etanol;22071090
+gás de cozinha;27111910
+cimento;2523
+tijolo;69041000
+tinta;3208
+livro;49019900
+caderno;48202000
+caneta;9608
+brinquedo;9503003
+bicicleta;871200
+perfume;330300
+batom;33041000
+aluguel;110022000
+escola;122012000
+faculdade;122041000
+creche;122011100
+médico;123012100
+dentista;123012300
+hospital;123011900
+advogado;11301
+contador;113022100
+limpeza;11803
+vigilância;118025000
+internet;117022200
+telefone;11701
+hotel;10303
+restaurante;103011000
+lanchonete;103012200
+hambúrguer;16025000
+pizza;
+frete;105011
+mudança;105011420
+táxi;104011300
+passagem aérea;104023100
+academia;126023000
+salão de beleza;126021000
+software;111032
+consultoria;114011
+publicidade;114061
+energia elétrica;27160000
+seguro;10903

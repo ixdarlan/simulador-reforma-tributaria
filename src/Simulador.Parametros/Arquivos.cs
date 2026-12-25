@@ -64,6 +64,18 @@ public sealed record PontoDaLei(string Codigo, string Duvida, string EnquantoIss
     public static IReadOnlyList<PontoDaLei> Todos { get; } = LeitorDeTabelas.DoPrograma.Ler<ArquivoDePontos>("pontos.json").Pontos;
 }
 
+/// <summary>O que ajuda a achar um produto. Não muda regra nenhuma.</summary>
+internal sealed record ArquivoDeAtalhos(List<AtalhoJson> Atalhos, List<SinonimoJson> Sinonimos);
+
+/// <summary>
+/// As chaves abrem o atalho; os extras e as palavras do nome só ajudam a escolher entre vários: "aluguel de carro" abre com "aluguel", não com "carro".
+/// A classificação vem quando o atalho leva à parte do código que tem regra própria.
+/// </summary>
+internal sealed record AtalhoJson(List<string> Chaves, List<string>? Extras, string Codigo, string Nome, string? Classificacao);
+
+/// <summary>A palavra do dia a dia e como a tabela oficial diz o mesmo.</summary>
+internal sealed record SinonimoJson(string Palavra, string Oficial);
+
 /// <summary>Um conjunto de alíquotas possível para 2029 a 2033.</summary>
 public sealed record Cenario(string Id, string Nome, string Descricao);
 

@@ -104,6 +104,23 @@ public sealed class EntradaTestes
         Assert.Contains(maior.Nome, AutomationProperties.GetName(Entrada(janela).Busca));
     });
 
+    /// <summary>"Sofá" é nome do programa. O que vale para a lei é o texto da tabela, e ele fica na dica.</summary>
+    [Fact]
+    public void Dica_traz_o_texto_da_tabela() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        const string texto = "Sofá e poltrona de madeira, estofados\nNCM 9401.61.00: assentos";
+        var f = vm.Venda.Formulario;
+        f.TextoDaBusca = "sofá";
+        Palco.Assentar();
+        var linha = Palco.Dentro<ListBoxItem>(Entrada(janela).Achados).First();
+        Assert.StartsWith(texto, Palco.Dentro<StackPanel>(linha).Select(p => p.ToolTip).OfType<string>().Single(), StringComparison.OrdinalIgnoreCase);
+
+        f.Produto = f.Achados[0];
+        Palco.Assentar();
+        Assert.StartsWith(texto, $"{Entrada(janela).Busca.ToolTip}", StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Produto: Sofá e poltrona de madeira, estofados", AutomationProperties.GetName(Entrada(janela).Busca));
+    });
+
     [Fact]
     public void Erro_marca_so_o_campo_errado() => Palco.Abrir(1280, (vm, janela) =>
     {

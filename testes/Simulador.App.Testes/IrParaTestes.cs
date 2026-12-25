@@ -109,6 +109,7 @@ public sealed class IrParaTestes
     [Theory]
     [InlineData("cerveja")]
     [InlineData("2203")]
+    [InlineData("sabonete")]
     public void Produto_entra_na_venda_e_se_desfaz(string texto)
     {
         var vm = Nova();
