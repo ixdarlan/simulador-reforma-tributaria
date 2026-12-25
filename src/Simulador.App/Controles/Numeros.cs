@@ -9,7 +9,7 @@ using Simulador.Relatorio;
 namespace Simulador.App.Controles;
 
 /// <summary>Um dos números, já em texto.</summary>
-public sealed record NumeroNaTela(Indicador Indicador, int Escolhida)
+public sealed record NumeroNaTela(Indicador Indicador, int Escolhida) : LinhaRefeita
 {
     public string Titulo => Indicador.Titulo;
 

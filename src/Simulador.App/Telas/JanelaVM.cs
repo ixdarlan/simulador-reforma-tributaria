@@ -41,6 +41,8 @@ public sealed class ItemDoMenu(Pagina pagina, string nome, string icone, string 
     /// <summary>Na janela estreita, é o que sobra do nome.</summary>
     public string Dica => Detalhe.Length > 0 ? $"{Nome}: {Detalhe}" : Nome;
 
+    public override string ToString() => Dica;
+
     public void Contar(int quantos, string oQue)
     {
         if (Mudar(ref _contagem, quantos, nameof(Contagem)) | Mudar(ref _detalhe, quantos > 0 ? $"{quantos} {oQue}" : "", nameof(Detalhe)))

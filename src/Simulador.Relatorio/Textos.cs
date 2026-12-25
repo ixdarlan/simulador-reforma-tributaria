@@ -4,7 +4,10 @@ using static Simulador.Relatorio.FormatoBr;
 namespace Simulador.Relatorio;
 
 /// <summary>Um ponto em aberto que mexe nesta venda, pronto para mostrar.</summary>
-public sealed record PontoEmAberto(string Codigo, string Titulo, string Explicacao, string Efeito);
+public sealed record PontoEmAberto(string Codigo, string Titulo, string Explicacao, string Efeito) : LinhaRefeita
+{
+    public override string ToString() => $"{Codigo}. {Titulo}";
+}
 
 /// <summary>Os nomes e as frases que a tela, o PDF e a linha de comando usam iguais.</summary>
 public static class Textos

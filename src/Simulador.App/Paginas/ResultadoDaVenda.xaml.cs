@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Simulador.App.Base;
+using Simulador.App.Controles;
 using Simulador.App.Telas;
 
 namespace Simulador.App.Paginas;
@@ -8,6 +10,9 @@ namespace Simulador.App.Paginas;
 /// <summary>A resposta: a frase, o gráfico e as tabelas.</summary>
 public partial class ResultadoDaVenda : UserControl
 {
+    // De onde a pessoa saiu para a conta, para o Esc levar de volta.
+    private (Aba Aba, TabelaNaTela Tabela)? _origem;
+
     public ResultadoDaVenda() => InitializeComponent();
 
     private SimuladorVM Venda => (SimuladorVM)DataContext;
@@ -21,12 +26,28 @@ public partial class ResultadoDaVenda : UserControl
 
     private void AbrirConta(object? quem, ContaPedida conta)
     {
+        var aba = Venda.Aba;
         Janela.IrAConta(conta);
         if (Janela.Larga)
         {
             // O foco não saiu do número: quem não vê a coluna do lado precisa ouvir o que mudou nela.
             Rolar(ListaAoLado);
             Leitor.Dizer(ListaAoLado, ((LinhaNaTela)ListaAoLado.SelectedItem).Leitura);
+        }
+        else
+        {
+            _origem = (aba, (TabelaNaTela)quem!);
+        }
+    }
+
+    private void TeclaNaConta(object quem, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _origem is { } origem)
+        {
+            (_origem, e.Handled) = (null, true);
+            Venda.Aba = origem.Aba;
+            UpdateLayout();
+            origem.Tabela.Parada?.Focus();
         }
     }
 

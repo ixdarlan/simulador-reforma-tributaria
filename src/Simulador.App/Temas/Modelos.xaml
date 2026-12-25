@@ -49,6 +49,10 @@
         </StackPanel>
     </DataTemplate>
 
+    <Style x:Key="LinhaDaBusca" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+        <Setter Property="AutomationProperties.Name" Value="{Binding Converter={StaticResource Leitura}}" />
+    </Style>
+
     <!-- Uma linha do Ctrl+K: o nome, o que o separa de outro parecido e o grupo. Quando falta espaço, quem encurta é o nome -->
     <DataTemplate x:Key="ItemDoIrPara">
         <DockPanel>
@@ -346,7 +350,7 @@
                             <TextBlock Style="{StaticResource Titulo}" Text="{Binding Indicador.Titulo, RelativeSource={RelativeSource TemplatedParent}, StringFormat='{}{0} em cada período'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding Ponto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding PontoCurto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
-                            <ItemsControl ItemsSource="{TemplateBinding Legenda}" ItemTemplate="{StaticResource ItemDaLegenda}" Focusable="False" VerticalAlignment="Center">
+                            <ItemsControl ItemsSource="{TemplateBinding Legenda}" ItemTemplate="{StaticResource ItemDaLegenda}" AutomationProperties.Name="Legenda do gráfico" Focusable="False" VerticalAlignment="Center">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <c:Pilha Orientation="Horizontal" Vao="16" />

@@ -62,6 +62,8 @@ Advogado, contador e as outras profissões da lei têm agora a opção da reduç
 - As regras do visual estão em [`DESIGN.md`](DESIGN.md), com testes de contraste e de medida.
 - Zoom de 80% a 200%, por Ctrl + e Ctrl −, em Preferências ou em "Ir para". Com muito zoom, a entrada vai para cima do resultado, a página rola e a resposta continua no alto.
 - O termo sublinhado com pontos, como "Sobra para você" ou "DIFAL", tem uma explicação de uma frase na dica.
+- Leitor de tela: a resposta nova, o campo com erro, a busca e os recados são ditos em voz alta, e nenhum item é lido com texto interno do programa. O que foi testado e o que falta está em [`docs/acessibilidade.md`](docs/acessibilidade.md).
+- Esc na conta volta ao número que a abriu.
 
 ## 1.0.2 (2026-12-24)
 

@@ -282,6 +282,44 @@ public sealed class ZoomTestes
     });
 
     [Fact]
+    public void Janela_pequena_tem_as_teclas_de_zoom() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var pequena = new JanelaPreferencias(vm.Arquivo);
+        var teclas = 0;
+        pequena.Loaded += (_, _) =>
+        {
+            teclas = pequena.InputBindings.Count;
+            pequena.Dispatcher.BeginInvoke(pequena.Close);
+        };
+        janela.Mostrar(pequena);
+        Assert.True(teclas > 0);
+    });
+
+    [Theory]
+    [InlineData(799, 700, true)]
+    [InlineData(800, 700, false)]
+    [InlineData(1000, 559, true)]
+    [InlineData(1000, 560, false)]
+    public void Empilha_por_largura_ou_por_altura(double largura, double altura, bool empilhada)
+    {
+        var vm = new JanelaVM(TelasTestes.Tabelas);
+        vm.Medir(largura, altura);
+        Assert.Equal(empilhada, vm.Empilhada);
+    }
+
+    [Theory]
+    [InlineData(100, 1)]
+    [InlineData(200, 2)]
+    public void Quatro_numeros_viram_duas_linhas_quando_falta_espaco(int zoom, int linhas) => Com(1024, zoom, (vm, janela) =>
+    {
+        vm.Arquivo.Abrir(Exemplo.Todos.First(e => e.Arquivo == "mercadoria-para-revenda"));
+        Palco.Assentar();
+        var numeros = Palco.Dentro<Numeros>(janela).Single();
+        Assert.Equal(4, numeros.Items.Count);
+        Assert.Equal(linhas, Palco.Dentro<ListBoxItem>(numeros).Select(i => Math.Round(Palco.Onde(i, janela).Top)).Distinct().Count());
+    });
+
+    [Fact]
     public void Ir_para_muda_o_zoom()
     {
         var vm = new JanelaVM(TelasTestes.Tabelas);

@@ -63,6 +63,22 @@ public sealed class DetalheDoProduto : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>O que o leitor de tela diz de um item de lista: o nome e o que o separa dos parecidos.</summary>
+public sealed class LeituraDoItem : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+    {
+        ProdutoEncontrado p => $"{p.Nome}, {FormularioVM.Detalhar(p)}",
+        // Na caixa fechada basta o resumo. A lista aberta traz também o texto da lei.
+        Classificacao c => Resumo(c, culture) + (parameter is null ? $". {c.Descricao}" : ""),
+        _ => value?.ToString() ?? "",
+    };
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+
+    private static object Resumo(Classificacao c, CultureInfo culture) => new ResumoDaTributacao().Convert(c, typeof(string), "", culture);
+}
+
 /// <summary>"Integral" ou "Redução de 60%". O nome do campo já diz que é a tributação.</summary>
 public sealed class ResumoDaTributacao : IValueConverter
 {

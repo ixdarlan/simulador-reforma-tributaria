@@ -266,7 +266,8 @@ public sealed class FormularioVM : Observavel
         {
             if (Mudar(ref _textoDaBusca, value))
             {
-                Achados = Buscando ? _busca.Buscar(value) : [];
+                // O achado que continua na lista é o mesmo objeto: o WPF perde a leitura de um igual (ver LinhaRefeita).
+                Achados = Buscando ? [.. _busca.Buscar(value).Select(p => Achados.FirstOrDefault(p.Equals) ?? p)] : [];
                 BuscaAberta = true;
                 AvisarABusca();
             }
@@ -323,6 +324,9 @@ public sealed class FormularioVM : Observavel
 
     /// <summary>"1006.30, sem CBS e IBS", ao lado do nome nas buscas.</summary>
     public static string Detalhar(ProdutoEncontrado p) => $"{p.CodigoFormatado}, {Resumir(p.Classificacao, p.Seletivo)}";
+
+    /// <summary>O que a busca mostra embaixo do campo, para quem não vê a lista.</summary>
+    public string BuscaEmVoz => !ListaAberta ? "" : NadaEncontrado ? SemAchado : $"{Achados.Count} na lista. Seta para baixo para escolher";
 
     /// <summary>"NCM 1006.30", embaixo do campo.</summary>
     public string CodigoDoProduto => Produto is null ? "" : $"{(Produto.Servico ? "NBS" : "NCM")} {Produto.CodigoFormatado}";

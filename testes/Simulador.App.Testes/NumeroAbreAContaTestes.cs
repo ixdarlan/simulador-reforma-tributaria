@@ -44,6 +44,27 @@ public sealed class NumeroAbreAContaTestes
 
     private static ResultadoDaVenda Resultado(JanelaPrincipal janela) => Palco.Dentro<ResultadoDaVenda>(janela.Conteudo).Single();
 
+    [Theory]
+    [InlineData(Aba.Impostos, "CBS, Diferença: +77,39")]
+    [InlineData(Aba.QuemCompra, "Custo final, Hoje: 744,15")]
+    public void Esc_na_conta_volta_ao_numero(Aba aba, string numero) => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Arquivo.Abrir(Exemplo.Todos.First(e => e.Arquivo == "mercadoria-para-revenda"));
+        vm.Venda.Aba = aba;
+        Palco.Assentar();
+        Numero(janela, numero).Focus();
+        Clicar(janela, numero);
+        Assert.Equal(Aba.Conta, vm.Venda.Aba);
+        Palco.Teclar((UIElement)FocusManager.GetFocusedElement(janela), Key.Escape);
+        Palco.Assentar();
+        Assert.Equal((aba, numero), (vm.Venda.Aba, ComFoco(janela)));
+        // Quem veio pela aba não tem para onde voltar.
+        vm.Venda.Aba = Aba.Conta;
+        Palco.Assentar();
+        Palco.Teclar(Resultado(janela).ListaDaMemoria, Key.Escape);
+        Assert.Equal(Aba.Conta, vm.Venda.Aba);
+    });
+
     /// <summary>Nas quatro tabelas, em todos os períodos. As linhas que a célula abre somam o que ela mostra.</summary>
     [Theory]
     [MemberData(nameof(Exemplos))]

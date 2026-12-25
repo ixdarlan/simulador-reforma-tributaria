@@ -136,7 +136,7 @@
                 <c:Regua x:Name="Grafico" Indicador="{Binding Indicador}" Mensagem="{Binding MensagemDoGrafico}" Periodo="{Binding Periodo}" />
             </Border>
             <Border x:Name="PainelDasAbas" Grid.Row="2" Style="{StaticResource PainelDaPagina}">
-                <TabControl SelectedValuePath="Tag" SelectedValue="{Binding Aba}">
+                <c:Abas Style="{StaticResource {x:Type TabControl}}" SelectedValuePath="Tag" SelectedValue="{Binding Aba}" AutomationProperties.Name="Detalhes do resultado">
                     <TabItem Header="Impostos" Tag="{x:Static t:Aba.Impostos}" c:Segmento.Acao="{StaticResource AcaoDosImpostos}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
                             <c:TabelaNaTela Quadro="{Binding Impostos}" Pediu="AbrirConta" />
@@ -167,7 +167,7 @@
                                 </Style.Triggers>
                             </Style>
                         </TabItem.Style>
-                        <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha">
+                        <ListBox x:Name="ListaDaMemoria" PreviewKeyDown="TeclaNaConta" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha">
                             <ListBox.Style>
                                 <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
                                     <Setter Property="ItemTemplate" Value="{StaticResource ItemDaMemoria}" />
@@ -181,11 +181,11 @@
                         </ListBox>
                     </TabItem>
                     <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding ContagemDeAbertos}">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" AutomationProperties.Name="Pontos em aberto desta venda">
                             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DuvidasDaVenda}" Focusable="False" Margin="{StaticResource RespiroDaAba}" />
                         </ScrollViewer>
                     </TabItem>
-                </TabControl>
+                </c:Abas>
             </Border>
         </Grid>
 

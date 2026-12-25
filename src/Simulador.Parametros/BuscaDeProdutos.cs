@@ -15,6 +15,8 @@ public sealed record ProdutoEncontrado(string Codigo, string Nome, bool Servico,
     /// <summary>O nome e, na linha de baixo, o texto da tabela oficial.</summary>
     public string NomeInteiro => NomeOficial is null ? Nome : $"{Nome}\n{(Servico ? "NBS" : "NCM")} {CodigoFormatado}: {NomeOficial}";
 
+    public override string ToString() => $"{Nome}, {CodigoFormatado}";
+
     private static string Pontuar(string codigo, params int[] cortes)
     {
         var texto = new StringBuilder();

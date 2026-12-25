@@ -53,6 +53,9 @@ public sealed class TabelaNaTela : Panel
     /// <summary>A pessoa quer ver a conta de um número.</summary>
     public event EventHandler<ContaPedida>? Pediu;
 
+    /// <summary>O número em que a pessoa parou.</summary>
+    internal Button? Parada => _aqui?.Botao;
+
     public Quadro? Quadro { get => (Quadro?)GetValue(QuadroProperty); set => SetValue(QuadroProperty, value); }
 
     private double Altura => Grade.GetEstreita(this) ? LinhaEstreita : Linha;

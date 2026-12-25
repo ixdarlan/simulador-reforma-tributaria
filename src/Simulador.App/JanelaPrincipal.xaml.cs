@@ -63,6 +63,17 @@ public partial class JanelaPrincipal : Window
             _protecao.Stop();
             _protecao.Start();
         };
+        var resposta = new Anuncio(this, () => vm.Venda.Desatualizado ? vm.Venda.Complemento : vm.Venda.Resposta);
+        vm.Venda.PropertyChanged += (_, _) => resposta.Mexeu();
+        var busca = new Anuncio(this, () => vm.Venda.Formulario.BuscaEmVoz);
+        vm.Venda.Formulario.PropertyChanged += (_, _) => busca.Mexeu();
+        vm.Arquivo.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ArquivoVM.Recado) && vm.Arquivo.Recado.Length > 0)
+            {
+                Leitor.Dizer(this, vm.Arquivo.Recado);
+            }
+        };
         LevarOFoco(vm.Venda.Hipoteses, nameof(HipotesesVM.Aberta), () => vm.Venda.Hipoteses.Aberta, () => Hipoteses.Voltar);
         LevarOFoco(vm.IrPara, nameof(IrParaVM.Aberto), () => vm.IrPara.Aberto, () => IrPara.Caixa);
         vm.IrPara.DaJanela = SoDaJanela;
@@ -76,6 +87,8 @@ public partial class JanelaPrincipal : Window
         Ampliacao.Mudou += Medir;
         Closed += (_, _) =>
         {
+            resposta.Parar();
+            busca.Parar();
             vm.Preferencias.PropertyChanged -= MudouPreferencia;
             Tema.Mudou -= PintarBarraDeTitulo;
             Ampliacao.Mudou -= Medir;
@@ -289,7 +302,7 @@ public partial class JanelaPrincipal : Window
 
     private void AbrirPreferencias(object quem, RoutedEventArgs e) => Mostrar(new JanelaPreferencias(_vm.Arquivo));
 
-    private void Mostrar(JanelaPequena janela)
+    internal void Mostrar(JanelaPequena janela)
     {
         janela.Owner = this;
         Ampliacao.PorTeclas(janela, _vm.Preferencias);

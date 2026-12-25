@@ -64,6 +64,8 @@ internal sealed record ArquivoDePontos(List<PontoDaLei> Pontos);
 /// <summary>Um ponto que a lei ainda não resolveu. O que se sabe de cada um, com as fontes, está em docs/pontos-em-aberto.md.</summary>
 public sealed record PontoDaLei(string Codigo, string Duvida, string EnquantoIsso, string Decide)
 {
+    public override string ToString() => $"{Codigo}. {Duvida}";
+
     /// <summary>Todos, na ordem do documento.</summary>
     public static IReadOnlyList<PontoDaLei> Todos { get; } = LeitorDeTabelas.DoPrograma.Ler<ArquivoDePontos>("pontos.json").Pontos;
 }

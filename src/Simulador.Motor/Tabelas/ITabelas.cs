@@ -1,6 +1,9 @@
 namespace Simulador.Motor;
 
-public sealed record Fonte(string Norma, string Url, DateOnly LidoEm);
+public sealed record Fonte(string Norma, string Url, DateOnly LidoEm)
+{
+    public override string ToString() => Norma;
+}
 
 public sealed record Parametro<T>(string Id, T Valor, Situacao Situacao, string Regra, IReadOnlyList<Fonte> Fontes);
 
@@ -22,7 +25,10 @@ public sealed record Classificacao(
     bool TemConta,
     string? MotivoSemConta,
     string? Ressalva,
-    IReadOnlyList<Fonte> Fontes);
+    IReadOnlyList<Fonte> Fontes)
+{
+    public override string ToString() => Descricao;
+}
 
 /// <summary>Produto do Imposto Seletivo. Sem alíquota quando a conta dele não está no programa.</summary>
 public sealed record ProdutoDoSeletivo(string Id, string Nome, Parametro<decimal>? Aliquota, string? MotivoSemConta);

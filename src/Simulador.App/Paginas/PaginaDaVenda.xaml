@@ -34,14 +34,17 @@
                 </RowDefinition>
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <!-- Na frente, para a lista da busca passar por cima do resultado -->
-            <p:EntradaDaVenda x:Name="Entrada" DataContext="{Binding Formulario}" Panel.ZIndex="1">
+            <p:EntradaDaVenda x:Name="Entrada" DataContext="{Binding Formulario}">
                 <p:EntradaDaVenda.Style>
                     <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
                         <Style.Triggers>
                             <Trigger Property="b:Grade.Empilhada" Value="True">
                                 <Setter Property="Grid.ColumnSpan" Value="2" />
                             </Trigger>
+                            <!-- Na frente só com a lista da busca aberta: o Tab e o leitor de tela seguem esta ordem, e a entrada vem primeiro -->
+                            <DataTrigger Binding="{Binding ListaAberta}" Value="True">
+                                <Setter Property="Panel.ZIndex" Value="1" />
+                            </DataTrigger>
                             <!-- As hipóteses abrem no mesmo lugar, na coluna da janela -->
                             <DataTrigger Binding="{Binding DataContext.Hipoteses.Aberta, RelativeSource={RelativeSource AncestorType=p:PaginaDaVenda}}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed" />

@@ -114,6 +114,9 @@ public sealed record ParametroNaTela(ParametroListado Origem)
 
     public IReadOnlyList<Fonte> Fontes => Origem.Fontes;
 
+    /// <summary>O que o leitor de tela diz.</summary>
+    public override string ToString() => $"{Nome}: {Valor}, de {Vigencia}, {NomeDaSituacao}";
+
     public bool Contem(string texto) => texto.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(p =>
         $"{Assunto} {Nome} {Regra} {NomeDaSituacao} {Valor} {string.Join(' ', Fontes.Select(f => f.Norma))}".Contains(p, StringComparison.CurrentCultureIgnoreCase));
 }

@@ -10,7 +10,7 @@ namespace Simulador.App.Telas;
 public enum Aba { Impostos, QuemCompra, Conta, EmAberto }
 
 /// <summary>Uma linha da memória, com a conta e as normas.</summary>
-public sealed record LinhaNaTela(string Id, string Titulo, string Conta, string Valor, Situacao Situacao, IReadOnlyList<Fonte> Fontes)
+public sealed record LinhaNaTela(string Id, string Titulo, string Conta, string Valor, Situacao Situacao, IReadOnlyList<Fonte> Fontes) : LinhaRefeita
 {
     public string NomeDaSituacao => Situacao.Nome();
 

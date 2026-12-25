@@ -10,7 +10,10 @@ using Simulador.Relatorio;
 namespace Simulador.App.Controles;
 
 /// <summary>Uma linha da dica: a cor, o nome e o valor.</summary>
-public sealed record LinhaDaDica(string Cor, bool Vazado, string Nome, string Valor);
+public sealed record LinhaDaDica(string Cor, bool Vazado, string Nome, string Valor) : LinhaRefeita
+{
+    public override string ToString() => Valor.Length > 0 ? $"{Nome}: {Valor}" : Nome;
+}
 
 /// <summary>O que aparece com o mouse ou o foco em uma coluna.</summary>
 public sealed record DicaDoPeriodo(string Titulo, IReadOnlyList<LinhaDaDica> Partes, string Nome, string Valor, string Diferenca, bool Projecao);

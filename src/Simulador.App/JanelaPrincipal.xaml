@@ -114,7 +114,7 @@
                 <DockPanel>
                     <Button x:Name="Empresa" DockPanel.Dock="Top" Style="{StaticResource BotaoDaEmpresa}" Content="Venda avulsa" Margin="{StaticResource Abaixo8}" Click="AbrirMenuDaEmpresa" AutomationProperties.Name="Venda avulsa: opções do programa">
                         <Button.ContextMenu>
-                            <ContextMenu>
+                            <ContextMenu AutomationProperties.Name="Opções do programa">
                                 <MenuItem Header="Nova venda" InputGestureText="Ctrl+N" Click="Nova" />
                                 <MenuItem Header="Abrir…" InputGestureText="Ctrl+O" Click="Abrir" />
                                 <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
@@ -145,7 +145,7 @@
                     <Button Style="{StaticResource BotaoDoTopo}" Content="Salvar" Click="Salvar" ToolTip="{Binding Arquivo.DicaDeSalvar, Mode=OneWay}" />
                     <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="PDF, planilha, imagem ou área de transferência (Ctrl+E)" Visibility="{Binding TemOQueExportar, Converter={StaticResource Ver}}">
                         <Button.ContextMenu>
-                            <ContextMenu>
+                            <ContextMenu AutomationProperties.Name="Exportar">
                                 <MenuItem Header="Relatório em PDF" Click="ExportarPdf" />
                                 <MenuItem Header="Planilha em CSV" Click="ExportarCsv" />
                                 <MenuItem Header="Imagem do gráfico" Click="ExportarImagem" />
