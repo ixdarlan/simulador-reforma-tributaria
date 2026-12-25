@@ -149,7 +149,7 @@ public sealed class Coluna : FrameworkElement
         [
             $"{char.ToUpperInvariant(titulo[0])}{titulo[1..]}{(barra.Projecao ? " (projeção)" : "")}",
             $"Preço final: {FormatoBr.Reais(barra.PrecoFinal)}",
-            .. barra.Pedacos.Reverse().Select(p => $"{GeometriaDaRegua.Nome(p.Camada)}: {FormatoBr.Reais(p.Valor)}"),
+            .. barra.Pedacos.Reverse().Select(p => $"{Camadas.Nome(p.Camada)}: {FormatoBr.Reais(p.Valor)}"),
         ]);
         Nomear();
         InvalidateVisual();

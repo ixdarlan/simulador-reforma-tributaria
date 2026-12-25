@@ -87,12 +87,12 @@ public static class Exportacao
         void Texto(double x, double y, string t, string cor = "#1B1F24", int tamanho = 13, string ancora = "middle", string peso = "400") =>
             s.Append($"<text x=\"{N(x)}\" y=\"{N(y)}\" fill=\"{cor}\" font-size=\"{tamanho}\" font-weight=\"{peso}\" text-anchor=\"{ancora}\">{X(t)}</text>\n");
         void Bloco(Retangulo a, Camada c, bool hachura) =>
-            s.Append($"<rect x=\"{N(a.X)}\" y=\"{N(a.Y)}\" width=\"{N(a.Largura)}\" height=\"{N(a.Altura)}\" fill=\"{(hachura ? $"url(#h{(int)c})" : GeometriaDaRegua.Cor(c))}\"{(hachura ? $" stroke=\"{GeometriaDaRegua.Cor(c)}\"" : "")}/>\n");
+            s.Append($"<rect x=\"{N(a.X)}\" y=\"{N(a.Y)}\" width=\"{N(a.Largura)}\" height=\"{N(a.Altura)}\" fill=\"{(hachura ? $"url(#h{(int)c})" : Camadas.Cor(c))}\"{(hachura ? $" stroke=\"{Camadas.Cor(c)}\"" : "")}/>\n");
 
         s.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {largura} {altura}\" font-family=\"Segoe UI, system-ui, sans-serif\" role=\"img\" aria-label=\"{X(titulo)}\">\n<defs>\n");
         foreach (var c in Enum.GetValues<Camada>())
         {
-            s.Append($"<pattern id=\"h{(int)c}\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"6\" height=\"6\" fill=\"#FFFFFF\"/><rect width=\"2\" height=\"6\" fill=\"{GeometriaDaRegua.Cor(c)}\"/></pattern>\n");
+            s.Append($"<pattern id=\"h{(int)c}\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"6\" height=\"6\" fill=\"#FFFFFF\"/><rect width=\"2\" height=\"6\" fill=\"{Camadas.Cor(c)}\"/></pattern>\n");
         }
         s.Append($"</defs>\n<rect width=\"{largura}\" height=\"{altura}\" fill=\"#FFFFFF\"/>\n");
         Texto(16, 28, titulo, tamanho: 16, ancora: "start", peso: "600");
@@ -111,8 +111,8 @@ public static class Exportacao
         foreach (var c in Enum.GetValues<Camada>().Where(c => g.Barras.Any(b => b.Pedacos.Any(p => p.Camada == c))))
         {
             Bloco(new(x, 345, 12, 12), c, false);
-            Texto(x + 18, 356, GeometriaDaRegua.Nome(c), "#59616C", 12, "start");
-            x += 40 + GeometriaDaRegua.Nome(c).Length * 6.6;
+            Texto(x + 18, 356, Camadas.Nome(c), "#59616C", 12, "start");
+            x += 40 + Camadas.Nome(c).Length * 6.6;
         }
         Texto(largura - 16, 356, "Listrado: projeção · Pontilhado: preço de hoje", "#59616C", 12, "end");
         return s.Append("</svg>\n").ToString();

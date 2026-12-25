@@ -135,7 +135,7 @@ public sealed class RelatorioPdf
         {
             foreach (var p in b.Pedacos)
             {
-                _pagina.Bloco(p.Area, GeometriaDaRegua.Cor(p.Camada), p.Hachurado);
+                _pagina.Bloco(p.Area, Camadas.Cor(p.Camada), p.Hachurado);
             }
             var meio = b.Alcance.X + b.Alcance.Largura / 2;
             Centro(_forte, 8, meio, g.BaseDoRotulo(b, 8, 4), Numero(b.PrecoFinal), Tinta);
@@ -150,9 +150,9 @@ public sealed class RelatorioPdf
         var x = Margem;
         foreach (var c in Enum.GetValues<Camada>().Where(c => g.Barras.Any(b => b.Pedacos.Any(p => p.Camada == c))))
         {
-            _pagina.Bloco(new(x, _y - 7, 8, 8), GeometriaDaRegua.Cor(c), false);
-            _pagina.Texto(_normal, 8.5, x + 12, _y, GeometriaDaRegua.Nome(c), Apoio);
-            x += 28 + _normal.Largura(GeometriaDaRegua.Nome(c), 8.5);
+            _pagina.Bloco(new(x, _y - 7, 8, 8), Camadas.Cor(c), false);
+            _pagina.Texto(_normal, 8.5, x + 12, _y, Camadas.Nome(c), Apoio);
+            x += 28 + _normal.Largura(Camadas.Nome(c), 8.5);
         }
         Direita(_normal, 8.5, Margem + Util, _y, "Listrado: projeção · Pontilhado: preço de hoje", Apoio);
         _y += 18;
