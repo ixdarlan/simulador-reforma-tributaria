@@ -45,27 +45,29 @@ internal static class Palco
         return pronto.Task.GetAwaiter().GetResult();
     });
 
-    public static void Rodar(Action teste) => Linha.Value.Invoke(teste);
+    private static readonly Lock Vez = new();
+
+    /// <summary>Um por vez: enquanto um teste espera o WPF terminar, a fila anda, e outro teste entraria no meio dele.</summary>
+    public static void Rodar(Action teste)
+    {
+        lock (Vez)
+        {
+            Linha.Value.Invoke(teste);
+        }
+    }
 
     /// <summary>A janela de verdade, longe da tela e sem tomar o foco de quem está usando o computador.</summary>
     public static void Abrir(double largura, Action<JanelaVM, JanelaPrincipal> teste) => Rodar(() =>
     {
         var vm = new JanelaVM(Tabelas.Value);
-        var janela = new JanelaPrincipal(vm)
-        {
-            Width = largura,
-            Height = largura > 1100 ? 760 : 640,
-            WindowStartupLocation = WindowStartupLocation.Manual,
-            Left = -4000,
-            ShowInTaskbar = false,
-            ShowActivated = false,
-        };
+        var janela = ForaDaTela.Levar(new JanelaPrincipal(vm), largura, largura > 1100 ? 760 : 640);
         // Quem mede não pode pegar nada no meio do caminho.
         Movimento.Parado = true;
         janela.Show();
         try
         {
             Assentar();
+            Assert.Equal(largura, janela.ActualWidth);
             teste(vm, janela);
         }
         finally

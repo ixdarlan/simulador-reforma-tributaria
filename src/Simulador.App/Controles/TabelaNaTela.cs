@@ -184,7 +184,7 @@ public sealed class TabelaNaTela : Panel
         {
             Child = conteudo,
             MinWidth = primeira && !muitas ? PrimeiraColuna : 0,
-            Padding = new(primeira ? 0 : aEsquerda ? 28 : muitas ? 8 : 24, 0, 0, 0),
+            Padding = new(primeira ? 0 : aEsquerda ? 28 : muitas ? 6 : 24, 0, 0, 0),
             BorderThickness = new(0, linha == _fixa && linha > 0 ? 1 : 0, 0, linha == Quadro!.Linhas.Count ? 0 : 1),
         };
         caixa.SetResourceReference(Border.BorderBrushProperty, "Fio");

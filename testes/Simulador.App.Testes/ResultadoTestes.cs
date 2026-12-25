@@ -145,9 +145,13 @@ public sealed class ResultadoTestes
         Assert.True(fim.Left > antes.Right && fim.Right <= Palco.Onde(rolagem, janela).Right + 0.5, $"{fim}");
     });
 
-    [Fact]
-    public void Todos_os_periodos_cabem_sem_andar_para_o_lado() => Palco.Abrir(1280, (vm, janela) =>
+    /// <summary>A segunda letra é a do Windows 10, um pouco mais larga.</summary>
+    [Theory]
+    [InlineData("Segoe UI Variable Text")]
+    [InlineData("Segoe UI")]
+    public void Todos_os_periodos_cabem_sem_andar_para_o_lado(string letra) => Palco.Abrir(1280, (vm, janela) =>
     {
+        janela.FontFamily = new(letra);
         vm.Venda.TodosOsPeriodos = true;
         Palco.Assentar();
         Assert.Equal(["Hoje", "2026", "jan–fev/27", "mar–dez/27", "2028", "2029", "2030", "2031", "2032", "2033"], vm.Venda.Impostos!.Colunas);

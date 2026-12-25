@@ -89,7 +89,7 @@ internal static class Capturas
     private static async Task FotografarComponentes(string arquivo)
     {
         var mostruario = new Mostruario { Width = 1240 };
-        var janela = Escondida(new Window { Content = new Canvas { Children = { mostruario } } }, 1.5);
+        var janela = Ampliada(ForaDaTela.Levar(new Window { Content = new Canvas { Children = { mostruario } } }), 1.5);
         janela.SetResourceReference(Control.FontFamilyProperty, "Letra");
         janela.SetResourceReference(Control.FontSizeProperty, "LetraCorpo");
         janela.Show();
@@ -101,7 +101,7 @@ internal static class Capturas
 
     private static async Task FotografarSobre(DateOnly tabelas, string arquivo)
     {
-        var janela = Escondida(new JanelaSobre(tabelas), 2);
+        var janela = Ampliada(ForaDaTela.Levar(new JanelaSobre(tabelas)), 2);
         janela.Show();
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         await File.WriteAllBytesAsync(arquivo, Saidas.Png(janela.Raiz, janela.Raiz.ActualWidth, janela.Raiz.ActualHeight, 2));
@@ -127,13 +127,10 @@ internal static class Capturas
         }
     }
 
-    /// <summary>Longe da tela, sem ícone na barra e sem tomar o foco de quem está usando o computador.</summary>
-    private static T Escondida<T>(T janela, double escala)
+    /// <summary>A letra é medida como em uma tela de alta densidade.</summary>
+    private static T Ampliada<T>(T janela, double escala)
         where T : Window
     {
-        (janela.WindowStartupLocation, janela.Left, janela.Top) = (WindowStartupLocation.Manual, -4000, 0);
-        (janela.ShowInTaskbar, janela.ShowActivated) = (false, false);
-        // Ampliada, a letra é medida como em uma tela de alta densidade.
         TextOptions.SetTextFormattingMode(janela, escala > 1 ? TextFormattingMode.Ideal : TextFormattingMode.Display);
         janela.UseLayoutRounding = true;
         return janela;
@@ -153,7 +150,7 @@ internal static class Capturas
         }
         var salvo = vm.ParaSalvar();
         vm.Periodo = tela.Periodo ?? vm.Periodo;
-        var janela = Escondida(new JanelaPrincipal(janelaVm) { Width = largura, Height = altura }, escala);
+        var janela = Ampliada(ForaDaTela.Levar(new JanelaPrincipal(janelaVm), largura, altura), escala);
         vm.Aba = tela.Aba;
         janelaVm.Ir(tela.Pagina);
         janela.Show();
