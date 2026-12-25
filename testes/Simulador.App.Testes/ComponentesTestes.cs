@@ -5,6 +5,7 @@ using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Simulador.App.Base;
 using Simulador.App.Controles;
 
 namespace Simulador.App.Testes;
@@ -134,6 +135,26 @@ public sealed class ComponentesTestes
             Assert.True(new Rect(0, 0, 16, 16).Contains(area), $"{nome} passa da grade: {area}");
             Assert.True(Math.Max(area.Width, area.Height) >= 7, $"{nome} está pequeno demais: {area}");
         });
+    });
+
+    /// <summary>O WPF pinta o encontro das duas barras com a cor de janela do Windows: um quadrado branco no tema escuro.</summary>
+    [Fact]
+    public void Canto_da_rolagem_segue_o_tema() => Palco.Rodar(() =>
+    {
+        var rolagem = new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Visible,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
+            Content = new Border { Width = 500, Height = 500 },
+        };
+        var painel = new Border { Child = rolagem };
+        painel.Resources.MergedDictionaries.Add(Tema.Ler(escuro: true));
+        painel.SetResourceReference(Border.BackgroundProperty, "Painel");
+        Palco.Montar(painel, 100, 100);
+        Assert.Equal(((SolidColorBrush)painel.FindResource("Painel")).Color, Palco.Pixel(painel, 95, 95));
+        // Parada, a barra tem 6 de grossura e deixa livre o resto da faixa de 10.
+        Assert.Equal(((SolidColorBrush)painel.FindResource("Borda")).Color, Palco.Pixel(painel, 97, 10));
+        Assert.Equal(((SolidColorBrush)painel.FindResource("Painel")).Color, Palco.Pixel(painel, 91, 10));
     });
 
     /// <summary>Na Segoe UI Variable, o 1 é mais estreito que o 8. Em coluna, os centavos ficariam desalinhados.</summary>

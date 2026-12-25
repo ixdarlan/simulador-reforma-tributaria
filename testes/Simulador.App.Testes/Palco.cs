@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Simulador.App.Base;
 using Simulador.App.Temas;
@@ -53,6 +54,16 @@ internal static class Palco
         elemento.Arrange(new(0, 0, largura, altura));
         elemento.UpdateLayout();
         return elemento;
+    }
+
+    /// <summary>A cor que a pessoa veria naquele ponto.</summary>
+    public static Color Pixel(FrameworkElement elemento, int x, int y)
+    {
+        var imagem = new RenderTargetBitmap((int)elemento.ActualWidth, (int)elemento.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        imagem.Render(elemento);
+        var ponto = new byte[4];
+        imagem.CopyPixels(new(x, y, 1, 1), ponto, 4, 0);
+        return Color.FromArgb(ponto[3], ponto[2], ponto[1], ponto[0]);
     }
 
     public static IEnumerable<T> Dentro<T>(DependencyObject raiz)

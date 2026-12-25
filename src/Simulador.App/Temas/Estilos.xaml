@@ -846,49 +846,107 @@
         </Setter>
     </Style>
 
+    <!-- Rolagem: sem trilho e com barra de 6, que engorda para 10 com o mouse em cima -->
     <ControlTemplate x:Key="Puxador" TargetType="Thumb">
-        <Border Background="{DynamicResource Borda}" CornerRadius="{StaticResource RaioControle}" Margin="2" />
+        <Grid Background="Transparent">
+            <Border x:Name="barra" Width="6" HorizontalAlignment="Right" Background="{DynamicResource Borda}" CornerRadius="3" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ScrollBar}}" Value="True">
+                <Setter TargetName="barra" Property="Width" Value="10" />
+                <Setter TargetName="barra" Property="CornerRadius" Value="5" />
+            </DataTrigger>
+            <Trigger Property="IsDragging" Value="True">
+                <Setter TargetName="barra" Property="Width" Value="10" />
+                <Setter TargetName="barra" Property="CornerRadius" Value="5" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <ControlTemplate x:Key="PuxadorDeitado" TargetType="Thumb">
+        <Grid Background="Transparent">
+            <Border x:Name="barra" Height="6" VerticalAlignment="Bottom" Background="{DynamicResource Borda}" CornerRadius="3" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ScrollBar}}" Value="True">
+                <Setter TargetName="barra" Property="Height" Value="10" />
+                <Setter TargetName="barra" Property="CornerRadius" Value="5" />
+            </DataTrigger>
+            <Trigger Property="IsDragging" Value="True">
+                <Setter TargetName="barra" Property="Height" Value="10" />
+                <Setter TargetName="barra" Property="CornerRadius" Value="5" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <ControlTemplate x:Key="RolagemEmPe" TargetType="ScrollBar">
+        <Grid Background="Transparent">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                <Track.Resources>
+                    <!-- O WPF usa metade disto como o menor tamanho do puxador -->
+                    <s:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">48</s:Double>
+                </Track.Resources>
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False" Template="{StaticResource LadoDoTrilho}" />
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False" Template="{StaticResource LadoDoTrilho}" />
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Template="{StaticResource Puxador}" />
+                </Track.Thumb>
+            </Track>
+        </Grid>
+    </ControlTemplate>
+    <ControlTemplate x:Key="RolagemDeitada" TargetType="ScrollBar">
+        <Grid Background="Transparent">
+            <Track x:Name="PART_Track">
+                <Track.Resources>
+                    <s:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}">48</s:Double>
+                </Track.Resources>
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageLeftCommand" Focusable="False" Template="{StaticResource LadoDoTrilho}" />
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageRightCommand" Focusable="False" Template="{StaticResource LadoDoTrilho}" />
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Template="{StaticResource PuxadorDeitado}" />
+                </Track.Thumb>
+            </Track>
+        </Grid>
     </ControlTemplate>
     <Style TargetType="ScrollBar">
         <Setter Property="Width" Value="10" />
         <Setter Property="MinWidth" Value="10" />
+        <Setter Property="Template" Value="{StaticResource RolagemEmPe}" />
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="10" />
+                <Setter Property="Template" Value="{StaticResource RolagemDeitada}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="ScrollViewer">
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="ScrollBar">
-                    <Grid Background="Transparent">
-                        <Track x:Name="PART_Track" IsDirectionReversed="True">
-                            <Track.DecreaseRepeatButton>
-                                <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" />
-                            </Track.DecreaseRepeatButton>
-                            <Track.IncreaseRepeatButton>
-                                <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" />
-                            </Track.IncreaseRepeatButton>
-                            <Track.Thumb>
-                                <Thumb Template="{StaticResource Puxador}" />
-                            </Track.Thumb>
-                        </Track>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <!-- O encontro das duas barras fica vazio: aparece a cor de quem está atrás -->
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}" CanContentScroll="{TemplateBinding CanContentScroll}" CanHorizontallyScroll="False" CanVerticallyScroll="False" />
+                        <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Minimum="0" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" AutomationProperties.AutomationId="VerticalScrollBar" />
+                        <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" Minimum="0" Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}" Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" AutomationProperties.AutomationId="HorizontalScrollBar" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Style.Triggers>
-            <Trigger Property="Orientation" Value="Horizontal">
-                <Setter Property="Width" Value="Auto" />
-                <Setter Property="Height" Value="10" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="ScrollBar">
-                            <Grid Background="Transparent">
-                                <Track x:Name="PART_Track">
-                                    <Track.Thumb>
-                                        <Thumb Template="{StaticResource Puxador}" />
-                                    </Track.Thumb>
-                                </Track>
-                            </Grid>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Trigger>
-        </Style.Triggers>
     </Style>
 </ResourceDictionary>
