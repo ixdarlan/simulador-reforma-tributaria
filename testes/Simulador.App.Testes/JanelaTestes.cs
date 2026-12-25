@@ -175,6 +175,21 @@ public sealed class JanelaTestes
         Assert.False(coluna.HasAnimatedProperties);
     });
 
+    /// <summary>No último período, "IBS em 2033" e "projeção para 2033" diriam o mesmo número duas vezes.</summary>
+    [Fact]
+    public void Cartao_da_transicao_nao_repete_o_ultimo_ano() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Venda.Periodo = "2031";
+        Palco.Assentar();
+        Assert.Equal(("IBS em 2031 (projeção)", "5,61%", "projeção para 2033", "18,7%"), Cartao(vm));
+        Assert.Contains("projeção para 2033", Letras(janela.Lateral));
+        vm.Venda.Periodo = "2033";
+        Palco.Assentar();
+        Assert.Equal(("IBS em 2033 (projeção)", "18,7%", "cobrado por inteiro", ""), Cartao(vm));
+        Assert.Contains("cobrado por inteiro", Letras(janela.Lateral));
+        static (string, string, string, string) Cartao(JanelaVM vm) => (vm.Venda.Transicao.Titulo, vm.Venda.Transicao.Valor, vm.Venda.Transicao.Destino, vm.Venda.Transicao.Fim);
+    });
+
     [Fact]
     public void Topo_diz_onde_a_pessoa_esta() => Palco.Abrir(1280, (vm, janela) =>
     {

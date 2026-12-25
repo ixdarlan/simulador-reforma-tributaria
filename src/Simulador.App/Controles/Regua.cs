@@ -35,10 +35,12 @@ public sealed class Regua : Control
     public static readonly DependencyProperty MensagemProperty = DependencyProperty.Register(nameof(Mensagem), typeof(string), typeof(Regua), new(""));
 
     private static readonly DependencyPropertyKey PontoChave = DependencyProperty.RegisterReadOnly(nameof(Ponto), typeof(string), typeof(Regua), new(""));
+    private static readonly DependencyPropertyKey PontoCurtoChave = DependencyProperty.RegisterReadOnly(nameof(PontoCurto), typeof(string), typeof(Regua), new(""));
     private static readonly DependencyPropertyKey LegendaChave = DependencyProperty.RegisterReadOnly(nameof(Legenda), typeof(IReadOnlyList<LinhaDaDica>), typeof(Regua), new(Array.Empty<LinhaDaDica>()));
     private static readonly DependencyPropertyKey SemPontosChave = DependencyProperty.RegisterReadOnly(nameof(SemPontos), typeof(bool), typeof(Regua), new(false));
 
     public static readonly DependencyProperty PontoProperty = PontoChave.DependencyProperty;
+    public static readonly DependencyProperty PontoCurtoProperty = PontoCurtoChave.DependencyProperty;
     public static readonly DependencyProperty LegendaProperty = LegendaChave.DependencyProperty;
     public static readonly DependencyProperty SemPontosProperty = SemPontosChave.DependencyProperty;
 
@@ -58,6 +60,9 @@ public sealed class Regua : Control
 
     /// <summary>"cada ponto vale R$ 2,00".</summary>
     public string Ponto => (string)GetValue(PontoProperty);
+
+    /// <summary>A mesma escala, para quando a legenda é comprida e a janela é estreita.</summary>
+    public string PontoCurto => (string)GetValue(PontoCurtoProperty);
 
     /// <summary>Só o que existe nesta venda.</summary>
     public IReadOnlyList<LinhaDaDica> Legenda => (IReadOnlyList<LinhaDaDica>)GetValue(LegendaProperty);
@@ -106,6 +111,7 @@ public sealed class Regua : Control
         var g = _desenho.Geometria;
         SetValue(SemPontosChave, g is null);
         SetValue(PontoChave, g is null ? "" : Textos.CadaPonto(g.ValorDoPonto));
+        SetValue(PontoCurtoChave, g is null ? "" : Textos.CadaPonto(g.ValorDoPonto, curto: true));
         SetValue(LegendaChave, g is null ? [] : (IReadOnlyList<LinhaDaDica>)[.. MontarLegenda(i, g)]);
 
         _marcando = true;

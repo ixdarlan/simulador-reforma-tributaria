@@ -107,7 +107,9 @@ public class IndicadoresTestes
     [InlineData(1_000_000, "cada ponto vale R$ 1 milhão")]
     [InlineData(2_500_000, "cada ponto vale R$ 2,5 milhões")]
     [InlineData(10_000_000, "cada ponto vale R$ 10 milhões")]
-    public void Quanto_vale_cada_ponto(double ponto, string esperado) => Assert.Equal(esperado, Textos.CadaPonto((decimal)ponto));
+    [InlineData(2, "ponto: R$ 2,00", true)]
+    [InlineData(2_500_000, "ponto: R$ 2,5 milhões", true)]
+    public void Quanto_vale_cada_ponto(double ponto, string esperado, bool curto = false) => Assert.Equal(esperado, Textos.CadaPonto((decimal)ponto, curto));
 
     [Theory]
     [InlineData(999.99, "999,99")]

@@ -292,6 +292,7 @@
                         <c:CabecalhoDaRegua DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}">
                             <TextBlock Style="{StaticResource Titulo}" Text="{Binding Indicador.Titulo, RelativeSource={RelativeSource TemplatedParent}, StringFormat='{}{0} em cada período'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding Ponto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding PontoCurto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
                             <ItemsControl ItemsSource="{TemplateBinding Legenda}" ItemTemplate="{StaticResource ItemDaLegenda}" Focusable="False" VerticalAlignment="Center">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -471,7 +472,7 @@
                 </DockPanel>
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Fim}" />
-                    <TextBlock Style="{StaticResource Suave}" Text="projeção para 2033" />
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding Destino}" />
                 </DockPanel>
                 <ProgressBar Value="{Binding Parte, Mode=OneWay}" Maximum="1" Margin="{StaticResource Acima8}" AutomationProperties.Name="Quanto do IBS já é cobrado" />
             </StackPanel>

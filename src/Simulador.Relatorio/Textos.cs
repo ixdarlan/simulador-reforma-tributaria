@@ -138,8 +138,8 @@ public static class Textos
         return quem is null ? $"Depois dos créditos, o custo desta empresa {mudanca}." : $"{quem}: o custo é o preço, que {mudanca}.";
     }
 
-    /// <summary>"cada ponto vale R$ 2,00", ao lado do título do gráfico.</summary>
-    public static string CadaPonto(decimal ponto) => "cada ponto vale " + (ponto switch
+    /// <summary>"cada ponto vale R$ 2,00", ao lado do título do gráfico. Onde não couber, "ponto: R$ 2,00".</summary>
+    public static string CadaPonto(decimal ponto, bool curto = false) => (curto ? "ponto: " : "cada ponto vale ") + (ponto switch
     {
         < 1_000_000 => Reais(ponto),
         1_000_000 => "R$ 1 milhão",

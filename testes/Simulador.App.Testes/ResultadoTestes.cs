@@ -112,6 +112,21 @@ public sealed class ResultadoTestes
         Assert.Equal("cada ponto vale R$ 2,00", Palco.Dentro<Regua>(janela.Conteudo).Single().Ponto);
     });
 
+    /// <summary>Quanto vale cada ponto é a escala do gráfico. Sem lugar para a frase, entra a forma curta.</summary>
+    [Theory]
+    [InlineData("mercadoria", "cada ponto vale R$ 5,00")]
+    [InlineData("cerveja-de-fabrica", "ponto: R$ 1,00")]
+    public void Escala_do_grafico_esta_sempre_a_vista(string exemplo, string esperado) => Palco.Abrir(1024, (vm, janela) =>
+    {
+        Abrir(vm, exemplo);
+        Palco.Assentar();
+        var regua = Palco.Dentro<Regua>(janela.Conteudo).Single();
+        var visivel = Assert.Single(Palco.Dentro<TextBlock>(regua), t => t.Text.Contains("ponto") && t.Opacity > 0);
+        Assert.Equal(esperado, visivel.Text);
+        var legenda = Palco.Dentro<ItemsControl>(regua).First(l => l.ItemsSource == regua.Legenda);
+        Assert.True(Palco.Onde(visivel, janela).Right + 8 <= Palco.Onde(legenda, janela).Left);
+    });
+
     [Fact]
     public void Titulo_fica_a_vista_quando_a_tabela_anda_para_o_lado() => Palco.Abrir(1024, (vm, janela) =>
     {

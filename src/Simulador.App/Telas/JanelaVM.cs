@@ -47,8 +47,8 @@ public sealed class ItemDoMenu(Pagina pagina, string nome, string icone, string 
     }
 }
 
-/// <summary>Quanto do IBS já é cobrado no período, e aonde ele chega.</summary>
-public sealed record Transicao(string Titulo, string Valor, string Fim, double Parte)
+/// <summary>Quanto do IBS já é cobrado no período, e aonde ele chega. No último ano não há aonde chegar: a segunda linha fica sem número.</summary>
+public sealed record Transicao(string Titulo, string Valor, string Destino, string Fim, double Parte)
 {
     public static Transicao Em(string periodo, Hipoteses h, ITabelas t)
     {
@@ -60,7 +60,13 @@ public sealed record Transicao(string Titulo, string Valor, string Fim, double P
         }
         var (agora, projecao) = Do(periodos.First(p => p.Id == periodo));
         var (fim, _) = Do(periodos[^1]);
-        return new($"IBS em {periodo[..4]}{(projecao ? " (projeção)" : "")}", FormatoBr.Porcento(agora), FormatoBr.Porcento(fim), fim == 0 ? 0 : (double)(agora / fim));
+        var ultimo = periodo == periodos[^1].Id;
+        return new(
+            $"IBS em {periodo[..4]}{(projecao ? " (projeção)" : "")}",
+            FormatoBr.Porcento(agora),
+            ultimo ? "cobrado por inteiro" : $"projeção para {periodos[^1].Id}",
+            ultimo ? "" : FormatoBr.Porcento(fim),
+            fim == 0 ? 0 : (double)(agora / fim));
     }
 }
 

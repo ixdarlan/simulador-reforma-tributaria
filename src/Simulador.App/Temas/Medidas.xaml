@@ -23,9 +23,6 @@
 
     <!-- Linhas -->
     <Thickness x:Key="FioInteiro">1</Thickness>
-    <Thickness x:Key="FioAntes">1,0,0,0</Thickness>
-    <Thickness x:Key="FioDepois">0,0,1,0</Thickness>
-    <Thickness x:Key="FioAcima">0,1,0,0</Thickness>
     <Thickness x:Key="FioAbaixo">0,0,0,1</Thickness>
     <Thickness x:Key="LinhaDeFoco">0,0,0,2</Thickness>
 
@@ -46,7 +43,6 @@
     <Thickness x:Key="Depois4">0,0,4,0</Thickness>
     <Thickness x:Key="Depois8">0,0,8,0</Thickness>
     <Thickness x:Key="Depois24">0,0,24,0</Thickness>
-    <Thickness x:Key="Lados2">2,0</Thickness>
     <Thickness x:Key="Lados4">4,0</Thickness>
     <Thickness x:Key="Lados8">8,0</Thickness>
     <Thickness x:Key="PontasDaRolagem">0,8</Thickness>
@@ -58,15 +54,12 @@
     <Thickness x:Key="RespiroDoPainel">12</Thickness>
     <Thickness x:Key="RespiroDaCaixa">12,8</Thickness>
     <Thickness x:Key="RespiroDaBarra">8,4</Thickness>
-    <Thickness x:Key="RespiroDaPagina">24,16,24,0</Thickness>
     <Thickness x:Key="RespiroDaAba">0,0,12,12</Thickness>
     <Thickness x:Key="RespiroDoPainelComTitulo">12,0,12,4</Thickness>
     <Thickness x:Key="RespiroDoLado">24,16,24,24</Thickness>
     <Thickness x:Key="EntreCampos">0,2</Thickness>
     <Thickness x:Key="EntreTrechos">0,12,0,4</Thickness>
     <Thickness x:Key="EntreTrechosEstreitos">0,8,0,2</Thickness>
-    <Thickness x:Key="RotuloJunto">0,2,0,4</Thickness>
-    <Thickness x:Key="EntreLegendas">6,0,16,0</Thickness>
     <Thickness x:Key="EntreTituloEBusca">0,2,0,12</Thickness>
     <Thickness x:Key="EntreGruposDaTabela">8,16,8,4</Thickness>
     <Thickness x:Key="CabecalhoDaLista">0,4</Thickness>
