@@ -172,11 +172,13 @@ public static class Textos
         };
     }
 
+    /// <summary>"Mercadoria de R$ 1.000,00", para o alto da janela.</summary>
+    public static string NomeDaVenda(Operacao op) => $"{(op.Tipo == TipoOperacao.Servico ? "Serviço" : "Mercadoria")} de {Reais(op.ValorDaOperacao)}";
+
     public static string DescreverVenda(Operacao op)
     {
-        var o = op.Tipo == TipoOperacao.Servico ? "Serviço" : "Mercadoria";
         var onde = op.PagaIcms ? $", de {op.Origem} para {op.Destino}" : "";
-        return $"{o} de {Reais(op.ValorDaOperacao)}, {op.Vendedor.Nome()}, para {Minusculo(op.Comprador.Nome())}{onde}";
+        return $"{NomeDaVenda(op)}, {op.Vendedor.Nome()}, para {Minusculo(op.Comprador.Nome())}{onde}";
     }
 
     private static string Minusculo(string texto) => char.ToLowerInvariant(texto[0]) + texto[1..];

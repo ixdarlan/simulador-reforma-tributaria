@@ -10,6 +10,7 @@
 
     <t:DetalheDoProduto x:Key="Detalhe" />
     <t:ResumoDaTributacao x:Key="Resumo" />
+    <t:DesenhoPeloNome x:Key="PeloNome" />
 
     <!-- Na caixa fechada, só o resumo. Na lista aberta, também o texto da lei. -->
     <DataTemplate x:Key="ItemDeTributacao">
@@ -264,6 +265,139 @@
             <DataTrigger Binding="{Binding Projecao}" Value="True">
                 <Setter TargetName="projecao" Property="Visibility" Value="Visible" />
             </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- A coluna da esquerda da página: a entrada ou, no lugar dela, as hipóteses -->
+    <Style x:Key="ColunaDaEntrada" TargetType="FrameworkElement">
+        <Setter Property="Width" Value="{StaticResource LarguraDaEntrada}" />
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="Width" Value="{StaticResource LarguraDaEntradaEstreita}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- O símbolo do programa: três colunas de pontos, do cinza de hoje aos violetas da reforma -->
+    <DataTemplate x:Key="Simbolo">
+        <Grid Width="16" Height="16">
+            <Path Fill="{DynamicResource ImpostosDeHoje}" Data="M0,0 h4 v4 h-4 z M0,6 h4 v4 h-4 z M0,12 h4 v4 h-4 z M6,6 h4 v4 h-4 z M6,12 h4 v4 h-4 z M12,12 h4 v4 h-4 z" />
+            <Path Fill="{DynamicResource Cbs}" Data="M6,0 h4 v4 h-4 z M12,6 h4 v4 h-4 z" />
+            <Path Fill="{DynamicResource Ibs}" Data="M12,0 h4 v4 h-4 z" />
+        </Grid>
+    </DataTemplate>
+
+    <!-- O alto do menu diz o que está aberto e guarda as opções do programa -->
+    <Style x:Key="BotaoDaEmpresa" TargetType="Button" BasedOn="{StaticResource Discreto}">
+        <Setter Property="Height" Value="{StaticResource AlturaDoCabecalho}" />
+        <Setter Property="Padding" Value="{StaticResource Lados8}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <DockPanel>
+                        <ContentPresenter ContentTemplate="{StaticResource Simbolo}" VerticalAlignment="Center" />
+                        <Path x:Name="seta" DockPanel.Dock="Right" Style="{StaticResource Icone}" Data="{StaticResource IconeSeta}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="nome" Text="{Binding}" FontWeight="SemiBold" Margin="{StaticResource Lados12}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <DataTemplate.Triggers>
+                        <Trigger Property="b:Grade.Estreita" Value="True">
+                            <Setter TargetName="seta" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="nome" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                <Setter Property="ToolTipService.Placement" Value="Right" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Uma linha do menu. O DataContext é o ItemDoMenu -->
+    <Style x:Key="OpcaoDoMenu" TargetType="Button" BasedOn="{StaticResource Comum}">
+        <Setter Property="Content" Value="{Binding}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Nome}" />
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Detalhe}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="raiz" Background="Transparent">
+                        <VisualStateManager.CustomVisualStateManager>
+                            <b:Movimento />
+                        </VisualStateManager.CustomVisualStateManager>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0:0:0.12" />
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="MouseOver" Storyboard="{StaticResource ComMouse}" />
+                                <VisualState x:Name="Pressed" Storyboard="{StaticResource ComMouse}" />
+                                <VisualState x:Name="Disabled" Storyboard="{StaticResource Desligado}" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="mouse" Opacity="0" Background="{DynamicResource Relevo}" CornerRadius="{StaticResource RaioControle}" />
+                        <Border x:Name="aberta" Visibility="Collapsed" Background="{DynamicResource Relevo}" BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" />
+                        <DockPanel x:Name="linha" Margin="{StaticResource Lados8}" TextElement.Foreground="{DynamicResource Apoio}">
+                            <Path Style="{StaticResource Icone}" Data="{Binding Icone, Converter={StaticResource PeloNome}}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="contagem" DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Contagem}" ToolTip="{Binding Detalhe}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="nome" Text="{Binding Nome}" Margin="{StaticResource Lados12}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="linha" Property="TextElement.Foreground" Value="{DynamicResource Texto}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Aberta}" Value="True">
+                            <Setter TargetName="aberta" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="linha" Property="TextElement.Foreground" Value="{DynamicResource Texto}" />
+                            <Setter Property="AutomationProperties.ItemStatus" Value="aberta" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Contagem}" Value="0">
+                            <Setter TargetName="contagem" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <Trigger Property="b:Grade.Estreita" Value="True">
+                            <Setter TargetName="linha" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="linha" Property="Margin" Value="0" />
+                            <Setter TargetName="contagem" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="nome" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="Height" Value="{StaticResource AlturaDeDuasLinhas}" />
+                <Setter Property="ToolTip" Value="{Binding Dica}" />
+                <Setter Property="ToolTipService.Placement" Value="Right" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- No pé do menu: quanto do IBS já é cobrado no período escolhido -->
+    <DataTemplate x:Key="CartaoDaTransicao">
+        <Border x:Name="cartao" Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDaCaixa}">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Foreground="{DynamicResource Texto}" Text="{Binding Valor}" />
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding Titulo}" />
+                </DockPanel>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Fim}" />
+                    <TextBlock Style="{StaticResource Suave}" Text="projeção para 2033" />
+                </DockPanel>
+                <ProgressBar Value="{Binding Parte, Mode=OneWay}" Maximum="1" Margin="{StaticResource Acima8}" AutomationProperties.Name="Quanto do IBS já é cobrado" />
+            </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter TargetName="cartao" Property="Visibility" Value="Collapsed" />
+            </Trigger>
         </DataTemplate.Triggers>
     </DataTemplate>
 

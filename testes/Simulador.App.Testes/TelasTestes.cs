@@ -336,7 +336,7 @@ public sealed class TelasTestes
         vm.Calcular();
         Assert.NotEqual(antes, vm.Resultado!.Periodos[^1].PrecoFinal);
         Assert.Contains("29,2%", vm.Observacao);
-        Assert.Equal("Hipóteses (1 fora do padrão)", vm.Hipoteses.Rotulo);
+        Assert.Equal(1, vm.Hipoteses.Trocadas);
 
         vm.Hipoteses.VoltarAoPadrao();
         vm.Calcular();
@@ -377,23 +377,23 @@ public sealed class TelasTestes
     public void Rotulo_das_tabelas_avisa_depois_de_90_dias()
     {
         var versao = new DateOnly(2026, 12, 23);
-        Assert.Equal("Tabelas de 23/12/2026", SimuladorVM.Rotulo(versao, versao.AddDays(90)));
-        Assert.Equal("Tabelas de 23/12/2026: procure versão nova", SimuladorVM.Rotulo(versao, versao.AddDays(91)));
+        Assert.Equal("Tabelas de 23/12/2026", TabelasVM.Rotular(versao, versao.AddDays(90)));
+        Assert.Equal("Tabelas de 23/12/2026: procure versão nova", TabelasVM.Rotular(versao, versao.AddDays(91)));
     }
 
     [Fact]
     public void Toda_linha_das_tabelas_tem_nome_e_fonte()
     {
-        var vm = Nova();
-        Assert.All(vm.ParametrosDasTabelas, p =>
+        var vm = new TabelasVM(Tabelas);
+        Assert.All(vm.Parametros, p =>
         {
             Assert.True(char.IsUpper(p.Nome[0]), p.Id);
             Assert.NotEmpty(p.Fontes);
         });
-        vm.BuscaNasTabelas = "icms sp";
-        Assert.Contains(vm.ParametrosDasTabelas, p => p.Id == "icms.SP.2026");
-        Assert.DoesNotContain(vm.ParametrosDasTabelas, p => p.Id == "icms.RJ.2026");
-        vm.BuscaNasTabelas = "frete";
-        Assert.Equal(["ICMS entre estados, frete aéreo"], vm.ParametrosDasTabelas.Select(p => p.Nome));
+        vm.Busca = "icms sp";
+        Assert.Contains(vm.Parametros, p => p.Id == "icms.SP.2026");
+        Assert.DoesNotContain(vm.Parametros, p => p.Id == "icms.RJ.2026");
+        vm.Busca = "frete";
+        Assert.Equal(["ICMS entre estados, frete aéreo"], vm.Parametros.Select(p => p.Nome));
     }
 }

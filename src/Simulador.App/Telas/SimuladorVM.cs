@@ -1,4 +1,3 @@
-using System.Globalization;
 using Simulador.App.Base;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -6,33 +5,32 @@ using Simulador.Relatorio;
 
 namespace Simulador.App.Telas;
 
-public enum Painel { Nenhum, Hipoteses, Tabelas, Sobre }
+/// <summary>O que aparece embaixo do gráfico.</summary>
+public enum Aba { Impostos, QuemCompra, Conta, EmAberto }
 
 /// <summary>Uma linha da memória, com a conta e as normas.</summary>
 public sealed record LinhaNaTela(string Titulo, string Conta, string Valor, string Situacao, IReadOnlyList<Fonte> Fontes);
 
-/// <summary>A janela inteira, sem saber desenhar.</summary>
+/// <summary>A página Uma venda, sem saber desenhar.</summary>
 public sealed class SimuladorVM : Observavel
 {
-    public const string Versoes = "https://github.com/ixdarlan/simulador-reforma-tributaria/releases";
-
     private readonly TabelasEmbutidas _tabelas;
-    private string _periodo = "2027-03", _busca = "", _recado = "";
-    private bool _todos;
-    private Painel _painel;
+    private string _periodo = "2027-03", _recado = "";
+    private bool _todos, _pendente;
     private Medida _medida;
+    private Aba _aba;
 
     public SimuladorVM(TabelasEmbutidas tabelas)
     {
         _tabelas = tabelas;
         Formulario = new FormularioVM(tabelas);
         Hipoteses = new HipotesesVM();
-        Formulario.Mudou += () => PrecisaCalcular?.Invoke();
-        Hipoteses.Mudou += () => PrecisaCalcular?.Invoke();
+        Formulario.Mudou += Esperar;
+        Hipoteses.Mudou += Esperar;
         Calcular();
     }
 
-    /// <summary>A janela espera a pessoa parar de digitar e chama <see cref="Calcular"/>.</summary>
+    /// <summary>A janela espera a pessoa parar de digitar e chama <see cref="EmDia"/>.</summary>
     public event Action? PrecisaCalcular;
 
     public FormularioVM Formulario { get; }
@@ -95,6 +93,9 @@ public sealed class SimuladorVM : Observavel
     public Indicador? Indicador => Numeros.FirstOrDefault(n => n.Medida == Medida);
 
     public string MensagemDoGrafico => Indicador is { } i ? Textos.SemGrafico(i, Resultado!, HipotesesDaConta) : "";
+
+    /// <summary>A aba continua a mesma de uma venda para outra, e também na volta de outra página.</summary>
+    public Aba Aba { get => _aba; set => Mudar(ref _aba, value); }
 
     public Apuracao? DoPeriodo => Resultado?.Periodos.FirstOrDefault(p => p.Periodo == Periodo);
 
@@ -163,8 +164,6 @@ public sealed class SimuladorVM : Observavel
 
     public IReadOnlyList<PontoEmAberto> Abertos => TemConta ? Textos.Abertos(Resultado!, Operacao!, HipotesesDaConta) : [];
 
-    public string RotuloDosAbertos => $"Em aberto ({Abertos.Count})";
-
     public bool NadaEmAberto => Abertos.Count == 0;
 
     /// <summary>Troca a escolha de um ponto em aberto pela outra possível: na venda ou nas hipóteses.</summary>
@@ -176,66 +175,29 @@ public sealed class SimuladorVM : Observavel
         }
     }
 
-    // Painéis.
-    public Painel Painel
-    {
-        get => _painel;
-        set
-        {
-            if (Mudar(ref _painel, value))
-            {
-                Avisar(nameof(VerHipoteses));
-                Avisar(nameof(VerTabelas));
-                Avisar(nameof(VerSobre));
-            }
-        }
-    }
-
-    public bool VerHipoteses => Painel == Painel.Hipoteses;
-
-    public bool VerTabelas => Painel == Painel.Tabelas;
-
-    public bool VerSobre => Painel == Painel.Sobre;
-
     /// <summary>O que acabou de acontecer: salvou, copiou ou não abriu.</summary>
     public string Recado { get => _recado; set => Mudar(ref _recado, value); }
 
-    // Tabelas.
-    public string BuscaNasTabelas
-    {
-        get => _busca;
-        set
-        {
-            if (Mudar(ref _busca, value))
-            {
-                Avisar(nameof(ParametrosDasTabelas));
-            }
-        }
-    }
-
-    public IReadOnlyList<ParametroNaTela> ParametrosDasTabelas => [.. _tabelas.Todos.Select(p => new ParametroNaTela(p)).Where(p => p.Contem(BuscaNasTabelas))];
-
-    public DateOnly DataDasTabelas => DateOnly.ParseExact(_tabelas.Versao, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    public string RotuloDasTabelas => Rotulo(DataDasTabelas, DateOnly.FromDateTime(DateTime.Today));
-
-    public bool TabelasAntigas => Antigas(DataDasTabelas, DateOnly.FromDateTime(DateTime.Today));
-
-    public static string Rotulo(DateOnly versao, DateOnly hoje) => $"Tabelas de {FormatoBr.Data(versao)}{(Antigas(versao, hoje) ? ": procure versão nova" : "")}";
-
-    public static bool Antigas(DateOnly versao, DateOnly hoje) => hoje.DayNumber - versao.DayNumber > 90;
-
     public static string VersaoDoPrograma => typeof(SimuladorVM).Assembly.GetName().Version!.ToString(3);
 
-    public string Versao => $"Versão {VersaoDoPrograma}, com as tabelas de {FormatoBr.Data(DataDasTabelas)}.";
-
-    public string Aviso => Textos.Aviso;
-
     private Hipoteses HipotesesDaConta { get; set; } = new();
+
+    /// <summary>Quanto do IBS já é cobrado no período escolhido.</summary>
+    public Transicao Transicao => Transicao.Em(Periodo, HipotesesDaConta, _tabelas);
+
+    /// <summary>Quem salva, exporta ou copia leva o que está digitado, e não a conta de um instante atrás.</summary>
+    public void EmDia()
+    {
+        if (_pendente)
+        {
+            Calcular();
+        }
+    }
 
     /// <summary>Refaz a conta. Com campo errado, a anterior continua na tela.</summary>
     public void Calcular()
     {
+        _pendente = false;
         var op = Formulario.Montar(Hipoteses.Atual);
         Desatualizado = op is null || Hipoteses.Erro.Length > 0;
         if (!Desatualizado)
@@ -278,74 +240,11 @@ public sealed class SimuladorVM : Observavel
 
     public string TabelaParaColar() => Exportacao.TabelaParaColar(TodosOsPeriodos ? TabelaDoResultado.Montar(Resultado!) : TabelaDoResultado.Montar(Resultado!, Periodo));
 
-    private static string Maiuscula(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
-}
-
-/// <summary>Um valor da lei, como aparece na tela Tabelas.</summary>
-public sealed record ParametroNaTela(ParametroListado Origem)
-{
-    private static readonly Dictionary<string, string> Nomes = new()
+    private void Esperar()
     {
-        ["cbs"] = "CBS",
-        ["ibsEstado"] = "IBS do estado",
-        ["ibsMunicipio"] = "IBS do município",
-        ["fatorIcmsIss"] = "ICMS e ISS que restam",
-        ["parteDoIbs"] = "Parte do IBS cobrada",
-        ["rateioEstado"] = "Parte do estado no IBS",
-        ["rateioTotal"] = "Estado e município no IBS",
-        ["redutorDoGoverno"] = "Redutor na venda ao governo",
-        ["pis"] = "PIS",
-        ["cofins"] = "Cofins",
-        ["icms"] = "ICMS",
-        ["fcp"] = "FCP",
-        ["interestadual"] = "ICMS entre estados",
-        ["cenario"] = "Cenário",
-        ["seletivo"] = "Seletivo",
-    };
-
-    private static readonly Dictionary<string, string> Detalhes = new()
-    {
-        ["real"] = "no Lucro Real",
-        ["presumido"] = "no Lucro Presumido",
-        ["realCorte"] = "no Lucro Real, zero com corte",
-        ["presumidoCorte"] = "no Presumido, zero com corte",
-        ["zero"] = "alíquota zero",
-        ["geral"] = "geral",
-        ["reduzida"] = "para Norte, Nordeste, Centro-Oeste e ES",
-        ["importado"] = "de produto importado",
-        ["aereo"] = "frete aéreo",
-        ["cgibs"] = "27,91%",
-        ["teto"] = "26,5%",
-        ["mantida"] = "29,2%",
-        ["ibs"] = "IBS",
-        ["cbs"] = "CBS",
-        ["cachaca"] = "cachaça",
-    };
-
-    public string Assunto => Origem.Assunto;
-
-    public string Id => Origem.Id;
-
-    /// <summary>"ICMS, SP" no lugar de "icms.SP". O ano não entra: a vigência está ao lado.</summary>
-    public string Nome
-    {
-        get
-        {
-            var partes = Id.Split('.');
-            return string.Join(", ", partes.Skip(1).Where(p => !char.IsAsciiDigit(p[0])).Select(p => Detalhes.GetValueOrDefault(p, p.Replace('-', ' '))).Prepend(Nomes.GetValueOrDefault(partes[0], partes[0])));
-        }
+        _pendente = true;
+        PrecisaCalcular?.Invoke();
     }
 
-    public string Valor => Origem.Unidade == Operando.Porcentagem ? FormatoBr.Porcento(Origem.Valor) : $"{FormatoBr.Numero(Origem.Valor)} {Origem.Unidade}";
-
-    public string Vigencia => $"{FormatoBr.Data(Origem.De)} a {FormatoBr.Data(Origem.Ate)}";
-
-    public string Situacao => Origem.Situacao.Nome();
-
-    public string Regra => Origem.Regra;
-
-    public IReadOnlyList<Fonte> Fontes => Origem.Fontes;
-
-    public bool Contem(string texto) => texto.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(p =>
-        $"{Assunto} {Nome} {Regra} {Situacao} {Valor} {string.Join(' ', Fontes.Select(f => f.Norma))}".Contains(p, StringComparison.CurrentCultureIgnoreCase));
+    private static string Maiuscula(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
 }

@@ -30,11 +30,19 @@ public partial class Modelos : ResourceDictionary
 
     private void Trocar(object quem, RoutedEventArgs e)
     {
-        if (quem is FrameworkElement { Tag: string codigo } botao && Window.GetWindow(botao)?.DataContext is SimuladorVM vm)
+        if (quem is FrameworkElement { Tag: string codigo } botao && Window.GetWindow(botao)?.DataContext is JanelaVM janela)
         {
-            vm.Trocar(codigo);
+            janela.Venda.Trocar(codigo);
         }
     }
+}
+
+/// <summary>O desenho de Icones.xaml com aquele nome.</summary>
+public sealed class DesenhoPeloNome : IValueConverter
+{
+    public object? Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is string nome ? Application.Current.TryFindResource(nome) : null;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
 /// <summary>"1006.30 · Sem CBS e IBS", embaixo do nome na busca.</summary>

@@ -28,8 +28,7 @@ public partial class App : Application
             MessageBox.Show($"Algo deu errado, mas a simulação continua aberta.\n\n{erro.Exception.Message}", "Simulador da Reforma Tributária", MessageBoxButton.OK, MessageBoxImage.Warning);
         };
         Tema.SeguirWindows();
-        var vm = new SimuladorVM(TabelasEmbutidas.Carregar());
-        var janela = new JanelaPrincipal(vm);
+        var janela = new JanelaPrincipal(new JanelaVM(TabelasEmbutidas.Carregar()));
         if (e.Args is ["--abrir-e-fechar"])
         {
             // Serve para medir o tempo até a primeira tela.

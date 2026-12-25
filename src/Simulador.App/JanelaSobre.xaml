@@ -1,0 +1,28 @@
+<Window x:Class="Simulador.App.JanelaSobre"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:r="clr-namespace:Simulador.Relatorio;assembly=Simulador.Relatorio"
+        Title="Sobre"
+        Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="{StaticResource Letra}" FontSize="{StaticResource LetraCorpo}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        Language="pt-BR">
+    <Grid x:Name="Raiz" Background="{DynamicResource Painel}">
+        <StackPanel Margin="{StaticResource RespiroDoLado}">
+            <TextBlock Style="{StaticResource Frase}" Text="Simulador da Reforma Tributária" />
+            <TextBlock x:Name="Versao" Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" />
+            <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="{x:Static r:Textos.Aviso}" />
+            <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="O programa não acessa a internet. O que você digita fica neste computador." />
+            <TextBlock Style="{StaticResource Grupo}" Text="Projeto" />
+            <TextBlock Style="{StaticResource Corpo}"><Hyperlink NavigateUri="https://github.com/ixdarlan/simulador-reforma-tributaria" RequestNavigate="AbrirLigacao">Código, documentação e versões no GitHub</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima6}" Text="Feito por Darlan Alencar. Licença MIT." />
+            <TextBlock Style="{StaticResource Grupo}" Text="Dados" />
+            <TextBlock Style="{StaticResource Corpo}">Classificações, NCM e NBS vêm da <Hyperlink NavigateUri="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular" RequestNavigate="AbrirLigacao">calculadora oficial da Receita Federal</Hyperlink>, licença MIT. Este programa não é da Receita nem tem ligação com ela.</TextBlock>
+            <TextBlock Style="{StaticResource Grupo}" Text="Teclado" />
+            <TextBlock Style="{StaticResource Corpo}" Text="Ctrl+O abre, Ctrl+S salva, Ctrl+E exporta, F1 mostra esta tela e Esc fecha. No gráfico, as setas trocam o período." />
+            <Button x:Name="Fechar" Content="Fechar" IsCancel="True" IsDefault="True" HorizontalAlignment="Right" Margin="{StaticResource Acima24}" />
+        </StackPanel>
+    </Grid>
+</Window>

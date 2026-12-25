@@ -1,0 +1,35 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaDaVenda"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:Simulador.App.Paginas">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <p:EntradaDaVenda DataContext="{Binding Formulario}">
+            <p:EntradaDaVenda.Style>
+                <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
+                    <Style.Triggers>
+                        <!-- As hipóteses abrem no mesmo lugar, na coluna da janela -->
+                        <DataTrigger Binding="{Binding DataContext.Hipoteses.Aberta, RelativeSource={RelativeSource AncestorType=p:PaginaDaVenda}}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </p:EntradaDaVenda.Style>
+        </p:EntradaDaVenda>
+        <p:ResultadoDaVenda Grid.Column="1">
+            <p:ResultadoDaVenda.Style>
+                <Style TargetType="FrameworkElement">
+                    <Setter Property="Margin" Value="{StaticResource Antes12}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Hipoteses.Aberta}" Value="True">
+                            <Setter Property="Margin" Value="0" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </p:ResultadoDaVenda.Style>
+        </p:ResultadoDaVenda>
+    </Grid>
+</UserControl>

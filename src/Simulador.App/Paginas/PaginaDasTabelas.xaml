@@ -1,0 +1,21 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaDasTabelas"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:p="clr-namespace:Simulador.App.Paginas"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="{StaticResource Abaixo8}">
+                <TextBlock Style="{StaticResource Titulo}" Text="{Binding Rotulo}" />
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource EntreTituloEBusca}" Text="Todas as alíquotas que o programa usa, com a norma de onde saíram e o dia em que ela foi lida." />
+                <WrapPanel>
+                    <TextBox x:Name="Busca" Width="{StaticResource LarguraDaBusca}" c:Campo.Dica="Buscar imposto, estado ou norma" Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar nas tabelas" />
+                    <Button Content="Procurar versão nova" Click="ProcurarVersao" Margin="{StaticResource Antes8}" Visibility="{Binding Antigas, Converter={StaticResource Ver}}" />
+                </WrapPanel>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Parametros}" ItemTemplate="{StaticResource ItemDasTabelas}" AutomationProperties.Name="Alíquotas do programa" />
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -41,11 +41,14 @@
     <Thickness x:Key="Abaixo8">0,0,0,8</Thickness>
     <Thickness x:Key="Antes6">6,0,0,0</Thickness>
     <Thickness x:Key="Antes8">8,0,0,0</Thickness>
+    <Thickness x:Key="Antes12">12,0,0,0</Thickness>
     <Thickness x:Key="Depois6">0,0,6,0</Thickness>
     <Thickness x:Key="Depois8">0,0,8,0</Thickness>
     <Thickness x:Key="Lados2">2,0</Thickness>
     <Thickness x:Key="Lados8">8,0</Thickness>
     <Thickness x:Key="Lados12">12,0</Thickness>
+
+    <s:Double x:Key="Vao8">8</s:Double>
 
     <!-- Respiros -->
     <Thickness x:Key="RespiroDoPainel">12</Thickness>
@@ -63,17 +66,29 @@
     <Thickness x:Key="EntreTituloEBusca">0,2,0,12</Thickness>
     <Thickness x:Key="CabecalhoDaMemoria">8,0,12,4</Thickness>
     <Thickness x:Key="CabecalhoDasTabelas">0,0,12,12</Thickness>
+    <!-- Janela: 12 entre o menu, as colunas e a borda -->
+    <Thickness x:Key="RespiroDoMenu">12,4,8,12</Thickness>
+    <Thickness x:Key="RespiroDoMenuEstreito">8,4,8,12</Thickness>
+    <Thickness x:Key="GrupoDoMenu">8,12,8,4</Thickness>
+    <Thickness x:Key="LadosDoConteudo">4,0,12,0</Thickness>
+    <Thickness x:Key="RespiroDoConteudo">4,0,12,12</Thickness>
+    <Thickness x:Key="RespiroDaColuna">4,0,8,12</Thickness>
     <!-- O que flutua deixa este espaço em volta para a sombra -->
     <Thickness x:Key="LugarDaSombra">16,4,16,32</Thickness>
 
     <!-- Tamanhos -->
     <s:Double x:Key="AlturaDoControle">30</s:Double>
     <s:Double x:Key="AlturaDaOpcao">24</s:Double>
+    <s:Double x:Key="AlturaDoTopo">46</s:Double>
     <s:Double x:Key="AlturaDaFrase">54</s:Double>
     <s:Double x:Key="AlturaDoCabecalho">40</s:Double>
     <s:Double x:Key="AlturaDoGrafico">186</s:Double>
     <s:Double x:Key="AlturaDaLista">300</s:Double>
     <s:Double x:Key="AlturaDeDuasLinhas">36</s:Double>
+    <s:Double x:Key="LarguraDoMenu">216</s:Double>
+    <s:Double x:Key="LarguraDoMenuEstreito">52</s:Double>
+    <s:Double x:Key="LarguraDaEntrada">292</s:Double>
+    <s:Double x:Key="LarguraDaEntradaEstreita">264</s:Double>
     <s:Double x:Key="LarguraDeLeitura">640</s:Double>
     <s:Double x:Key="LarguraDaDica">360</s:Double>
     <s:Double x:Key="LarguraDaMensagem">420</s:Double>

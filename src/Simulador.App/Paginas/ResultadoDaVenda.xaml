@@ -1,0 +1,75 @@
+<UserControl x:Class="Simulador.App.Paginas.ResultadoDaVenda"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:p="clr-namespace:Simulador.App.Paginas"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="5*" MinHeight="{StaticResource AlturaDoGrafico}" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="7*" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource Frase}" Text="{Binding Frase}" MinHeight="{StaticResource AlturaDaFrase}" AutomationProperties.LiveSetting="Polite" />
+        <StackPanel Grid.Row="1" Margin="{StaticResource EntreFraseEGrafico}">
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding Observacao}" Margin="{StaticResource Abaixo6}" Visibility="{Binding TemObservacao, Converter={StaticResource Ver}}" />
+            <WrapPanel Visibility="{Binding TemConta, Converter={StaticResource Ver}}">
+                <RadioButton Content="Repassar tudo" GroupName="preco" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que você recebe fica igual. O preço muda." />
+                <RadioButton Content="Segurar o preço" GroupName="preco" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe muda." />
+            </WrapPanel>
+        </StackPanel>
+        <c:Regua x:Name="Grafico" Grid.Row="2" Indicador="{Binding Indicador}" Mensagem="{Binding MensagemDoGrafico}" Periodo="{Binding Periodo}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}" />
+
+        <TabControl Grid.Row="4" SelectedValuePath="Tag" SelectedValue="{Binding Aba}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}">
+            <TabItem Header="Impostos" Tag="{x:Static t:Aba.Impostos}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="{StaticResource RespiroDaAba}" HorizontalAlignment="Left">
+                        <c:TabelaNaTela Quadro="{Binding Impostos}" HorizontalAlignment="Left" />
+                        <Button Style="{StaticResource Ligacao}" Content="{Binding RotuloDeTodos}" Click="AlternarPeriodos" Margin="{StaticResource Acima8}" />
+                        <ItemsControl ItemsSource="{Binding Avisos}" Margin="{StaticResource Acima8}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Mode=OneWay}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Quem compra" Tag="{x:Static t:Aba.QuemCompra}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="{StaticResource RespiroDaAba}">
+                        <TextBlock Style="{StaticResource Corpo}" Text="{Binding TituloDoComprador}" FontWeight="SemiBold" Margin="{StaticResource Abaixo4}" />
+                        <c:TabelaNaTela Quadro="{Binding Comprador}" HorizontalAlignment="Left" />
+                        <TextBlock Style="{StaticResource Corpo}" Text="{Binding FraseDoComprador}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
+                        <StackPanel Visibility="{Binding VendeNoSimples, Converter={StaticResource Ver}}">
+                            <TextBlock Style="{StaticResource Grupo}" Text="Como o DAS de quem vende se divide" />
+                            <c:TabelaNaTela Quadro="{Binding Das}" HorizontalAlignment="Left" />
+                            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Empate}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Memória" Tag="{x:Static t:Aba.Conta}">
+                <DockPanel Margin="{StaticResource Acima8}">
+                    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="{StaticResource CabecalhoDaMemoria}">
+                        <TextBlock Style="{StaticResource Corpo}" Text="{Binding TituloDoPeriodo}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Content="Copiar" Click="CopiarConta" />
+                    </DockPanel>
+                    <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" ItemTemplate="{StaticResource ItemDaMemoria}" AutomationProperties.Name="Memória de cálculo" />
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding Abertos.Count}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="{StaticResource RespiroDaAba}">
+                        <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima8}" Text="Nenhum ponto em aberto muda o preço desta venda." Visibility="{Binding NadaEmAberto, Converter={StaticResource Ver}}" />
+                        <ItemsControl ItemsSource="{Binding Abertos}" ItemTemplate="{StaticResource ItemEmAberto}" Focusable="False" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

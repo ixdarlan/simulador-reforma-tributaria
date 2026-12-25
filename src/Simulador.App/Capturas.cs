@@ -12,40 +12,39 @@ namespace Simulador.App;
 /// <summary>Passa por todas as telas nos dois temas e guarda uma imagem de cada. As do README saem daqui.</summary>
 internal static class Capturas
 {
-    private sealed record Tela(string Nome, string? Exemplo = null, string? Periodo = null, int Aba = 0, Action<JanelaPrincipal, SimuladorVM>? Ajustar = null);
+    private sealed record Tela(string Nome, string? Exemplo = null, string? Periodo = null, Pagina Pagina = Pagina.UmaVenda, Aba Aba = Aba.Impostos, Action<JanelaVM, JanelaPrincipal>? Ajustar = null);
 
     private static readonly Tela[] Telas =
     [
         new("mercadoria", "mercadoria"),
         new("servico", "servico"),
-        new("simples", "simples-comercio", "2033", Aba: 1),
+        new("simples", "simples-comercio", "2033", Aba: Aba.QuemCompra),
         new("cerveja", "cerveja-de-fabrica"),
         new("governo", "venda-ao-governo", "2033"),
         new("cesta-basica", "arroz"),
         new("nao-coberto", "combustivel"),
-        new("comprador", "mercadoria-para-revenda", "2033", Aba: 1),
-        new("memoria", "mercadoria", Aba: 2, Ajustar: (j, _) => j.ListaDaMemoria.SelectedIndex = 1),
-        new("em-aberto", "servico", "2033", Aba: 3),
-        new("todos-os-periodos", "mercadoria", Ajustar: (_, vm) => vm.TodosOsPeriodos = true),
+        new("comprador", "mercadoria-para-revenda", "2033", Aba: Aba.QuemCompra),
+        new("memoria", "mercadoria", Aba: Aba.Conta, Ajustar: (_, j) => Dentro<ListBox>(j.Conteudo).First(l => l.Name == "ListaDaMemoria").SelectedIndex = 1),
+        new("em-aberto", "servico", "2033", Aba: Aba.EmAberto),
+        new("todos-os-periodos", "mercadoria", Ajustar: (vm, _) => vm.Venda.TodosOsPeriodos = true),
         new("segurando-o-preco", "servico-segurando-o-preco", "2033"),
-        new("entre-estados", "mercadoria-entre-estados", Ajustar: (j, _) => j.RolagemDoFormulario.ScrollToEnd()),
-        new("frete", "frete-entre-estados", Ajustar: (j, _) => j.RolagemDoFormulario.ScrollToEnd()),
-        new("internet", "internet", "2033", Aba: 3, Ajustar: (j, _) => j.RolagemDoFormulario.ScrollToEnd()),
-        new("aluguel", "aluguel-de-imovel", Aba: 2, Ajustar: (j, _) => j.RolagemDoFormulario.ScrollToEnd()),
-        new("busca", "mercadoria", Ajustar: (_, vm) => vm.Formulario.TextoDaBusca = "arroz"),
-        new("erro", "mercadoria", Ajustar: (_, vm) =>
+        new("entre-estados", "mercadoria-entre-estados", Ajustar: AteOFim),
+        new("frete", "frete-entre-estados", Ajustar: AteOFim),
+        new("internet", "internet", "2033", Aba: Aba.EmAberto, Ajustar: AteOFim),
+        new("aluguel", "aluguel-de-imovel", Aba: Aba.Conta, Ajustar: AteOFim),
+        new("busca", "mercadoria", Ajustar: (vm, _) => vm.Venda.Formulario.TextoDaBusca = "arroz"),
+        new("erro", "mercadoria", Ajustar: (vm, _) =>
         {
-            vm.Formulario.Valor = "mil";
-            vm.Calcular();
+            vm.Venda.Formulario.Valor = "mil";
+            vm.Venda.Calcular();
         }),
-        new("hipoteses", "mercadoria", "2033", Ajustar: (_, vm) =>
+        new("hipoteses", "mercadoria", "2033", Ajustar: (vm, _) =>
         {
-            vm.Hipoteses.Outra = true;
-            vm.Calcular();
-            vm.Painel = Painel.Hipoteses;
+            vm.Venda.Hipoteses.Outra = true;
+            vm.Venda.Calcular();
+            vm.Ir(Pagina.Hipoteses);
         }),
-        new("tabelas", "mercadoria", Ajustar: (_, vm) => vm.Painel = Painel.Tabelas),
-        new("sobre", "mercadoria", Ajustar: (_, vm) => vm.Painel = Painel.Sobre),
+        new("tabelas", "mercadoria", Pagina: Pagina.Tabelas),
     ];
 
     /// <summary>Com um nome, só a tela dele: serve para olhar de novo o que mudou.</summary>
@@ -63,11 +62,16 @@ internal static class Capturas
             foreach (var escuro in new[] { false, true })
             {
                 Tema.Aplicar(Tema.Ler(escuro));
+                var tema = escuro ? "escuro" : "claro";
+                if (so is null or "sobre")
+                {
+                    await FotografarSobre(new TabelasVM(tabelas).Data, Path.Combine(pasta, $"sobre-{tema}.png"));
+                }
                 foreach (var (largura, altura) in new[] { (1280, 760), (1024, 640) })
                 {
                     foreach (var tela in Telas.Where(t => so is null || so == t.Nome))
                     {
-                        await Fotografar(tela, tabelas, largura, altura, Path.Combine(pasta, $"{tela.Nome}-{(escuro ? "escuro" : "claro")}-{largura}.png"));
+                        await Fotografar(tela, tabelas, largura, altura, Path.Combine(pasta, $"{tela.Nome}-{tema}-{largura}.png"));
                     }
                 }
             }
@@ -90,8 +94,36 @@ internal static class Capturas
         janela.Show();
         await janela.Dispatcher.InvokeAsync(mostruario.Posar, DispatcherPriority.ApplicationIdle);
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        await File.WriteAllBytesAsync(arquivo, JanelaPrincipal.Png(mostruario, mostruario.ActualWidth, mostruario.ActualHeight, 1.5));
+        await File.WriteAllBytesAsync(arquivo, Saidas.Png(mostruario, mostruario.ActualWidth, mostruario.ActualHeight, 1.5));
         janela.Close();
+    }
+
+    private static async Task FotografarSobre(DateOnly tabelas, string arquivo)
+    {
+        var janela = Escondida(new JanelaSobre(tabelas), 2);
+        janela.Show();
+        await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        await File.WriteAllBytesAsync(arquivo, Saidas.Png(janela.Raiz, janela.Raiz.ActualWidth, janela.Raiz.ActualHeight, 2));
+        janela.Close();
+    }
+
+    private static void AteOFim(JanelaVM vm, JanelaPrincipal janela) => Dentro<ScrollViewer>(janela.Conteudo).First(r => r.Name == "RolagemDoFormulario").ScrollToEnd();
+
+    private static IEnumerable<T> Dentro<T>(DependencyObject raiz)
+        where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(raiz); i++)
+        {
+            var filho = VisualTreeHelper.GetChild(raiz, i);
+            if (filho is T achado)
+            {
+                yield return achado;
+            }
+            foreach (var neto in Dentro<T>(filho))
+            {
+                yield return neto;
+            }
+        }
     }
 
     /// <summary>Longe da tela, sem ícone na barra e sem tomar o foco de quem está usando o computador.</summary>
@@ -108,7 +140,8 @@ internal static class Capturas
 
     private static async Task Fotografar(Tela tela, TabelasEmbutidas tabelas, int largura, int altura, string arquivo)
     {
-        var vm = new SimuladorVM(tabelas);
+        var janelaVm = new JanelaVM(tabelas);
+        var vm = janelaVm.Venda;
         using (var exemplo = typeof(Capturas).Assembly.GetManifestResourceStream($"exemplos/{tela.Exemplo}.json")!)
         using (var leitor = new StreamReader(exemplo))
         {
@@ -120,21 +153,22 @@ internal static class Capturas
         var salvo = vm.ParaSalvar();
         vm.Periodo = tela.Periodo ?? vm.Periodo;
         var escala = largura > 1100 ? 2 : 1;
-        var janela = Escondida(new JanelaPrincipal(vm) { Width = largura, Height = altura }, escala);
+        var janela = Escondida(new JanelaPrincipal(janelaVm) { Width = largura, Height = altura }, escala);
+        vm.Aba = tela.Aba;
+        janelaVm.Ir(tela.Pagina);
         janela.Show();
-        janela.Abas.SelectedIndex = tela.Aba;
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         vm.Calcular();
         if (vm.ParaSalvar() != salvo)
         {
             throw new InvalidDataException($"A janela mudou a venda do exemplo {tela.Exemplo} ao abrir.");
         }
-        tela.Ajustar?.Invoke(janela, vm);
+        tela.Ajustar?.Invoke(janelaVm, janela);
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        await File.WriteAllBytesAsync(arquivo, JanelaPrincipal.Png(janela.Raiz, janela.Raiz.ActualWidth, janela.Raiz.ActualHeight, escala));
+        await File.WriteAllBytesAsync(arquivo, Saidas.Png(janela.Raiz, janela.Raiz.ActualWidth, janela.Raiz.ActualHeight, escala));
         if (tela.Nome == "mercadoria" && escala == 2)
         {
-            await File.WriteAllBytesAsync(arquivo.Replace("mercadoria", "grafico-exportado"), janela.ImagemDoGrafico(2));
+            await File.WriteAllBytesAsync(arquivo.Replace("mercadoria", "grafico-exportado"), Saidas.Grafico(vm, 2));
         }
         janela.Close();
     }

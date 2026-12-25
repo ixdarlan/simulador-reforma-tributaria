@@ -1,0 +1,167 @@
+<UserControl x:Class="Simulador.App.Paginas.EntradaDaVenda"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:p="clr-namespace:Simulador.App.Paginas"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Border Style="{StaticResource Moldura}">
+        <ScrollViewer x:Name="RolagemDoFormulario" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="{StaticResource RespiroDoFormulario}" KeyboardNavigation.TabNavigation="Local">
+                <TextBlock Style="{StaticResource Grupo}" Text="O que você vende" />
+                <WrapPanel>
+                    <RadioButton Content="Mercadoria" GroupName="tipo" IsChecked="{Binding Mercadoria}" />
+                    <RadioButton Content="Serviço" GroupName="tipo" IsChecked="{Binding Servico}" />
+                </WrapPanel>
+                <Grid Margin="{StaticResource Acima8}">
+                    <TextBox x:Name="Busca" Text="{Binding TextoDaBusca, UpdateSourceTrigger=PropertyChanged}" c:Campo.Dica="Buscar nome, NCM ou NBS" AutomationProperties.Name="Buscar produto ou serviço por nome, NCM ou NBS" PreviewKeyDown="TeclaNaBusca" />
+                </Grid>
+                <Border Visibility="{Binding TemAchados, Converter={StaticResource Ver}}" BorderBrush="{DynamicResource Borda}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Margin="{StaticResource Acima2}">
+                    <ListBox x:Name="Achados" ItemsSource="{Binding Achados}" MaxHeight="{StaticResource AlturaDaLista}" AutomationProperties.Name="Resultados da busca" PreviewMouseLeftButtonUp="CliqueNoAchado" KeyDown="TeclaNoAchado">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" TextTrimming="CharacterEllipsis" MaxHeight="{StaticResource AlturaDeDuasLinhas}" />
+                                    <TextBlock Style="{StaticResource Suave}" Text="{Binding Converter={StaticResource Detalhe}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima4}" Text="Nada encontrado. Tente outro nome ou escolha a tributação abaixo." Visibility="{Binding NadaEncontrado, Converter={StaticResource Ver}}" />
+                <StackPanel Visibility="{Binding TemProduto, Converter={StaticResource Ver}}" Margin="{StaticResource Acima8}">
+                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding NomeDoProduto}" FontWeight="SemiBold" />
+                    <Button Style="{StaticResource Ligacao}" Content="Tirar o produto" Click="TirarProduto" Margin="{StaticResource Acima2}" FontSize="{StaticResource LetraPequena}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Rotulo}" Text="Tributação na reforma" />
+                <ComboBox ItemsSource="{Binding Tributacoes}" SelectedItem="{Binding Tributacao}" AutomationProperties.Name="Tributação na reforma" ItemTemplate="{StaticResource ItemDeTributacao}" ToolTip="{Binding Tributacao.Descricao}" />
+
+                <StackPanel Visibility="{Binding Mercadoria, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Rotulo}" Text="Você é" />
+                    <ComboBox ItemsSource="{x:Static t:FormularioVM.Papeis}" SelectedValue="{Binding Papel}" SelectedValuePath="Valor" AutomationProperties.Name="Você é" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Grupo}" Text="Valor" />
+                <TextBox x:Name="CampoValor" Style="{StaticResource Numero}" Text="{Binding Valor, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Valor em reais" />
+                <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroValor}" />
+                <Expander IsExpanded="{Binding Detalhes}" Style="{StaticResource Recolhido}" Header="Frete, seguro, desconto" Margin="{StaticResource Acima8}">
+                    <StackPanel>
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="{StaticResource Depois6}">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Frete" />
+                                <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Frete, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Frete em reais" />
+                            </StackPanel>
+                            <StackPanel Margin="{StaticResource Antes6}">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Seguro" />
+                                <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Seguro, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Seguro em reais" />
+                            </StackPanel>
+                            <StackPanel Margin="{StaticResource Depois6}">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Outras despesas" />
+                                <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Outras, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Outras despesas em reais" />
+                            </StackPanel>
+                            <StackPanel Margin="{StaticResource Antes6}">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Desconto" />
+                                <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Desconto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Desconto em reais" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroDesconto}" />
+                    </StackPanel>
+                </Expander>
+
+                <TextBlock Style="{StaticResource Grupo}" Text="Quem vende" />
+                <ComboBox ItemsSource="{x:Static t:FormularioVM.Vendedores}" SelectedValue="{Binding Vendedor}" SelectedValuePath="Valor" AutomationProperties.Name="Regime de quem vende" />
+                <StackPanel Visibility="{Binding NoSimples, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Rotulo}" Text="Anexo" />
+                    <ComboBox ItemsSource="{Binding Anexos}" SelectedValue="{Binding Anexo}" SelectedValuePath="Valor" AutomationProperties.Name="Anexo do Simples" />
+                    <TextBlock Style="{StaticResource Rotulo}" Text="Receita dos últimos 12 meses" />
+                    <TextBox Style="{StaticResource Numero}" Text="{Binding Receita12Meses, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita dos últimos 12 meses em reais" />
+                    <TextBlock Style="{StaticResource Rotulo}" Text="Receita do mês" />
+                    <TextBox Style="{StaticResource Numero}" Text="{Binding ReceitaDoMes, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita do mês em reais" />
+                    <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroReceita}" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Grupo}" Text="Quem compra" />
+                <ComboBox ItemsSource="{x:Static t:FormularioVM.Compradores}" SelectedValue="{Binding Comprador}" SelectedValuePath="Valor" AutomationProperties.Name="Quem compra" />
+                <StackPanel Visibility="{Binding VerUsoDaCompra, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Rotulo}" Text="Compra para revender ou usar na produção?" />
+                    <WrapPanel>
+                        <RadioButton Content="Sim" GroupName="uso" IsChecked="{Binding CompradorRevende}" AutomationProperties.Name="Sim, compra para revender ou usar na produção" />
+                        <RadioButton Content="Não" GroupName="uso" IsChecked="{Binding CompradorParaUso}" AutomationProperties.Name="Não, compra para uso próprio" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding VerEstados, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Grupo}" Text="De onde para onde" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox ItemsSource="{Binding Estados}" SelectedItem="{Binding Origem}" AutomationProperties.Name="Estado de origem" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="para" Margin="{StaticResource Lados8}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding Estados}" SelectedItem="{Binding Destino}" AutomationProperties.Name="Estado de destino" />
+                    </Grid>
+                    <CheckBox Content="Produto importado" IsChecked="{Binding ProdutoImportado}" Visibility="{Binding VerImportado, Converter={StaticResource Ver}}" />
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ForaDoSimples, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Grupo}" Text="Impostos de hoje" />
+                    <StackPanel Visibility="{Binding VerImpostoDoServico, Converter={StaticResource Ver}}" Margin="{StaticResource Abaixo8}">
+                        <WrapPanel>
+                            <RadioButton Content="ISS" GroupName="impostoDoServico" IsChecked="{Binding PagaIss}" AutomationProperties.Name="Hoje este serviço paga ISS" />
+                            <RadioButton Content="ICMS" GroupName="impostoDoServico" IsChecked="{Binding PagaIcms}" AutomationProperties.Name="Hoje este serviço paga ICMS" />
+                            <RadioButton Content="Nenhum dos dois" GroupName="impostoDoServico" IsChecked="{Binding PagaNenhum}" AutomationProperties.Name="Hoje este serviço não paga ISS nem ICMS" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Suave}" Text="{Binding ExplicacaoDoServico}" Margin="{StaticResource Acima2}" Visibility="{Binding TemExplicacaoDoServico, Converter={StaticResource Ver}}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding VerIcms, Converter={StaticResource Ver}}">
+                        <UniformGrid Columns="3">
+                            <StackPanel Margin="{StaticResource Depois6}">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="ICMS, %" Margin="{StaticResource RotuloJunto}" />
+                                <TextBox Style="{StaticResource Numero}" Text="{Binding Icms, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ICMS em porcentagem" />
+                            </StackPanel>
+                            <StackPanel Margin="{StaticResource Lados2}">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="FCP, %" Margin="{StaticResource RotuloJunto}" />
+                                <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Fcp, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Fundo de Combate à Pobreza em porcentagem" />
+                            </StackPanel>
+                            <StackPanel Margin="{StaticResource Antes6}">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Redução, %" Margin="{StaticResource RotuloJunto}" />
+                                <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding ReducaoDaBase, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Redução da base do ICMS em porcentagem" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroIcms}" />
+                        <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroReducao}" />
+                        <WrapPanel Margin="{StaticResource Acima4}">
+                            <TextBlock Style="{StaticResource Suave}" Text="{Binding OrigemDoIcms}" Margin="{StaticResource Depois8}" />
+                            <Button Style="{StaticResource Ligacao}" FontSize="{StaticResource LetraPequena}" Content="Voltar ao padrão" Click="VoltarIcms" Visibility="{Binding IcmsInformado, Converter={StaticResource Ver}}" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding VerIpi, Converter={StaticResource Ver}}">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="IPI, %" />
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Ipi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="IPI em porcentagem" />
+                        <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroIpi}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding VerIss, Converter={StaticResource Ver}}">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="ISS, %" Margin="{StaticResource RotuloJunto}" />
+                        <TextBox Style="{StaticResource Numero}" Text="{Binding Iss, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ISS em porcentagem" />
+                        <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroIss}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Rotulo}" Text="PIS e Cofins" />
+                    <ComboBox ItemsSource="{x:Static t:FormularioVM.OpcoesDePisCofins}" SelectedValue="{Binding PisCofins}" SelectedValuePath="Valor" AutomationProperties.Name="PIS e Cofins" />
+                    <UniformGrid Columns="2" Visibility="{Binding VerPisCofins, Converter={StaticResource Ver}}">
+                        <StackPanel Margin="{StaticResource Depois6}">
+                            <TextBlock Style="{StaticResource Rotulo}" Text="PIS, %" />
+                            <TextBox Style="{StaticResource Numero}" Text="{Binding Pis, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="PIS em porcentagem" />
+                        </StackPanel>
+                        <StackPanel Margin="{StaticResource Antes6}">
+                            <TextBlock Style="{StaticResource Rotulo}" Text="Cofins, %" />
+                            <TextBox Style="{StaticResource Numero}" Text="{Binding Cofins, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cofins em porcentagem" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroPisCofins}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

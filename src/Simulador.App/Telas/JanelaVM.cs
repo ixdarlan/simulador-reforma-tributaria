@@ -1,0 +1,148 @@
+using Simulador.App.Base;
+using Simulador.Motor;
+using Simulador.Parametros;
+using Simulador.Relatorio;
+
+namespace Simulador.App.Telas;
+
+/// <summary>As páginas do programa. Cada uma entra aqui junto com a tela dela.</summary>
+public enum Pagina { UmaVenda, Hipoteses, Tabelas }
+
+/// <summary>
+/// Uma linha do menu. A lista não é refeita quando a conta muda: quem está com o foco no menu continua nele.
+/// O grupo vem só na primeira linha dele.
+/// </summary>
+public sealed class ItemDoMenu(Pagina pagina, string nome, string icone, string grupo = "") : Observavel
+{
+    private int _contagem;
+    private string _detalhe = "";
+    private bool _aberta;
+
+    public Pagina Pagina => pagina;
+
+    public string Nome => nome;
+
+    /// <summary>A chave do desenho em Icones.xaml.</summary>
+    public string Icone => icone;
+
+    public string Grupo => grupo;
+
+    public bool Aberta { get => _aberta; set => Mudar(ref _aberta, value); }
+
+    /// <summary>O número à direita do nome. Zero não aparece.</summary>
+    public int Contagem => _contagem;
+
+    /// <summary>O que o número quer dizer: "1 fora do padrão".</summary>
+    public string Detalhe => _detalhe;
+
+    /// <summary>Na janela estreita, é o que sobra do nome.</summary>
+    public string Dica => Detalhe.Length > 0 ? $"{Nome}: {Detalhe}" : Nome;
+
+    public void Contar(int quantos, string oQue)
+    {
+        if (Mudar(ref _contagem, quantos, nameof(Contagem)) | Mudar(ref _detalhe, quantos > 0 ? $"{quantos} {oQue}" : "", nameof(Detalhe)))
+        {
+            Avisar(nameof(Dica));
+        }
+    }
+}
+
+/// <summary>Quanto do IBS já é cobrado no período, e aonde ele chega.</summary>
+public sealed record Transicao(string Titulo, string Valor, string Fim, double Parte)
+{
+    public static Transicao Em(string periodo, Hipoteses h, ITabelas t)
+    {
+        var periodos = t.Periodos(h.InicioDaCobranca);
+        (decimal Valor, bool Projecao) Do(Periodo p)
+        {
+            var a = t.Aliquotas(p, h);
+            return (a.IbsEstado.Valor + a.IbsMunicipio.Valor, a.IbsEstado.Situacao == Situacao.Projecao);
+        }
+        var (agora, projecao) = Do(periodos.First(p => p.Id == periodo));
+        var (fim, _) = Do(periodos[^1]);
+        return new($"IBS em {periodo[..4]}{(projecao ? " (projeção)" : "")}", FormatoBr.Porcento(agora), FormatoBr.Porcento(fim), fim == 0 ? 0 : (double)(agora / fim));
+    }
+}
+
+/// <summary>A janela inteira, sem saber desenhar: o menu, a página aberta e a largura.</summary>
+public sealed class JanelaVM : Observavel
+{
+    private double _largura = 1280;
+
+    public JanelaVM(TabelasEmbutidas tabelas)
+    {
+        Venda = new(tabelas);
+        Tabelas = new(tabelas);
+        Menu =
+        [
+            new(Pagina.UmaVenda, "Uma venda", "IconeEtiqueta"),
+            new(Pagina.Hipoteses, "Hipóteses", "IconeAjustes", "Regras"),
+            new(Pagina.Tabelas, "Tabelas", "IconeTabela"),
+        ];
+        Venda.PropertyChanged += (_, _) => Acompanhar();
+        Venda.Hipoteses.PropertyChanged += (_, _) => Acompanhar();
+        Acompanhar();
+    }
+
+    public SimuladorVM Venda { get; }
+
+    public TabelasVM Tabelas { get; }
+
+    public IReadOnlyList<ItemDoMenu> Menu { get; }
+
+    public Pagina Pagina { get; private set; }
+
+    /// <summary>O que a página mostra. O desenho de cada uma está nos recursos da janela.</summary>
+    public object Conteudo => Pagina == Pagina.Tabelas ? Tabelas : Venda;
+
+    /// <summary>"Uma venda / ", apagado, antes do título.</summary>
+    public string Caminho => NaVenda ? "Uma venda / " : "";
+
+    public string Titulo => NaVenda ? Textos.NomeDaVenda(Venda.Operacao!) : Menu.First(i => i.Pagina == Pagina).Nome;
+
+    public bool NaVenda => Pagina == Pagina.UmaVenda;
+
+    /// <summary>A da janela, dividida pelo zoom.</summary>
+    public double Largura
+    {
+        get => _largura;
+        set
+        {
+            if (Mudar(ref _largura, value))
+            {
+                Avisar(nameof(Estreita));
+            }
+        }
+    }
+
+    public bool Estreita => Largura < 1100;
+
+    /// <summary>Abre uma página. As hipóteses não são página: abrem ao lado, para a conta continuar à vista.</summary>
+    public void Ir(Pagina pagina)
+    {
+        if (pagina == Pagina.Hipoteses)
+        {
+            Venda.Hipoteses.Aberta = !Venda.Hipoteses.Aberta;
+            return;
+        }
+        if (pagina != Pagina)
+        {
+            Pagina = pagina;
+            Avisar(nameof(Pagina));
+            Avisar(nameof(Conteudo));
+            Avisar(nameof(NaVenda));
+            Acompanhar();
+        }
+    }
+
+    private void Acompanhar()
+    {
+        foreach (var item in Menu)
+        {
+            item.Aberta = item.Pagina == Pagina.Hipoteses ? Venda.Hipoteses.Aberta : item.Pagina == Pagina;
+        }
+        Menu.First(i => i.Pagina == Pagina.Hipoteses).Contar(Venda.Hipoteses.Trocadas, "fora do padrão");
+        Avisar(nameof(Caminho));
+        Avisar(nameof(Titulo));
+    }
+}

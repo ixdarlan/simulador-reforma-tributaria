@@ -11,6 +11,7 @@ public sealed class HipotesesVM : Observavel
     private const string Personalizado = "personalizado";
     private Hipoteses _h = new();
     private string _cbs = "8,80", _ibs = "17,70";
+    private bool _aberta;
 
     public event Action? Mudou;
 
@@ -33,6 +34,9 @@ public sealed class HipotesesVM : Observavel
             Mudou?.Invoke();
         }
     }
+
+    /// <summary>A coluna está na tela, ao lado da conta.</summary>
+    public bool Aberta { get => _aberta; set => Mudar(ref _aberta, value); }
 
     public bool RepassarTudo { get => _h.Preco == HipoteseDePreco.RepassarTudo; set => Se(value, _h with { Preco = HipoteseDePreco.RepassarTudo }); }
 
@@ -74,10 +78,10 @@ public sealed class HipotesesVM : Observavel
                 ? ""
                 : "Informe a CBS e o IBS, de 0% a 50%.";
 
-    public bool TemMudanca => Textos.ForaDoPadrao(_h).Count > 0;
+    /// <summary>Quantas estão fora do padrão.</summary>
+    public int Trocadas => Textos.ForaDoPadrao(_h).Count;
 
-    /// <summary>"Hipóteses" ou "Hipóteses (2 fora do padrão)", para o botão da barra.</summary>
-    public string Rotulo => Textos.ForaDoPadrao(_h).Count is var n and > 0 ? $"Hipóteses ({n} fora do padrão)" : "Hipóteses";
+    public bool TemMudanca => Trocadas > 0;
 
     /// <summary>A forma de preço não é uma dúvida da lei: voltar ao padrão não mexe nela.</summary>
     public void VoltarAoPadrao() => Atual = new Hipoteses { Preco = _h.Preco };

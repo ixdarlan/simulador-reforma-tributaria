@@ -1,0 +1,109 @@
+using System.Globalization;
+using Simulador.App.Base;
+using Simulador.Motor;
+using Simulador.Parametros;
+using Simulador.Relatorio;
+
+namespace Simulador.App.Telas;
+
+/// <summary>A página Tabelas: todo número da lei que o programa usa.</summary>
+public sealed class TabelasVM(TabelasEmbutidas tabelas) : Observavel
+{
+    public const string Versoes = "https://github.com/ixdarlan/simulador-reforma-tributaria/releases";
+
+    private string _busca = "";
+
+    public string Busca
+    {
+        get => _busca;
+        set
+        {
+            if (Mudar(ref _busca, value))
+            {
+                Avisar(nameof(Parametros));
+            }
+        }
+    }
+
+    public IReadOnlyList<ParametroNaTela> Parametros => [.. tabelas.Todos.Select(p => new ParametroNaTela(p)).Where(p => p.Contem(Busca))];
+
+    public DateOnly Data => DateOnly.ParseExact(tabelas.Versao, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    public string Rotulo => Rotular(Data, DateOnly.FromDateTime(DateTime.Today));
+
+    /// <summary>Mais de 90 dias: a lei pode ter mudado.</summary>
+    public bool Antigas => Venceram(Data, DateOnly.FromDateTime(DateTime.Today));
+
+    public static string Rotular(DateOnly versao, DateOnly hoje) => $"Tabelas de {FormatoBr.Data(versao)}{(Venceram(versao, hoje) ? ": procure versão nova" : "")}";
+
+    private static bool Venceram(DateOnly versao, DateOnly hoje) => hoje.DayNumber - versao.DayNumber > 90;
+}
+
+/// <summary>Um valor da lei, como aparece na página Tabelas.</summary>
+public sealed record ParametroNaTela(ParametroListado Origem)
+{
+    private static readonly Dictionary<string, string> Nomes = new()
+    {
+        ["cbs"] = "CBS",
+        ["ibsEstado"] = "IBS do estado",
+        ["ibsMunicipio"] = "IBS do município",
+        ["fatorIcmsIss"] = "ICMS e ISS que restam",
+        ["parteDoIbs"] = "Parte do IBS cobrada",
+        ["rateioEstado"] = "Parte do estado no IBS",
+        ["rateioTotal"] = "Estado e município no IBS",
+        ["redutorDoGoverno"] = "Redutor na venda ao governo",
+        ["pis"] = "PIS",
+        ["cofins"] = "Cofins",
+        ["icms"] = "ICMS",
+        ["fcp"] = "FCP",
+        ["interestadual"] = "ICMS entre estados",
+        ["cenario"] = "Cenário",
+        ["seletivo"] = "Seletivo",
+    };
+
+    private static readonly Dictionary<string, string> Detalhes = new()
+    {
+        ["real"] = "no Lucro Real",
+        ["presumido"] = "no Lucro Presumido",
+        ["realCorte"] = "no Lucro Real, zero com corte",
+        ["presumidoCorte"] = "no Presumido, zero com corte",
+        ["zero"] = "alíquota zero",
+        ["geral"] = "geral",
+        ["reduzida"] = "para Norte, Nordeste, Centro-Oeste e ES",
+        ["importado"] = "de produto importado",
+        ["aereo"] = "frete aéreo",
+        ["cgibs"] = "27,91%",
+        ["teto"] = "26,5%",
+        ["mantida"] = "29,2%",
+        ["ibs"] = "IBS",
+        ["cbs"] = "CBS",
+        ["cachaca"] = "cachaça",
+    };
+
+    public string Assunto => Origem.Assunto;
+
+    public string Id => Origem.Id;
+
+    /// <summary>"ICMS, SP" no lugar de "icms.SP". O ano não entra: a vigência está ao lado.</summary>
+    public string Nome
+    {
+        get
+        {
+            var partes = Id.Split('.');
+            return string.Join(", ", partes.Skip(1).Where(p => !char.IsAsciiDigit(p[0])).Select(p => Detalhes.GetValueOrDefault(p, p.Replace('-', ' '))).Prepend(Nomes.GetValueOrDefault(partes[0], partes[0])));
+        }
+    }
+
+    public string Valor => Origem.Unidade == Operando.Porcentagem ? FormatoBr.Porcento(Origem.Valor) : $"{FormatoBr.Numero(Origem.Valor)} {Origem.Unidade}";
+
+    public string Vigencia => $"{FormatoBr.Data(Origem.De)} a {FormatoBr.Data(Origem.Ate)}";
+
+    public string Situacao => Origem.Situacao.Nome();
+
+    public string Regra => Origem.Regra;
+
+    public IReadOnlyList<Fonte> Fontes => Origem.Fontes;
+
+    public bool Contem(string texto) => texto.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(p =>
+        $"{Assunto} {Nome} {Regra} {Situacao} {Valor} {string.Join(' ', Fontes.Select(f => f.Norma))}".Contains(p, StringComparison.CurrentCultureIgnoreCase));
+}
