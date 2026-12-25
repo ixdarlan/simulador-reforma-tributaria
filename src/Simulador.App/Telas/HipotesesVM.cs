@@ -13,26 +13,13 @@ public sealed class HipotesesVM : Observavel
     private string _cbs = "8,80", _ibs = "17,70";
     private bool _aberta;
 
-    public event Action? Mudou;
+    /// <summary>Leva o nome do campo quando é texto digitado.</summary>
+    public event Action<string>? Mudou;
 
     public Hipoteses Atual
     {
         get => _h;
-        set
-        {
-            if (value == _h)
-            {
-                return;
-            }
-            _h = value;
-            if (value.Cenario == Personalizado)
-            {
-                Escrever(ref _cbs, value.CbsPersonalizada);
-                Escrever(ref _ibs, value.IbsPersonalizado);
-            }
-            Avisar();
-            Mudou?.Invoke();
-        }
+        set => Usar(value, "");
     }
 
     /// <summary>A coluna está na tela, ao lado da conta.</summary>
@@ -109,14 +96,30 @@ public sealed class HipotesesVM : Observavel
         }
     }
 
-    private void Digitar(ref string campo, string valor)
+    private void Digitar(ref string campo, string valor, [CallerMemberName] string nome = "")
     {
         if (campo != valor)
         {
             campo = valor;
-            Atual = Digitada(_h);
+            Usar(Digitada(_h), nome);
             Avisar(nameof(Erro));
         }
+    }
+
+    private void Usar(Hipoteses nova, string campo)
+    {
+        if (nova == _h)
+        {
+            return;
+        }
+        _h = nova;
+        if (nova.Cenario == Personalizado)
+        {
+            Escrever(ref _cbs, nova.CbsPersonalizada);
+            Escrever(ref _ibs, nova.IbsPersonalizado);
+        }
+        Avisar();
+        Mudou?.Invoke(campo);
     }
 
     private Hipoteses Digitada(Hipoteses h) => h with { CbsPersonalizada = FormatoBr.Ler(_cbs), IbsPersonalizado = FormatoBr.Ler(_ibs) };

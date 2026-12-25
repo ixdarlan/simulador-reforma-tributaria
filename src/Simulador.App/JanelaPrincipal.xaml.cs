@@ -23,6 +23,9 @@ public partial class JanelaPrincipal : Window
         ComandoSobre = new Comando(_ => AbrirSobre(this, new()));
         InitializeComponent();
         DataContext = vm;
+        // Dentro de um campo com texto por desfazer, o próprio campo atende antes.
+        CommandBindings.Add(new(ApplicationCommands.Undo, Desfazer, (_, e) => e.CanExecute = vm.PodeDesfazer));
+        CommandBindings.Add(new(ApplicationCommands.Redo, Refazer, (_, e) => e.CanExecute = vm.PodeRefazer));
         _espera.Tick += (_, _) =>
         {
             _espera.Stop();
@@ -54,7 +57,7 @@ public partial class JanelaPrincipal : Window
 
     public ICommand ComandoSobre { get; }
 
-    public void AbrirArquivo(string caminho) => Saidas.AbrirArquivo(_vm.Venda, caminho);
+    public void AbrirArquivo(string caminho) => Saidas.AbrirArquivo(_vm, caminho);
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
@@ -107,10 +110,14 @@ public partial class JanelaPrincipal : Window
 
     private void AbrirSobre(object quem, RoutedEventArgs e) => new JanelaSobre(_vm.Tabelas.Data) { Owner = this }.ShowDialog();
 
-    // Arquivo.
-    private void Abrir(object quem, RoutedEventArgs e) => Saidas.Abrir(this, _vm.Venda);
+    private void Desfazer(object quem, RoutedEventArgs e) => _vm.Desfazer();
 
-    private void Salvar(object quem, RoutedEventArgs e) => Saidas.Salvar(this, _vm.Venda);
+    private void Refazer(object quem, RoutedEventArgs e) => _vm.Refazer();
+
+    // Arquivo.
+    private void Abrir(object quem, RoutedEventArgs e) => Saidas.Abrir(this, _vm);
+
+    private void Salvar(object quem, RoutedEventArgs e) => Saidas.Salvar(this, _vm);
 
     private void Exportar(object quem, RoutedEventArgs e)
     {
@@ -120,13 +127,13 @@ public partial class JanelaPrincipal : Window
         }
     }
 
-    private void ExportarPdf(object quem, RoutedEventArgs e) => Saidas.Pdf(this, _vm.Venda);
+    private void ExportarPdf(object quem, RoutedEventArgs e) => Saidas.Pdf(this, _vm);
 
-    private void ExportarCsv(object quem, RoutedEventArgs e) => Saidas.Csv(this, _vm.Venda);
+    private void ExportarCsv(object quem, RoutedEventArgs e) => Saidas.Csv(this, _vm);
 
-    private void ExportarImagem(object quem, RoutedEventArgs e) => Saidas.Imagem(this, _vm.Venda);
+    private void ExportarImagem(object quem, RoutedEventArgs e) => Saidas.Imagem(this, _vm);
 
-    private void CopiarTabela(object quem, RoutedEventArgs e) => Saidas.CopiarTabela(_vm.Venda);
+    private void CopiarTabela(object quem, RoutedEventArgs e) => Saidas.CopiarTabela(_vm);
 
     /// <summary>Abre o menu do botão embaixo dele.</summary>
     private static void Descer(Button botao)

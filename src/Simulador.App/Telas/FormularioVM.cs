@@ -85,8 +85,8 @@ public sealed class FormularioVM : Observavel
         SugerirIcms();
     }
 
-    /// <summary>Alguma coisa mudou: hora de refazer a conta.</summary>
-    public event Action? Mudou;
+    /// <summary>Alguma coisa mudou: hora de refazer a conta. Leva o nome do campo quando é texto digitado.</summary>
+    public event Action<string>? Mudou;
 
     public static IReadOnlyList<Opcao<RegimeVendedor>> Vendedores { get; } = [.. Enum.GetValues<RegimeVendedor>().Select(v => new Opcao<RegimeVendedor>(v, v.Nome()))];
 
@@ -611,7 +611,7 @@ public sealed class FormularioVM : Observavel
         {
             _textos[campo] = valor;
             Avisar(campo);
-            Mudou?.Invoke();
+            Mudou?.Invoke(campo);
         }
     }
 
@@ -643,6 +643,6 @@ public sealed class FormularioVM : Observavel
         Avisar(nameof(Tributacao));
         Avisar(nameof(Anexos));
         Avisar();
-        Mudou?.Invoke();
+        Mudou?.Invoke("");
     }
 }

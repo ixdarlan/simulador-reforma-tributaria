@@ -19,48 +19,48 @@ internal static class Saidas
 {
     private const string FiltroDeCaso = "Simulação (*.json)|*.json";
 
-    public static void Abrir(Window dona, SimuladorVM venda)
+    public static void Abrir(Window dona, JanelaVM vm)
     {
         var caixa = new OpenFileDialog { Filter = FiltroDeCaso, Title = "Abrir simulação" };
         if (caixa.ShowDialog(dona) == true)
         {
-            AbrirArquivo(venda, caixa.FileName);
+            AbrirArquivo(vm, caixa.FileName);
         }
     }
 
-    public static void AbrirArquivo(SimuladorVM venda, string caminho)
+    public static void AbrirArquivo(JanelaVM vm, string caminho)
     {
         try
         {
-            venda.Abrir(File.ReadAllText(caminho));
+            vm.Abrir(File.ReadAllText(caminho), caminho);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            venda.Recado = ArquivoDeCaso.NaoAbriu;
+            vm.Recado = ArquivoDeCaso.NaoAbriu;
         }
     }
 
-    public static void Salvar(Window dona, SimuladorVM venda)
+    public static void Salvar(Window dona, JanelaVM vm)
     {
-        venda.EmDia();
-        Gravar(dona, venda, "simulacao.json", FiltroDeCaso, () => Encoding.UTF8.GetBytes(venda.ParaSalvar()));
+        vm.Venda.EmDia();
+        Gravar(dona, vm, "simulacao.json", FiltroDeCaso, () => Encoding.UTF8.GetBytes(vm.Venda.ParaSalvar()));
     }
 
-    public static void Pdf(Window dona, SimuladorVM venda) => Exportar(dona, venda, "simulacao.pdf", "PDF (*.pdf)|*.pdf", () =>
+    public static void Pdf(Window dona, JanelaVM vm) => Exportar(dona, vm, "simulacao.pdf", "PDF (*.pdf)|*.pdf", () =>
     {
         var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
-        return venda.Pdf(DateTime.Now, File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
+        return vm.Venda.Pdf(DateTime.Now, File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
     });
 
     // O CSV leva a marca de UTF-8: sem ela o Excel erra os acentos.
-    public static void Csv(Window dona, SimuladorVM venda) =>
-        Exportar(dona, venda, "simulacao.csv", "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(Exportacao.Csv(venda.Resultado!).TrimStart('\uFEFF'))]);
+    public static void Csv(Window dona, JanelaVM vm) =>
+        Exportar(dona, vm, "simulacao.csv", "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(Exportacao.Csv(vm.Venda.Resultado!).TrimStart('\uFEFF'))]);
 
-    public static void Imagem(Window dona, SimuladorVM venda) => Exportar(dona, venda, "grafico.png", "Imagem (*.png)|*.png", () => Grafico(venda, 2));
+    public static void Imagem(Window dona, JanelaVM vm) => Exportar(dona, vm, "grafico.png", "Imagem (*.png)|*.png", () => Grafico(vm.Venda, 2));
 
-    public static void CopiarTabela(SimuladorVM venda) => Copiar(venda, venda.TabelaParaColar, "Tabela copiada.");
+    public static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Venda.TabelaParaColar, "Tabela copiada.");
 
-    public static void CopiarConta(SimuladorVM venda) => Copiar(venda, () => Exportacao.MemoriaEmTexto(venda.DoPeriodo!), "Conta copiada.");
+    public static void CopiarConta(JanelaVM vm) => Copiar(vm, () => Exportacao.MemoriaEmTexto(vm.Venda.DoPeriodo!), "Conta copiada.");
 
     /// <summary>A resposta e a régua em uma imagem do mesmo tamanho para todo mundo, qualquer que seja a janela.</summary>
     internal static byte[] Grafico(SimuladorVM venda, double escala)
@@ -100,32 +100,32 @@ internal static class Saidas
         return memoria.ToArray();
     }
 
-    private static void Copiar(SimuladorVM venda, Func<string> texto, string recado)
+    private static void Copiar(JanelaVM vm, Func<string> texto, string recado)
     {
-        if (!TemOQueExportar(venda))
+        if (!TemOQueExportar(vm))
         {
             return;
         }
         try
         {
             Clipboard.SetText(texto());
-            venda.Recado = recado;
+            vm.Recado = recado;
         }
         catch (COMException)
         {
-            venda.Recado = "Outro programa está usando a área de transferência. Tente de novo.";
+            vm.Recado = "Outro programa está usando a área de transferência. Tente de novo.";
         }
     }
 
-    private static void Exportar(Window dona, SimuladorVM venda, string nome, string filtro, Func<byte[]> conteudo)
+    private static void Exportar(Window dona, JanelaVM vm, string nome, string filtro, Func<byte[]> conteudo)
     {
-        if (TemOQueExportar(venda))
+        if (TemOQueExportar(vm))
         {
-            Gravar(dona, venda, nome, filtro, conteudo);
+            Gravar(dona, vm, nome, filtro, conteudo);
         }
     }
 
-    private static void Gravar(Window dona, SimuladorVM venda, string nome, string filtro, Func<byte[]> conteudo)
+    private static void Gravar(Window dona, JanelaVM vm, string nome, string filtro, Func<byte[]> conteudo)
     {
         var caixa = new SaveFileDialog { FileName = nome, Filter = filtro };
         if (caixa.ShowDialog(dona) != true)
@@ -135,21 +135,21 @@ internal static class Saidas
         try
         {
             File.WriteAllBytes(caixa.FileName, conteudo());
-            venda.Recado = $"Salvo em {Path.GetFileName(caixa.FileName)}.";
+            vm.Recado = $"Salvo em {Path.GetFileName(caixa.FileName)}.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            venda.Recado = "Não consegui gravar o arquivo. Veja se ele está aberto em outro programa.";
+            vm.Recado = "Não consegui gravar o arquivo. Veja se ele está aberto em outro programa.";
         }
     }
 
-    private static bool TemOQueExportar(SimuladorVM venda)
+    private static bool TemOQueExportar(JanelaVM vm)
     {
-        venda.EmDia();
-        if (!venda.TemConta)
+        vm.Venda.EmDia();
+        if (!vm.Venda.TemConta)
         {
-            venda.Recado = "Esta venda não tem conta para exportar.";
+            vm.Recado = "Esta venda não tem conta para exportar.";
         }
-        return venda.TemConta;
+        return vm.Venda.TemConta;
     }
 }

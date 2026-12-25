@@ -19,7 +19,7 @@ public sealed record LinhaNaTela(string Titulo, string Conta, string Valor, Situ
 public sealed partial class SimuladorVM : Observavel
 {
     private readonly TabelasEmbutidas _tabelas;
-    private string _periodo = "2027-03", _recado = "";
+    private string _periodo = "2027-03", _campo = "";
     private bool _todos, _pendente;
     private Medida _medida;
     private Aba _aba;
@@ -36,6 +36,9 @@ public sealed partial class SimuladorVM : Observavel
 
     /// <summary>A janela espera a pessoa parar de digitar e chama <see cref="EmDia"/>.</summary>
     public event Action? PrecisaCalcular;
+
+    /// <summary>A conta foi refeita. Leva o nome do campo quando a mudança foi texto digitado.</summary>
+    public event Action<string>? Calculou;
 
     public FormularioVM Formulario { get; }
 
@@ -201,10 +204,10 @@ public sealed partial class SimuladorVM : Observavel
         }
     }
 
-    /// <summary>O que acabou de acontecer: salvou, copiou ou não abriu.</summary>
-    public string Recado { get => _recado; set => Mudar(ref _recado, value); }
-
     public static string VersaoDoPrograma => typeof(SimuladorVM).Assembly.GetName().Version!.ToString(3);
+
+    /// <summary>A última venda que deu certo, com as hipóteses dela: é o que se salva e o que se desfaz.</summary>
+    public Caso Caso => new(Operacao!, HipotesesDaConta);
 
     private Hipoteses HipotesesDaConta { get; set; } = new();
 
@@ -216,7 +219,7 @@ public sealed partial class SimuladorVM : Observavel
     /// <summary>Quanto do IBS já é cobrado no período escolhido.</summary>
     public Transicao Transicao => Transicao.Em(Periodo, HipotesesDaConta, _tabelas);
 
-    /// <summary>Quem salva, exporta ou copia leva o que está digitado, e não a conta de um instante atrás.</summary>
+    /// <summary>Quem salva, exporta, copia ou desfaz parte do que está digitado, e não da conta de um instante atrás.</summary>
     public void EmDia()
     {
         if (_pendente)
@@ -246,34 +249,42 @@ public sealed partial class SimuladorVM : Observavel
                 _medida = Medida.Impostos;
             }
         }
-        Recado = "";
         Avisar();
+        var campo = _campo;
+        _campo = "";
+        Calculou?.Invoke(campo);
     }
 
+    /// <summary>Falso quando o arquivo não é uma venda que o programa entenda: a da tela continua.</summary>
     public bool Abrir(string json)
     {
         if (ArquivoDeCaso.Ler(json, _tabelas) is not { } caso)
         {
-            Recado = ArquivoDeCaso.NaoAbriu;
             return false;
         }
-        Hipoteses.Atual = caso.Hipoteses;
-        Formulario.Carregar(caso.Operacao);
-        Calcular();
+        Carregar(caso);
         return true;
     }
 
+    public void Carregar(Caso caso)
+    {
+        Hipoteses.Atual = caso.Hipoteses;
+        Formulario.Carregar(caso.Operacao);
+        _campo = "";
+        Calcular();
+    }
+
     /// <summary>A última conta válida, para salvar.</summary>
-    public string ParaSalvar() => ArquivoDeCaso.Escrever(new Caso(Operacao!, HipotesesDaConta));
+    public string ParaSalvar() => ArquivoDeCaso.Escrever(Caso);
 
     public byte[] Pdf(DateTime agora, byte[] normal, byte[] forte) =>
         RelatorioPdf.Gerar(Operacao!, HipotesesDaConta, Resultado!, Periodo, new(VersaoDoPrograma, _tabelas.Versao, agora), normal, forte);
 
     public string TabelaParaColar() => Exportacao.TabelaParaColar(TodosOsPeriodos ? TabelaDoResultado.Montar(Resultado!) : TabelaDoResultado.Montar(Resultado!, Periodo));
 
-    private void Esperar()
+    private void Esperar(string campo)
     {
-        _pendente = true;
+        (_campo, _pendente) = (campo, true);
         PrecisaCalcular?.Invoke();
     }
 

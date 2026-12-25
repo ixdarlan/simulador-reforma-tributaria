@@ -92,6 +92,8 @@
         <!-- Topo -->
         <DockPanel x:Name="Topo" Grid.Column="1" Grid.ColumnSpan="2" Height="{StaticResource AlturaDoTopo}" Margin="{StaticResource LadosDoConteudo}">
             <c:Pilha DockPanel.Dock="Right" Orientation="Horizontal" Vao="{StaticResource Vao8}" VerticalAlignment="Center">
+                <Button x:Name="BotaoDesfazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeDesfazer}" Click="Desfazer" IsEnabled="{Binding PodeDesfazer, Mode=OneWay}" ToolTip="Desfazer (Ctrl+Z)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Desfazer" />
+                <Button x:Name="BotaoRefazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeRefazer}" Click="Refazer" IsEnabled="{Binding PodeRefazer, Mode=OneWay}" ToolTip="Refazer (Ctrl+Y)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Refazer" />
                 <Button Content="Abrir" Click="Abrir" ToolTip="Abrir uma simulação salva (Ctrl+O)" />
                 <Button Content="Salvar" Click="Salvar" ToolTip="Salvar esta simulação (Ctrl+S)" />
                 <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="PDF, planilha, imagem ou área de transferência (Ctrl+E)" Visibility="{Binding NaVenda, Converter={StaticResource Ver}}">
@@ -119,7 +121,8 @@
                     </Style>
                 </c:Etiqueta.Style>
             </c:Etiqueta>
-            <TextBlock Style="{StaticResource Suave}" Text="{Binding Venda.Recado}" ToolTip="{Binding Venda.Recado}" Margin="{StaticResource Lados12}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock x:Name="EstadoDoArquivo" Style="{StaticResource Suave}" Text="{Binding EstadoDoArquivo, Mode=OneWay}" Margin="{StaticResource Antes12}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding Recado}" ToolTip="{Binding Recado}" Margin="{StaticResource Lados12}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
         </DockPanel>
 
         <p:ColunaDasHipoteses x:Name="Hipoteses" Grid.Row="1" Grid.Column="1" Style="{StaticResource ColunaDaEntrada}" DataContext="{Binding Venda.Hipoteses}" Visibility="{Binding Aberta, Converter={StaticResource Ver}}" Margin="{StaticResource RespiroDaColuna}" />

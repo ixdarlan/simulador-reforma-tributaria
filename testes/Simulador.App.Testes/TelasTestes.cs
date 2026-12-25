@@ -43,7 +43,6 @@ public sealed class TelasTestes
         var vm = Nova();
         var antes = vm.ParaSalvar();
         Assert.False(vm.Abrir("{ isto não é uma simulação"));
-        Assert.Equal(ArquivoDeCaso.NaoAbriu, vm.Recado);
         Assert.Equal(antes, vm.ParaSalvar());
     }
 
