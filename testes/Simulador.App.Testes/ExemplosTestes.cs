@@ -56,8 +56,7 @@ public sealed class ExemplosTestes
     public void Ir_para_so_traz_exemplo_quando_a_pessoa_pede()
     {
         var vm = Nova();
-        Assert.DoesNotContain(vm.IrPara.Buscar("cerveja"), d => d.Grupo == "Exemplos");
-        Assert.DoesNotContain(vm.IrPara.Buscar("e"), d => d.Grupo == "Exemplos");
+        Assert.All(new[] { "cerveja", "e", "ex" }, texto => Assert.DoesNotContain(vm.IrPara.Buscar(texto), d => d.Grupo == "Exemplos"));
         Assert.Equal(IrParaVM.Maximo, vm.IrPara.Buscar("exemplo").Count(d => d.Grupo == "Exemplos"));
         var cerveja = Assert.Single(vm.IrPara.Buscar("exemplo cerveja"));
         Assert.Equal(("Cerveja, da fábrica para o mercado", "Exemplos"), (cerveja.Titulo, cerveja.Grupo));
@@ -72,7 +71,8 @@ public sealed class ExemplosTestes
         Assert.True(janela.AllowDrop);
         var campo = Palco.Dentro<EntradaDaVenda>(janela.Conteudo).Single().CampoValor;
         var arquivos = new DataObject(DataFormats.FileDrop, new[] { Caminho("servico") });
-        Assert.Equal(DragDropEffects.Copy, Arrastar(campo, arquivos, DragDrop.PreviewDragOverEvent).Effects);
+        var porCima = Arrastar(campo, arquivos, DragDrop.PreviewDragOverEvent);
+        Assert.Equal((DragDropEffects.Copy, true), (porCima.Effects, porCima.Handled));
         Arrastar(campo, arquivos, DragDrop.PreviewDropEvent);
         Assert.Equal(("servico.json", true), (vm.Arquivo.Nome, vm.Venda.Formulario.Servico));
 

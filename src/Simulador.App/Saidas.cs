@@ -51,7 +51,7 @@ internal static class Saidas
 
     public static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Venda.TabelaParaColar, "Tabela copiada.");
 
-    public static void CopiarConta(JanelaVM vm) => Copiar(vm, () => Exportacao.MemoriaEmTexto(vm.Venda.DoPeriodo!), "Conta copiada.");
+    public static void CopiarConta(JanelaVM vm) => Copiar(vm, vm.Venda.ContaParaColar, "Conta copiada.");
 
     /// <summary>A resposta e a régua em uma imagem do mesmo tamanho para todo mundo, qualquer que seja a janela.</summary>
     internal static byte[] Grafico(SimuladorVM venda, double escala)

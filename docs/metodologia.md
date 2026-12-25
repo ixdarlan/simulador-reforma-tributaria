@@ -157,6 +157,7 @@ A tela sempre diz qual das duas está mostrando. Comparar "18% de ICMS" com "27,
 | Lucro Presumido, para revender ou industrializar | ICMS | ICMS + CBS + IBS | CBS + IBS |
 | Lucro Real ou Presumido, para uso da própria empresa | — | CBS + IBS | CBS + IBS |
 
+- Em "A conta" e no PDF, `Créditos de quem compra` e `Custo de quem compra` são as duas últimas linhas, com a norma de cada crédito. Quem não toma crédito não tem essas linhas: o custo é o preço final.
 - ISS nunca dá crédito. Uso pessoal de sócio ou empregado também não (LC 214, art. 57).
 - IPI: quem industrializa toma crédito; quem revende, não. O programa trata o comprador como quem revende.
 - Serviço dá 9,25% hoje só quando é insumo de quem compra. O programa pergunta. O frete dá também o ICMS.

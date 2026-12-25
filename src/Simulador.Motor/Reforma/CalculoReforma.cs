@@ -75,14 +75,14 @@ public static class CalculoReforma
         var seletivo = SeletivoDaVenda(op, p, t);
         if (seletivo is not null)
         {
-            conta.Cobrar(Tributo.Seletivo, "seletivo", "Imposto Seletivo", "{0} × {1}", liquido, seletivo.Valor, seletivo.Situacao, seletivo.Fontes);
+            conta.Cobrar(Tributo.Seletivo, "Imposto Seletivo", "{0} × {1}", liquido, seletivo.Valor, seletivo.Situacao, seletivo.Fontes);
             m.Registrar("baseNova", "Base de CBS e IBS", "{0} + {1}",
                 [Reais("preço líquido", liquido), Reais("Seletivo", conta[Tributo.Seletivo])], liquido + conta[Tributo.Seletivo],
                 seletivo.Situacao, [t.Norma("lc214.12")]);
         }
         var nova = liquido + conta[Tributo.Seletivo];
 
-        void CobrarNovo(Tributo tributo, string id, string titulo, Parametro<decimal> aliquota, decimal reducao)
+        void CobrarNovo(Tributo tributo, string titulo, Parametro<decimal> aliquota, decimal reducao)
         {
             var efetiva = AliquotaEfetiva.Calcular(aliquota.Valor, reducao, governo?.Valor ?? 0, h.Arredondamento);
             var formula = "{0} × {1}";
@@ -104,11 +104,11 @@ public static class CalculoReforma
             }
             var situacao = MaisFraca(aliquota.Situacao, MaisFraca(governo?.Situacao ?? Situacao.Oficial, DoEnquadramento(op, t)));
             IReadOnlyList<Fonte> fontes = [.. aliquota.Fontes, .. reducao != 0 ? classe.Fontes : [], .. governo?.Fontes ?? []];
-            conta.Cobrar(tributo, id, titulo, formula, nova, efetiva, situacao, fontes, [.. extras]);
+            conta.Cobrar(tributo, titulo, formula, nova, efetiva, situacao, fontes, [.. extras]);
         }
-        CobrarNovo(Tributo.Cbs, "cbs", "CBS", aliquotas.Cbs, classe.ReducaoCbs);
-        CobrarNovo(Tributo.IbsEstado, "ibsEstado", "IBS do estado", aliquotas.IbsEstado, classe.ReducaoIbs);
-        CobrarNovo(Tributo.IbsMunicipio, "ibsMunicipio", "IBS do município", aliquotas.IbsMunicipio, classe.ReducaoIbs);
+        CobrarNovo(Tributo.Cbs, "CBS", aliquotas.Cbs, classe.ReducaoCbs);
+        CobrarNovo(Tributo.IbsEstado, "IBS do estado", aliquotas.IbsEstado, classe.ReducaoIbs);
+        CobrarNovo(Tributo.IbsMunicipio, "IBS do município", aliquotas.IbsMunicipio, classe.ReducaoIbs);
 
         var novos = conta[Tributo.Cbs] + conta[Tributo.IbsEstado] + conta[Tributo.IbsMunicipio];
         if (aliquotas.FatorIcmsIss.Valor != 0)
@@ -126,7 +126,7 @@ public static class CalculoReforma
         var final = nova + novos + velhos;
         m.Registrar("precoFinal", "Preço final", velhos == 0 ? "{0} + {1}" : "{0} + {1} + {2}",
             [Reais("base de CBS e IBS", nova), Reais("CBS e IBS", novos), Reais("ICMS ou ISS", velhos)], final, m.Situacao, [t.Norma("metodo")]);
-        return conta.Fechar(p.Id, liquido, final, sobra);
+        return conta.Fechar(p.Id, liquido, final, t.Norma("metodo"), sobra);
     }
 
     private static Situacao MaisFraca(Situacao a, Situacao b) => a > b ? a : b;
@@ -161,19 +161,19 @@ public static class CalculoReforma
         IReadOnlyList<Fonte> fontes = [.. op.PagaIss ? [t.Norma("lc116")] : lei.Fontes, .. fator.Fontes];
         if (op.PagaIss)
         {
-            conta.Cobrar(Tributo.Iss, "iss", "ISS", "{0} × {1}", velha, iss, Com(Situacao.Informado), fontes);
+            conta.Cobrar(Tributo.Iss, "ISS", "{0} × {1}", velha, iss, Com(Situacao.Informado), fontes);
             return;
         }
-        conta.Cobrar(Tributo.Icms, "icms", op.EntreEstados ? "ICMS da origem" : "ICMS", "{0} × {1}", velha,
+        conta.Cobrar(Tributo.Icms, op.EntreEstados ? "ICMS da origem" : "ICMS", "{0} × {1}", velha,
             op.EntreEstados ? inter : interna, Com(op.EntreEstados ? Situacao.Oficial : MaisFraca(Situacao.Informado, lei.Situacao)), fontes);
         if (op.TemDifal)
         {
-            conta.Cobrar(Tributo.Difal, "difal", "DIFAL do destino", "{0} × ({2} − {3})", velha, interna - inter, Com(Situacao.Informado),
+            conta.Cobrar(Tributo.Difal, "DIFAL do destino", "{0} × ({2} − {3})", velha, interna - inter, Com(Situacao.Informado),
                 [t.Norma("cv236"), .. fator.Fontes], Porcento("interna do destino", interna), Porcento("interestadual", inter));
         }
         if (fcp != 0)
         {
-            conta.Cobrar(Tributo.Fcp, "fcp", "Fundo de combate à pobreza", "{0} × {1}", velha, fcp, Com(Situacao.Informado), fontes);
+            conta.Cobrar(Tributo.Fcp, "Fundo de combate à pobreza", "{0} × {1}", velha, fcp, Com(Situacao.Informado), fontes);
         }
     }
 

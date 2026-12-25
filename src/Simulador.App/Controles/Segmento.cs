@@ -6,7 +6,10 @@ using System.Windows.Input;
 
 namespace Simulador.App.Controles;
 
-/// <summary>Escolha entre duas a quatro opções curtas. ← e → trocam a opção, e o Tab entra só na marcada.</summary>
+/// <summary>
+/// Escolha entre duas a quatro opções curtas. ← e → trocam a opção, e o Tab entra só na marcada.
+/// As opções já são um grupo por estarem aqui dentro. Com GroupName, o grupo valeria para o programa inteiro, até para janela fechada.
+/// </summary>
 public sealed class Segmento : ItemsControl
 {
     /// <summary>O número ao lado do nome da opção ou da aba: "Em aberto 3".</summary>

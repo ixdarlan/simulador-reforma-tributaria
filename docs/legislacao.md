@@ -97,10 +97,10 @@ Os artigos são da LC 214/2025, salvo indicação.
 A lista completa, código a código, está em [tabela de alíquotas](gerado/aliquotas.md).
 
 ### 3.5 Créditos (arts. 47 a 57)
-- Quem está no regime regular toma crédito do que foi cobrado nas compras. CBS só abate CBS; IBS só abate IBS.
+- Quem está no regime regular toma crédito do que foi cobrado nas compras (art. 47). CBS só abate CBS; IBS só abate IBS (§ 1º).
 - O crédito depende do pagamento do débito pelo fornecedor. Enquanto o split payment não funciona, essa exigência é dispensada (art. 48).
 - Compra imune, isenta, com alíquota zero, diferida ou suspensa não dá crédito (art. 49).
-- **Fornecedor do Simples:** o crédito é só o que foi pago no DAS.
+- **Fornecedor do Simples:** o crédito é só o que foi pago no DAS (art. 47, § 9º).
 - **Sem crédito para o comprador:** bares e restaurantes (art. 276), hotéis e parques (art. 283), transporte urbano (art. 285), uso e consumo pessoal (art. 57).
 
 ### 3.6 Split payment (arts. 31 a 35)
@@ -133,6 +133,7 @@ Famílias do CadÚnico com renda de até meio salário mínimo por pessoa. Volta
 | Tributo | Regra usada |
 |---|---|
 | ICMS próprio | Base = produto + frete + seguro + outras − desconto incondicional. O imposto está dentro da própria base (LC 87, art. 13, § 1º) |
+| ICMS, crédito | Quem revende ou industrializa abate o que foi cobrado na compra (LC 87, arts. 19 e 20). Compra para uso próprio só dá crédito a partir de 2033, quando o ICMS já terá acabado (art. 33, I) |
 | IPI na base do ICMS | Fica **fora** quando a venda é entre contribuintes, para revenda ou industrialização, e há os dois tributos (§ 2º). Senão, entra |
 | Interestadual | 7% do Sul e Sudeste (menos ES) para Norte, Nordeste, Centro-Oeste e ES; 12% nos demais; 4% para importados |
 | DIFAL, consumidor não contribuinte | Base única = valor da operação. Origem fica com a interestadual; destino, com a diferença. FCP soma no destino |

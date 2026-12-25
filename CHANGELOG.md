@@ -11,6 +11,8 @@ A janela nova. A versão publicada continua a 1.0.2.
 - A resposta tem dois níveis: o preço em letra grande e, embaixo, o último ano e os avisos da venda.
 - Tabela de impostos com a diferença contra hoje e a situação de cada um. O total continua à vista quando a lista rola.
 - Na janela larga, a conta fica sempre aberta à direita.
+- Clicar em um número da tabela abre a conta dele, na linha certa. No teclado, as setas vão de um número a outro e o Enter abre.
+- A conta vai até o custo de quem compra, com os créditos e a norma de cada um. "Hoje" ao lado do período mostra a mesma linha antes da reforma.
 - Página dos 32 pontos em aberto: em cima, os que mudam o preço da venda aberta, com quanto mudam e o botão para trocar. Embaixo, os outros, com o que o programa faz e quem decide.
 - O ponto que mais pesa no período escolhido vem em destaque: "Se ficarem fora, o preço de março de 2027 cai R$ 17,15."
 - Página das tabelas em grupos, com as faixas do Simples, que faltavam na lista.

@@ -224,6 +224,7 @@ public partial class JanelaPrincipal : Window
     {
         Lugar.Produto => Conteudo.Dentro<EntradaDaVenda>().FirstOrDefault()?.Busca,
         Lugar.Regua => Conteudo.Dentro<Regua>().FirstOrDefault()?.Escolhida,
+        Lugar.Conta => Conteudo.Dentro<ResultadoDaVenda>().FirstOrDefault()?.LinhaAberta,
         Lugar.Hipotese => Hipoteses.Marcada(qual),
         Lugar.Ponto => Conteudo.Dentro<PaginaDosPontos>().FirstOrDefault()?.Linha(qual),
         _ => null,

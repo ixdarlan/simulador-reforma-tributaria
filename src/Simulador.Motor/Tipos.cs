@@ -131,7 +131,8 @@ public sealed record Apuracao
     public decimal Ibs => Valor(Tributo.IbsEstado) + Valor(Tributo.IbsMunicipio) + Valor(Tributo.IbsDoDas);
 }
 
-public sealed record CustoDoComprador(string Periodo, decimal PrecoPago, decimal Creditos, decimal Custo);
+/// <param name="Memoria">Os créditos e o custo, com a conta. Vazia para quem não pode tomar crédito: o custo é o preço final.</param>
+public sealed record CustoDoComprador(string Periodo, decimal PrecoPago, decimal Creditos, decimal Custo, IReadOnlyList<LinhaDeMemoria> Memoria);
 
 /// <summary>Quanto o preço do período muda se o ponto em aberto se resolver de outro jeito.</summary>
 public sealed record EfeitoDePonto(string Ponto, string Periodo, decimal Menor, decimal Maior);
@@ -146,4 +147,9 @@ public sealed record Resultado(
     IReadOnlyList<Apuracao> Periodos,
     IReadOnlyList<CustoDoComprador> Custos,
     IReadOnlyList<EfeitoDePonto> Abertos,
-    IReadOnlyList<Aviso> Avisos);
+    IReadOnlyList<Aviso> Avisos)
+{
+    /// <summary>A conta inteira de um período, ou a de "hoje": a de quem vende e, embaixo, a de quem compra.</summary>
+    public IReadOnlyList<LinhaDeMemoria> MemoriaDe(string periodo) =>
+        [.. Periodos.Prepend(Hoje).First(a => a.Periodo == periodo).Memoria, .. Custos.FirstOrDefault(c => c.Periodo == periodo)?.Memoria ?? []];
+}

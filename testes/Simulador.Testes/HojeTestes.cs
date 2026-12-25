@@ -42,7 +42,7 @@ public class HojeTestes
             a.Valor(Tributo.Pis), a.Valor(Tributo.Cofins), a.PrecoLiquido, a.PrecoFinal,
         ]);
         Assert.Equal(a.PrecoFinal, a.PrecoLiquido + a.Tributos.Values.Sum());
-        Assert.All(a.Tributos.Keys, t => Assert.Contains(a.Memoria, l => l.Id == t.ToString().ToLowerInvariant() && l.Fontes.Count > 0));
+        Assert.All(a.Tributos.Keys, t => Assert.Contains(a.Memoria, l => l.Id == Memoria.IdDe(t) && l.Fontes.Count > 0));
     }
 
     private static decimal Base(Operacao op, string id) => CalculoHoje.Calcular(op, new(), Casos.Tabelas).Memoria.Single(l => l.Id == id).Valor;

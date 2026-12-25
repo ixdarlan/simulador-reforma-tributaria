@@ -48,6 +48,15 @@ public sealed class IrParaTestes
         Assert.Contains("Hipóteses: CBS e IBS na base do ICMS e do ISS", achados);
     }
 
+    /// <summary>As ações são de um grupo anterior ao das hipóteses. Mesmo assim, vem antes o nome que começa com o que a pessoa escreveu.</summary>
+    [Fact]
+    public void Nome_que_comeca_com_o_texto_vem_antes()
+    {
+        var vm = Nova();
+        vm.IrPara.DaJanela = () => [Destino.Acao("Voltar ao início", null, () => { })];
+        Assert.Equal(["Início da cobrança", "Voltar ao início"], vm.IrPara.Buscar("início").Where(d => d.Grupo != "Produtos").Select(d => d.Titulo).Take(2));
+    }
+
     /// <summary>Quem digita "tab" quer a página. O tabaco vem depois.</summary>
     [Fact]
     public void Produto_vem_depois_do_resto_e_sempre_tem_lugar()

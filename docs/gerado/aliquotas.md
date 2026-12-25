@@ -2,7 +2,7 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-24. São 140 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-25. São 140 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 

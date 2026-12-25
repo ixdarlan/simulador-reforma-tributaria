@@ -9,7 +9,7 @@ namespace Simulador.App.Telas;
 public enum Pagina { UmaVenda, EmAberto, Hipoteses, Tabelas }
 
 /// <summary>A parte da página que recebe o foco do teclado quando a pessoa vai direto a alguma coisa.</summary>
-public enum Lugar { Titulo, Produto, Regua, Hipotese, Ponto }
+public enum Lugar { Titulo, Produto, Regua, Conta, Hipotese, Ponto }
 
 /// <summary>
 /// Uma linha do menu. A lista não é refeita quando a conta muda: quem está com o foco no menu continua nele.
@@ -221,6 +221,17 @@ public sealed class JanelaVM : Observavel
         }
         Venda.Periodo = periodo;
         Chegou?.Invoke(Lugar.Regua, periodo);
+    }
+
+    /// <summary>Abre a conta de um número. Na janela larga ela já está à vista, e o foco continua no número.</summary>
+    public void IrAConta(ContaPedida conta)
+    {
+        Venda.AbrirConta(conta);
+        if (!Larga)
+        {
+            Venda.Aba = Aba.Conta;
+            Chegou?.Invoke(Lugar.Conta, "");
+        }
     }
 
     /// <summary>Leva ao campo do produto, para a pessoa escolher outro.</summary>

@@ -9,8 +9,8 @@
                 <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
                     <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="O que você vende" />
                     <c:Segmento HorizontalAlignment="Stretch" Margin="{StaticResource Abaixo4}" AutomationProperties.Name="O que você vende">
-                        <RadioButton Content="Mercadoria" GroupName="tipo" IsChecked="{Binding Mercadoria}" AutomationProperties.Name="Mercadoria" />
-                        <RadioButton Content="Serviço" GroupName="tipo" IsChecked="{Binding Servico}" AutomationProperties.Name="Serviço" />
+                        <RadioButton Content="Mercadoria" IsChecked="{Binding Mercadoria}" AutomationProperties.Name="Mercadoria" />
+                        <RadioButton Content="Serviço" IsChecked="{Binding Servico}" AutomationProperties.Name="Serviço" />
                     </c:Segmento>
                     <c:Campo Nome="{Binding NomeDoItem}" Nota="{Binding CodigoDoProduto}">
                         <c:Campo.Acao>
@@ -92,9 +92,9 @@
                         <TextBlock Style="{StaticResource Trecho}" Text="Impostos de hoje" />
                         <StackPanel Visibility="{Binding VerImpostoDoServico, Converter={StaticResource Ver}}" Margin="{StaticResource Abaixo4}">
                             <c:Segmento HorizontalAlignment="Stretch" AutomationProperties.Name="Imposto que o serviço paga hoje">
-                                <RadioButton Content="ISS" GroupName="impostoDoServico" IsChecked="{Binding PagaIss}" AutomationProperties.Name="Hoje este serviço paga ISS" />
-                                <RadioButton Content="ICMS" GroupName="impostoDoServico" IsChecked="{Binding PagaIcms}" AutomationProperties.Name="Hoje este serviço paga ICMS" />
-                                <RadioButton Content="Nenhum" GroupName="impostoDoServico" IsChecked="{Binding PagaNenhum}" AutomationProperties.Name="Hoje este serviço não paga ISS nem ICMS" />
+                                <RadioButton Content="ISS" IsChecked="{Binding PagaIss}" AutomationProperties.Name="Hoje este serviço paga ISS" />
+                                <RadioButton Content="ICMS" IsChecked="{Binding PagaIcms}" AutomationProperties.Name="Hoje este serviço paga ICMS" />
+                                <RadioButton Content="Nenhum" IsChecked="{Binding PagaNenhum}" AutomationProperties.Name="Hoje este serviço não paga ISS nem ICMS" />
                             </c:Segmento>
                             <TextBlock Style="{StaticResource Suave}" Text="{Binding ExplicacaoDoServico}" Margin="{StaticResource Acima4}" Visibility="{Binding TemExplicacaoDoServico, Converter={StaticResource Ver}}" />
                         </StackPanel>

@@ -44,7 +44,7 @@ public sealed class ResultadoTestes
 
     private static TextBlock Celula(TabelaNaTela tabela, string texto) => Palco.Dentro<TextBlock>(tabela).First(t => t.Text == texto);
 
-    private static string Escrito(TextBlock t) => t.Inlines.Count == 0 ? t.Text : string.Concat(t.Inlines.OfType<Run>().Select(r => r.Text).DefaultIfEmpty(t.Text));
+    internal static string Escrito(TextBlock t) => t.Inlines.Count == 0 ? t.Text : string.Concat(t.Inlines.OfType<Run>().Select(r => r.Text).DefaultIfEmpty(t.Text));
 
     private static Quadro DoPeriodo(string exemplo, string periodo)
     {

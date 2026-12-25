@@ -313,6 +313,37 @@
         </Setter>
     </Style>
 
+    <!-- Número de tabela que abre a conta dele: parece texto até o mouse ou o foco chegar -->
+    <Style x:Key="NumeroComConta" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ToolTip" Value="Ver a conta" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoPorDentro}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="raiz" Background="Transparent">
+                        <VisualStateManager.CustomVisualStateManager>
+                            <b:Movimento />
+                        </VisualStateManager.CustomVisualStateManager>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0:0:0.12" />
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="MouseOver" Storyboard="{StaticResource ComMouse}" />
+                                <VisualState x:Name="Pressed" Storyboard="{StaticResource ComMouse}" />
+                                <VisualState x:Name="Disabled" Storyboard="{StaticResource Desligado}" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="mouse" Opacity="0" Margin="0,2" Background="{DynamicResource Relevo}" CornerRadius="{StaticResource RaioOpcao}" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="c:Etiqueta" BasedOn="{StaticResource Comum}">
         <Setter Property="Height" Value="{StaticResource AlturaDaOpcao}" />
         <Setter Property="Padding" Value="{StaticResource Lados8}" />

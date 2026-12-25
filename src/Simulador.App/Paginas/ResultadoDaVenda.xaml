@@ -25,9 +25,15 @@
         <!-- O que dá para fazer em cada aba, à direita dos nomes -->
         <Button x:Key="AcaoDosImpostos" Style="{StaticResource Ligacao}" Content="{Binding RotuloDeTodos}" Click="AlternarPeriodos" />
         <StackPanel x:Key="AcaoDaConta" Orientation="Horizontal">
-            <TextBlock Style="{StaticResource Suave}" Text="{Binding TituloDoPeriodo}" VerticalAlignment="Center" Margin="{StaticResource Lados12}" />
+            <c:Segmento Margin="{StaticResource Lados12}" AutomationProperties.Name="De quando é a conta">
+                <RadioButton Content="Hoje" IsChecked="{Binding ContaDeHoje}" />
+                <RadioButton Content="{Binding NomeDoPeriodo}" IsChecked="{Binding ContaDoPeriodo}" />
+            </c:Segmento>
             <Button Style="{StaticResource Ligacao}" Content="Copiar" Click="CopiarConta" AutomationProperties.Name="Copiar a conta" />
         </StackPanel>
+        <Style x:Key="LinhaDaConta" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Leitura}" />
+        </Style>
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -42,8 +48,8 @@
         <StackPanel Style="{StaticResource LugarDaResposta}">
         <DockPanel>
             <c:Segmento DockPanel.Dock="Right" VerticalAlignment="Top" Margin="{StaticResource Antes12}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}" AutomationProperties.Name="Quem fica com a diferença de imposto">
-                <RadioButton Content="Repassar tudo" GroupName="preco" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que você recebe fica igual. O preço muda." />
-                <RadioButton Content="Segurar o preço" GroupName="preco" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe muda." />
+                <RadioButton Content="Repassar tudo" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que você recebe fica igual. O preço muda." />
+                <RadioButton Content="Segurar o preço" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe muda." />
             </c:Segmento>
             <TextBlock x:Name="Resposta" Text="{Binding Resposta}" HorizontalAlignment="Left" AutomationProperties.LiveSetting="Polite">
                 <TextBlock.Style>
@@ -102,18 +108,18 @@
                 <TabControl SelectedValuePath="Tag" SelectedValue="{Binding Aba}">
                     <TabItem Header="Impostos" Tag="{x:Static t:Aba.Impostos}" c:Segmento.Acao="{StaticResource AcaoDosImpostos}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
-                            <c:TabelaNaTela Quadro="{Binding Impostos}" />
+                            <c:TabelaNaTela Quadro="{Binding Impostos}" Pediu="AbrirConta" />
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="Quem compra" Tag="{x:Static t:Aba.QuemCompra}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                             <StackPanel Margin="{StaticResource RespiroDaAba}">
                                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding TituloDoComprador}" FontWeight="SemiBold" Margin="{StaticResource Abaixo4}" />
-                                <c:TabelaNaTela Quadro="{Binding Comprador}" />
+                                <c:TabelaNaTela Quadro="{Binding Comprador}" Pediu="AbrirConta" />
                                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding FraseDoComprador}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
                                 <StackPanel Visibility="{Binding VendeNoSimples, Converter={StaticResource Ver}}">
                                     <TextBlock Style="{StaticResource Grupo}" Text="Como o DAS de quem vende se divide" />
-                                    <c:TabelaNaTela Quadro="{Binding Das}" />
+                                    <c:TabelaNaTela Quadro="{Binding Das}" Pediu="AbrirConta" />
                                     <TextBlock Style="{StaticResource Corpo}" Text="{Binding Empate}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
                                 </StackPanel>
                             </StackPanel>
@@ -130,7 +136,7 @@
                                 </Style.Triggers>
                             </Style>
                         </TabItem.Style>
-                        <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" ItemTemplate="{StaticResource ItemDaMemoria}" AutomationProperties.Name="A conta, linha por linha" />
+                        <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemTemplate="{StaticResource ItemDaMemoria}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha" />
                     </TabItem>
                     <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding ContagemDeAbertos}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -163,9 +169,12 @@
                 <DockPanel DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}">
                     <Button DockPanel.Dock="Right" Style="{StaticResource Ligacao}" Content="Copiar" Click="CopiarConta" AutomationProperties.Name="Copiar a conta" />
                     <TextBlock Style="{StaticResource Titulo}" Text="A conta" VerticalAlignment="Center" />
-                    <TextBlock Style="{StaticResource Suave}" Text="{Binding TituloDoPeriodo}" VerticalAlignment="Center" Margin="{StaticResource Lados8}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    <c:Segmento Margin="{StaticResource Lados12}" AutomationProperties.Name="De quando é a conta">
+                        <RadioButton Content="Hoje" IsChecked="{Binding ContaDeHoje}" />
+                        <RadioButton Content="{Binding NomeDoPeriodo}" IsChecked="{Binding ContaDoPeriodo}" />
+                    </c:Segmento>
                 </DockPanel>
-                <ListBox x:Name="ListaAoLado" ItemsSource="{Binding Memoria}" ItemTemplate="{StaticResource ItemDaMemoriaAoLado}" AutomationProperties.Name="A conta, linha por linha" />
+                <ListBox x:Name="ListaAoLado" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemTemplate="{StaticResource ItemDaMemoriaAoLado}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha" />
             </DockPanel>
         </Border>
     </Grid>

@@ -20,7 +20,7 @@ public static class CalculoHoje
         var vo = RegistrarOperacao(op, m, t);
         if (op.PagaIss)
         {
-            conta.Cobrar(Tributo.Iss, "iss", "ISS", "{0} × {1}", vo, op.Hoje.Iss, Situacao.Informado, [t.Norma("lc116")]);
+            conta.Cobrar(Tributo.Iss, "ISS", "{0} × {1}", vo, op.Hoje.Iss, Situacao.Informado, [t.Norma("lc116")]);
         }
         else if (op.PagaIcms)
         {
@@ -46,8 +46,8 @@ public static class CalculoHoje
             [Reais("valor da operação", vo), Reais(imposto, icms + iss)], basePisCofins, op.PagaIss ? Situacao.EmDisputa : Situacao.Oficial, leiDaBase);
 
         var (pis, cofins) = AliquotasDePisCofins(op, t);
-        conta.Cobrar(Tributo.Pis, "pis", "PIS", "{0} × {1}", basePisCofins, pis.Valor, pis.Situacao, pis.Fontes);
-        conta.Cobrar(Tributo.Cofins, "cofins", "Cofins", "{0} × {1}", basePisCofins, cofins.Valor, cofins.Situacao, cofins.Fontes);
+        conta.Cobrar(Tributo.Pis, "PIS", "{0} × {1}", basePisCofins, pis.Valor, pis.Situacao, pis.Fontes);
+        conta.Cobrar(Tributo.Cofins, "Cofins", "{0} × {1}", basePisCofins, cofins.Valor, cofins.Situacao, cofins.Fontes);
 
         var ipi = conta[Tributo.Ipi];
         var liquido = vo - icms - iss - conta[Tributo.Pis] - conta[Tributo.Cofins];
@@ -61,7 +61,7 @@ public static class CalculoHoje
             liquido, m.Situacao, [t.Norma("metodo")]);
         m.Registrar("precoFinal", "Preço final", ipi == 0 ? "{0}" : "{0} + {1}",
             [Reais("valor da operação", vo), Reais("IPI", ipi)], vo + ipi, m.Situacao, [t.Norma("metodo")]);
-        return conta.Fechar(Id, liquido, vo + ipi);
+        return conta.Fechar(Id, liquido, vo + ipi, t.Norma("metodo"));
     }
 
     /// <summary>O IPI fica fora da base do ICMS só na venda entre contribuintes, para revenda ou indústria.</summary>
@@ -122,7 +122,7 @@ public static class CalculoHoje
         var ipi = 0m;
         if (AliquotaDoIpi(op) != 0)
         {
-            ipi = conta.Cobrar(Tributo.Ipi, "ipi", "IPI", "{0} × {1}", vo, AliquotaDoIpi(op), Situacao.Informado, [t.Norma("ripi"), t.Norma("rsf1")]);
+            ipi = conta.Cobrar(Tributo.Ipi, "IPI", "{0} × {1}", vo, AliquotaDoIpi(op), Situacao.Informado, [t.Norma("ripi"), t.Norma("rsf1")]);
         }
         var ipiNaBase = IpiEntraNaBaseDoIcms(op) ? ipi : 0;
         var reducao = op.Hoje.ReducaoDaBase;
@@ -140,21 +140,21 @@ public static class CalculoHoje
         if (!op.EntreEstados)
         {
             var (situacao, fontes) = LeiDoImposto(op, t);
-            conta.Cobrar(Tributo.Icms, "icms", "ICMS", "{0} × {1}", baseIcms, op.Hoje.Icms, situacao > Situacao.Informado ? situacao : Situacao.Informado, fontes);
+            conta.Cobrar(Tributo.Icms, "ICMS", "{0} × {1}", baseIcms, op.Hoje.Icms, situacao > Situacao.Informado ? situacao : Situacao.Informado, fontes);
         }
         else
         {
             var inter = Interestadual(op, t);
-            conta.Cobrar(Tributo.Icms, "icms", "ICMS da origem", "{0} × {1}", baseIcms, inter, Situacao.Oficial, [t.Norma("rsf22")]);
+            conta.Cobrar(Tributo.Icms, "ICMS da origem", "{0} × {1}", baseIcms, inter, Situacao.Oficial, [t.Norma("rsf22")]);
             if (op.TemDifal)
             {
-                conta.Cobrar(Tributo.Difal, "difal", "DIFAL do destino", "{0} × ({2} − {3})", baseIcms, op.Hoje.Icms - inter,
+                conta.Cobrar(Tributo.Difal, "DIFAL do destino", "{0} × ({2} − {3})", baseIcms, op.Hoje.Icms - inter,
                     Situacao.Informado, [t.Norma("cv236")], Porcento("interna do destino", op.Hoje.Icms), Porcento("interestadual", inter));
             }
         }
         if (op.Hoje.Fcp != 0 && (!op.EntreEstados || op.TemDifal))
         {
-            conta.Cobrar(Tributo.Fcp, "fcp", "Fundo de combate à pobreza", "{0} × {1}", baseIcms, op.Hoje.Fcp, Situacao.Informado, lei);
+            conta.Cobrar(Tributo.Fcp, "Fundo de combate à pobreza", "{0} × {1}", baseIcms, op.Hoje.Fcp, Situacao.Informado, lei);
         }
     }
 }

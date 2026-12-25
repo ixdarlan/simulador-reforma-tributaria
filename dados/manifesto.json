@@ -1,5 +1,5 @@
 {
-  "tabelas": "2026-12-24",
+  "tabelas": "2026-12-25",
   "origem": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
   "versaoDaCalculadora": "1.7.3",
   "versaoDaBase": "V0074",
@@ -17,7 +17,7 @@
     "icms.json": "836f062eaa285c0121afd04e0544801f5af930f70cb296b01915ec529a44ee68",
     "nbs.json": "1e6afbb1771e68fb15123696432f2c00ec037218cb3b5482beb6f8061d287cdb",
     "ncm.json": "4059eb20353124375c230587a5173b7cb80d2bf8382ce5553a454b9e9b041d4b",
-    "normas.json": "d75146ac5f7822f2d86208282ae6fdec5d21d29b34bfa67b24587540ebacf092",
+    "normas.json": "caaab15429f98977d8a24b44da18bc0f2cdd7757228e7c2a9c63db2ccc5bf6bc",
     "pontos.json": "c3ec4d2cc48ae82f30b3b602e4a2864005003b647602bd3390806937eae3824a",
     "regimes.json": "be3aad3e796f991912c6e68e2d5969678cdc37f597348fcf4951c659256df529",
     "seletivo.json": "981292dbcb4a51bce0653679efcb427a01fa40df54853af5450090bcdd004657",

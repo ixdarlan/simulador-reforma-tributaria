@@ -108,12 +108,12 @@ public static class SimplesNacional
             Aliquota(das.Efetiva, h.Arredondamento), Situacao.Oficial, tabela.Fontes, Porcentagem);
         foreach (var (tributo, percentual) in das.Percentuais)
         {
-            conta.Cobrar(tributo, tributo.ToString().ToLowerInvariant(), Nome(tributo), "{0} × {1}", preco, percentual, Situacao.Oficial, tabela.Fontes);
+            conta.Cobrar(tributo, Nome(tributo), "{0} × {1}", preco, percentual, Situacao.Oficial, tabela.Fontes);
         }
         conta.Memoria.Registrar("precoLiquido", "Preço líquido", "{0} − {1}", [Reais("preço", preco), Reais("DAS desta venda", das.Total)],
             preco - das.Total, Situacao.Oficial, [t.Norma("metodo")]);
         conta.Memoria.Registrar("precoFinal", "Preço final", "{0}", [Reais("preço", preco)], preco, Situacao.Oficial, [t.Norma("metodo")]);
-        return conta.Fechar(id, preco - das.Total, preco);
+        return conta.Fechar(id, preco - das.Total, preco, t.Norma("metodo"));
     }
 
     private static string Nome(Tributo tributo) => tributo switch

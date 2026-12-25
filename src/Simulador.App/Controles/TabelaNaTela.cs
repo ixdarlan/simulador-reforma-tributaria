@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Simulador.App.Base;
 using Simulador.App.Telas;
@@ -13,6 +14,7 @@ namespace Simulador.App.Controles;
 /// <summary>
 /// Desenha um <see cref="Quadro"/>: títulos à esquerda, números alinhados à direita e um fio entre as linhas.
 /// Quando ela é o conteúdo de uma rolagem, o cabeçalho, a primeira coluna e a linha fixa continuam à vista.
+/// O número que tem conta é um botão. O Tab para uma vez na tabela, e as setas vão de um número a outro.
 /// </summary>
 public sealed class TabelaNaTela : Panel
 {
@@ -29,9 +31,11 @@ public sealed class TabelaNaTela : Panel
         nameof(Quadro), typeof(Quadro), typeof(TabelaNaTela), new(null, (d, e) => ((TabelaNaTela)d).Montar(e.OldValue as Quadro)));
 
     private readonly List<(Border Caixa, int Linha, int Coluna)> _celulas = [];
+    private readonly List<Numero> _numeros = [];
     private readonly Border _corte = new() { Width = 1 };
     private double[] _naturais = [], _esquerdas = [];
     private int _fixa;
+    private Numero? _aqui;
     private ScrollViewer? _rolagem;
 
     /// <summary>Algarismos da mesma largura: assim os centavos ficam um embaixo do outro.</summary>
@@ -39,9 +43,15 @@ public sealed class TabelaNaTela : Panel
     {
         Typography.SetNumeralAlignment(this, FontNumeralAlignment.Tabular);
         _corte.SetResourceReference(Border.BackgroundProperty, "Fio");
+        // Depois do último número, a seta rola a página, e não pula para fora da tabela.
+        KeyboardNavigation.SetDirectionalNavigation(this, KeyboardNavigationMode.Contained);
+        RequestBringIntoView += Aparecer;
         Loaded += (_, _) => Acompanhar(Parent as ScrollViewer);
         Unloaded += (_, _) => Acompanhar(null);
     }
+
+    /// <summary>A pessoa quer ver a conta de um número.</summary>
+    public event EventHandler<ContaPedida>? Pediu;
 
     public Quadro? Quadro { get => (Quadro?)GetValue(QuadroProperty); set => SetValue(QuadroProperty, value); }
 
@@ -92,10 +102,39 @@ public sealed class TabelaNaTela : Panel
         return final;
     }
 
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        e.Handled |= Keyboard.Modifiers == ModifierKeys.None && Andar(e.Key);
+    }
+
+    /// <summary>Vai ao número vizinho ou à ponta da linha. O traço não tem conta, e fica para trás.</summary>
+    private bool Andar(Key tecla)
+    {
+        if (_aqui is not { Linha: var linha, Coluna: var coluna })
+        {
+            return false;
+        }
+        var destino = tecla switch
+        {
+            Key.Left => _numeros.FindLast(n => n.Linha == linha && n.Coluna < coluna),
+            Key.Right => _numeros.Find(n => n.Linha == linha && n.Coluna > coluna),
+            Key.Up => _numeros.FindLast(n => n.Coluna == coluna && n.Linha < linha),
+            Key.Down => _numeros.Find(n => n.Coluna == coluna && n.Linha > linha),
+            Key.Home => _numeros.Find(n => n.Linha == linha),
+            Key.End => _numeros.FindLast(n => n.Linha == linha),
+            _ => null,
+        };
+        return destino is not null && destino.Botao.Focus();
+    }
+
     private void Montar(Quadro? antes)
     {
+        var comFoco = _aqui is { Botao.IsFocused: true } ? _aqui : null;
         Children.Clear();
         _celulas.Clear();
+        _numeros.Clear();
+        _aqui = null;
         _fixa = 0;
         if (Quadro is not { } q)
         {
@@ -124,9 +163,13 @@ public sealed class TabelaNaTela : Panel
             Celula(DaLinha(linha.Titulo, linha), i + 1, 0, muitas);
             for (var c = 0; c < linha.Celulas.Count; c++)
             {
-                var texto = DaLinha(linha.Celulas[c], linha);
-                AutomationProperties.SetName(texto, $"{linha.Titulo}, {q.Colunas[c]}: {linha.Celulas[c]}");
-                Celula(texto, i + 1, c + 1, muitas);
+                FrameworkElement celula = DaLinha(linha.Celulas[c], linha);
+                if (q.Conta(i, c) is { } conta)
+                {
+                    celula = Botao(celula, i + 1, c + 1, conta);
+                }
+                AutomationProperties.SetName(celula, $"{linha.Titulo}, {q.Colunas[c]}: {linha.Celulas[c]}");
+                Celula(celula, i + 1, c + 1, muitas);
             }
             if (q.ComSituacao)
             {
@@ -136,9 +179,10 @@ public sealed class TabelaNaTela : Panel
         SetZIndex(_corte, 4);
         Children.Add(_corte);
         InvalidateMeasure();
-        if (q.Escolhida is not null && (antes?.Escolhida, antes?.Colunas.Count) != (q.Escolhida, q.Colunas.Count))
+        Voltar(comFoco, 1 + (q.Escolhida ?? 1));
+        if (q.Escolhida is { } escolhida && (antes?.Escolhida, antes?.Colunas.Count) != (escolhida, q.Colunas.Count))
         {
-            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, MostrarEscolhida);
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Mostrar(0, escolhida + 1));
         }
 
         TextBlock DaLinha(string texto, LinhaDoQuadro linha)
@@ -151,6 +195,45 @@ public sealed class TabelaNaTela : Panel
             bloco.FontWeight = linha.Forte ? FontWeights.SemiBold : FontWeights.Normal;
             return bloco;
         }
+    }
+
+    /// <summary>
+    /// Refeita a tabela, quem estava em um número continua nele: no mesmo lugar ou, se a coluna andou, onde ele foi parar.
+    /// Fora isso, o Tab entra pelo primeiro número do período escolhido.
+    /// </summary>
+    private void Voltar(Numero? antes, int doPeriodo)
+    {
+        var volta = _numeros.Where(n => n.Conta.Equals(antes?.Conta)).MinBy(n => (n.Linha != antes!.Linha, Math.Abs(n.Coluna - antes.Coluna)))
+            ?? _numeros.Find(n => n.Coluna == doPeriodo) ?? _numeros.FirstOrDefault();
+        if (volta is null)
+        {
+            return;
+        }
+        Parar(volta);
+        if (antes is not null)
+        {
+            FocusManager.SetFocusedElement(FocusManager.GetFocusScope(this), volta.Botao);
+        }
+    }
+
+    // O Tab volta ao número em que a pessoa parou, e não passa pelos outros.
+    private void Parar(Numero numero)
+    {
+        if (_aqui is not null)
+        {
+            _aqui.Botao.IsTabStop = false;
+        }
+        (_aqui, numero.Botao.IsTabStop) = (numero, true);
+    }
+
+    private Button Botao(FrameworkElement texto, int linha, int coluna, ContaPedida conta)
+    {
+        var numero = new Numero(new() { Content = texto, IsTabStop = false }, linha, coluna, conta);
+        numero.Botao.SetResourceReference(StyleProperty, "NumeroComConta");
+        numero.Botao.GotFocus += (_, _) => Parar(numero);
+        numero.Botao.Click += (_, _) => Pediu?.Invoke(this, conta);
+        _numeros.Add(numero);
+        return numero.Botao;
     }
 
     private static TextBlock Texto(string texto, string estilo)
@@ -176,7 +259,14 @@ public sealed class TabelaNaTela : Panel
     private void Celula(FrameworkElement? conteudo, int linha, int coluna, bool muitas, bool aEsquerda = false)
     {
         var (primeira, fixa) = (coluna == 0, linha == 0 || linha == _fixa);
-        if (conteudo is not null)
+        // O vão entre as colunas fica dos dois lados do número: a marca do mouse não encosta nele.
+        Thickness vao = primeira ? default : aEsquerda ? new(22, 0, 0, 0) : muitas ? new(3, 0, 3, 0) : new(18, 0, 6, 0);
+        if (conteudo is Button numero)
+        {
+            // O número inteiro responde ao mouse, e não só os algarismos.
+            (numero.Padding, vao) = (vao, default);
+        }
+        else if (conteudo is not null)
         {
             conteudo.HorizontalAlignment = primeira || aEsquerda ? HorizontalAlignment.Left : HorizontalAlignment.Right;
         }
@@ -184,7 +274,7 @@ public sealed class TabelaNaTela : Panel
         {
             Child = conteudo,
             MinWidth = primeira && !muitas ? PrimeiraColuna : 0,
-            Padding = new(primeira ? 0 : aEsquerda ? 28 : muitas ? 6 : 24, 0, 0, 0),
+            Padding = vao,
             BorderThickness = new(0, linha == _fixa && linha > 0 ? 1 : 0, 0, linha == Quadro!.Linhas.Count ? 0 : 1),
         };
         caixa.SetResourceReference(Border.BorderBrushProperty, "Fio");
@@ -214,21 +304,34 @@ public sealed class TabelaNaTela : Panel
 
     private void Rolou(object quem, ScrollChangedEventArgs e) => InvalidateArrange();
 
-    /// <summary>Quando as colunas não cabem, começa mostrando a do período escolhido.</summary>
-    private void MostrarEscolhida()
+    // A rolagem não sabe do cabeçalho, dos títulos e da linha fixa: deixaria o número com o foco atrás deles.
+    private void Aparecer(object quem, RequestBringIntoViewEventArgs e)
     {
-        if (_rolagem is not { ScrollableWidth: > 0 } || Quadro?.Escolhida is not { } c || c + 2 >= _esquerdas.Length)
+        if (_rolagem is not null && _numeros.Find(n => n.Botao == e.TargetObject) is { } numero)
+        {
+            e.Handled = true;
+            // O foco pode chegar a uma tabela que acabou de ser refeita, ainda sem medidas.
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Mostrar(numero.Linha, numero.Coluna));
+        }
+    }
+
+    /// <summary>Rola só o que falta para a célula aparecer inteira. No cabeçalho, só para o lado.</summary>
+    private void Mostrar(int linha, int coluna)
+    {
+        if (_rolagem is not { } r || coluna + 1 >= _esquerdas.Length)
         {
             return;
         }
-        var (de, ate, titulos) = (_esquerdas[c + 1], _esquerdas[c + 2], _esquerdas[1]);
-        if (ate > _rolagem.HorizontalOffset + _rolagem.ViewportWidth)
+        static double Entre(double agora, double minimo, double maximo) => Math.Min(Math.Max(agora, minimo), maximo);
+        r.ScrollToHorizontalOffset(Entre(r.HorizontalOffset, _esquerdas[coluna + 1] - r.ViewportWidth, _esquerdas[coluna] - _esquerdas[1]));
+        if (linha > 0 && linha != _fixa)
         {
-            _rolagem.ScrollToHorizontalOffset(ate - _rolagem.ViewportWidth);
-        }
-        else if (de < _rolagem.HorizontalOffset + titulos)
-        {
-            _rolagem.ScrollToHorizontalOffset(de - titulos);
+            // A linha fixa fica embaixo de quem vem antes dela e, para quem vem depois, encosta no cabeçalho.
+            var (emCima, embaixo) = linha < _fixa ? (Altura, Altura + 1) : (_fixa > 0 ? (2 * Altura) + 1 : Altura, 0);
+            r.ScrollToVerticalOffset(Entre(r.VerticalOffset, ((linha + 1) * Altura) + embaixo - r.ViewportHeight, (linha * Altura) - emCima));
         }
     }
+
+    /// <summary>Um número que abre a conta dele, e onde ele está.</summary>
+    private sealed record Numero(Button Botao, int Linha, int Coluna, ContaPedida Conta);
 }

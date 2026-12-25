@@ -226,7 +226,7 @@ public class RelatorioTestes
         {
             return;
         }
-        var op = Casos.Mercadoria();
+        var op = Casos.Mercadoria() with { Comprador = TipoComprador.LucroReal, CompradorRevende = true };
         var pdf = RelatorioPdf.Gerar(op, new(), Comparar(op), "2027-03", new("1.0.0", "2026-12-23", new(2026, 12, 23, 10, 0, 0)),
             File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
         Directory.CreateDirectory(Path.Combine(Repositorio.Raiz, "artefatos"));
@@ -238,6 +238,8 @@ public class RelatorioTestes
         Assert.Contains("projeção", escrito);
         Assert.Contains("− ", escrito);
         Assert.Contains("Programa 1.0.0 · Tabelas de 2026-12-23", escrito);
+        Assert.Contains("Créditos de quem compra", escrito);
+        Assert.Contains("LC 87/1996, arts. 20 e 33. Lido em 25/12/2026.", escrito);
     }
 
     /// <summary>Lê de volta pelo mapa de caracteres, como faz um leitor de PDF.</summary>

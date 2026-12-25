@@ -27,6 +27,9 @@ public sealed class Memoria
 
     public IReadOnlyList<LinhaDeMemoria> Linhas => _linhas;
 
+    /// <summary>O id da linha de um tributo: "icms", "ibsEstado".</summary>
+    public static string IdDe(Tributo tributo) => tributo.ToString() is var nome ? char.ToLowerInvariant(nome[0]) + nome[1..] : "";
+
     /// <summary>A mais fraca entre as registradas.</summary>
     public Situacao Situacao => _linhas.Count == 0 ? Situacao.Oficial : _linhas.Max(l => l.Situacao);
 
@@ -47,5 +50,13 @@ public sealed class Memoria
         }
         _linhas.Add(new LinhaDeMemoria(id, titulo, formula, operandos, valor, situacao, fontes, unidade));
         return valor;
+    }
+
+    /// <summary>"{0} + {1}", só com as partes que não são zero. Quando são todas, o texto no lugar da conta.</summary>
+    public decimal Somar(string id, string titulo, IEnumerable<Operando> partes, string semNenhuma, Situacao situacao, IReadOnlyList<Fonte> fontes)
+    {
+        Operando[] somadas = [.. partes.Where(p => p.Valor != 0)];
+        var formula = somadas.Length == 0 ? semNenhuma : string.Join(" + ", somadas.Select((_, i) => $"{{{i}}}"));
+        return Registrar(id, titulo, formula, somadas, somadas.Sum(p => p.Valor), situacao, fontes);
     }
 }

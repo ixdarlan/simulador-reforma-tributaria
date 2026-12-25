@@ -10,9 +10,12 @@ namespace Simulador.App.Telas;
 public enum Aba { Impostos, QuemCompra, Conta, EmAberto }
 
 /// <summary>Uma linha da memória, com a conta e as normas.</summary>
-public sealed record LinhaNaTela(string Titulo, string Conta, string Valor, Situacao Situacao, IReadOnlyList<Fonte> Fontes)
+public sealed record LinhaNaTela(string Id, string Titulo, string Conta, string Valor, Situacao Situacao, IReadOnlyList<Fonte> Fontes)
 {
     public string NomeDaSituacao => Situacao.Nome();
+
+    /// <summary>O que o leitor de tela diz.</summary>
+    public string Leitura => $"{Titulo}: {Conta}, igual a {Valor}, {NomeDaSituacao}";
 }
 
 /// <summary>A página Uma venda, sem saber desenhar.</summary>
@@ -20,7 +23,8 @@ public sealed partial class SimuladorVM : Observavel
 {
     private readonly TabelasEmbutidas _tabelas;
     private string _periodo = "2027-03", _campo = "";
-    private bool _todos, _pendente;
+    private string? _linhaDaConta;
+    private bool _todos, _pendente, _contaDeHoje;
     private Medida _medida;
     private Aba _aba;
 
@@ -94,7 +98,8 @@ public sealed partial class SimuladorVM : Observavel
             if (value is not null && value != _periodo)
             {
                 _periodo = value;
-                Avisar();
+                _contaDeHoje = false;
+                TrocarAConta("");
             }
         }
     }
@@ -124,8 +129,6 @@ public sealed partial class SimuladorVM : Observavel
     public Aba Aba { get => _aba; set => Mudar(ref _aba, value); }
 
     public Apuracao? DoPeriodo => Resultado?.Periodos.FirstOrDefault(p => p.Periodo == Periodo);
-
-    public string TituloDoPeriodo => Textos.Maiusculo(Textos.Longo(Periodo));
 
     public bool TodosOsPeriodos
     {
@@ -183,8 +186,51 @@ public sealed partial class SimuladorVM : Observavel
         }
     }
 
-    public IReadOnlyList<LinhaNaTela> Memoria =>
-        [.. DoPeriodo?.Memoria.Select(l => new LinhaNaTela(l.Titulo, SemQuebra(Textos.Conta(l)), Textos.Valor(l), l.Situacao, l.Fontes)) ?? []];
+    /// <summary>A conta que aparece é a de hoje, e não a do período escolhido.</summary>
+    public bool ContaDeHoje
+    {
+        get => _contaDeHoje;
+        set
+        {
+            if (Mudar(ref _contaDeHoje, value))
+            {
+                Avisar(nameof(ContaDoPeriodo));
+                TrocarAConta(nameof(Memoria));
+            }
+        }
+    }
+
+    public bool ContaDoPeriodo { get => !ContaDeHoje; set => ContaDeHoje = !value; }
+
+    public string NomeDoPeriodo => Textos.NaRegua(Periodo);
+
+    public IReadOnlyList<LinhaNaTela> Memoria => !TemConta
+        ? []
+        : [.. Resultado!.MemoriaDe(PeriodoDaConta).Select(l => new LinhaNaTela(l.Id, l.Titulo, SemQuebra(Textos.Conta(l)), Textos.Valor(l), l.Situacao, l.Fontes))];
+
+    /// <summary>A linha aberta, com as normas. Continua a mesma de uma conta para outra, enquanto a linha existir.</summary>
+    public string? LinhaDaConta
+    {
+        get => _linhaDaConta;
+        set
+        {
+            if (value is not null)
+            {
+                Mudar(ref _linhaDaConta, value);
+            }
+        }
+    }
+
+    /// <summary>Mostra a conta de um número, na primeira linha dele. O período vira o escolhido.</summary>
+    public void AbrirConta(ContaPedida conta)
+    {
+        var hoje = conta.Periodo == CalculoHoje.Id;
+        Periodo = hoje ? Periodo : conta.Periodo;
+        ContaDeHoje = hoje;
+        LinhaDaConta = Memoria.First(l => conta.Ids.Contains(l.Id)).Id;
+    }
+
+    public string ContaParaColar() => Exportacao.MemoriaEmTexto(Resultado!, PeriodoDaConta);
 
     /// <summary>O que a lei não resolveu e muda esta venda. Vem antes o que pesa mais no período escolhido.</summary>
     public IReadOnlyList<PontoEmAberto> Abertos => TemConta ? Textos.Abertos(Resultado!, Operacao!, HipotesesDaConta, Periodo) : [];
@@ -217,6 +263,8 @@ public sealed partial class SimuladorVM : Observavel
     public Caso Caso => new(Operacao!, HipotesesDaConta);
 
     private Hipoteses HipotesesDaConta { get; set; } = new();
+
+    private string PeriodoDaConta => ContaDeHoje ? CalculoHoje.Id : Periodo;
 
     // Nos períodos de teste o preço não muda: a frase fala do começo da cobrança.
     private (string Principal, string Apoio) Frase => Resultado is null
@@ -256,7 +304,7 @@ public sealed partial class SimuladorVM : Observavel
                 _medida = Medida.Impostos;
             }
         }
-        Avisar();
+        TrocarAConta("");
         var campo = _campo;
         _campo = "";
         Calculou?.Invoke(campo);
@@ -288,6 +336,16 @@ public sealed partial class SimuladorVM : Observavel
         RelatorioPdf.Gerar(Operacao!, HipotesesDaConta, Resultado!, Periodo, new(VersaoDoPrograma, _tabelas.Versao, agora), normal, forte);
 
     public string TabelaParaColar() => Exportacao.TabelaParaColar(TodosOsPeriodos ? TabelaDoResultado.Montar(Resultado!) : TabelaDoResultado.Montar(Resultado!, Periodo));
+
+    // Uma lista que troca de linhas esquece a escolhida, e recusa outra enquanto troca: a escolha some antes e volta depois.
+    private void TrocarAConta(string oQueMudou)
+    {
+        var aberta = _linhaDaConta;
+        _linhaDaConta = null;
+        Avisar(oQueMudou);
+        _linhaDaConta = aberta;
+        Avisar(nameof(LinhaDaConta));
+    }
 
     private void Esperar(string campo)
     {

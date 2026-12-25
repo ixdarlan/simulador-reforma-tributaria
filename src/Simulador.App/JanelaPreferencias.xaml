@@ -14,9 +14,9 @@
             <TextBlock Style="{StaticResource Titulo}" Text="Aparência" />
             <c:Campo Nome="Tema" Margin="{StaticResource Acima8}">
                 <c:Segmento>
-                    <RadioButton Content="Do Windows" GroupName="tema" IsChecked="{Binding TemaDoWindows}" />
-                    <RadioButton Content="Claro" GroupName="tema" IsChecked="{Binding TemaClaro}" />
-                    <RadioButton Content="Escuro" GroupName="tema" IsChecked="{Binding TemaEscuro}" />
+                    <RadioButton Content="Do Windows" IsChecked="{Binding TemaDoWindows}" />
+                    <RadioButton Content="Claro" IsChecked="{Binding TemaClaro}" />
+                    <RadioButton Content="Escuro" IsChecked="{Binding TemaEscuro}" />
                 </c:Segmento>
             </c:Campo>
             <TextBlock Style="{StaticResource Grupo}" Text="O que o programa lembra" />

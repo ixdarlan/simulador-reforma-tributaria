@@ -73,7 +73,7 @@ public sealed class VerificadorTestes : IDisposable
     {
         Assert.Empty(VerificadorDeTabelas.Verificar(Path.Combine(Repositorio.Raiz, "dados", "parametros")));
         Assert.Empty(VerificadorDeTabelas.Verificar(Path.Combine(Repositorio.Raiz, "testes", "tabelas-congeladas", "2026-12-24")));
-        Assert.Equal("2026-12-24", TabelasEmbutidas.Carregar().Versao);
+        Assert.Equal("2026-12-25", TabelasEmbutidas.Carregar().Versao);
     }
 
     /// <summary>A lista promete toda alíquota que o programa usa. Faixa que não muda de um período para o outro aparece uma vez.</summary>

@@ -36,10 +36,11 @@ public static class Exportacao
         return texto.Append("Situação\t").AppendJoin('\t', t.SituacaoDasColunas.Select(s => s.Nome())).Append("\r\n").ToString();
     }
 
-    public static string MemoriaEmTexto(Apuracao a)
+    /// <summary>A conta de um período, ou a de "hoje", para colar.</summary>
+    public static string MemoriaEmTexto(Resultado r, string periodo)
     {
-        var texto = new StringBuilder(Textos.Longo(a.Periodo)).Append("\r\n\r\n");
-        foreach (var l in a.Memoria)
+        var texto = new StringBuilder(Textos.Maiusculo(Textos.Longo(periodo))).Append("\r\n\r\n");
+        foreach (var l in r.MemoriaDe(periodo))
         {
             texto.Append(l.Titulo).Append(" = ").Append(Textos.Conta(l)).Append(" = ").Append(Textos.Valor(l)).Append(" (").Append(l.Situacao.Nome()).Append("; ")
                 .AppendJoin(", ", l.Fontes.Select(f => f.Norma).Distinct()).Append(")\r\n");
