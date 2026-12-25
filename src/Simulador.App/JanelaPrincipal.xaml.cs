@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -315,17 +314,5 @@ public partial class JanelaPrincipal : Window
 
     private void AbrirLigacao(object quem, RequestNavigateEventArgs e) => Modelos.AbrirNoNavegador(e.Uri.AbsoluteUri);
 
-    // A barra de título acompanha o tema do conteúdo.
-    private void PintarBarraDeTitulo()
-    {
-        var alca = new WindowInteropHelper(this).Handle;
-        if (alca != 0 && TryFindResource("Fundo") is SolidColorBrush fundo)
-        {
-            var escuro = fundo.Color.R < 128 ? 1 : 0;
-            _ = DwmSetWindowAttribute(alca, 20, ref escuro, sizeof(int));
-        }
-    }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(nint janela, int atributo, ref int valor, int tamanho);
+    private void PintarBarraDeTitulo() => BarraDeTitulo.Pintar(this, Tema.Atual);
 }

@@ -74,6 +74,10 @@ public sealed partial class TemasTestes
         Assert.Equal((SystemColors.HighlightColor, SystemColors.HighlightTextColor), (De("Acento"), De("TextoNoAcento")));
     }
 
+    /// <summary>O Windows guarda a cor como azul, verde e vermelho. Trocada, a barra de título ficaria azulada.</summary>
+    [Fact]
+    public void Cor_da_barra_de_titulo_vai_na_ordem_do_Windows() => Assert.Equal(0x563412, BarraDeTitulo.ParaOWindows(Color.FromRgb(0x12, 0x34, 0x56)));
+
     /// <summary>Com o mesmo nome, o estilo venceria a cor, e quem se pinta com ela derrubaria a janela.</summary>
     [Fact]
     public void Nenhum_estilo_tem_o_nome_de_uma_cor()

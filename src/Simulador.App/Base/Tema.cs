@@ -22,6 +22,8 @@ public static class Tema
     /// <summary>Quem desenha à mão precisa se redesenhar.</summary>
     public static event Action? Mudou;
 
+    public static ResourceDictionary Atual => Application.Current.Resources.MergedDictionaries[0];
+
     public static void Aplicar(ResourceDictionary cores)
     {
         Application.Current.Resources.MergedDictionaries[0] = cores;
