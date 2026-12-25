@@ -1,0 +1,22 @@
+<Window x:Class="Simulador.App.JanelaPergunta"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Simulador.App.Controles"
+        Title="Simulador da Reforma Tributária"
+        Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="{StaticResource Letra}" FontSize="{StaticResource LetraCorpo}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        Language="pt-BR">
+    <Grid x:Name="Raiz" Background="{DynamicResource Painel}">
+        <StackPanel Margin="{StaticResource RespiroDoLado}">
+            <TextBlock x:Name="Pergunta" Style="{StaticResource Titulo}" TextWrapping="Wrap" />
+            <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" HorizontalAlignment="Right" Margin="{StaticResource Acima24}">
+                <Button x:Name="Sim" Style="{StaticResource BotaoPrincipal}" Content="Salvar" IsDefault="True" Click="Salvar" />
+                <Button Content="Não salvar" Click="NaoSalvar" />
+                <Button Content="Cancelar" IsCancel="True" />
+            </c:Pilha>
+        </StackPanel>
+    </Grid>
+</Window>

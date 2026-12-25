@@ -1,0 +1,317 @@
+using System.IO;
+using Simulador.App.Base;
+using Simulador.Motor;
+using Simulador.Relatorio;
+
+namespace Simulador.App.Telas;
+
+/// <summary>O arquivo da simulação aberta e como ela estava quando foi gravada. Sem caminho, ainda não virou arquivo.</summary>
+public sealed class Documento(string? caminho = null)
+{
+    public string? Caminho { get; set; } = caminho;
+
+    public Caso? Salvo { get; set; }
+}
+
+/// <summary>O que o Desfazer guarda: a simulação e o arquivo dela. Assim, abrir outro arquivo também se desfaz.</summary>
+public sealed record Estado(Caso Caso, Documento Documento);
+
+/// <summary>O arquivo aberto: o que mudou nele, desfazer e refazer, os recentes e o que volta depois de uma queda.</summary>
+public sealed class ArquivoVM : Observavel
+{
+    public const string NaoGravou = "Não consegui gravar o arquivo. Veja se ele está aberto em outro programa.";
+
+    /// <summary>Uma simulação tem 1 mil letras. Acima disto, o arquivo é outra coisa.</summary>
+    private const long MaiorArquivo = 20_000_000;
+
+    private readonly SimuladorVM _venda;
+    private readonly ITabelas _tabelas;
+    private readonly Func<DateTimeOffset> _relogio;
+    private readonly Historico<Estado> _historico = new();
+    private readonly Recuperacao _recuperacao;
+    private readonly Caso _inicial;
+    private Documento _documento = new();
+    private (Caso Caso, Guardado Dados)? _caida;
+    private string _recado = "";
+
+    public ArquivoVM(SimuladorVM venda, ITabelas tabelas, PastaDoPrograma pasta, Preferencias preferencias, Func<DateTimeOffset> relogio)
+    {
+        (_venda, _tabelas, _relogio, Preferencias) = (venda, tabelas, relogio, preferencias);
+        Recentes = new(pasta, preferencias);
+        _recuperacao = new(pasta);
+        _inicial = venda.Caso;
+        _documento.Salvo = venda.Caso;
+        _historico.Guardar(new(venda.Caso, _documento), "", relogio());
+        venda.Calculou += Calculou;
+        preferencias.PropertyChanged += (_, _) =>
+        {
+            if (!preferencias.GuardarRecuperacao)
+            {
+                _recuperacao.Apagar();
+            }
+        };
+        LerCaida();
+    }
+
+    /// <summary>O que fica em recuperacao-N.json: a venda, no mesmo texto do arquivo dela, e de onde ela veio.</summary>
+    private sealed record Guardado(string? Arquivo, DateTimeOffset Quando, string Venda);
+
+    public Preferencias Preferencias { get; }
+
+    public Recentes Recentes { get; }
+
+    public string? Caminho => _documento.Caminho;
+
+    /// <summary>"Loja.json", ou vazio quando a venda ainda não tem arquivo.</summary>
+    public string Nome => Path.GetFileName(Caminho) ?? "";
+
+    public string TituloDaJanela => Nome.Length > 0 ? $"{Nome} - Simulador da Reforma Tributária" : "Simulador da Reforma Tributária";
+
+    public string DicaDeSalvar => Nome.Length > 0 ? $"Salvar em {Nome} (Ctrl+S)" : "Salvar esta venda (Ctrl+S)";
+
+    /// <summary>O que está na tela é diferente do arquivo.</summary>
+    public bool TemMudancas => _venda.Caso != _documento.Salvo;
+
+    public string Situacao => TemMudancas ? "Alterações não salvas" : "";
+
+    /// <summary>O que acabou de acontecer: salvou, copiou ou não abriu. Some na próxima conta.</summary>
+    public string Recado { get => _recado; set => Mudar(ref _recado, value); }
+
+    /// <summary>Com um campo errado, desfazer volta à última conta certa.</summary>
+    public bool PodeDesfazer
+    {
+        get
+        {
+            _venda.EmDia();
+            return _venda.Desatualizado || _historico.PodeDesfazer;
+        }
+    }
+
+    public bool PodeRefazer => _historico.PodeRefazer;
+
+    /// <summary>A oferta de recuperar o que outra janela não chegou a salvar. Vazia quando não há.</summary>
+    public string Queda
+    {
+        get
+        {
+            if (_caida is not { } c)
+            {
+                return "";
+            }
+            var arquivo = c.Dados.Arquivo is { } a ? $" ({Path.GetFileName(a)})" : "";
+            var quando = c.Dados.Quando;
+            var dia = quando.Date == _relogio().Date ? "" : $" em {FormatoBr.Data(DateOnly.FromDateTime(quando.Date))},";
+            return $"O programa fechou antes de salvar a venda de {FormatoBr.Reais(c.Caso.Operacao.ValorDaOperacao)}{arquivo},{dia} às {quando:HH'h'mm}.";
+        }
+    }
+
+    public bool Abrir(string caminho)
+    {
+        var nome = Path.GetFileName(caminho);
+        string json;
+        try
+        {
+            caminho = Path.GetFullPath(caminho);
+            if (new FileInfo(caminho).Length > MaiorArquivo)
+            {
+                Recado = ArquivoDeCaso.NaoAbriu;
+                return false;
+            }
+            json = File.ReadAllText(caminho);
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            Recado = $"{nome} não está mais nesta pasta.";
+            return false;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Recado = ArquivoDeCaso.NaoAbriu;
+            return false;
+        }
+        if (!Carregar(json, caminho))
+        {
+            return false;
+        }
+        Lembrar(caminho);
+        return true;
+    }
+
+    /// <summary>O que ainda existe abre. O que sumiu sai da lista.</summary>
+    public void Abrir(ArquivoRecente recente)
+    {
+        if (recente.Sumiu)
+        {
+            Recentes.Tirar(recente.Caminho);
+        }
+        else
+        {
+            Abrir(recente.Caminho);
+        }
+    }
+
+    /// <summary>Falso quando o texto não é uma simulação que o programa entenda: a da tela continua.</summary>
+    public bool Carregar(string json, string? caminho = null)
+    {
+        if (ArquivoDeCaso.Ler(json, _tabelas) is not { } caso)
+        {
+            Recado = ArquivoDeCaso.NaoAbriu;
+            return false;
+        }
+        _venda.EmDia();
+        Usar(caso, new(caminho));
+        _documento.Salvo = _venda.Caso;
+        AvisarTudo();
+        return true;
+    }
+
+    public void Nova()
+    {
+        _venda.EmDia();
+        if (Caminho is not null || _venda.Caso != _inicial || _venda.Desatualizado)
+        {
+            Usar(_inicial, new() { Salvo = _inicial });
+        }
+    }
+
+    /// <summary>Grava no arquivo aberto, ou neste, que passa a ser o aberto.</summary>
+    public bool Salvar(string? caminho = null)
+    {
+        caminho ??= Caminho ?? throw new InvalidOperationException("Sem arquivo aberto, é preciso dizer onde salvar.");
+        _venda.EmDia();
+        try
+        {
+            Arquivos.Gravar(caminho, _venda.ParaSalvar());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Recado = NaoGravou;
+            return false;
+        }
+        (_documento.Caminho, _documento.Salvo) = (caminho, _venda.Caso);
+        _recuperacao.Apagar();
+        Lembrar(caminho);
+        AvisarTudo();
+        Recado = _venda.Desatualizado ? $"Salvo em {Nome}, sem o campo com erro." : $"Salvo em {Nome}.";
+        return true;
+    }
+
+    public void Desfazer()
+    {
+        _venda.EmDia();
+        Restaurar(_venda.Desatualizado ? _historico.Atual : _historico.Desfazer());
+    }
+
+    public void Refazer()
+    {
+        _venda.EmDia();
+        Restaurar(_historico.Refazer());
+    }
+
+    /// <summary>Guarda o que não foi salvo, para o caso de o programa cair. A janela chama pouco depois da última mudança.</summary>
+    public void Proteger()
+    {
+        _venda.EmDia();
+        if (TemMudancas && Preferencias.GuardarRecuperacao)
+        {
+            _recuperacao.Guardar(Json.Escrever(new Guardado(Caminho, _relogio(), _venda.ParaSalvar())));
+        }
+        else
+        {
+            _recuperacao.Apagar();
+        }
+    }
+
+    public void Recuperar()
+    {
+        if (_caida is { } c)
+        {
+            Usar(c.Caso, new(c.Dados.Arquivo));
+            // Primeiro guarda como desta janela, só depois esquece a que caiu.
+            Proteger();
+            Descartar();
+        }
+    }
+
+    public void Descartar()
+    {
+        _recuperacao.EsquecerCaida();
+        LerCaida();
+        Avisar(nameof(Queda));
+    }
+
+    /// <summary>Esquece as preferências, os recentes e o que estava guardado para recuperar.</summary>
+    public void ApagarTudo()
+    {
+        while (_caida is not null)
+        {
+            Descartar();
+        }
+        _recuperacao.Apagar();
+        Recentes.Apagar();
+        Preferencias.Apagar();
+    }
+
+    /// <summary>A janela fechou por vontade da pessoa: não há o que recuperar.</summary>
+    public void Fechar()
+    {
+        _recuperacao.Apagar();
+        _recuperacao.Dispose();
+    }
+
+    /// <summary>O programa acaba sem se despedir. O que estava guardado fica.</summary>
+    public void Cair() => _recuperacao.Dispose();
+
+    private void Usar(Caso caso, Documento documento)
+    {
+        _documento = documento;
+        _venda.Carregar(caso);
+    }
+
+    private void Restaurar(Estado? estado)
+    {
+        if (estado is not null)
+        {
+            Usar(estado.Caso, estado.Documento);
+        }
+    }
+
+    private void Calculou(string campo)
+    {
+        Recado = "";
+        // Com um campo errado, a venda continua a última que deu certo: nada de novo para guardar.
+        _historico.Guardar(new(_venda.Caso, _documento), campo, _relogio());
+        AvisarTudo();
+    }
+
+    private void Lembrar(string caminho)
+    {
+        Recentes.Lembrar(caminho);
+        Preferencias.UltimaPasta = Path.GetDirectoryName(caminho);
+    }
+
+    // O que não dá para ler não vira pergunta.
+    private void LerCaida()
+    {
+        _caida = null;
+        while (_caida is null && _recuperacao.TemCaida)
+        {
+            if (Json.Ler<Guardado>(_recuperacao.Caida) is { Venda: { } venda } dados && ArquivoDeCaso.Ler(venda, _tabelas) is { } caso)
+            {
+                _caida = (caso, dados);
+            }
+            else
+            {
+                _recuperacao.EsquecerCaida();
+            }
+        }
+    }
+
+    private void AvisarTudo()
+    {
+        foreach (var nome in (string[])[nameof(Caminho), nameof(Nome), nameof(TituloDaJanela), nameof(DicaDeSalvar), nameof(TemMudancas), nameof(Situacao), nameof(PodeDesfazer), nameof(PodeRefazer)])
+        {
+            Avisar(nome);
+        }
+    }
+}

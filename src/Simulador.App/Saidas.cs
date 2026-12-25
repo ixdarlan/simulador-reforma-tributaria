@@ -19,31 +19,22 @@ internal static class Saidas
 {
     private const string FiltroDeCaso = "Simulação (*.json)|*.json";
 
-    public static void Abrir(Window dona, JanelaVM vm)
+    public static void Abrir(Window dona, ArquivoVM arquivo)
     {
-        var caixa = new OpenFileDialog { Filter = FiltroDeCaso, Title = "Abrir simulação" };
+        var caixa = new OpenFileDialog { Filter = FiltroDeCaso, Title = "Abrir simulação", InitialDirectory = PastaInicial(arquivo) };
         if (caixa.ShowDialog(dona) == true)
         {
-            AbrirArquivo(vm, caixa.FileName);
+            arquivo.Abrir(caixa.FileName);
         }
     }
 
-    public static void AbrirArquivo(JanelaVM vm, string caminho)
-    {
-        try
-        {
-            vm.Abrir(File.ReadAllText(caminho), caminho);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            vm.Recado = ArquivoDeCaso.NaoAbriu;
-        }
-    }
+    /// <summary>Grava no arquivo aberto. Se ainda não houver um, pergunta onde. Falso quando não salvou.</summary>
+    public static bool Salvar(Window dona, ArquivoVM arquivo) => arquivo.Caminho is null ? SalvarComo(dona, arquivo) : arquivo.Salvar();
 
-    public static void Salvar(Window dona, JanelaVM vm)
+    public static bool SalvarComo(Window dona, ArquivoVM arquivo)
     {
-        vm.Venda.EmDia();
-        Gravar(dona, vm, "simulacao.json", FiltroDeCaso, () => Encoding.UTF8.GetBytes(vm.Venda.ParaSalvar()));
+        var caixa = new SaveFileDialog { FileName = arquivo.Nome.Length > 0 ? arquivo.Nome : "simulacao.json", Filter = FiltroDeCaso, InitialDirectory = PastaInicial(arquivo) };
+        return caixa.ShowDialog(dona) == true && arquivo.Salvar(caixa.FileName);
     }
 
     public static void Pdf(Window dona, JanelaVM vm) => Exportar(dona, vm, "simulacao.pdf", "PDF (*.pdf)|*.pdf", () =>
@@ -109,11 +100,11 @@ internal static class Saidas
         try
         {
             Clipboard.SetText(texto());
-            vm.Recado = recado;
+            vm.Arquivo.Recado = recado;
         }
         catch (COMException)
         {
-            vm.Recado = "Outro programa está usando a área de transferência. Tente de novo.";
+            vm.Arquivo.Recado = "Outro programa está usando a área de transferência. Tente de novo.";
         }
     }
 
@@ -127,7 +118,7 @@ internal static class Saidas
 
     private static void Gravar(Window dona, JanelaVM vm, string nome, string filtro, Func<byte[]> conteudo)
     {
-        var caixa = new SaveFileDialog { FileName = nome, Filter = filtro };
+        var caixa = new SaveFileDialog { FileName = nome, Filter = filtro, InitialDirectory = PastaInicial(vm.Arquivo) };
         if (caixa.ShowDialog(dona) != true)
         {
             return;
@@ -135,20 +126,23 @@ internal static class Saidas
         try
         {
             File.WriteAllBytes(caixa.FileName, conteudo());
-            vm.Recado = $"Salvo em {Path.GetFileName(caixa.FileName)}.";
+            vm.Arquivo.Recado = $"Salvo em {Path.GetFileName(caixa.FileName)}.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            vm.Recado = "Não consegui gravar o arquivo. Veja se ele está aberto em outro programa.";
+            vm.Arquivo.Recado = ArquivoVM.NaoGravou;
         }
     }
+
+    // Pasta que não existe mais, a caixa ignora.
+    private static string PastaInicial(ArquivoVM arquivo) => arquivo.Preferencias.UltimaPasta ?? "";
 
     private static bool TemOQueExportar(JanelaVM vm)
     {
         vm.Venda.EmDia();
         if (!vm.Venda.TemConta)
         {
-            vm.Recado = "Esta venda não tem conta para exportar.";
+            vm.Arquivo.Recado = "Esta venda não tem conta para exportar.";
         }
         return vm.Venda.TemConta;
     }

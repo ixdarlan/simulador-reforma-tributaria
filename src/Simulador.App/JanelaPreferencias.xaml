@@ -1,0 +1,34 @@
+<Window x:Class="Simulador.App.JanelaPreferencias"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Simulador.App.Controles"
+        Title="Preferências"
+        Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="{StaticResource Letra}" FontSize="{StaticResource LetraCorpo}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        Language="pt-BR">
+    <Grid x:Name="Raiz" Background="{DynamicResource Painel}">
+        <StackPanel Margin="{StaticResource RespiroDoLado}">
+            <TextBlock Style="{StaticResource Titulo}" Text="Aparência" />
+            <c:Campo Nome="Tema" Margin="{StaticResource Acima8}">
+                <c:Segmento>
+                    <RadioButton Content="Do Windows" GroupName="tema" IsChecked="{Binding TemaDoWindows}" />
+                    <RadioButton Content="Claro" GroupName="tema" IsChecked="{Binding TemaClaro}" />
+                    <RadioButton Content="Escuro" GroupName="tema" IsChecked="{Binding TemaEscuro}" />
+                </c:Segmento>
+            </c:Campo>
+            <TextBlock Style="{StaticResource Grupo}" Text="O que o programa lembra" />
+            <CheckBox IsChecked="{Binding GuardarRecentes}" Content="Os dez últimos arquivos, para abrir de novo. Só o lugar, nunca o conteúdo" />
+            <CheckBox IsChecked="{Binding GuardarRecuperacao}" Content="A venda que ainda não foi salva, para recuperar se o programa cair" />
+            <TextBlock Style="{StaticResource Observacao}" Text="{Binding Onde, Mode=OneWay}" Margin="{StaticResource Acima12}" />
+            <TextBlock Style="{StaticResource Problema}" Text="{Binding Motivo, Mode=OneWay}" Margin="{StaticResource Acima12}" />
+            <DockPanel Margin="{StaticResource Acima24}">
+                <Button x:Name="Fechar" DockPanel.Dock="Right" Content="Fechar" IsCancel="True" IsDefault="True" VerticalAlignment="Bottom" />
+                <Button DockPanel.Dock="Left" Content="Apagar tudo" Click="Apagar" VerticalAlignment="Bottom" ToolTip="Apaga preferencias.json, recentes.json e recuperacao-1.json. As escolhas desta janela voltam ao padrão." />
+                <TextBlock x:Name="Apagado" Style="{StaticResource Observacao}" Margin="{StaticResource Lados12}" VerticalAlignment="Center" />
+            </DockPanel>
+        </StackPanel>
+    </Grid>
+</Window>

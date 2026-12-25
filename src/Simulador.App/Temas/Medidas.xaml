@@ -70,6 +70,7 @@
     <Thickness x:Key="LadosDoConteudo">4,0,12,0</Thickness>
     <Thickness x:Key="RespiroDoConteudo">4,0,12,12</Thickness>
     <Thickness x:Key="RespiroDaColuna">4,0,8,12</Thickness>
+    <Thickness x:Key="RespiroDoAviso">4,0,12,12</Thickness>
     <!-- O que flutua deixa este espaço em volta para a sombra -->
     <Thickness x:Key="LugarDaSombra">16,4,16,32</Thickness>
 

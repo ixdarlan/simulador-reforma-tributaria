@@ -105,15 +105,18 @@
             </Trigger>
         </Style.Triggers>
     </Style>
-    <Style x:Key="Problema" TargetType="TextBlock" BasedOn="{StaticResource Suave}">
-        <Setter Property="Foreground" Value="{DynamicResource Erro}" />
-        <Setter Property="Margin" Value="0,4,0,0" />
+    <!-- Letra pequena que some quando não há o que dizer -->
+    <Style x:Key="Observacao" TargetType="TextBlock" BasedOn="{StaticResource Suave}">
         <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
         <Style.Triggers>
             <Trigger Property="Text" Value="">
                 <Setter Property="Visibility" Value="Collapsed" />
             </Trigger>
         </Style.Triggers>
+    </Style>
+    <Style x:Key="Problema" TargetType="TextBlock" BasedOn="{StaticResource Observacao}">
+        <Setter Property="Foreground" Value="{DynamicResource Erro}" />
+        <Setter Property="Margin" Value="0,4,0,0" />
     </Style>
 
     <Style TargetType="Hyperlink">

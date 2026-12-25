@@ -13,10 +13,21 @@ public static class Tema
         Source = new Uri($"pack://application:,,,/SimuladorReforma;component/Temas/{(escuro ? "Escuro" : "Claro")}.xaml"),
     };
 
-    public static void SeguirWindows()
+    /// <summary>O tema que a pessoa escolheu, ou o do Windows. Muda junto com os dois.</summary>
+    public static void Seguir(Preferencias preferencias)
     {
-        Aplicar(DoWindows());
-        SystemEvents.UserPreferenceChanged += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() => Aplicar(DoWindows()));
+        void Atualizar() => Aplicar(Escolher(preferencias.Tema));
+        Atualizar();
+        SystemEvents.UserPreferenceChanged += (_, _) => Application.Current?.Dispatcher.BeginInvoke(Atualizar);
+        var usado = preferencias.Tema;
+        preferencias.PropertyChanged += (_, _) =>
+        {
+            if (usado != preferencias.Tema)
+            {
+                usado = preferencias.Tema;
+                Atualizar();
+            }
+        };
     }
 
     /// <summary>Quem desenha à mão precisa se redesenhar.</summary>
@@ -53,13 +64,11 @@ public static class Tema
         return cores;
     }
 
-    private static ResourceDictionary DoWindows()
+    // Quem ligou o alto contraste precisa dele: vale sobre qualquer escolha daqui.
+    private static ResourceDictionary Escolher(TemaEscolhido tema) => SystemParameters.HighContrast ? AltoContraste() : Ler(escuro: tema switch
     {
-        if (SystemParameters.HighContrast)
-        {
-            return AltoContraste();
-        }
-        var valor = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1);
-        return Ler(escuro: valor is 0);
-    }
+        TemaEscolhido.Claro => false,
+        TemaEscolhido.Escuro => true,
+        _ => Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is 0,
+    });
 }

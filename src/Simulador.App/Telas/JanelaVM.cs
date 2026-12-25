@@ -73,20 +73,15 @@ public sealed record Transicao(string Titulo, string Valor, string Destino, stri
 /// <summary>A janela inteira, sem saber desenhar: o menu, a página aberta e a largura.</summary>
 public sealed class JanelaVM : Observavel
 {
-    private readonly TabelasEmbutidas _tabelas;
-    private readonly Func<DateTimeOffset> _relogio;
-    private readonly Historico<Estado> _historico = new();
     private double _largura = 1280;
-    private string _recado = "";
 
-    public JanelaVM(TabelasEmbutidas tabelas, Func<DateTimeOffset>? relogio = null)
+    /// <param name="pasta">Onde lembrar as preferências, os recentes e o que não foi salvo. Sem ela, só enquanto a janela está aberta.</param>
+    public JanelaVM(TabelasEmbutidas tabelas, PastaDoPrograma? pasta = null, Func<DateTimeOffset>? relogio = null)
     {
-        _tabelas = tabelas;
-        _relogio = relogio ?? (() => DateTimeOffset.Now);
+        pasta ??= new();
+        Preferencias = new(pasta);
         Venda = new(tabelas);
-        Documento.Salvo = Venda.Caso;
-        _historico.Guardar(new(Venda.Caso, Documento), "", _relogio());
-        Venda.Calculou += Calculou;
+        Arquivo = new(Venda, tabelas, pasta, Preferencias, relogio ?? (() => DateTimeOffset.Now));
         Pontos = new(Venda);
         Tabelas = new(tabelas);
         Menu =
@@ -100,6 +95,10 @@ public sealed class JanelaVM : Observavel
         Venda.Hipoteses.PropertyChanged += (_, _) => Acompanhar();
         Acompanhar();
     }
+
+    public Preferencias Preferencias { get; }
+
+    public ArquivoVM Arquivo { get; }
 
     public SimuladorVM Venda { get; }
 
@@ -125,28 +124,6 @@ public sealed class JanelaVM : Observavel
     public string Titulo => NaVenda ? Textos.NomeDaVenda(Venda.Operacao!) : Menu.First(i => i.Pagina == Pagina).Nome;
 
     public bool NaVenda => Pagina == Pagina.UmaVenda;
-
-    public Documento Documento { get; private set; } = new();
-
-    /// <summary>O que está na tela é diferente do arquivo.</summary>
-    public bool TemMudancas => Venda.Caso != Documento.Salvo;
-
-    public string EstadoDoArquivo => TemMudancas ? "Alterações não salvas" : "";
-
-    /// <summary>O que acabou de acontecer: salvou, copiou ou não abriu. Some na próxima conta.</summary>
-    public string Recado { get => _recado; set => Mudar(ref _recado, value); }
-
-    /// <summary>Com um campo errado, desfazer volta à última conta certa.</summary>
-    public bool PodeDesfazer
-    {
-        get
-        {
-            Venda.EmDia();
-            return Venda.Desatualizado || _historico.PodeDesfazer;
-        }
-    }
-
-    public bool PodeRefazer => _historico.PodeRefazer;
 
     /// <summary>A da janela, dividida pelo zoom.</summary>
     public double Largura
@@ -193,60 +170,6 @@ public sealed class JanelaVM : Observavel
             Avisar(nameof(NaVenda));
             Acompanhar();
         }
-    }
-
-    /// <summary>Abre uma simulação guardada. Se o arquivo estiver estragado, a da tela continua.</summary>
-    public bool Abrir(string json, string? caminho)
-    {
-        if (ArquivoDeCaso.Ler(json, _tabelas) is not { } caso)
-        {
-            Recado = ArquivoDeCaso.NaoAbriu;
-            return false;
-        }
-        Documento = new(caminho);
-        Venda.Carregar(caso);
-        Documento.Salvo = Venda.Caso;
-        AvisarOArquivo();
-        return true;
-    }
-
-    public void Desfazer()
-    {
-        Venda.EmDia();
-        Restaurar(Venda.Desatualizado ? _historico.Atual : _historico.Desfazer());
-    }
-
-    public void Refazer()
-    {
-        Venda.EmDia();
-        Restaurar(_historico.Refazer());
-    }
-
-    private void Restaurar(Estado? estado)
-    {
-        if (estado is null)
-        {
-            return;
-        }
-        Documento = estado.Documento;
-        Venda.Carregar(estado.Caso);
-    }
-
-    private void Calculou(string campo)
-    {
-        Recado = "";
-        // Com um campo errado, a venda continua a última que deu certo: nada de novo para guardar.
-        _historico.Guardar(new(Venda.Caso, Documento), campo, _relogio());
-        AvisarOArquivo();
-    }
-
-    private void AvisarOArquivo()
-    {
-        Avisar(nameof(Documento));
-        Avisar(nameof(TemMudancas));
-        Avisar(nameof(EstadoDoArquivo));
-        Avisar(nameof(PodeDesfazer));
-        Avisar(nameof(PodeRefazer));
     }
 
     private void Acompanhar()

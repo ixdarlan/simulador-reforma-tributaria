@@ -15,7 +15,7 @@ public sealed class HistoricoTestes
 
     private DateTimeOffset _agora = Inicio;
 
-    private JanelaVM Nova() => new(TabelasEmbutidas.Carregar(), () => _agora);
+    private JanelaVM Nova() => new(TabelasEmbutidas.Carregar(), relogio: () => _agora);
 
     private static string Exemplos([CallerFilePath] string aqui = "") => Path.Combine(Path.GetDirectoryName(aqui)!, "..", "..", "exemplos");
 
@@ -118,10 +118,10 @@ public sealed class HistoricoTestes
             _agora = _agora.AddSeconds(0.3);
             Digitar(vm, texto);
         }
-        vm.Desfazer();
+        vm.Arquivo.Desfazer();
         Assert.Equal("1.000,00", vm.Venda.Formulario.Valor);
-        Assert.False(vm.PodeDesfazer);
-        vm.Refazer();
+        Assert.False(vm.Arquivo.PodeDesfazer);
+        vm.Arquivo.Refazer();
         Assert.Equal("2.500,00", vm.Venda.Formulario.Valor);
     }
 
@@ -133,41 +133,41 @@ public sealed class HistoricoTestes
         var salvos = new List<string> { vm.Venda.ParaSalvar() };
         foreach (var arquivo in Directory.GetFiles(Exemplos(), "*.json").Order())
         {
-            Assert.True(vm.Abrir(File.ReadAllText(arquivo), arquivo));
+            Assert.True(vm.Arquivo.Carregar(File.ReadAllText(arquivo), arquivo));
             salvos.Add(vm.Venda.ParaSalvar());
         }
         for (var i = salvos.Count - 2; i >= 0; i--)
         {
-            vm.Desfazer();
+            vm.Arquivo.Desfazer();
             Assert.Equal(salvos[i], vm.Venda.ParaSalvar());
         }
         for (var i = 1; i < salvos.Count; i++)
         {
-            vm.Refazer();
+            vm.Arquivo.Refazer();
             Assert.Equal(salvos[i], vm.Venda.ParaSalvar());
         }
-        Assert.False(vm.PodeRefazer);
+        Assert.False(vm.Arquivo.PodeRefazer);
     }
 
     [Fact]
     public void Desfazer_volta_a_venda_e_refazer_traz_de_novo()
     {
         var vm = Nova();
-        Assert.False(vm.PodeDesfazer);
+        Assert.False(vm.Arquivo.PodeDesfazer);
         Digitar(vm, "2.000,00");
         _agora = _agora.AddSeconds(5);
         vm.Venda.Hipoteses.SegurarPreco = true;
         vm.Venda.EmDia();
-        vm.Desfazer();
+        vm.Arquivo.Desfazer();
         Assert.True(vm.Venda.Hipoteses.RepassarTudo);
         Assert.Equal("2.000,00", vm.Venda.Formulario.Valor);
-        vm.Desfazer();
+        vm.Arquivo.Desfazer();
         Assert.Equal("1.000,00", vm.Venda.Formulario.Valor);
         Assert.Contains("1.002,78", vm.Venda.Resposta);
-        Assert.False(vm.PodeDesfazer);
-        vm.Refazer();
+        Assert.False(vm.Arquivo.PodeDesfazer);
+        vm.Arquivo.Refazer();
         Assert.Equal("2.000,00", vm.Venda.Formulario.Valor);
-        Assert.True(vm.PodeRefazer);
+        Assert.True(vm.Arquivo.PodeRefazer);
     }
 
     /// <summary>Quem aperta Ctrl+Z logo depois de digitar desfaz o que digitou, e não a mudança de antes.</summary>
@@ -176,8 +176,8 @@ public sealed class HistoricoTestes
     {
         var vm = Nova();
         vm.Venda.Formulario.Valor = "2.000,00";
-        Assert.True(vm.PodeDesfazer);
-        vm.Desfazer();
+        Assert.True(vm.Arquivo.PodeDesfazer);
+        vm.Arquivo.Desfazer();
         Assert.Equal("1.000,00", vm.Venda.Formulario.Valor);
     }
 
@@ -189,10 +189,10 @@ public sealed class HistoricoTestes
         _agora = _agora.AddSeconds(5);
         Digitar(vm, "mil");
         Assert.True(vm.Venda.Desatualizado);
-        vm.Desfazer();
+        vm.Arquivo.Desfazer();
         Assert.False(vm.Venda.Desatualizado);
         Assert.Equal("2.000,00", vm.Venda.Formulario.Valor);
-        vm.Desfazer();
+        vm.Arquivo.Desfazer();
         Assert.Equal("1.000,00", vm.Venda.Formulario.Valor);
     }
 
@@ -206,7 +206,7 @@ public sealed class HistoricoTestes
         Digitar(vm, "3.000,00x");
         _agora = _agora.AddSeconds(0.4);
         Digitar(vm, "3.000,00");
-        vm.Desfazer();
+        vm.Arquivo.Desfazer();
         Assert.Equal("2.000,00", vm.Venda.Formulario.Valor);
     }
 
@@ -217,28 +217,28 @@ public sealed class HistoricoTestes
         vm.Venda.Periodo = "2033";
         vm.Ir(Pagina.Tabelas);
         vm.Venda.Aba = Aba.Conta;
-        Assert.False(vm.PodeDesfazer);
+        Assert.False(vm.Arquivo.PodeDesfazer);
     }
 
     [Fact]
     public void Abrir_arquivo_tambem_se_desfaz()
     {
         var vm = Nova();
-        Assert.True(vm.Abrir(Ler("servico"), @"C:\vendas\Serviço.json"));
-        Assert.Equal((@"C:\vendas\Serviço.json", false), (vm.Documento.Caminho, vm.TemMudancas));
+        Assert.True(vm.Arquivo.Carregar(Ler("servico"), @"C:\vendas\Serviço.json"));
+        Assert.Equal((@"C:\vendas\Serviço.json", false), (vm.Arquivo.Caminho, vm.Arquivo.TemMudancas));
         _agora = _agora.AddSeconds(5);
         Digitar(vm, "3.000,00");
-        Assert.True(vm.TemMudancas);
+        Assert.True(vm.Arquivo.TemMudancas);
         _agora = _agora.AddSeconds(5);
-        Assert.True(vm.Abrir(Ler("arroz"), @"C:\vendas\Arroz.json"));
-        Assert.False(vm.TemMudancas);
-        vm.Desfazer();
-        Assert.Equal((@"C:\vendas\Serviço.json", true), (vm.Documento.Caminho, vm.TemMudancas));
+        Assert.True(vm.Arquivo.Carregar(Ler("arroz"), @"C:\vendas\Arroz.json"));
+        Assert.False(vm.Arquivo.TemMudancas);
+        vm.Arquivo.Desfazer();
+        Assert.Equal((@"C:\vendas\Serviço.json", true), (vm.Arquivo.Caminho, vm.Arquivo.TemMudancas));
         Assert.Equal("3.000,00", vm.Venda.Formulario.Valor);
-        vm.Desfazer();
-        Assert.Equal((@"C:\vendas\Serviço.json", false), (vm.Documento.Caminho, vm.TemMudancas));
-        vm.Desfazer();
-        Assert.Equal((null, false), (vm.Documento.Caminho, vm.TemMudancas));
+        vm.Arquivo.Desfazer();
+        Assert.Equal((@"C:\vendas\Serviço.json", false), (vm.Arquivo.Caminho, vm.Arquivo.TemMudancas));
+        vm.Arquivo.Desfazer();
+        Assert.Equal((null, false), (vm.Arquivo.Caminho, vm.Arquivo.TemMudancas));
     }
 
     [Fact]
@@ -246,12 +246,12 @@ public sealed class HistoricoTestes
     {
         var vm = Nova();
         Digitar(vm, "2.000,00");
-        Assert.False(vm.Abrir("{ isto não é uma simulação", "x.json"));
-        Assert.Equal(ArquivoDeCaso.NaoAbriu, vm.Recado);
-        Assert.Null(vm.Documento.Caminho);
+        Assert.False(vm.Arquivo.Carregar("{ isto não é uma simulação", "x.json"));
+        Assert.Equal(ArquivoDeCaso.NaoAbriu, vm.Arquivo.Recado);
+        Assert.Null(vm.Arquivo.Caminho);
         Assert.Equal("2.000,00", vm.Venda.Formulario.Valor);
         Digitar(vm, "2.000,01");
-        Assert.Equal("", vm.Recado);
+        Assert.Equal("", vm.Arquivo.Recado);
     }
 
     [Fact]
@@ -263,12 +263,12 @@ public sealed class HistoricoTestes
         vm.Venda.EmDia();
         Palco.Assentar();
         Assert.Equal((true, false), (desfazer.IsEnabled, refazer.IsEnabled));
-        Assert.Equal("Alterações não salvas", vm.EstadoDoArquivo);
+        Assert.Equal("Alterações não salvas", vm.Arquivo.Situacao);
         ApplicationCommands.Undo.Execute(null, janela);
         Palco.Assentar();
         Assert.True(vm.Venda.Hipoteses.RepassarTudo);
         Assert.Equal((false, true), (desfazer.IsEnabled, refazer.IsEnabled));
-        Assert.Equal("", vm.EstadoDoArquivo);
+        Assert.Equal("", vm.Arquivo.Situacao);
         refazer.RaiseEvent(new(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         Assert.True(vm.Venda.Hipoteses.SegurarPreco);
     });

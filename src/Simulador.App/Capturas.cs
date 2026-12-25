@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Simulador.App.Base;
@@ -12,7 +13,7 @@ namespace Simulador.App;
 /// <summary>Passa por todas as telas nos dois temas e guarda uma imagem de cada. As do README saem daqui.</summary>
 internal static class Capturas
 {
-    private sealed record Tela(string Nome, string? Exemplo = null, string? Periodo = null, Pagina Pagina = Pagina.UmaVenda, Aba Aba = Aba.Impostos, Action<JanelaVM, JanelaPrincipal>? Ajustar = null);
+    private sealed record Tela(string Nome, string? Exemplo = null, string? Periodo = null, Pagina Pagina = Pagina.UmaVenda, Aba Aba = Aba.Impostos, Action<JanelaVM, JanelaPrincipal>? Ajustar = null, bool DepoisDeUmaQueda = false);
 
     private static readonly Tela[] Telas =
     [
@@ -44,6 +45,7 @@ internal static class Capturas
             vm.Venda.Calcular();
             vm.Ir(Pagina.Hipoteses);
         }),
+        new("recuperacao", "mercadoria", DepoisDeUmaQueda: true),
         new("pontos", "mercadoria", Pagina: Pagina.EmAberto),
         new("tabelas", "mercadoria", Pagina: Pagina.Tabelas),
     ];
@@ -64,9 +66,13 @@ internal static class Capturas
             {
                 Tema.Aplicar(Tema.Ler(escuro));
                 var tema = escuro ? "escuro" : "claro";
-                if (so is null or "sobre")
+                foreach (var (nome, janela) in Pequenas(tabelas).Where(p => so is null || so == p.Nome))
                 {
-                    await FotografarSobre(new TabelasVM(tabelas).Data, Path.Combine(pasta, $"sobre-{tema}.png"));
+                    await FotografarPequena(janela(), Path.Combine(pasta, $"{nome}-{tema}.png"));
+                }
+                if (so is null or "menu")
+                {
+                    await FotografarMenu(tabelas, Path.Combine(pasta, $"menu-{tema}.png"));
                 }
                 foreach (var (largura, altura, escala) in new[] { (1280, 760, 2), (1024, 640, 1), (1600, 900, 1) })
                 {
@@ -99,13 +105,51 @@ internal static class Capturas
         janela.Close();
     }
 
-    private static async Task FotografarSobre(DateOnly tabelas, string arquivo)
+    private static (string Nome, Func<Window> Abrir)[] Pequenas(TabelasEmbutidas tabelas) =>
+    [
+        ("sobre", () => new JanelaSobre(new TabelasVM(tabelas).Data)),
+        ("preferencias", () => new JanelaPreferencias(new JanelaVM(tabelas, new(Path.Combine(Path.GetTempPath(), "SimuladorReforma"))).Arquivo)),
+        // Um arquivo no lugar da pasta: o Windows não deixa gravar ali.
+        ("preferencias-sem-pasta", () => new JanelaPreferencias(new JanelaVM(tabelas, new(Path.Combine(Environment.SystemDirectory, "notepad.exe"))).Arquivo)),
+        ("pergunta", () => new JanelaPergunta("Salvar as mudanças em Venda para a Padaria Central.json?")),
+    ];
+
+    private static async Task FotografarPequena(Window janela, string arquivo)
     {
-        var janela = Ampliada(ForaDaTela.Levar(new JanelaSobre(tabelas)), 2);
-        janela.Show();
+        Ampliada(ForaDaTela.Levar(janela), 2).Show();
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        await File.WriteAllBytesAsync(arquivo, Saidas.Png(janela.Raiz, janela.Raiz.ActualWidth, janela.Raiz.ActualHeight, 2));
+        var raiz = (FrameworkElement)janela.Content;
+        await File.WriteAllBytesAsync(arquivo, Saidas.Png(raiz, raiz.ActualWidth, raiz.ActualHeight, 2));
         janela.Close();
+    }
+
+    /// <summary>Um menu é uma janela à parte: não sai na foto da principal.</summary>
+    private static async Task FotografarMenu(TabelasEmbutidas tabelas, string arquivo)
+    {
+        var pasta = Directory.CreateTempSubdirectory("simulador-").FullName;
+        var vm = new JanelaVM(tabelas, new(Path.Combine(pasta, "programa")));
+        foreach (var nome in new[] { "Venda antiga.json", "Loja do centro.json", "Frete para a Bahia.json" })
+        {
+            var caminho = Path.Combine(Directory.CreateDirectory(Path.Combine(pasta, "Simulações")).FullName, nome);
+            await File.WriteAllTextAsync(caminho, vm.Venda.ParaSalvar());
+            vm.Arquivo.Abrir(caminho);
+        }
+        File.Delete(vm.Arquivo.Recentes.Caminhos[^1]);
+        var janela = ForaDaTela.Levar(new JanelaPrincipal(vm) { Perguntar = _ => false }, 1280, 760);
+        janela.Show();
+        janela.Empresa.RaiseEvent(new(ButtonBase.ClickEvent));
+        janela.Recentes.IsSubmenuOpen = true;
+        await Task.Delay(500);
+        await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        var recentes = ((Popup)janela.Recentes.Template.FindName("PART_Popup", janela.Recentes)).Child;
+        foreach (var (parte, onde) in new[] { (janela.Empresa.ContextMenu!, arquivo), (recentes, arquivo.Replace("menu-", "menu-recentes-")) })
+        {
+            var inteiro = (FrameworkElement)PresentationSource.FromVisual(parte)!.RootVisual;
+            await File.WriteAllBytesAsync(onde, Saidas.Png(inteiro, inteiro.ActualWidth, inteiro.ActualHeight, 2));
+        }
+        janela.Empresa.ContextMenu!.IsOpen = false;
+        janela.Close();
+        Directory.Delete(pasta, recursive: true);
     }
 
     private static void AteOFim(JanelaVM vm, JanelaPrincipal janela) => Dentro<ScrollViewer>(janela.Conteudo).First(r => r.Name == "RolagemDoFormulario").ScrollToEnd();
@@ -138,7 +182,15 @@ internal static class Capturas
 
     private static async Task Fotografar(Tela tela, TabelasEmbutidas tabelas, int largura, int altura, int escala, string arquivo)
     {
-        var janelaVm = new JanelaVM(tabelas);
+        var lembranca = tela.DepoisDeUmaQueda ? Directory.CreateTempSubdirectory("simulador-").FullName : null;
+        if (lembranca is not null)
+        {
+            var antes = new JanelaVM(tabelas, new(lembranca));
+            antes.Venda.Formulario.Valor = "2.500,00";
+            antes.Arquivo.Proteger();
+            antes.Arquivo.Cair();
+        }
+        var janelaVm = new JanelaVM(tabelas, new(lembranca));
         var vm = janelaVm.Venda;
         using (var exemplo = typeof(Capturas).Assembly.GetManifestResourceStream($"exemplos/{tela.Exemplo}.json")!)
         using (var leitor = new StreamReader(exemplo))
@@ -150,7 +202,7 @@ internal static class Capturas
         }
         var salvo = vm.ParaSalvar();
         vm.Periodo = tela.Periodo ?? vm.Periodo;
-        var janela = Ampliada(ForaDaTela.Levar(new JanelaPrincipal(janelaVm), largura, altura), escala);
+        var janela = Ampliada(ForaDaTela.Levar(new JanelaPrincipal(janelaVm) { Perguntar = _ => false }, largura, altura), escala);
         vm.Aba = tela.Aba;
         janelaVm.Ir(tela.Pagina);
         janela.Show();
@@ -168,5 +220,9 @@ internal static class Capturas
             await File.WriteAllBytesAsync(arquivo.Replace("mercadoria", "grafico-exportado"), Saidas.Grafico(vm, 2));
         }
         janela.Close();
+        if (lembranca is not null)
+        {
+            Directory.Delete(lembranca, recursive: true);
+        }
     }
 }

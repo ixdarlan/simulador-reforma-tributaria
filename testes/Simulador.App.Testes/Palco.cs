@@ -57,10 +57,10 @@ internal static class Palco
     }
 
     /// <summary>A janela de verdade, longe da tela e sem tomar o foco de quem está usando o computador.</summary>
-    public static void Abrir(double largura, Action<JanelaVM, JanelaPrincipal> teste) => Rodar(() =>
+    public static void Abrir(double largura, Action<JanelaVM, JanelaPrincipal> teste, PastaDoPrograma? pasta = null) => Rodar(() =>
     {
-        var vm = new JanelaVM(Tabelas.Value);
-        var janela = ForaDaTela.Levar(new JanelaPrincipal(vm), largura, largura > 1100 ? 760 : 640);
+        var vm = new JanelaVM(Tabelas.Value, pasta);
+        var janela = ForaDaTela.Levar(new JanelaPrincipal(vm) { Perguntar = _ => false }, largura, largura > 1100 ? 760 : 640);
         // Quem mede não pode pegar nada no meio do caminho.
         Movimento.Parado = true;
         janela.Show();

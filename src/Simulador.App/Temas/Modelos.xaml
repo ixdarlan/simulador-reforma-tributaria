@@ -500,19 +500,42 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- O WPF procura o separador dos menus por esta chave, e não pelo tipo -->
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Margin="8,4" Background="{DynamicResource Fio}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource Texto}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
                     <Border x:Name="b" Height="{StaticResource AlturaDoControle}" Background="Transparent" BorderBrush="Transparent" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="{StaticResource Lados8}">
                         <DockPanel>
+                            <Path x:Name="seta" DockPanel.Dock="Right" Style="{StaticResource Icone}" Data="{StaticResource IconeAvancar}" Margin="{StaticResource Antes12}" Visibility="Collapsed" />
                             <TextBlock x:Name="atalho" DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0" VerticalAlignment="Center" />
-                            <TextBlock Style="{StaticResource Corpo}" Text="{TemplateBinding Header}" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Corpo}" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Header}" VerticalAlignment="Center" />
+                            <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Right" AllowsTransparency="True" Focusable="False">
+                                <Grid Margin="{StaticResource LugarDaSombra}">
+                                    <Border Background="{DynamicResource Painel}" CornerRadius="{StaticResource RaioPainel}" Effect="{DynamicResource Sombra}" />
+                                    <Border Style="{StaticResource Moldura}" Padding="4">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                    </Border>
+                                </Grid>
+                            </Popup>
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="InputGestureText" Value="">
                             <Setter TargetName="atalho" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Role" Value="SubmenuHeader">
+                            <Setter TargetName="seta" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="b" Property="Background" Value="{DynamicResource Realce}" />
