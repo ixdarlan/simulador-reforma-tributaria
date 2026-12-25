@@ -1,4 +1,3 @@
-using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -19,7 +18,7 @@ public sealed class CaixasTestes
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void A_tributacao_continua_na_caixa_quando_o_produto_muda(bool listaAntes) => EmSta(() =>
+    public void A_tributacao_continua_na_caixa_quando_o_produto_muda(bool listaAntes) => Palco.Rodar(() =>
     {
         var f = new SimuladorVM(Tabelas).Formulario;
         var caixa = Caixa(f, listaAntes, nameof(f.Tributacoes), Selector.SelectedItemProperty, nameof(f.Tributacao));
@@ -43,7 +42,7 @@ public sealed class CaixasTestes
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void O_anexo_continua_na_caixa_quando_a_venda_vira_servico(bool listaAntes) => EmSta(() =>
+    public void O_anexo_continua_na_caixa_quando_a_venda_vira_servico(bool listaAntes) => Palco.Rodar(() =>
     {
         var f = new SimuladorVM(Tabelas).Formulario;
         f.Vendedor = RegimeVendedor.SimplesNacional;
@@ -70,26 +69,5 @@ public sealed class CaixasTestes
             caixa.SetBinding(propriedade, caminho);
         }
         return caixa;
-    }
-
-    // Os controles do WPF só existem em uma linha de execução STA.
-    private static void EmSta(Action teste)
-    {
-        ExceptionDispatchInfo? erro = null;
-        var linha = new Thread(() =>
-        {
-            try
-            {
-                teste();
-            }
-            catch (Exception e)
-            {
-                erro = ExceptionDispatchInfo.Capture(e);
-            }
-        });
-        linha.SetApartmentState(ApartmentState.STA);
-        linha.Start();
-        linha.Join();
-        erro?.Throw();
     }
 }

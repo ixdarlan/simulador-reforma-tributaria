@@ -1,0 +1,74 @@
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Simulador.App.Base;
+using Simulador.App.Temas;
+
+namespace Simulador.App.Testes;
+
+/// <summary>
+/// Uma linha de execução só, com os temas de verdade, para os testes que precisam do WPF.
+/// O WPF aceita um programa por processo, e os controles dele só vivem na linha em que nasceram.
+/// </summary>
+internal static class Palco
+{
+    private static readonly Lazy<Dispatcher> Linha = new(() =>
+    {
+        var pronto = new TaskCompletionSource<Dispatcher>();
+        var linha = new Thread(() =>
+        {
+            try
+            {
+                // Não é o App: ele abriria a janela assim que a fila andasse.
+                var programa = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                programa.Resources.MergedDictionaries.Add(Tema.Ler(escuro: false));
+                programa.Resources.MergedDictionaries.Add(new Modelos());
+                pronto.SetResult(Dispatcher.CurrentDispatcher);
+            }
+            catch (Exception e)
+            {
+                pronto.SetException(e);
+                return;
+            }
+            Dispatcher.Run();
+        })
+        {
+            IsBackground = true,
+        };
+        linha.SetApartmentState(ApartmentState.STA);
+        linha.Start();
+        return pronto.Task.GetAwaiter().GetResult();
+    });
+
+    public static void Rodar(Action teste) => Linha.Value.Invoke(teste);
+
+    /// <summary>Deixa o WPF terminar o que ficou na fila: ligações, medidas e desenho.</summary>
+    public static void Assentar() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+    /// <summary>Mede e coloca o elemento, sem abrir janela.</summary>
+    public static T Montar<T>(T elemento, double largura = 400, double altura = 300)
+        where T : FrameworkElement
+    {
+        elemento.Measure(new(largura, altura));
+        elemento.Arrange(new(0, 0, largura, altura));
+        elemento.UpdateLayout();
+        return elemento;
+    }
+
+    public static IEnumerable<T> Dentro<T>(DependencyObject raiz)
+        where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(raiz); i++)
+        {
+            var filho = VisualTreeHelper.GetChild(raiz, i);
+            if (filho is T achado)
+            {
+                yield return achado;
+            }
+            foreach (var neto in Dentro<T>(filho))
+            {
+                yield return neto;
+            }
+        }
+    }
+}

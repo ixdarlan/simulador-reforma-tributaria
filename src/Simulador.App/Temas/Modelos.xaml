@@ -52,9 +52,9 @@
     </DataTemplate>
 
     <DataTemplate x:Key="ItemEmAberto">
-        <Border BorderBrush="{DynamicResource Fio}" BorderThickness="0,0,0,1" Padding="0,10">
+        <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="0,8">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Trocar" Tag="{Binding Codigo}" Click="Trocar" VerticalAlignment="Top" Margin="16,0,0,0" AutomationProperties.Name="{Binding Titulo, StringFormat='Trocar: {0}'}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Decisao}" Content="Trocar" Tag="{Binding Codigo}" Click="Trocar" VerticalAlignment="Top" Margin="16,0,0,0" AutomationProperties.Name="{Binding Titulo, StringFormat='Trocar: {0}'}" />
                 <StackPanel>
                     <TextBlock Style="{StaticResource Corpo}" Text="{Binding Titulo}" FontWeight="SemiBold" />
                     <TextBlock Style="{StaticResource Corpo}" Text="{Binding Explicacao}" Margin="0,2,0,0" />
@@ -77,7 +77,7 @@
                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
                 <TextBlock Style="{StaticResource Suave}" Text="{Binding Assunto}" />
             </StackPanel>
-            <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Valor}" HorizontalAlignment="Right" FontWeight="SemiBold" Margin="0,0,20,0" />
+            <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Valor}" HorizontalAlignment="Right" FontWeight="SemiBold" Margin="0,0,24,0" />
             <TextBlock Grid.Column="2" Style="{StaticResource Corpo}" Text="{Binding Vigencia}" />
             <TextBlock Grid.Column="3" Style="{StaticResource Corpo}" Text="{Binding Situacao}" />
             <StackPanel Grid.Column="4">
@@ -133,12 +133,17 @@
     </Style>
 
     <Style TargetType="ContextMenu">
+        <Setter Property="FontFamily" Value="{StaticResource Letra}" />
+        <Setter Property="FontSize" Value="{StaticResource LetraCorpo}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="{DynamicResource Painel}" BorderBrush="{DynamicResource Borda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" Padding="4">
-                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
-                    </Border>
+                    <Grid Margin="{StaticResource LugarDaSombra}">
+                        <Border Background="{DynamicResource Painel}" CornerRadius="{StaticResource RaioPainel}" Effect="{DynamicResource Sombra}" />
+                        <Border Style="{StaticResource Moldura}" Padding="4">
+                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </Border>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -147,12 +152,22 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="b" Background="Transparent" CornerRadius="{StaticResource RaioControle}" Padding="12,7,24,7">
-                        <TextBlock Style="{StaticResource Corpo}" FontFamily="{StaticResource Letra}" FontSize="{StaticResource LetraCorpo}" Text="{TemplateBinding Header}" />
+                    <Border x:Name="b" Height="{StaticResource AlturaDoControle}" Background="Transparent" BorderBrush="Transparent" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="{StaticResource Lados8}">
+                        <DockPanel>
+                            <TextBlock x:Name="atalho" DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Corpo}" Text="{TemplateBinding Header}" VerticalAlignment="Center" />
+                        </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="InputGestureText" Value="">
+                            <Setter TargetName="atalho" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="b" Property="Background" Value="{DynamicResource Realce}" />
+                            <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Marcada}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="b" Property="Opacity" Value="0.4" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

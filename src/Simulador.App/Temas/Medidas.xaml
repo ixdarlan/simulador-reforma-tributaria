@@ -17,13 +17,17 @@
 
     <!-- Cantos -->
     <CornerRadius x:Key="RaioControle">6</CornerRadius>
+    <CornerRadius x:Key="RaioCampo">6,6,4,4</CornerRadius>
+    <CornerRadius x:Key="RaioOpcao">4</CornerRadius>
     <CornerRadius x:Key="RaioPainel">10</CornerRadius>
 
-    <!-- Linhas de 1 px -->
+    <!-- Linhas -->
     <Thickness x:Key="FioInteiro">1</Thickness>
     <Thickness x:Key="FioAntes">1,0,0,0</Thickness>
     <Thickness x:Key="FioDepois">0,0,1,0</Thickness>
+    <Thickness x:Key="FioAcima">0,1,0,0</Thickness>
     <Thickness x:Key="FioAbaixo">0,0,0,1</Thickness>
+    <Thickness x:Key="LinhaDeFoco">0,0,0,2</Thickness>
 
     <!-- Espaço: só 2, 4, 6, 8, 12, 16, 24 e 32 -->
     <Thickness x:Key="Acima2">0,2,0,0</Thickness>
@@ -44,12 +48,14 @@
     <Thickness x:Key="Lados12">12,0</Thickness>
 
     <!-- Respiros -->
+    <Thickness x:Key="RespiroDoPainel">12</Thickness>
+    <Thickness x:Key="RespiroDaCaixa">12,8</Thickness>
     <Thickness x:Key="RespiroDaBarra">8,4</Thickness>
     <Thickness x:Key="RespiroDaPagina">24,16,24,0</Thickness>
     <Thickness x:Key="RespiroDoFormulario">16,0,16,16</Thickness>
     <Thickness x:Key="RespiroDaAba">0,8,12,16</Thickness>
     <Thickness x:Key="RespiroDoLado">24,16,24,24</Thickness>
-    <Thickness x:Key="RespiroBaixo">8,2</Thickness>
+    <Thickness x:Key="EntreCampos">0,2</Thickness>
     <Thickness x:Key="RotuloJunto">0,2,0,4</Thickness>
     <Thickness x:Key="EntreLegendas">6,0,16,0</Thickness>
     <Thickness x:Key="EntreFraseEGrafico">0,6,0,8</Thickness>
@@ -57,15 +63,20 @@
     <Thickness x:Key="EntreTituloEBusca">0,2,0,12</Thickness>
     <Thickness x:Key="CabecalhoDaMemoria">8,0,12,4</Thickness>
     <Thickness x:Key="CabecalhoDasTabelas">0,0,12,12</Thickness>
+    <!-- O que flutua deixa este espaço em volta para a sombra -->
+    <Thickness x:Key="LugarDaSombra">16,4,16,32</Thickness>
 
     <!-- Tamanhos -->
     <s:Double x:Key="AlturaDoControle">30</s:Double>
+    <s:Double x:Key="AlturaDaOpcao">24</s:Double>
     <s:Double x:Key="AlturaDaFrase">54</s:Double>
     <s:Double x:Key="AlturaDoGrafico">170</s:Double>
     <s:Double x:Key="AlturaDaLista">300</s:Double>
     <s:Double x:Key="AlturaDeDuasLinhas">36</s:Double>
     <s:Double x:Key="LarguraDeLeitura">640</s:Double>
+    <s:Double x:Key="LarguraDaDica">360</s:Double>
     <s:Double x:Key="LarguraDaBusca">320</s:Double>
     <s:Double x:Key="LarguraDoLado">380</s:Double>
     <GridLength x:Key="ColunaLarga">340</GridLength>
+    <GridLength x:Key="ColunaDoNome">92</GridLength>
 </ResourceDictionary>

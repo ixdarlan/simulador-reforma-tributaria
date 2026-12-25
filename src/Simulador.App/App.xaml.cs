@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using Simulador.App.Base;
 using Simulador.App.Telas;
 using Simulador.Parametros;
@@ -8,13 +9,16 @@ namespace Simulador.App;
 
 public partial class App : Application
 {
+    // A dica espera 400 ms: rápida para quem procura, quieta para quem só passa com o mouse.
+    static App() => ToolTipService.InitialShowDelayProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(400));
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if (e.Args is ["--capturas", var pasta])
+        if (e.Args is ["--capturas", var pasta, .. var so])
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            Shutdown(await Capturas.Fazer(pasta));
+            Shutdown(await Capturas.Fazer(pasta, so.FirstOrDefault()));
             return;
         }
 

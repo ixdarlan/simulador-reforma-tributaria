@@ -66,12 +66,20 @@ public sealed partial class TemasTestes
     {
         var cores = Tema.AltoContraste();
         Color De(string chave) => ((SolidColorBrush)cores[chave]).Color;
-        Assert.Equal(Cores("Claro").Keys.Order(), cores.Keys.Cast<string>().Order());
+        Assert.Equal(Cores("Claro").Keys.Append("Sombra").Order(), cores.Keys.Cast<string>().Order());
         Assert.All(new[] { "Fundo", "Painel", "Relevo", "Realce", "AvisoFundo" }, c => Assert.Equal(SystemColors.WindowColor, De(c)));
         Assert.All(new[] { "Texto", "Apoio", "Fio", "Borda", "Erro", "ImpostosDeHoje" }, c => Assert.Equal(SystemColors.WindowTextColor, De(c)));
         Assert.Equal((SystemColors.HighlightColor, SystemColors.HotTrackColor), (De("Cbs"), De("Ibs")));
         Assert.Equal((SystemColors.GrayTextColor, SystemColors.GrayTextColor), (De("Seletivo"), De("PrecoLiquido")));
         Assert.Equal((SystemColors.HighlightColor, SystemColors.HighlightTextColor), (De("Acento"), De("TextoNoAcento")));
+    }
+
+    /// <summary>Com o mesmo nome, o estilo venceria a cor, e quem se pinta com ela derrubaria a janela.</summary>
+    [Fact]
+    public void Nenhum_estilo_tem_o_nome_de_uma_cor()
+    {
+        var estilos = new[] { "Medidas", "Estilos", "Modelos" }.SelectMany(a => Chave().Matches(File.ReadAllText(Path.Combine(App(), "Temas", a + ".xaml")))).Select(m => m.Groups[1].Value);
+        Assert.Empty(estilos.Intersect(Cores("Claro").Keys.Append("Sombra")));
     }
 
     /// <summary>Cor, letra, canto, espaço e tamanho só pelo nome. Assim, mudar uma regra é mudar uma linha.</summary>
@@ -113,6 +121,9 @@ public sealed partial class TemasTestes
 
     [GeneratedRegex("x:Key=\"(\\w+)\" Color=\"#(\\w{6})\"")]
     private static partial Regex Cor();
+
+    [GeneratedRegex("x:Key=\"(\\w+)\"")]
+    private static partial Regex Chave();
 
     private static double Contraste(string a, string b)
     {

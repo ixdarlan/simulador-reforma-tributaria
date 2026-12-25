@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using Microsoft.Win32;
 
 namespace Simulador.App.Base;
@@ -33,7 +34,7 @@ public static class Tema
     /// </summary>
     internal static ResourceDictionary AltoContraste()
     {
-        var cores = new ResourceDictionary();
+        var cores = new ResourceDictionary { ["Sombra"] = new DropShadowEffect { Opacity = 0 } };
         void Pintar(Color cor, params string[] chaves)
         {
             foreach (var chave in chaves)

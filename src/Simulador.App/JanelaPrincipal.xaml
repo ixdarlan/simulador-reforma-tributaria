@@ -62,7 +62,7 @@
                             <RadioButton Content="Serviço" GroupName="tipo" IsChecked="{Binding Servico}" />
                         </WrapPanel>
                         <Grid Margin="{StaticResource Acima8}">
-                            <TextBox x:Name="Busca" Text="{Binding TextoDaBusca, UpdateSourceTrigger=PropertyChanged}" Tag="Buscar nome, NCM ou NBS" MinHeight="{StaticResource AlturaDoControle}" AutomationProperties.Name="Buscar produto ou serviço por nome, NCM ou NBS" PreviewKeyDown="TeclaNaBusca" />
+                            <TextBox x:Name="Busca" Text="{Binding TextoDaBusca, UpdateSourceTrigger=PropertyChanged}" c:Campo.Dica="Buscar nome, NCM ou NBS" AutomationProperties.Name="Buscar produto ou serviço por nome, NCM ou NBS" PreviewKeyDown="TeclaNaBusca" />
                         </Grid>
                         <Border Visibility="{Binding TemAchados, Converter={StaticResource Ver}}" BorderBrush="{DynamicResource Borda}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Margin="{StaticResource Acima2}">
                             <ListBox x:Name="Achados" ItemsSource="{Binding Achados}" MaxHeight="{StaticResource AlturaDaLista}" AutomationProperties.Name="Resultados da busca" PreviewMouseLeftButtonUp="CliqueNoAchado" KeyDown="TeclaNoAchado">
@@ -97,19 +97,19 @@
                                 <UniformGrid Columns="2">
                                     <StackPanel Margin="{StaticResource Depois6}">
                                         <TextBlock Style="{StaticResource Rotulo}" Text="Frete" />
-                                        <TextBox Style="{StaticResource Numero}" Tag="0,00" Text="{Binding Frete, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Frete em reais" />
+                                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Frete, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Frete em reais" />
                                     </StackPanel>
                                     <StackPanel Margin="{StaticResource Antes6}">
                                         <TextBlock Style="{StaticResource Rotulo}" Text="Seguro" />
-                                        <TextBox Style="{StaticResource Numero}" Tag="0,00" Text="{Binding Seguro, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Seguro em reais" />
+                                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Seguro, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Seguro em reais" />
                                     </StackPanel>
                                     <StackPanel Margin="{StaticResource Depois6}">
                                         <TextBlock Style="{StaticResource Rotulo}" Text="Outras despesas" />
-                                        <TextBox Style="{StaticResource Numero}" Tag="0,00" Text="{Binding Outras, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Outras despesas em reais" />
+                                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Outras, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Outras despesas em reais" />
                                     </StackPanel>
                                     <StackPanel Margin="{StaticResource Antes6}">
                                         <TextBlock Style="{StaticResource Rotulo}" Text="Desconto" />
-                                        <TextBox Style="{StaticResource Numero}" Tag="0,00" Text="{Binding Desconto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Desconto em reais" />
+                                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Desconto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Desconto em reais" />
                                     </StackPanel>
                                 </UniformGrid>
                                 <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroDesconto}" />
@@ -171,11 +171,11 @@
                                     </StackPanel>
                                     <StackPanel Margin="{StaticResource Lados2}">
                                         <TextBlock Style="{StaticResource Rotulo}" Text="FCP, %" Margin="{StaticResource RotuloJunto}" />
-                                        <TextBox Style="{StaticResource Numero}" Tag="0,00" Text="{Binding Fcp, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Fundo de Combate à Pobreza em porcentagem" />
+                                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Fcp, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Fundo de Combate à Pobreza em porcentagem" />
                                     </StackPanel>
                                     <StackPanel Margin="{StaticResource Antes6}">
                                         <TextBlock Style="{StaticResource Rotulo}" Text="Redução, %" Margin="{StaticResource RotuloJunto}" />
-                                        <TextBox Style="{StaticResource Numero}" Tag="0,00" Text="{Binding ReducaoDaBase, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Redução da base do ICMS em porcentagem" />
+                                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding ReducaoDaBase, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Redução da base do ICMS em porcentagem" />
                                     </StackPanel>
                                 </UniformGrid>
                                 <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroIcms}" />
@@ -187,7 +187,7 @@
                             </StackPanel>
                             <StackPanel Visibility="{Binding VerIpi, Converter={StaticResource Ver}}">
                                 <TextBlock Style="{StaticResource Rotulo}" Text="IPI, %" />
-                                <TextBox Style="{StaticResource Numero}" Tag="0,00" Text="{Binding Ipi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="IPI em porcentagem" />
+                                <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Ipi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="IPI em porcentagem" />
                                 <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroIpi}" />
                             </StackPanel>
                             <StackPanel Visibility="{Binding VerIss, Converter={StaticResource Ver}}">
@@ -222,7 +222,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="7*" />
                 </Grid.RowDefinitions>
-                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Frase}" FontSize="{StaticResource LetraNumero}" MinHeight="{StaticResource AlturaDaFrase}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Style="{StaticResource Frase}" Text="{Binding Frase}" MinHeight="{StaticResource AlturaDaFrase}" AutomationProperties.LiveSetting="Polite" />
                 <StackPanel Grid.Row="1" Margin="{StaticResource EntreFraseEGrafico}">
                     <TextBlock Style="{StaticResource Suave}" Text="{Binding Observacao}" Margin="{StaticResource Abaixo6}" Visibility="{Binding TemObservacao, Converter={StaticResource Ver}}" />
                     <WrapPanel Visibility="{Binding TemConta, Converter={StaticResource Ver}}">
@@ -275,12 +275,12 @@
                         <DockPanel Margin="{StaticResource Acima8}">
                             <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="{StaticResource CabecalhoDaMemoria}">
                                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding TituloDoPeriodo}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <Button DockPanel.Dock="Right" Content="Copiar" Click="CopiarMemoria" Padding="{StaticResource RespiroBaixo}" />
+                                <Button DockPanel.Dock="Right" Content="Copiar" Click="CopiarMemoria" />
                             </DockPanel>
                             <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" ItemTemplate="{StaticResource ItemDaMemoria}" AutomationProperties.Name="Memória de cálculo" />
                         </DockPanel>
                     </TabItem>
-                    <TabItem Header="{Binding RotuloDosAbertos}">
+                    <TabItem Header="Em aberto" c:Segmento.Contagem="{Binding Abertos.Count}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                             <StackPanel Margin="{StaticResource RespiroDaAba}">
                                 <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima8}" Text="Nenhum ponto em aberto muda o preço desta venda." Visibility="{Binding NadaEmAberto, Converter={StaticResource Ver}}" />
@@ -298,10 +298,10 @@
                 <DockPanel DockPanel.Dock="Top" Margin="{StaticResource CabecalhoDasTabelas}">
                     <Button DockPanel.Dock="Right" Content="Fechar" Click="FecharPainel" VerticalAlignment="Top" />
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Corpo}" FontSize="{StaticResource LetraNumero}" Text="{Binding RotuloDasTabelas}" />
+                        <TextBlock Style="{StaticResource Frase}" Text="{Binding RotuloDasTabelas}" />
                         <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource EntreTituloEBusca}" Text="Todas as alíquotas que o programa usa, com a norma de onde saíram e o dia em que ela foi lida." />
                         <WrapPanel>
-                            <TextBox x:Name="BuscaNasTabelas" Width="{StaticResource LarguraDaBusca}" MinHeight="{StaticResource AlturaDoControle}" Tag="Buscar imposto, estado ou norma" Text="{Binding BuscaNasTabelas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar nas tabelas" />
+                            <TextBox x:Name="BuscaNasTabelas" Width="{StaticResource LarguraDaBusca}" c:Campo.Dica="Buscar imposto, estado ou norma" Text="{Binding BuscaNasTabelas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar nas tabelas" />
                             <Button Content="Procurar versão nova" Click="ProcurarVersao" Margin="{StaticResource Antes8}" Visibility="{Binding TabelasAntigas, Converter={StaticResource Ver}}" />
                         </WrapPanel>
                     </StackPanel>
@@ -316,7 +316,7 @@
                 <StackPanel DataContext="{Binding Hipoteses}" Margin="{StaticResource RespiroDoLado}">
                     <DockPanel>
                         <Button x:Name="FecharHipoteses" DockPanel.Dock="Right" Content="Fechar" Click="FecharPainel" />
-                        <TextBlock Style="{StaticResource Corpo}" FontSize="{StaticResource LetraNumero}" Text="Hipóteses" />
+                        <TextBlock Style="{StaticResource Frase}" Text="Hipóteses" />
                     </DockPanel>
                     <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima6}" Text="O que a lei ainda não decidiu. A conta muda na hora." />
 
@@ -363,7 +363,7 @@
                 <StackPanel Margin="{StaticResource RespiroDoLado}">
                     <DockPanel>
                         <Button x:Name="FecharSobre" DockPanel.Dock="Right" Content="Fechar" Click="FecharPainel" VerticalAlignment="Top" />
-                        <TextBlock Style="{StaticResource Corpo}" FontSize="{StaticResource LetraNumero}" Text="Simulador da Reforma Tributária" />
+                        <TextBlock Style="{StaticResource Frase}" Text="Simulador da Reforma Tributária" />
                     </DockPanel>
                     <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="{Binding Versao}" />
                     <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="{Binding Aviso}" />

@@ -5,6 +5,9 @@
     <SolidColorBrush x:Key="Relevo" Color="#F0EFF3" />
     <SolidColorBrush x:Key="Realce" Color="#E8E7ED" />
 
+    <!-- Só o que flutua tem sombra: lista aberta, menu e "Ir para" -->
+    <DropShadowEffect x:Key="Sombra" Direction="270" ShadowDepth="8" BlurRadius="24" Opacity="0.12" />
+
     <!-- Linhas. Marcada contorna a opção escolhida; só difere de Realce no alto contraste -->
     <SolidColorBrush x:Key="Fio" Color="#E3E2E8" />
     <SolidColorBrush x:Key="Borda" Color="#84838E" />

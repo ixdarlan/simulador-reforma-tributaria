@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Simulador.App.Base;
 using Simulador.App.Telas;
@@ -47,18 +48,23 @@ internal static class Capturas
         new("sobre", "mercadoria", Ajustar: (_, vm) => vm.Painel = Painel.Sobre),
     ];
 
-    public static async Task<int> Fazer(string pasta)
+    /// <summary>Com um nome, só a tela dele: serve para olhar de novo o que mudou.</summary>
+    public static async Task<int> Fazer(string pasta, string? so = null)
     {
         Directory.CreateDirectory(pasta);
         try
         {
+            if (so is null or "componentes")
+            {
+                await FotografarComponentes(Path.Combine(pasta, "componentes.png"));
+            }
             var tabelas = TabelasEmbutidas.Carregar();
             foreach (var escuro in new[] { false, true })
             {
                 Tema.Aplicar(Tema.Ler(escuro));
                 foreach (var (largura, altura) in new[] { (1280, 760), (1024, 640) })
                 {
-                    foreach (var tela in Telas)
+                    foreach (var tela in Telas.Where(t => so is null || so == t.Nome))
                     {
                         await Fotografar(tela, tabelas, largura, altura, Path.Combine(pasta, $"{tela.Nome}-{(escuro ? "escuro" : "claro")}-{largura}.png"));
                     }
@@ -74,6 +80,31 @@ internal static class Capturas
         }
     }
 
+    private static async Task FotografarComponentes(string arquivo)
+    {
+        var mostruario = new Mostruario { Width = 1240 };
+        var janela = Escondida(new Window { Content = new Canvas { Children = { mostruario } } }, 1.5);
+        janela.SetResourceReference(Control.FontFamilyProperty, "Letra");
+        janela.SetResourceReference(Control.FontSizeProperty, "LetraCorpo");
+        janela.Show();
+        await janela.Dispatcher.InvokeAsync(mostruario.Posar, DispatcherPriority.ApplicationIdle);
+        await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        await File.WriteAllBytesAsync(arquivo, JanelaPrincipal.Png(mostruario, mostruario.ActualWidth, mostruario.ActualHeight, 1.5));
+        janela.Close();
+    }
+
+    /// <summary>Longe da tela, sem ícone na barra e sem tomar o foco de quem está usando o computador.</summary>
+    private static T Escondida<T>(T janela, double escala)
+        where T : Window
+    {
+        (janela.WindowStartupLocation, janela.Left, janela.Top) = (WindowStartupLocation.Manual, -4000, 0);
+        (janela.ShowInTaskbar, janela.ShowActivated) = (false, false);
+        // Ampliada, a letra é medida como em uma tela de alta densidade.
+        TextOptions.SetTextFormattingMode(janela, escala > 1 ? TextFormattingMode.Ideal : TextFormattingMode.Display);
+        janela.UseLayoutRounding = true;
+        return janela;
+    }
+
     private static async Task Fotografar(Tela tela, TabelasEmbutidas tabelas, int largura, int altura, string arquivo)
     {
         var vm = new SimuladorVM(tabelas);
@@ -87,16 +118,8 @@ internal static class Capturas
         }
         var salvo = vm.ParaSalvar();
         vm.Periodo = tela.Periodo ?? vm.Periodo;
-        var janela = new JanelaPrincipal(vm)
-        {
-            Width = largura,
-            Height = altura,
-            WindowStartupLocation = WindowStartupLocation.Manual,
-            Left = -4000,
-            Top = 0,
-            ShowInTaskbar = false,
-            ShowActivated = false,
-        };
+        var escala = largura > 1100 ? 2 : 1;
+        var janela = Escondida(new JanelaPrincipal(vm) { Width = largura, Height = altura }, escala);
         janela.Show();
         janela.Abas.SelectedIndex = tela.Aba;
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
@@ -107,8 +130,8 @@ internal static class Capturas
         }
         tela.Ajustar?.Invoke(janela, vm);
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        await File.WriteAllBytesAsync(arquivo, JanelaPrincipal.Png(janela.Raiz, janela.Raiz.ActualWidth, janela.Raiz.ActualHeight, largura > 1100 ? 2 : 1));
-        if (tela.Nome == "mercadoria" && largura > 1100)
+        await File.WriteAllBytesAsync(arquivo, JanelaPrincipal.Png(janela.Raiz, janela.Raiz.ActualWidth, janela.Raiz.ActualHeight, escala));
+        if (tela.Nome == "mercadoria" && escala == 2)
         {
             await File.WriteAllBytesAsync(arquivo.Replace("mercadoria", "grafico-exportado"), janela.ImagemDoGrafico(2));
         }
