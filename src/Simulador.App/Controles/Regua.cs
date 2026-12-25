@@ -157,7 +157,7 @@ public sealed class Regua : Control
         var v = i.Serie.First(x => x.Periodo == periodo);
         var partes = (i.Partes?.First(s => s.Periodo == periodo).Partes ?? []).Where(p => p.Valor > 0).Reverse()
             .Select(p => new LinhaDaDica(p.Camada.ToString(), p.Projecao, p.Camada.Nome(), FormatoBr.Numero(p.Valor)));
-        return new(Textos.Maiusculo(Textos.Longo(periodo)), [.. partes], i.Titulo, FormatoBr.Numero(v.Valor), Textos.ContraHoje(v.Valor - i.Hoje), v.Projecao);
+        return new(Textos.Maiusculo(Textos.Longo(periodo)), [.. partes], i.Titulo, FormatoBr.Numero(v.Valor), Textos.Contra(i.Referencia, v.Valor - i.Hoje), v.Projecao);
     }
 
     /// <summary>Acende a coluna do período, deslizando até ela quando a troca é da pessoa.</summary>

@@ -25,6 +25,9 @@ public sealed class HipotesesVM : Observavel
         set => Usar(value, "");
     }
 
+    /// <summary>Falso em B, na página Comparar: os períodos das duas vendas precisam ser os mesmos.</summary>
+    public bool EscolheOInicio { get; init; } = true;
+
     /// <summary>A coluna está na tela, ao lado da conta.</summary>
     public bool Aberta { get => _aberta; set => Mudar(ref _aberta, value); }
 

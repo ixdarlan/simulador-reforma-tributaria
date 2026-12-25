@@ -240,7 +240,7 @@ public sealed class DesenhoDaRegua : FrameworkElement
             { } g => NoPixel(Chao - (double)(g.Hoje / g.ValorDoPonto / g.PontosPorLinha) * Passo),
         };
         Linha(dc, altura, new(Tinta.Pincel(this, "Apoio"), Pixel) { DashStyle = new([6 * Escala, 4 * Escala], 0) }, 0.8);
-        var hoje = Tinta.Texto(this, "hoje", 12, "Apoio");
+        var hoje = Tinta.Texto(this, _indicador!.Referencia.NaLinha, 12, "Apoio");
         // À direita, a não ser que a última barra chegue lá: aí a palavra vai para o vão entre as duas primeiras, onde nunca há ponto.
         var chega = _colunas.Count > 0 && _colunas[^1] is { Abaixo: false } ultima && ultima.Linhas > 0 && Eixo - ultima.Linhas * Passo < altura;
         dc.DrawText(hoje, new(NoPixel(chega ? LarguraDaColuna - hoje.Width / 2 : ActualWidth - hoje.Width), altura - 2 - hoje.Height));

@@ -1,0 +1,350 @@
+using Simulador.App.Telas;
+using Simulador.Motor;
+using Simulador.Parametros;
+using Simulador.Relatorio;
+
+namespace Simulador.App.Testes;
+
+/// <summary>As quatro ferramentas, sem a janela: o que dizem, o que mostram e de onde partem.</summary>
+public sealed class FerramentasTestes
+{
+    private static readonly TabelasEmbutidas Tabelas = TabelasEmbutidas.Carregar();
+
+    private static string Limpo(string texto) => texto.Replace("\u2060", "").Replace('\u00A0', ' ');
+
+    private static SimuladorVM Venda(string exemplo = "mercadoria")
+    {
+        var vm = new SimuladorVM(Tabelas);
+        Assert.True(vm.Abrir(Exemplo.Ler(exemplo)));
+        return vm;
+    }
+
+    private static T Aberta<T>(T ferramenta)
+        where T : FerramentaVM
+    {
+        ferramenta.Entrar();
+        return ferramenta;
+    }
+
+    private static string[] Linha(FerramentaVM f, string titulo) => [.. f.Tabela!.Linhas.Single(l => l.Titulo == titulo).Celulas];
+
+    // Preço para sobrar.
+
+    [Fact]
+    public void Preco_para_sobrar_parte_do_que_sobra_hoje_na_venda()
+    {
+        var f = Aberta(new PrecoParaSobrarVM(Venda(), Tabelas));
+        Assert.Equal("744,15", f.Formulario!.Valor);
+        Assert.Equal("1.000,00", Linha(f, "Preço de venda")[0]);
+    }
+
+    [Fact]
+    public void Preco_para_sobrar_responde_com_o_preco_de_cada_periodo()
+    {
+        var f = Aberta(new PrecoParaSobrarVM(Venda(), Tabelas));
+        f.Formulario!.Valor = "800";
+        f.EmDia();
+        Assert.Equal("Para sobrarem R$ 800,00, venda por R$ 1.078,05 em março de 2027.", Limpo(f.Resposta));
+        Assert.Equal("Hoje, R$ 1.075,06. Em 2033, R$ 1.023,28 (projeção).", Limpo(f.Complemento));
+        Assert.Equal(["1.075,06", "1.075,06", "1.075,06", "1.078,05", "1.078,05", "1.060,43", "1.055,61", "1.050,98", "1.046,55", "1.023,28"], Linha(f, "Preço de venda"));
+        f.Periodo = "2033";
+        Assert.Equal("Para sobrarem R$ 800,00, venda por R$ 1.023,28 em 2033 (projeção).", Limpo(f.Resposta));
+        Assert.Equal("Hoje, R$ 1.075,06.", Limpo(f.Complemento));
+        Assert.Equal((1023.28m, 1075.06m), (f.Indicador!.Valor, f.Indicador.Hoje));
+    }
+
+    [Fact]
+    public void Preco_para_sobrar_mostra_os_dois_precos_do_fabricante()
+    {
+        var venda = Venda();
+        var op = venda.Operacao! with { Papel = PapelDoVendedor.Fabrica };
+        venda.Carregar(new(op with { Hoje = op.Hoje with { Ipi = 10 } }, new()));
+        var f = Aberta(new PrecoParaSobrarVM(venda, Tabelas));
+        f.Formulario!.Valor = "800";
+        f.EmDia();
+        Assert.Equal(["1.099,19", "1.209,11"], [Linha(f, "Preço de venda")[0], Linha(f, "O comprador paga")[0]]);
+        Assert.StartsWith("Hoje, R$ 1.099,19, e o comprador paga R$ 1.209,11 com o que a nota cobra à parte.", Limpo(f.Complemento));
+    }
+
+    [Fact]
+    public void Preco_para_sobrar_vira_venda_pelo_preco_de_hoje_repassando()
+    {
+        var venda = Venda();
+        venda.Hipoteses.SegurarPreco = true;
+        venda.EmDia();
+        var f = Aberta(new PrecoParaSobrarVM(venda, Tabelas));
+        f.Formulario!.Valor = "800";
+        f.Agir();
+        Assert.Equal((1075.06m, true), (venda.Operacao!.Valor, venda.Hipoteses.RepassarTudo));
+        f.Entrar();
+        Assert.Equal("800", f.Formulario.Valor);
+    }
+
+    [Fact]
+    public void Ferramenta_so_recarrega_quando_a_venda_mudou()
+    {
+        var venda = Venda();
+        var f = Aberta(new PrecoParaSobrarVM(venda, Tabelas));
+        f.Formulario!.Valor = "800";
+        f.Entrar();
+        Assert.Equal("800", f.Formulario.Valor);
+        venda.Hipoteses.EmJaneiro = true;
+        venda.EmDia();
+        f.Entrar();
+        Assert.Equal(("800", "2027"), (f.Formulario.Valor, f.Periodo));
+        venda.Formulario.Valor = "2.000,00";
+        venda.EmDia();
+        f.Entrar();
+        Assert.Equal("1.488,30", f.Formulario.Valor);
+    }
+
+    [Fact]
+    public void Campo_errado_deixa_a_ultima_conta_e_diz_o_nome_que_esta_na_tela()
+    {
+        var f = Aberta(new PrecoParaSobrarVM(Venda(), Tabelas));
+        var antes = f.Resposta;
+        f.Formulario!.Valor = "mil";
+        f.EmDia();
+        Assert.Equal((true, antes), (f.Desatualizado, f.Resposta));
+        Assert.Equal("Mostrando a última conta certa. Corrija o campo Quero que sobrem.", f.Complemento);
+    }
+
+    [Fact]
+    public void Produto_sem_conta_na_reforma_responde_so_hoje()
+    {
+        var f = Aberta(new PrecoParaSobrarVM(Venda("combustivel"), Tabelas));
+        Assert.True(f.TemConta);
+        Assert.False(f.TemGrafico);
+        Assert.StartsWith("Para sobrarem", f.Resposta);
+        Assert.EndsWith("hoje.", f.Resposta);
+        Assert.Equal(["Hoje"], f.Tabela!.Colunas);
+    }
+
+    // Fornecedores.
+
+    private static FornecedoresVM Fornecedores()
+    {
+        var f = Aberta(new FornecedoresVM(Venda(), Tabelas));
+        f.Propostas[0].Preco = "10.000,00";
+        f.Propostas[1].Preco = "9.000,00";
+        f.EmDia();
+        return f;
+    }
+
+    [Fact]
+    public void Fornecedores_comecam_com_duas_propostas_pelo_preco_da_venda()
+    {
+        var f = Aberta(new FornecedoresVM(Venda(), Tabelas));
+        Assert.Equal([("A", RegimeVendedor.LucroReal, "1.000,00", "18,00"), ("B", RegimeVendedor.SimplesNacional, "1.000,00", "18,00")],
+            f.Propostas.Select(p => (p.Letra, p.Regime, p.Preco, p.Icms)));
+        Assert.Equal((TipoComprador.LucroReal, true), (f.Comprador, f.Revende));
+    }
+
+    [Fact]
+    public void Fornecedores_dizem_o_mais_barato_e_o_preco_que_empata()
+    {
+        var f = Fornecedores();
+        Assert.Equal("Em março de 2027, a proposta A sai mais barata: R$ 7.420,81 depois do crédito, contra R$ 8.682,92.", Limpo(f.Resposta));
+        Assert.Equal("Para empatar, a B teria de vender por R$ 7.691,80.", Limpo(f.Complemento));
+        Assert.Equal(["7.441,50", "7.420,81"], [Linha(f, "Custo da A")[0], Linha(f, "Custo da A")[3]]);
+        f.Propostas[1].PorFora = true;
+        f.EmDia();
+        // 9.000,00 menos o crédito de 1.051,38. Em 10.000,00, o motor dá 8.831,79.
+        Assert.Equal("7.948,62", Linha(f, "Custo da B")[3]);
+    }
+
+    [Fact]
+    public void Fornecedores_aceitam_de_duas_a_quatro_propostas_e_o_nome_de_cada_uma()
+    {
+        var f = Fornecedores();
+        Assert.False(f.PodeTirar);
+        f.Adicionar();
+        f.Adicionar();
+        Assert.Equal((false, true, 4), (f.PodeAdicionar, f.PodeTirar, f.Propostas.Count));
+        f.Tirar(f.Propostas[0]);
+        Assert.Equal("ABC", string.Concat(f.Propostas.Select(p => p.Letra)));
+        f.Propostas[0].Nome = "Distribuidora Sul";
+        f.EmDia();
+        Assert.Contains(f.Tabela!.Linhas, l => l.Titulo == "Custo da Distribuidora Sul");
+    }
+
+    [Fact]
+    public void Fornecedor_do_Simples_acima_do_sublimite_nao_tem_conta()
+    {
+        var f = Fornecedores();
+        f.Propostas[1].Receita12Meses = "4.000.000,00";
+        f.EmDia();
+        Assert.True(f.Desatualizado);
+        Assert.Equal("Acima de R$ 3.600.000,00, o ICMS sai do DAS, e esta conta não cobre.", f.Propostas[1].Erros["Receita12Meses"]);
+        Assert.EndsWith("Corrija o campo Receita em 12 meses da B.", f.Complemento);
+    }
+
+    [Fact]
+    public void Propostas_iguais_empatam()
+    {
+        var f = Fornecedores();
+        (f.Propostas[1].Regime, f.Propostas[1].Preco) = (RegimeVendedor.LucroReal, "10.000,00");
+        f.EmDia();
+        Assert.Equal("Em março de 2027, as propostas A e B custam o mesmo: R$ 7.420,81 depois do crédito.", Limpo(f.Resposta));
+        Assert.Equal("", f.Complemento);
+    }
+
+    // Simples.
+
+    private static SimplesVM Simples(string compras = "40.000,00")
+    {
+        var f = Aberta(new SimplesVM(Venda(), Tabelas));
+        (f.Compras, f.Icms) = (compras, "18");
+        f.EmDia();
+        return f;
+    }
+
+    [Fact]
+    public void Simples_compara_dentro_e_fora_do_DAS()
+    {
+        var f = Simples();
+        Assert.Equal("Fora do DAS você pagaria R$ 962,73 a mais por mês em março de 2027.", Limpo(f.Resposta));
+        Assert.StartsWith("Seus clientes que são empresa ganhariam até R$ 4.079,47 de crédito por mês.", Limpo(f.Complemento));
+        Assert.Equal(["557,22", "4.636,69", "3.116,74", "1.519,95", "+962,73"], new[] { "CBS e IBS no DAS", "CBS e IBS das vendas", "Crédito das compras", "A pagar por fora", "Por fora menos no DAS" }.Select(l => Linha(f, l)[0]));
+        Assert.Equal("DAS", f.Indicador!.Referencia.NaLinha);
+        f.ParteParaEmpresas = "50";
+        f.EmDia();
+        Assert.Contains("até R$ 2.039,74 de crédito", Limpo(f.Complemento));
+    }
+
+    [Fact]
+    public void Simples_diz_quando_sair_do_DAS_custa_menos()
+    {
+        var f = Simples("45.000,00");
+        f.Periodo = "2033";
+        Assert.Equal("Fora do DAS você pagaria R$ 670,55 a menos por mês em 2033 (projeção).", Limpo(f.Resposta));
+    }
+
+    [Fact]
+    public void Simples_acima_do_sublimite_avisa_e_nao_calcula()
+    {
+        var f = Simples();
+        f.Receita12Meses = "4.000.000,00";
+        f.EmDia();
+        Assert.False(f.TemConta);
+        Assert.StartsWith("Acima de R$ 3.600.000,00", Limpo(f.Resposta));
+    }
+
+    // Comparar.
+
+    private static CompararVM Comparar()
+    {
+        var f = Aberta(new CompararVM(Venda(), Tabelas));
+        f.Formulario!.Vendedor = RegimeVendedor.LucroPresumido;
+        f.EmDia();
+        return f;
+    }
+
+    [Fact]
+    public void Comparar_comeca_igual_e_mostra_so_o_que_mudou()
+    {
+        var f = Aberta(new CompararVM(Venda(), Tabelas));
+        Assert.Equal("B ainda é igual a A.", f.Resposta);
+        Assert.Empty(f.Mudancas);
+        f = Comparar();
+        Assert.Equal(["Quem vende: Lucro Real em A, Lucro Presumido em B"], f.Mudancas.Select(m => m.ToString()));
+        Assert.Equal("Hoje B paga R$ 45,92 a menos que A. Em março de 2027 passa a pagar R$ 15,98 a mais.", Limpo(f.Resposta));
+        Assert.Equal(["−45,92", "+15,98", "+12,82"], [Linha(f, "B menos A")[0], Linha(f, "B menos A")[3], Linha(f, "B menos A")[^1]]);
+        Assert.Equal(["0,00", "+61,90"], [Linha(f, "Preço de B menos o de A")[0], Linha(f, "Preço de B menos o de A")[3]]);
+    }
+
+    [Fact]
+    public void B_fica_quando_a_pessoa_ja_mexeu_nele_e_segue_A_quando_nao()
+    {
+        var venda = Venda();
+        var f = Aberta(new CompararVM(venda, Tabelas));
+        venda.Formulario.Valor = "2.000,00";
+        venda.EmDia();
+        f.Entrar();
+        Assert.Equal("2.000,00", f.Formulario!.Valor);
+        f.Formulario.Vendedor = RegimeVendedor.LucroPresumido;
+        venda.Formulario.Valor = "3.000,00";
+        venda.EmDia();
+        f.Entrar();
+        Assert.Equal(("2.000,00", 2), (f.Formulario.Valor, f.Mudancas.Count));
+        f.Agir();
+        Assert.Equal(("3.000,00", 0), (f.Formulario.Valor, f.Mudancas.Count));
+    }
+
+    [Fact]
+    public void Hipotese_de_B_nao_mexe_em_A_e_o_inicio_da_cobranca_e_o_de_A()
+    {
+        var venda = Venda();
+        var f = Aberta(new CompararVM(venda, Tabelas));
+        f.Hipoteses.NovosFora = true;
+        f.EmDia();
+        Assert.True(venda.Hipoteses.NovosDentro);
+        Assert.Single(f.Mudancas);
+        Assert.False(f.Hipoteses.EscolheOInicio);
+        venda.Hipoteses.EmJaneiro = true;
+        venda.EmDia();
+        f.Entrar();
+        Assert.Equal("2027", f.Periodo);
+        Assert.Single(f.Mudancas);
+    }
+
+    // Comum às quatro.
+
+    public static TheoryData<string> Todas => ["preco", "fornecedores", "simples", "comparar"];
+
+    private static FerramentaVM Uma(string qual)
+    {
+        if (qual == "preco")
+        {
+            return Aberta(new PrecoParaSobrarVM(Venda(), Tabelas));
+        }
+        return qual switch { "fornecedores" => Fornecedores(), "simples" => Simples(), _ => Comparar() };
+    }
+
+    [Theory]
+    [MemberData(nameof(Todas))]
+    public void Todo_numero_da_tabela_abre_a_conta_dele(string qual)
+    {
+        var f = Uma(qual);
+        var q = f.Tabela!;
+        for (var l = 0; l < q.Linhas.Count; l++)
+        {
+            for (var c = 0; c < q.Colunas.Count; c++)
+            {
+                if (q.Linhas[l].Titulo == "Situação")
+                {
+                    continue;
+                }
+                var conta = q.Conta(l, c);
+                Assert.True(conta is not null, $"{q.Linhas[l].Titulo}, {q.Colunas[c]}");
+                f.AbrirConta(conta);
+                Assert.Contains(f.Memoria, m => m.Id == f.LinhaDaConta);
+                var valor = f.Memoria.First(m => m.Id == f.LinhaDaConta).Valor;
+                if (!q.Linhas[l].Titulo.Contains("menos", StringComparison.Ordinal) && q.Linhas[l].IdsDaMemoria.Count == 1)
+                {
+                    Assert.Equal(q.Linhas[l].Celulas[c].TrimEnd('%'), Limpo(valor).Replace("R$ ", "").TrimEnd('%'));
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Todas))]
+    public void Planilha_e_copia_tem_todos_os_numeros(string qual)
+    {
+        var f = Uma(qual);
+        var linhas = f.Csv().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal("período;item;valor;unidade;situação", linhas[0]);
+        Assert.All(linhas.Skip(1), l =>
+        {
+            Assert.Equal(5, l.Split(';').Length);
+            Assert.Matches(@"^-?\d+,\d+$", l.Split(';')[2]);
+        });
+        Assert.Contains(f.Tabela!.Linhas[0].Titulo, f.TabelaParaColar());
+        Assert.Contains(" = ", f.ContaParaColar());
+    }
+
+    [Theory]
+    [MemberData(nameof(Todas))]
+    public void Toda_ferramenta_diz_o_que_nao_ve(string qual) => Assert.True(Uma(qual).Limite.Length > 20);
+}

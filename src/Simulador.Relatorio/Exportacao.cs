@@ -37,10 +37,12 @@ public static class Exportacao
     }
 
     /// <summary>A conta de um período, ou a de "hoje", para colar.</summary>
-    public static string MemoriaEmTexto(Resultado r, string periodo)
+    public static string MemoriaEmTexto(Resultado r, string periodo) => MemoriaEmTexto(Textos.Maiusculo(Textos.Longo(periodo)), r.MemoriaDe(periodo));
+
+    public static string MemoriaEmTexto(string titulo, IEnumerable<LinhaDeMemoria> linhas)
     {
-        var texto = new StringBuilder(Textos.Maiusculo(Textos.Longo(periodo))).Append("\r\n\r\n");
-        foreach (var l in r.MemoriaDe(periodo))
+        var texto = new StringBuilder(titulo).Append("\r\n\r\n");
+        foreach (var l in linhas)
         {
             texto.Append(l.Titulo).Append(" = ").Append(Textos.Conta(l)).Append(" = ").Append(Textos.Valor(l)).Append(" (").Append(l.Situacao.Nome()).Append("; ")
                 .AppendJoin(", ", l.Fontes.Select(f => f.Norma).Distinct()).Append(")\r\n");

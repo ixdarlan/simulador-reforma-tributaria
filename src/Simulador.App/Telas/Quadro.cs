@@ -6,7 +6,10 @@ namespace Simulador.App.Telas;
 /// <summary>A conta que um número abre: o período dela e as linhas que, somadas, dão o número.</summary>
 public sealed record ContaPedida(string Periodo, IReadOnlyList<string> Ids)
 {
-    public bool Equals(ContaPedida? outra) => outra is not null && Periodo == outra.Periodo && Ids.SequenceEqual(outra.Ids);
+    /// <summary>De quem é a conta, quando há mais de uma por período: a proposta A, a venda B.</summary>
+    public string Dona { get; init; } = "";
+
+    public bool Equals(ContaPedida? outra) => outra is not null && (Periodo, Dona) == (outra.Periodo, outra.Dona) && Ids.SequenceEqual(outra.Ids);
 
     public override int GetHashCode() => HashCode.Combine(Periodo, Ids.Count);
 }
@@ -16,6 +19,9 @@ public sealed record LinhaDoQuadro(string Titulo, IReadOnlyList<string> Celulas,
 {
     /// <summary>As linhas da memória que dão os números desta. Sem elas, os números não abrem nada.</summary>
     public IReadOnlyList<string> IdsDaMemoria { get; init; } = [];
+
+    /// <summary>De quem são esses números, quando a tabela tem mais de uma conta.</summary>
+    public string Dona { get; init; } = "";
 }
 
 /// <summary>Uma tabela pronta para a tela: tudo já é texto.</summary>
@@ -24,7 +30,7 @@ public sealed record LinhaDoQuadro(string Titulo, IReadOnlyList<string> Celulas,
 /// <param name="Escolhida">Qual coluna é a do período escolhido, quando estão todos.</param>
 public sealed record Quadro(IReadOnlyList<string> Colunas, IReadOnlyList<LinhaDoQuadro> Linhas, string Titulo = "", bool ComSituacao = false, int? Escolhida = null)
 {
-    private const string Nada = "—";
+    public const string Nada = "—";
 
     /// <summary>O período de cada coluna. A da diferença não tem o dela.</summary>
     public IReadOnlyList<string> Periodos { get; init; } = [];
@@ -39,7 +45,7 @@ public sealed record Quadro(IReadOnlyList<string> Colunas, IReadOnlyList<LinhaDo
             return null;
         }
         // A diferença abre a conta do período. Se o tributo já acabou, só existe a de hoje.
-        return new(Periodos[coluna < Periodos.Count ? coluna : TemNumero(1) ? 1 : 0], l.IdsDaMemoria);
+        return new(Periodos[coluna < Periodos.Count ? coluna : TemNumero(1) ? 1 : 0], l.IdsDaMemoria) { Dona = l.Dona };
     }
 
     /// <summary>O que mudou em cada imposto, de hoje para o período. O preço e o que sobra já estão nos números do alto.</summary>

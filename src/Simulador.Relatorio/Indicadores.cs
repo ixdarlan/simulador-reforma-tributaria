@@ -5,11 +5,22 @@ namespace Simulador.Relatorio;
 /// <summary>O que o gráfico pode mostrar.</summary>
 public enum Medida { Impostos, PrecoFinal, Sobra, CustoDoComprador }
 
+/// <summary>Com o que os números do gráfico se comparam, em cada lugar em que isso é dito.</summary>
+/// <param name="NaLinha">Curto, ao lado da linha tracejada: "hoje".</param>
+/// <param name="Igual">"igual a hoje".</param>
+/// <param name="QueEla">O fim de "2,78 a mais que hoje".</param>
+public sealed record Referencia(string NaLinha, string Igual, string QueEla)
+{
+    public static readonly Referencia DeHoje = new("hoje", "igual a hoje", "que hoje");
+}
+
 /// <summary>Um número do alto da tela, com a história dele em todos os períodos. Escolher o número escolhe o gráfico.</summary>
 public sealed record Indicador(Medida Medida, string Titulo, decimal Valor, decimal? Diferenca, decimal Hoje, IReadOnlyList<ValorDoPeriodo> Serie)
 {
     /// <summary>Até dois centavos é arredondamento, não mudança.</summary>
     public const decimal Tolerancia = 0.02m;
+
+    public Referencia Referencia { get; init; } = Referencia.DeHoje;
 
     /// <summary>De que o valor é feito, quando ele se divide em camadas. Sem partes, o gráfico mostra a diferença contra hoje.</summary>
     public IReadOnlyList<SerieDoPeriodo>? Partes { get; init; }

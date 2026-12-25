@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Simulador.App.Base;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -12,6 +11,11 @@ public enum Aba { Impostos, QuemCompra, Conta, EmAberto }
 /// <summary>Uma linha da memória, com a conta e as normas.</summary>
 public sealed record LinhaNaTela(string Id, string Titulo, string Conta, string Valor, Situacao Situacao, IReadOnlyList<Fonte> Fontes) : LinhaRefeita
 {
+    public LinhaNaTela(LinhaDeMemoria l)
+        : this(l.Id, l.Titulo, Textos.SemQuebra(Textos.Conta(l)), Textos.Valor(l), l.Situacao, l.Fontes)
+    {
+    }
+
     public string NomeDaSituacao => Situacao.Nome();
 
     /// <summary>O que o leitor de tela diz.</summary>
@@ -19,7 +23,7 @@ public sealed record LinhaNaTela(string Id, string Titulo, string Conta, string 
 }
 
 /// <summary>A página Uma venda, sem saber desenhar.</summary>
-public sealed partial class SimuladorVM : Observavel
+public sealed class SimuladorVM : Observavel
 {
     private readonly TabelasEmbutidas _tabelas;
     private string _periodo = "2027-03", _campo = "";
@@ -65,15 +69,10 @@ public sealed partial class SimuladorVM : Observavel
     public bool FaltaNaLei => PontoQueFalta is not null;
 
     /// <summary>A resposta da página, no período escolhido.</summary>
-    public string Resposta => SemQuebra(Frase.Principal);
+    public string Resposta => Textos.SemQuebra(Frase.Principal);
 
     /// <summary>Embaixo da resposta. Com campo errado, diz qual é: o resto da página é a conta de antes.</summary>
-    public string Complemento => !Desatualizado ? ComplementoDaConta : "Mostrando a última conta certa. Corrija " + Formulario.Erros.Campos switch
-    {
-        { Count: 0 } => "a CBS e o IBS em Hipóteses.",
-        { Count: 1 } c => $"o campo {c[0]}.",
-        var c => $"os campos {Textos.Lista(c)}.",
-    };
+    public string Complemento => !Desatualizado ? ComplementoDaConta : $"Mostrando a última conta certa. Corrija {ErrosDoFormulario.Dizer(Formulario.CamposErrados)}.";
 
     /// <summary>Aonde o preço chega, o que esta venda tem de diferente e o que foi trocado do padrão.</summary>
     public string ComplementoDaConta
@@ -86,7 +85,7 @@ public sealed partial class SimuladorVM : Observavel
                 .. TemConta ? Resultado!.Avisos.Select(a => a.Texto) : [],
                 Textos.ForaDoPadrao(HipotesesDaConta) is { Count: > 0 } fora ? $"Hipóteses trocadas: {string.Join("; ", fora)}." : "",
             ];
-            return SemQuebra(string.Join(" ", partes.Where(p => p.Length > 0)));
+            return Textos.SemQuebra(string.Join(" ", partes.Where(p => p.Length > 0)));
         }
     }
 
@@ -206,7 +205,7 @@ public sealed partial class SimuladorVM : Observavel
 
     public IReadOnlyList<LinhaNaTela> Memoria => !TemConta
         ? []
-        : [.. Resultado!.MemoriaDe(PeriodoDaConta).Select(l => new LinhaNaTela(l.Id, l.Titulo, SemQuebra(Textos.Conta(l)), Textos.Valor(l), l.Situacao, l.Fontes))];
+        : [.. Resultado!.MemoriaDe(PeriodoDaConta).Select(l => new LinhaNaTela(l))];
 
     /// <summary>A linha aberta, com as normas. Continua a mesma de uma conta para outra, enquanto a linha existir.</summary>
     public string? LinhaDaConta
@@ -352,10 +351,4 @@ public sealed partial class SimuladorVM : Observavel
         (_campo, _pendente) = (campo, true);
         PrecisaCalcular?.Invoke();
     }
-
-    // O WPF separaria o R do $ no fim da linha, e abriria "(1 − 18%)" ao meio.
-    private static string SemQuebra(string texto) => EntreParenteses().Replace(texto.Replace("R$ ", "R\u2060$\u00A0"), m => m.Value.Replace(' ', '\u00A0'));
-
-    [GeneratedRegex(@"\([^()]{1,24}\)")]
-    private static partial Regex EntreParenteses();
 }

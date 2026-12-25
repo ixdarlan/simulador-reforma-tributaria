@@ -13,6 +13,14 @@ public sealed class ErrosDoFormulario(Dictionary<string, string> erros)
 
     /// <summary>O nome de cada campo errado, na ordem da tela.</summary>
     public IReadOnlyList<string> Campos => [.. FormularioVM.NomesDosCampos.Where(n => erros.ContainsKey(n.Key)).Select(n => n.Value)];
+
+    /// <summary>"o campo Valor", para o fim de "Corrija". Sem campo errado na página, o erro está nas hipóteses.</summary>
+    public static string Dizer(IReadOnlyList<string> campos) => campos.Count switch
+    {
+        0 => "a CBS e o IBS em Hipóteses",
+        1 => $"o campo {campos[0]}",
+        _ => $"os campos {Textos.Lista(campos)}",
+    };
 }
 
 /// <summary>A venda, como a pessoa a digita.</summary>
@@ -77,8 +85,10 @@ public sealed class FormularioVM : Observavel
     private decimal? _icmsInterestadual;
     private (string? Produto, IReadOnlyList<Classificacao> Lista)? _tributacoes;
 
-    public FormularioVM(TabelasEmbutidas tabelas)
+    /// <param name="nomeDoValor">Como o primeiro campo se chama na tela. Em Preço para sobrar, ele é o que sobra.</param>
+    public FormularioVM(TabelasEmbutidas tabelas, string nomeDoValor = "Valor")
     {
+        NomeDoValor = nomeDoValor;
         _tabelas = tabelas;
         _busca = tabelas.Busca;
         _tributacao = tabelas.Classificacao(RegraGeral);
@@ -391,6 +401,11 @@ public sealed class FormularioVM : Observavel
             _ => $"{regra} e Seletivo ainda sem cálculo",
         };
     }
+
+    public string NomeDoValor { get; }
+
+    /// <summary>Os campos errados, com o nome que está na tela.</summary>
+    public IReadOnlyList<string> CamposErrados => [.. Erros.Campos.Select(c => c == NomesDosCampos["Valor"] ? NomeDoValor : c)];
 
     /// <summary>O que está errado em cada campo.</summary>
     public ErrosDoFormulario Erros { get; private set; } = new([]);

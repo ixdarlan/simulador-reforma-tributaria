@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Simulador.Motor;
 using static Simulador.Relatorio.FormatoBr;
 
@@ -10,7 +11,7 @@ public sealed record PontoEmAberto(string Codigo, string Titulo, string Explicac
 }
 
 /// <summary>Os nomes e as frases que a tela, o PDF e a linha de comando usam iguais.</summary>
-public static class Textos
+public static partial class Textos
 {
     public const string Aviso = "Este programa explica e estima. Não substitui o contador nem a legislação. Projeções não são alíquotas aprovadas.";
 
@@ -167,16 +168,16 @@ public static class Textos
     });
 
     /// <summary>"2,78 a mais que hoje".</summary>
-    public static string ContraHoje(decimal diferenca) => diferenca switch
+    public static string Contra(Referencia referencia, decimal diferenca) => diferenca switch
     {
-        0 => "igual a hoje",
-        > 0 => $"{Numero(diferenca)} a mais que hoje",
-        _ => $"{Numero(-diferenca)} a menos que hoje",
+        0 => referencia.Igual,
+        > 0 => $"{Numero(diferenca)} a mais {referencia.QueEla}",
+        _ => $"{Numero(-diferenca)} a menos {referencia.QueEla}",
     };
 
     /// <summary>Uma coluna do gráfico para o leitor de tela, na ordem em que os olhos leem.</summary>
     public static string DoNumero(Indicador i, bool noGrafico) =>
-        $"{i.Titulo}, {Numero(i.Valor)}, {ContraHoje(i.Valor - i.Hoje)}.{(noGrafico ? " Mostrado no gráfico." : "")}";
+        $"{i.Titulo}, {Numero(i.Valor)}, {Contra(i.Referencia, i.Valor - i.Hoje)}.{(noGrafico ? " Mostrado no gráfico." : "")}";
 
     /// <summary>O que o leitor de tela diz em cada coluna do gráfico.</summary>
     public static string DaColuna(Indicador i, string periodo)
@@ -184,7 +185,7 @@ public static class Textos
         var v = i.Serie.First(x => x.Periodo == periodo);
         var partes = (i.Partes?.First(s => s.Periodo == periodo).Partes ?? []).Where(p => p.Valor > 0)
             .Select(p => $"{(p.Camada == Camada.ImpostosDeHoje ? Minusculo(p.Camada.Nome()) : p.Camada.Nome())} {Numero(p.Valor)}").ToList();
-        return $"{Maiusculo(Longo(periodo))}. {i.Titulo} {Numero(v.Valor)}{(partes.Count > 1 ? $": {string.Join(", ", partes)}" : "")}. {Maiusculo(ContraHoje(v.Valor - i.Hoje))}.{(v.Projecao ? " Projeção." : "")}";
+        return $"{Maiusculo(Longo(periodo))}. {i.Titulo} {Numero(v.Valor)}{(partes.Count > 1 ? $": {string.Join(", ", partes)}" : "")}. {Maiusculo(Contra(i.Referencia, v.Valor - i.Hoje))}.{(v.Projecao ? " Projeção." : "")}";
     }
 
     /// <summary>A frase no lugar do gráfico quando nada muda.</summary>
@@ -306,6 +307,12 @@ public static class Textos
         ? linha.Formula
         : string.Format(System.Globalization.CultureInfo.InvariantCulture, linha.Formula,
             [.. linha.Operandos.Select(o => (object)(o.Unidade == Operando.Real ? Numero(o.Valor) : Porcento(o.Valor)))]);
+
+    /// <summary>Para a tela: o WPF separaria o R do $ no fim da linha, e abriria "(1 − 18%)" ao meio.</summary>
+    public static string SemQuebra(string texto) => EntreParenteses().Replace(texto.Replace("R$ ", "R\u2060$\u00A0"), m => m.Value.Replace(' ', '\u00A0'));
+
+    [GeneratedRegex(@"\([^()]{1,24}\)")]
+    private static partial Regex EntreParenteses();
 
     public static string Valor(LinhaDeMemoria linha) => linha.Unidade == Operando.Real ? Numero(linha.Valor) : Porcento(linha.Valor);
 }
