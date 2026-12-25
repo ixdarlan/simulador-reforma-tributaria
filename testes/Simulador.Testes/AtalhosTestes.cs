@@ -103,9 +103,14 @@ public class AtalhosTestes
         Assert.Equal((nome, classe), (primeiro.Nome, primeiro.Classificacao.Codigo));
     }
 
-    /// <summary>Com duas letras ainda não dá para saber a palavra: "ca" é carne, café, cama e carro.</summary>
-    [Fact]
-    public void Duas_letras_nao_abrem_atalho() => Assert.DoesNotContain(Busca.Buscar("ca"), p => Dados.Atalhos.Any(a => a.Nome == p.Nome));
+    /// <summary>Com duas letras ainda não dá para saber a palavra: "fr" é frango, frete, fralda e fruta.</summary>
+    [Theory]
+    [InlineData("fr")]
+    [InlineData("ba")]
+    [InlineData("ma")]
+    [InlineData("le")]
+    [InlineData("ca")]
+    public void Duas_letras_nao_abrem_atalho(string letras) => Assert.DoesNotContain(Busca.Buscar(letras), p => Dados.Atalhos.Any(a => a.Nome == p.Nome));
 
     /// <summary>"Funerária" é o serviço, e a tabela também diz "urnas funerárias".</summary>
     [Fact]
