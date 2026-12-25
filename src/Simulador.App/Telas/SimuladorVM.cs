@@ -20,6 +20,7 @@ public sealed class SimuladorVM : Observavel
     private string _periodo = "2027-03", _busca = "", _recado = "";
     private bool _todos;
     private Painel _painel;
+    private Medida _medida;
 
     public SimuladorVM(TabelasEmbutidas tabelas)
     {
@@ -74,8 +75,24 @@ public sealed class SimuladorVM : Observavel
         }
     }
 
-    /// <summary>O número que o gráfico mostra.</summary>
-    public Indicador? Indicador => TemConta ? Indicadores.DaVenda(Resultado!, Operacao!, Periodo)[0] : null;
+    /// <summary>Os números do alto da página, no período escolhido.</summary>
+    public IReadOnlyList<Indicador> Numeros => Resultado is null ? [] : Indicadores.DaVenda(Resultado, Operacao!, Periodo);
+
+    /// <summary>Qual dos números o gráfico mostra. Continua a mesma de uma venda para outra, enquanto o número existir.</summary>
+    public Medida Medida
+    {
+        get => _medida;
+        set
+        {
+            if (Mudar(ref _medida, value))
+            {
+                Avisar(nameof(Indicador));
+                Avisar(nameof(MensagemDoGrafico));
+            }
+        }
+    }
+
+    public Indicador? Indicador => Numeros.FirstOrDefault(n => n.Medida == Medida);
 
     public string MensagemDoGrafico => Indicador is { } i ? Textos.SemGrafico(i, Resultado!, HipotesesDaConta) : "";
 
@@ -230,6 +247,10 @@ public sealed class SimuladorVM : Observavel
             {
                 // Mudou o início da cobrança: 2027 deixa de ter duas partes, ou volta a ter.
                 _periodo = Textos.InicioDaCobranca(Resultado);
+            }
+            if (TemConta && Indicador is null)
+            {
+                _medida = Medida.Impostos;
             }
         }
         Recado = "";

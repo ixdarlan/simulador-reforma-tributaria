@@ -51,6 +51,7 @@ internal sealed class Mostruario : UniformGrid
         Secao("Item de lista", [
             .. new[] { "normal", "mouse", "desligado" }.Select(e => Pose(e, new ListBoxItem { Width = 96, Content = "ICMS" })), Pose("escolhido", new ListBoxItem { Width = 96, Content = "ICMS", IsSelected = true }),
         ]);
+        pilha.Children.Add(Juntar(Orientation.Vertical, 8, Texto("Suave", "Números que escolhem o gráfico: escolhido, mouse e normal"), DosNumeros()));
         Secao("Situação do número", Enum.GetValues<Situacao>().Select(s => Juntar(Orientation.Horizontal, 6, new Marca { Situacao = s }, Texto("Corpo", s.Nome()))));
         Secao("Cores do gráfico", Enum.GetValues<Camada>().Select(c => Juntar(Orientation.Horizontal, 6, new Amostra { Cor = c.ToString() }, Texto("Corpo", Camadas.Nome(c)))));
         Secao("Etiqueta, progresso e controle deslizante",
@@ -68,6 +69,24 @@ internal sealed class Mostruario : UniformGrid
         folha.Resources["ColunaDoNome"] = new GridLength(0);
         folha.SetResourceReference(Border.BackgroundProperty, "Painel");
         return folha;
+    }
+
+    private Numeros DosNumeros()
+    {
+        Indicador Um(Medida medida, string titulo, decimal hoje, params decimal[] diferencas) =>
+            new(medida, titulo, hoje + diferencas[2], diferencas[2], hoje, [.. diferencas.Select((d, i) => new ValorDoPeriodo($"{i}", hoje + d, i > 2))]);
+        var numeros = new Numeros
+        {
+            Periodo = "2",
+            Indicadores =
+            [
+                Um(Medida.Impostos, "Impostos", 255.85m, 0, 0, 2.78m, 2.78m, -13.60m, -18.08m, -22.39m, -26.51m, -48.15m),
+                Um(Medida.PrecoFinal, "Preço final", 1000, 0, 0, 2.78m, 2.78m, -13.60m, -18.08m, -22.39m, -26.51m, -48.15m),
+                Um(Medida.Sobra, "Sobra para você", 744.15m, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+            ],
+        };
+        _poses.Add(() => VisualStateManager.GoToState((Control)numeros.Items[1]!, "MouseOver", false));
+        return numeros;
     }
 
     private IEnumerable<UIElement> Botoes(string estilo, string texto) => Poses.Select(e => Pose(e, Botao(estilo, texto)));

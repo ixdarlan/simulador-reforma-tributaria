@@ -91,30 +91,7 @@ public sealed class Regua : Control
         base.OnPreviewKeyDown(e);
     }
 
-    /// <summary>← e → vão ao período vizinho; Home e End, às pontas.</summary>
-    internal bool Andar(Key tecla)
-    {
-        if (_lista is not { Items.Count: > 0 })
-        {
-            return false;
-        }
-        var ultimo = _lista.Items.Count - 1;
-        int? destino = tecla switch
-        {
-            Key.Left => Math.Max(0, _lista.SelectedIndex - 1),
-            Key.Right => Math.Min(ultimo, _lista.SelectedIndex + 1),
-            Key.Home => 0,
-            Key.End => ultimo,
-            _ => null,
-        };
-        if (destino is not { } i)
-        {
-            return false;
-        }
-        _lista.SelectedIndex = i;
-        ((ListBoxItem)_lista.Items[i]).Focus();
-        return true;
-    }
+    internal bool Andar(Key tecla) => _lista?.Andar(tecla) == true;
 
     /// <summary>Trocar de número ou de venda faz a barra crescer uma vez. Digitar um valor só atualiza.</summary>
     private void Trocar(Indicador? antes) => Atualizar(IsLoaded && Movimento.Ligado && antes?.Medida != Indicador?.Medida ? Tempo : null);
@@ -200,6 +177,30 @@ public sealed class Regua : Control
             _deslize.BeginAnimation(TranslateTransform.XProperty, null);
             _deslize.X = area.X;
         }
+    }
+}
+
+internal static class ListaDeitada
+{
+    /// <summary>← e → vão à opção vizinha; Home e End, às pontas.</summary>
+    public static bool Andar(this ListBox lista, Key tecla)
+    {
+        var ultimo = lista.Items.Count - 1;
+        int? destino = tecla switch
+        {
+            Key.Left => Math.Max(0, lista.SelectedIndex - 1),
+            Key.Right => Math.Min(ultimo, lista.SelectedIndex + 1),
+            Key.Home => 0,
+            Key.End => ultimo,
+            _ => null,
+        };
+        if (ultimo < 0 || destino is not { } i)
+        {
+            return false;
+        }
+        lista.SelectedIndex = i;
+        ((ListBoxItem)lista.Items[i]).Focus();
+        return true;
     }
 }
 

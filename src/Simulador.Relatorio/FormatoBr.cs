@@ -22,6 +22,9 @@ public static partial class FormatoBr
     /// <summary>Sem os zeros do fim: 2,5 ou 10.</summary>
     public static string SemZeros(decimal valor) => valor.ToString("#,##0.##", Br);
 
+    /// <summary>+2,78 ou −75,85: a diferença contra hoje.</summary>
+    public static string ComSinal(decimal valor) => (valor > 0 ? "+" : "") + Numero(valor);
+
     /// <summary>1,2 mi, para onde o número inteiro não cabe.</summary>
     public static string Abreviado(decimal valor) => Math.Abs(valor) switch
     {

@@ -144,6 +144,10 @@ public static class Textos
     };
 
     /// <summary>Uma coluna do gráfico para o leitor de tela, na ordem em que os olhos leem.</summary>
+    public static string DoNumero(Indicador i, bool noGrafico) =>
+        $"{i.Titulo}, {Numero(i.Valor)}, {ContraHoje(i.Valor - i.Hoje)}.{(noGrafico ? " Mostrado no gráfico." : "")}";
+
+    /// <summary>O que o leitor de tela diz em cada coluna do gráfico.</summary>
     public static string DaColuna(Indicador i, string periodo)
     {
         var v = i.Serie.First(x => x.Periodo == periodo);

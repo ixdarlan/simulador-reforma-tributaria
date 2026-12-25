@@ -185,4 +185,18 @@ public sealed class ComponentesTestes
         pilha.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         Assert.Equal(new Size(48, 10), pilha.DesiredSize);
     });
+
+    /// <summary>O WPF só procura os estados na raiz do modelo. Um nível abaixo eles não dão erro: só não acontecem.</summary>
+    [Fact]
+    public void Estados_ficam_na_raiz_do_modelo() => Palco.Rodar(() =>
+    {
+        var modelos = Dicionarios(Application.Current.Resources).SelectMany(d => d.Keys.Cast<object>().Select(k => (Nome: k.ToString(), Estilo: d[k] as Style)))
+            .Where(m => m.Estilo is not null)
+            .Select(m => (m.Nome, Modelo: m.Estilo!.Setters.OfType<Setter>().FirstOrDefault(s => s.Property == Control.TemplateProperty)?.Value as ControlTemplate))
+            .Where(m => m.Modelo is not null).ToList();
+        Assert.InRange(modelos.Count, 20, 100);
+        Assert.Empty(modelos.Where(m => Palco.Dentro<FrameworkElement>(m.Modelo!.LoadContent()).Any(e => VisualStateManager.GetVisualStateGroups(e).Count > 0)).Select(m => m.Nome));
+
+        static IEnumerable<ResourceDictionary> Dicionarios(ResourceDictionary d) => d.MergedDictionaries.SelectMany(Dicionarios).Prepend(d);
+    });
 }

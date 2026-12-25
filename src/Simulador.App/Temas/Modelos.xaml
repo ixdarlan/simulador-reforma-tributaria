@@ -2,7 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     x:Class="Simulador.App.Temas.Modelos"
                     xmlns:t="clr-namespace:Simulador.App.Temas"
-                    xmlns:c="clr-namespace:Simulador.App.Controles">
+                    xmlns:c="clr-namespace:Simulador.App.Controles"
+                    xmlns:b="clr-namespace:Simulador.App.Base">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Estilos.xaml" />
     </ResourceDictionary.MergedDictionaries>
@@ -87,6 +88,99 @@
             </StackPanel>
         </Grid>
     </DataTemplate>
+
+    <!-- Números que escolhem o gráfico. Com o mouse em cima o fundo é o Relevo a meia força: dado nunca fica sobre Realce -->
+    <DataTemplate DataType="{x:Type c:NumeroNaTela}">
+        <Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Suave}" Text="{Binding Titulo}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="valor" Style="{StaticResource Frase}" FontWeight="SemiBold" Text="{Binding Valor}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource Suave}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"><Run Foreground="{DynamicResource Texto}" FontWeight="SemiBold" Text="{Binding Diferenca, Mode=OneWay}" /><Run Text="{Binding Complemento, Mode=OneWay}" /></TextBlock>
+            </StackPanel>
+            <c:Barrinhas x:Name="barrinhas" Diferencas="{Binding Diferencas}" Escolhida="{Binding Escolhida}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding LetraMenor, RelativeSource={RelativeSource AncestorType=c:Numeros}}" Value="True">
+                <Setter TargetName="valor" Property="FontSize" Value="{StaticResource LetraMedia}" />
+                <Setter TargetName="valor" Property="LineHeight" Value="{StaticResource LinhaMedia}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Abreviar, RelativeSource={RelativeSource AncestorType=c:Numeros}}" Value="True">
+                <Setter TargetName="valor" Property="Text" Value="{Binding Abreviado}" />
+                <Setter TargetName="valor" Property="ToolTip" Value="{Binding Valor}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding SemBarrinhas, RelativeSource={RelativeSource AncestorType=c:Numeros}}" Value="True">
+                <Setter TargetName="barrinhas" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <Style x:Key="OpcaoDosNumeros" TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoPorDentro}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="12,8,12,12" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Grid x:Name="raiz" Background="Transparent">
+                        <VisualStateManager.CustomVisualStateManager>
+                            <b:Movimento />
+                        </VisualStateManager.CustomVisualStateManager>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0:0:0.12" />
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="MouseOver" Storyboard="{StaticResource ComMouse}" />
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="SelectionStates">
+                                <VisualState x:Name="Unselected" />
+                                <VisualState x:Name="Selected" Storyboard="{StaticResource Escolhido}" />
+                                <VisualState x:Name="SelectedUnfocused" Storyboard="{StaticResource Escolhido}" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid Opacity="0.5">
+                            <Border x:Name="mouse" Opacity="0" Background="{DynamicResource Relevo}" />
+                        </Grid>
+                        <Border x:Name="escolhido" Opacity="0" Background="{DynamicResource Relevo}">
+                            <Border Height="2" VerticalAlignment="Bottom" Margin="12,0,12,1" Background="{DynamicResource Texto}" />
+                        </Border>
+                        <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="Padding" Value="8,6,8,8" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="c:Numeros">
+        <Setter Property="AutomationProperties.Name" Value="O que o gráfico mostra" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource OpcaoDosNumeros}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:Numeros">
+                    <Grid>
+                        <Border Background="{DynamicResource Painel}" CornerRadius="{StaticResource RaioPainel}" />
+                        <ItemsPresenter />
+                        <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioPainel}" IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Régua: o desenho é um elemento só, e por cima dele fica uma lista sem tinta, para o clique, o teclado e o leitor de tela -->
     <Style x:Key="ColunaDaRegua" TargetType="ListBoxItem">
