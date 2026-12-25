@@ -20,7 +20,7 @@ public sealed record Estado(Caso Caso, Documento Documento);
 public sealed class ArquivoVM : Observavel
 {
     public const string NaoGravou = "Não consegui gravar o arquivo. Veja se ele está aberto em outro programa.";
-    public const string AindaNaoLeSped = "A importação do SPED entra na versão 2.1.";
+    public const string AindaNaoLeSped = "Este arquivo é um SPED, e o programa ainda não lê SPED. A simulação atual foi mantida.";
 
     /// <summary>Uma simulação tem 1 mil letras. Acima disto, o arquivo é outra coisa.</summary>
     private const long MaiorArquivo = 20_000_000;

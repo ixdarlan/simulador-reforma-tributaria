@@ -56,3 +56,5 @@ Os testes das fórmulas usam uma cópia congelada das tabelas, em `testes/tabela
 | 6 | [CBS e IBS dentro da base do ICMS e do ISS](decisoes/0006-base-do-icms.md) |
 | 7 | [Sem acesso à rede](decisoes/0007-sem-rede.md) |
 | 8 | [Assinatura do executável](decisoes/0008-assinatura.md) |
+| 9 | [Gráfico em pontos, cinza e violeta](decisoes/0009-pontos-cinza-e-violeta.md) |
+| 10 | [O que fica no computador](decisoes/0010-o-que-fica-no-computador.md) |

@@ -6,7 +6,7 @@ Como a janela, o PDF e as imagens do Simulador são desenhados. O código usa os
 
 1. **A resposta vem primeiro.** Frase, depois números, depois gráfico, depois tabela, depois a conta.
 2. **Cinza é hoje, violeta é a reforma.** Forte para a CBS, claro para o IBS. O Seletivo é rosa, porque não substitui nada.
-3. **Cheio é lei, vazado é projeção.** No gráfico, na tabela e no PDF.
+3. **Cheio é lei, vazado é projeção.** No gráfico e na tabela. O PDF ainda usa barras, com listras na projeção.
 4. **Um lugar ousado só:** a régua em pontos. Tudo em volta é quieto.
 5. **Nada cobre a resposta.**
 6. **Toda marca tem a palavra ao lado.** Cor e forma nunca falam sozinhas.

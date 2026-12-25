@@ -15,7 +15,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/mercadoria-escuro.png">
-  <img src="docs/imagens/mercadoria-claro.png" alt="A janela do programa: a venda descrita à esquerda; à direita, a régua com o preço em cada período de 2026 a 2033 e a tabela de impostos" width="100%">
+  <img src="docs/imagens/mercadoria-claro.png" alt="A janela do programa: a venda descrita à esquerda; à direita, a resposta, o gráfico em pontos de 2026 a 2033 e a tabela de impostos" width="100%">
 </picture>
 
 </div>
@@ -30,20 +30,20 @@ Você descreve **uma venda**. O programa calcula os impostos de hoje e os de cad
 - **E se eu segurar o preço?** Quanto sobra para quem vende.
 - **Quanto custa para quem compra?** Depois dos créditos.
 - **De onde saiu este número?** A conta, a norma e o link.
-- **Isso já é lei?** O que é projeção aparece listrado, sempre com o nome escrito.
+- **Isso já é lei?** O que é projeção aparece em pontos vazados, sempre com o nome escrito.
 
 **Cada número abre a conta e a norma**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/memoria-escuro.png">
-  <img src="docs/imagens/memoria-claro.png" alt="Aba Memória: a CBS de 77,39 aberta, com a conta 744,15 × 10,4% e os links da LC 214 e da Resolução do Senado" width="100%">
+  <img src="docs/imagens/memoria-claro.png" alt="Aba A conta: o ICMS de 180,50 aberto, com a conta 1.002,78 × 18% e os links das normas" width="100%">
 </picture>
 
 **O que a lei não resolveu, em reais**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/em-aberto-escuro.png">
-  <img src="docs/imagens/em-aberto-claro.png" alt="Aba Em aberto: cada dúvida da lei com a faixa de preço que ela provoca nesta venda" width="100%">
+  <img src="docs/imagens/em-aberto-claro.png" alt="Aba Em aberto: cada dúvida da lei que mexe nesta venda, com quanto ela muda o preço" width="100%">
 </picture>
 
 ## Uma conta explicada
@@ -75,7 +75,7 @@ O resultado depende da venda. Um **serviço** de R$ 1.000,00 no Lucro Presumido 
 1. Baixe o `SimuladorReforma.exe` na [página de versões](https://github.com/ixdarlan/simulador-reforma-tributaria/releases/latest).
 2. Abra. Não precisa instalar nada. Windows 10 ou 11, 64 bits.
 
-Usou a 1.0.0? Ela errava em alguns casos, como frete, aluguel e parte dos alimentos. [Veja o que foi corrigido](CHANGELOG.md).
+Usou uma versão antes da 2.0? Elas erravam em alguns casos, como salgados, energético, vacina e plano de saúde. [Veja o que foi corrigido](CHANGELOG.md).
 
 > [!IMPORTANT]
 > O executável **ainda não tem assinatura digital**. O Windows pode avisar que não conhece o programa, e o Controle Inteligente de Aplicativos pode bloqueá-lo. Não desligue proteções por causa dele: se bloquear, dá para compilar do código.
@@ -86,15 +86,17 @@ Para conferir se o arquivo é o que o GitHub gerou, compare com o SHA-256 da pá
 Get-FileHash SimuladorReforma.exe
 ```
 
-O programa não acessa a internet. O que você digita fica no seu computador.
+O programa não acessa a internet. O que você digita fica no seu computador: as preferências, os últimos arquivos e a venda não salva ficam em `%LOCALAPPDATA%\SimuladorReforma`, e um botão em Preferências apaga tudo.
+
+São 17 exemplos prontos no menu do alto. **Ctrl+K** acha qualquer coisa pelo nome, e **F1** mostra as teclas. Dá para usar só com o teclado e com zoom de até 200%: veja [o que foi testado](docs/acessibilidade.md).
 
 ## Limites
 
 - Explica e estima. **Não substitui o contador nem a legislação.**
-- Calcula uma venda, não o imposto do mês.
-- Não calcula substituição tributária, combustíveis, planos de saúde, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
+- Calcula uma venda, não o imposto do mês. Ainda não lê SPED.
+- Não calcula substituição tributária, combustíveis, bancos e seguros, apostas, ônibus e metrô na cidade, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
 - O ICMS sugerido é o padrão do estado. Confira o do seu produto.
-- Retrato da lei em **24/12/2026**. São [34 pontos em aberto](docs/pontos-em-aberto.md).
+- Retrato da lei em **25/12/2026**. São [34 pontos em aberto](docs/pontos-em-aberto.md).
 
 ## Para desenvolver
 
@@ -119,6 +121,7 @@ dotnet run --project src/Simulador.Cli -- simular exemplos/servico.json
 | [Pontos em aberto](docs/pontos-em-aberto.md) | O que ainda não está definido |
 | [Alíquotas](docs/gerado/aliquotas.md) | Todos os valores usados, com fonte |
 | [Validação](docs/validacao.md) | Como as contas são provadas |
+| [Acessibilidade](docs/acessibilidade.md) | O que funciona com teclado, zoom e leitor de tela |
 | [Arquitetura](docs/arquitetura.md) | Como o código é dividido, e por quê |
 | [Como contribuir](CONTRIBUTING.md) | Como propor uma correção |
 

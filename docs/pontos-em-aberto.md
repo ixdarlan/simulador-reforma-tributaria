@@ -33,7 +33,7 @@ Até 2032, o que mais pesa é a base do ICMS e do ISS (A9). Em 2033, é o tamanh
 | **A1** | Se o início fica mesmo em 01/03/2027 | O acordo está em vigor. O referendo tem 3 votos a favor e foi para o Plenário físico, sem data | Usa 01/03/2027. Opção de 01/01/2027 em Hipóteses | STF |
 | **A2** | O que acontece com o Simples, o cashback e o split payment em janeiro e fevereiro de 2027 | As páginas oficiais sobre a decisão não falam disso. O texto dela não abriu | Simples segue a tabela até 2026 nesses dois meses, com aviso | STF, Comitê Gestor do Simples |
 | **A3** | CBS de 2028 em diante | Fixada ano a ano pelo Senado. Só 2027 saiu | 2028 repete 10,4%. De 2029 em diante, o cenário escolhido | Senado, com cálculo do TCU |
-| **A4** | Tamanho do IBS de 2029 a 2033 | O ritmo está no ADCT. O nível é estimativa: 18,7% (CGIBS) ou 17,7% (Fazenda, primeira conta) | Três cenários e um personalizado. Barras listradas | Senado, a partir de 2028 |
+| **A4** | Tamanho do IBS de 2029 a 2033 | O ritmo está no ADCT. O nível é estimativa: 18,7% (CGIBS) ou 17,7% (Fazenda, primeira conta) | Três cenários e um personalizado. Pontos vazados | Senado, a partir de 2028 |
 | **A5** | Quanto do IBS fica com o estado e quanto com o município | Não há número oficial | Divide pela arrecadação de 2025: ICMS 863 bi e ISS 155 bi. Dá 15,85% + 2,85% | Senado |
 | **A6** | Se cada estado e município terá alíquota própria | Podem fixar por lei. Nenhuma saiu | Usa a de referência. Campo para informar outra | Estados e municípios |
 | **A7** | O que acontece se a soma passar de 26,5% em 2033 | A LC 214 (art. 475) manda o governo propor corte de benefícios. Primeira avaliação com dados de 2030 | Cenário "Teto de 26,5%" mostra o efeito | Congresso |
@@ -84,7 +84,7 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 
 ## 7. Como o programa mostra a incerteza
 
-Todo número carrega uma situação. Quando um cálculo mistura várias, vale a **mais fraca**: a de baixo na tabela. No gráfico, a listra segue só a situação da **alíquota** do tributo.
+Todo número carrega uma situação. Quando um cálculo mistura várias, vale a **mais fraca**: a de baixo na tabela. No gráfico, o ponto vazado segue só a situação da **alíquota** do tributo.
 
 | Situação | Quando | No gráfico |
 |---|---|---|
@@ -92,7 +92,7 @@ Todo número carrega uma situação. Quando um cálculo mistura várias, vale a 
 | Informado | O usuário digitou, ou aceitou a sugestão do estado | Cor cheia |
 | Interpretação | A norma permite mais de uma leitura | Cor cheia |
 | Em disputa | Fisco e contribuinte divergem, ou está nos tribunais | Cor cheia |
-| Projeção | Estimativa, sem norma | **Listrado** |
+| Projeção | Estimativa, sem norma | **Ponto vazado**. No PDF, barra listrada |
 
 A situação aparece sempre com o nome escrito, nunca só com a cor.
 

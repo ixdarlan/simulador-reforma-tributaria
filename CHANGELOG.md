@@ -1,8 +1,8 @@
 # Mudanças
 
-## Em andamento: 2.0
+## 2.0.0 (2026-12-25)
 
-A janela nova. A versão publicada continua a 1.0.2.
+Janela nova e três correções de conta. **Se você usou uma versão anterior em algum dos casos abaixo, refaça a simulação.** Os arquivos salvos continuam abrindo.
 
 **Três correções de conta.** O arquivo salvo abre como foi salvo: se for um destes casos, escolha o produto de novo. As listas inteiras estão em [legislação](docs/legislacao.md#34-reduções).
 
@@ -66,6 +66,10 @@ Advogado, contador e as outras profissões da lei têm agora a opção da reduç
 - O termo sublinhado com pontos, como "Sobra para você" ou "DIFAL", tem uma explicação de uma frase na dica.
 - Leitor de tela: a resposta nova, o campo com erro, a busca e os recados são ditos em voz alta, e nenhum item é lido com texto interno do programa. O que foi testado e o que falta está em [`docs/acessibilidade.md`](docs/acessibilidade.md).
 - Esc na conta volta ao número que a abriu.
+
+Esta versão calcula uma venda por vez. A empresa inteira e a leitura do SPED ficam para as próximas.
+
+O executável não é assinado: o Windows pode mostrar um aviso ou bloquear a abertura.
 
 ## 1.0.2 (2026-12-24)
 

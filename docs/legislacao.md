@@ -1,6 +1,6 @@
 # Legislação
 
-O que as normas dizem e que o cálculo usa, com link. Retrato de **24/12/2026**: o assunto muda por semana. O que ainda não está resolvido fica em [pontos em aberto](pontos-em-aberto.md).
+O que as normas dizem e que o cálculo usa, com link. Retrato de **25/12/2026**: o assunto muda por semana. O que ainda não está resolvido fica em [pontos em aberto](pontos-em-aberto.md).
 
 > **Como ler a coluna "Leitura"**
 >
