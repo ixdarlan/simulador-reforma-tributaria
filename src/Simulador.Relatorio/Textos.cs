@@ -194,7 +194,8 @@ public static class Textos
 
     private static string Minusculo(string texto) => char.ToLowerInvariant(texto[0]) + texto[1..];
 
-    private static string Maiusculo(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
+    /// <summary>Para começar uma frase ou um título.</summary>
+    public static string Maiusculo(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
 
     /// <summary>Cada escolha diferente do padrão, por extenso. Vazio quando nada foi mudado.</summary>
     public static IReadOnlyList<string> ForaDoPadrao(Hipoteses h)

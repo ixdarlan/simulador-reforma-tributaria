@@ -148,7 +148,7 @@ public sealed class EntradaTestes
             {
                 Assert.True(linha.ActualHeight <= 30, $"{linha.Nome}: {linha.ActualHeight}");
             }
-            Assert.All(Palco.Dentro<TextBlock>(Entrada(janela)).Where(t => t.Name == "dica" && t.IsVisible), Cabe);
+            Assert.All(Palco.Dentro<TextBlock>(Entrada(janela)).Where(t => t.Name == "dica" && t.IsVisible), Palco.Cabe);
         }
     });
 
@@ -163,7 +163,7 @@ public sealed class EntradaTestes
             foreach (var caixa in Palco.Dentro<ComboBox>(Entrada(janela)).Where(c => c.IsVisible && c.Name != "Tributacao"))
             {
                 var espaco = Palco.Dentro<ContentPresenter>(caixa).First(p => p.Content == caixa.SelectionBoxItem).ActualWidth;
-                Assert.All(caixa.Items.Cast<object>(), opcao => Cabe($"{opcao}", caixa.FontFamily, caixa.FontSize, espaco));
+                Assert.All(caixa.Items.Cast<object>(), opcao => Palco.Cabe($"{opcao}", caixa.FontFamily, caixa.FontSize, espaco));
             }
         }
     });
@@ -173,16 +173,6 @@ public sealed class EntradaTestes
     {
         Assert.Equal(Enum.GetValues<TipoComprador>(), FormularioVM.Compradores.Select(o => o.Valor));
         Assert.Equal(Enum.GetValues<PisCofinsHoje>().Order(), FormularioVM.OpcoesDePisCofins.Select(o => o.Valor).Order());
-    }
-
-    private static void Cabe(TextBlock texto) => Cabe(texto.Text, texto.FontFamily, texto.FontSize, texto.ActualWidth);
-
-    private static void Cabe(string texto, FontFamily letra, double tamanho, double espaco)
-    {
-        var medida = new TextBlock { Text = texto, FontFamily = letra, FontSize = tamanho };
-        TextOptions.SetTextFormattingMode(medida, TextFormattingMode.Display);
-        medida.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-        Assert.True(medida.DesiredSize.Width <= espaco + 0.5, string.Create(CultureInfo.InvariantCulture, $"{texto}: {medida.DesiredSize.Width} em {espaco}"));
     }
 
     // As formas que o formulário toma, uma depois da outra.

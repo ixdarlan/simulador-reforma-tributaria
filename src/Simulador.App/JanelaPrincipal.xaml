@@ -16,12 +16,16 @@
         b:Grade.Larga="{Binding Larga}"
         Language="pt-BR">
     <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+K" Command="{Binding ComandoIrPara, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="Ctrl+N" Command="{Binding ComandoNova, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="Ctrl+O" Command="{Binding ComandoAbrir, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="Ctrl+S" Command="{Binding ComandoSalvar, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding ComandoSalvarComo, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="Ctrl+E" Command="{Binding ComandoExportar, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <KeyBinding Gesture="Ctrl+H" Command="{Binding ComandoHipoteses, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="F1" Command="{Binding ComandoSobre, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <KeyBinding Gesture="F6" Command="{Binding ComandoParteSeguinte, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <KeyBinding Gesture="Shift+F6" Command="{Binding ComandoParteAnterior, RelativeSource={RelativeSource AncestorType=Window}}" />
     </Window.InputBindings>
     <Window.Resources>
         <!-- O desenho de cada página -->
@@ -105,6 +109,7 @@
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
+                <Button x:Name="BotaoIrPara" DockPanel.Dock="Top" Style="{StaticResource BotaoDoIrPara}" Content="Ir para" Margin="{StaticResource Abaixo8}" Click="AbrirIrPara" ToolTip="Ir para (Ctrl+K)" AutomationProperties.Name="Ir para" />
                 <ContentControl DockPanel.Dock="Bottom" Content="{Binding Venda.Transicao}" ContentTemplate="{StaticResource CartaoDaTransicao}" Focusable="False" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                     <ItemsControl x:Name="Itens" ItemsSource="{Binding Menu}" ItemTemplate="{StaticResource LinhaDoMenu}" Focusable="False" AutomationProperties.Name="Páginas" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" />
@@ -168,5 +173,7 @@
         <p:ColunaDasHipoteses x:Name="Hipoteses" Grid.Row="2" Grid.Column="1" Style="{StaticResource ColunaDaEntrada}" DataContext="{Binding Venda.Hipoteses}" Visibility="{Binding Aberta, Converter={StaticResource Ver}}" Margin="{StaticResource RespiroDaColuna}" />
 
         <ContentControl x:Name="Conteudo" Grid.Row="2" Grid.Column="2" Content="{Binding Conteudo}" Margin="{StaticResource RespiroDoConteudo}" Focusable="False" />
+
+        <c:IrPara x:Name="IrPara" Grid.RowSpan="3" Grid.ColumnSpan="3" DataContext="{Binding IrPara}" Visibility="{Binding Aberto, Converter={StaticResource Ver}}" />
     </Grid>
 </Window>

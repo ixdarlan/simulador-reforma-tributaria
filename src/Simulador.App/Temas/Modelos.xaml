@@ -49,6 +49,15 @@
         </StackPanel>
     </DataTemplate>
 
+    <!-- Uma linha do Ctrl+K: o nome, o que o separa de outro parecido e o grupo. Quando falta espaço, quem encurta é o nome -->
+    <DataTemplate x:Key="ItemDoIrPara">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Grupo}" Width="{StaticResource ColunaDoGrupo}" TextAlignment="Right" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Detalhe}" MaxWidth="{StaticResource LarguraDoDetalhe}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="{StaticResource Antes12}" VerticalAlignment="Center" />
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Titulo}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+    </DataTemplate>
+
     <DataTemplate x:Key="Normas">
         <TextBlock Style="{StaticResource Suave}" HorizontalAlignment="Left"><Hyperlink NavigateUri="{Binding Url}" RequestNavigate="AbrirNorma"><Run Text="{Binding Norma, Mode=OneWay}" /></Hyperlink><Run Text="{Binding LidoEm, Mode=OneWay, StringFormat=', lido em {0:dd/MM/yyyy}'}" /></TextBlock>
     </DataTemplate>
@@ -108,18 +117,24 @@
 
     <!-- Um ponto da lei que não muda a venda aberta -->
     <DataTemplate x:Key="PontoDaLista">
-        <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="0,6">
+        <Border x:Name="linha" BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="0,6">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="{StaticResource ColunaDaDuvida}" />
                     <ColumnDefinition Width="{StaticResource ColunaDoEnquantoIsso}" />
                     <ColumnDefinition Width="{StaticResource ColunaDeQuemDecide}" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Duvida}" Margin="0,0,24,0" />
+                <!-- Recebe o foco de quem veio pelo Ctrl+K. O Tab não para aqui -->
+                <TextBlock x:Name="duvida" Style="{StaticResource Corpo}" Text="{Binding Duvida}" Margin="0,0,24,0" Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{x:Null}" />
                 <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding EnquantoIsso}" Margin="0,0,24,0" />
                 <TextBlock Grid.Column="2" Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Decide}" />
             </Grid>
         </Border>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="duvida" Property="IsFocused" Value="True">
+                <Setter TargetName="linha" Property="Background" Value="{DynamicResource Relevo}" />
+            </Trigger>
+        </DataTemplate.Triggers>
     </DataTemplate>
 
     <DataTemplate x:Key="ItemEmAberto">
@@ -395,6 +410,48 @@
         <Style.Triggers>
             <Trigger Property="b:Grade.Estreita" Value="True">
                 <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                <Setter Property="ToolTipService.Placement" Value="Right" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- O nome de uma tecla -->
+    <Style x:Key="Tecla" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Relevo}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Fio}" />
+        <Setter Property="BorderThickness" Value="{StaticResource FioInteiro}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RaioOpcao}" />
+        <Setter Property="Padding" Value="{StaticResource Lados4}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Embaixo da empresa. Parece um campo porque abre um: é a caixa do Ctrl+K -->
+    <Style x:Key="BotaoDoIrPara" TargetType="Button" BasedOn="{StaticResource Comum}">
+        <Setter Property="Foreground" Value="{DynamicResource Apoio}" />
+        <Setter Property="Padding" Value="{StaticResource Lados8}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <DockPanel>
+                        <Path Style="{StaticResource Icone}" Data="{StaticResource IconeLupa}" VerticalAlignment="Center" />
+                        <Border x:Name="tecla" DockPanel.Dock="Right" Style="{StaticResource Tecla}">
+                            <TextBlock Style="{StaticResource Suave}" Text="Ctrl K" />
+                        </Border>
+                        <TextBlock x:Name="nome" Text="{Binding}" Margin="{StaticResource Lados12}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DataTemplate.Triggers>
+                        <Trigger Property="b:Grade.Estreita" Value="True">
+                            <Setter TargetName="tecla" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="nome" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
                 <Setter Property="ToolTipService.Placement" Value="Right" />
             </Trigger>
         </Style.Triggers>

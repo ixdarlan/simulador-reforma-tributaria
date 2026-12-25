@@ -321,6 +321,9 @@ public sealed class FormularioVM : Observavel
 
     public bool TemProduto => Produto is not null;
 
+    /// <summary>"1006.30, sem CBS e IBS", ao lado do nome nas buscas.</summary>
+    public static string Detalhar(ProdutoEncontrado p) => $"{p.CodigoFormatado}, {Resumir(p.Classificacao, p.Seletivo)}";
+
     /// <summary>"NCM 1006.30", embaixo do campo.</summary>
     public string CodigoDoProduto => Produto is null ? "" : $"{(Produto.Servico ? "NBS" : "NCM")} {Produto.CodigoFormatado}";
 

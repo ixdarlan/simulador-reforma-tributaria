@@ -96,6 +96,9 @@ public sealed class Regua : Control
         base.OnPreviewKeyDown(e);
     }
 
+    /// <summary>A coluna do período escolhido: é nela que as setas andam.</summary>
+    internal ListBoxItem? Escolhida => _lista?.SelectedItem as ListBoxItem;
+
     internal bool Andar(Key tecla) => _lista?.Andar(tecla) == true;
 
     /// <summary>Trocar de número ou de venda faz a barra crescer uma vez. Digitar um valor só atualiza.</summary>
@@ -151,8 +154,7 @@ public sealed class Regua : Control
         var v = i.Serie.First(x => x.Periodo == periodo);
         var partes = (i.Partes?.First(s => s.Periodo == periodo).Partes ?? []).Where(p => p.Valor > 0).Reverse()
             .Select(p => new LinhaDaDica(p.Camada.ToString(), p.Projecao, p.Camada.Nome(), FormatoBr.Numero(p.Valor)));
-        var titulo = Textos.Longo(periodo);
-        return new(char.ToUpperInvariant(titulo[0]) + titulo[1..], [.. partes], i.Titulo, FormatoBr.Numero(v.Valor), Textos.ContraHoje(v.Valor - i.Hoje), v.Projecao);
+        return new(Textos.Maiusculo(Textos.Longo(periodo)), [.. partes], i.Titulo, FormatoBr.Numero(v.Valor), Textos.ContraHoje(v.Valor - i.Hoje), v.Projecao);
     }
 
     /// <summary>Acende a coluna do período, deslizando até ela quando a troca é da pessoa.</summary>

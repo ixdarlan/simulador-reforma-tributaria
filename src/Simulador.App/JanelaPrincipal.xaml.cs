@@ -3,8 +3,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Simulador.App.Base;
+using Simulador.App.Controles;
+using Simulador.App.Paginas;
 using Simulador.App.Telas;
 
 namespace Simulador.App;
@@ -14,7 +17,6 @@ public partial class JanelaPrincipal : Window
     private readonly JanelaVM _vm;
     private readonly DispatcherTimer _espera = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private readonly DispatcherTimer _protecao = new() { Interval = TimeSpan.FromSeconds(2) };
-    private UIElement? _focoAnterior;
     private bool _semPerguntar;
 
     public JanelaPrincipal(JanelaVM vm)
@@ -26,12 +28,16 @@ public partial class JanelaPrincipal : Window
             janela.ShowDialog();
             return janela.Resposta;
         };
+        ComandoIrPara = new Comando(_ => AbrirIrPara(this, new()));
         ComandoNova = new Comando(_ => Nova(this, new()));
         ComandoAbrir = new Comando(_ => Abrir(this, new()));
         ComandoSalvar = new Comando(_ => Salvar(this, new()));
         ComandoSalvarComo = new Comando(_ => SalvarComo(this, new()));
         ComandoExportar = new Comando(_ => Exportar(this, new()));
+        ComandoHipoteses = new Comando(_ => Ir(Pagina.Hipoteses));
         ComandoSobre = new Comando(_ => AbrirSobre(this, new()));
+        ComandoParteSeguinte = new Comando(_ => MudarDeParte(1));
+        ComandoParteAnterior = new Comando(_ => MudarDeParte(-1));
         InitializeComponent();
         DataContext = vm;
         // Dentro de um campo com texto por desfazer, o próprio campo atende antes.
@@ -57,13 +63,10 @@ public partial class JanelaPrincipal : Window
             _protecao.Stop();
             _protecao.Start();
         };
-        vm.Venda.Hipoteses.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(HipotesesVM.Aberta))
-            {
-                LevarOFoco();
-            }
-        };
+        LevarOFoco(vm.Venda.Hipoteses, nameof(HipotesesVM.Aberta), () => vm.Venda.Hipoteses.Aberta, () => Hipoteses.Voltar);
+        LevarOFoco(vm.IrPara, nameof(IrParaVM.Aberto), () => vm.IrPara.Aberto, () => IrPara.Caixa);
+        vm.IrPara.DaJanela = SoDaJanela;
+        vm.Chegou += (lugar, qual) => Focar(() => Onde(lugar, qual) ?? TituloDaPagina);
         SizeChanged += (_, _) => vm.Largura = ActualWidth;
         SourceInitialized += (_, _) => PintarBarraDeTitulo();
         Tema.Mudou += PintarBarraDeTitulo;
@@ -72,6 +75,8 @@ public partial class JanelaPrincipal : Window
 
     /// <summary>Pergunta se salva antes de fechar. Quem fotografa ou testa a janela responde sem abrir outra.</summary>
     internal Func<string, bool?> Perguntar { get; set; }
+
+    public ICommand ComandoIrPara { get; }
 
     public ICommand ComandoNova { get; }
 
@@ -83,7 +88,13 @@ public partial class JanelaPrincipal : Window
 
     public ICommand ComandoExportar { get; }
 
+    public ICommand ComandoHipoteses { get; }
+
     public ICommand ComandoSobre { get; }
+
+    public ICommand ComandoParteSeguinte { get; }
+
+    public ICommand ComandoParteAnterior { get; }
 
     /// <summary>O Windows está desligando ou trocando de usuário: guarda a venda e fecha sem perguntar.</summary>
     public void FimDeSessao()
@@ -123,9 +134,16 @@ public partial class JanelaPrincipal : Window
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && _vm.Venda.Hipoteses.Aberta)
+        if (e.Key == Key.Escape && (_vm.IrPara.Aberto || _vm.Venda.Hipoteses.Aberta))
         {
-            Ir(Pagina.Hipoteses);
+            if (_vm.IrPara.Aberto)
+            {
+                _vm.IrPara.Aberto = false;
+            }
+            else
+            {
+                Ir(Pagina.Hipoteses);
+            }
             e.Handled = true;
         }
         base.OnPreviewKeyDown(e);
@@ -152,21 +170,80 @@ public partial class JanelaPrincipal : Window
     }
 
     // Abriu, vai para dentro. Fechou, volta para onde a pessoa estava.
-    private void LevarOFoco()
+    private void LevarOFoco(Observavel quem, string nome, Func<bool> aberto, Func<FrameworkElement> dentro)
     {
-        if (_vm.Venda.Hipoteses.Aberta)
+        FrameworkElement? antes = null;
+        quem.PropertyChanged += (_, e) =>
         {
-            _focoAnterior = FocusManager.GetFocusedElement(this) as UIElement;
-            Focar(() => Hipoteses.Voltar);
-        }
-        else
-        {
-            Focar(() => _focoAnterior is { IsVisible: true } antes ? antes : TituloDaPagina);
-        }
+            if (e.PropertyName != nome)
+            {
+                return;
+            }
+            if (aberto())
+            {
+                antes = FocusManager.GetFocusedElement(this) as FrameworkElement;
+                Focar(dentro);
+            }
+            else
+            {
+                Focar(() => antes is { IsVisible: true } ? antes : TituloDaPagina);
+            }
+        };
     }
 
     // A página nova só existe depois que o WPF a monta.
-    private void Focar(Func<UIElement> onde) => Dispatcher.BeginInvoke(DispatcherPriority.Input, () => onde().Focus());
+    private void Focar(Func<FrameworkElement> onde) => Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+    {
+        var quem = onde();
+        quem.Focus();
+        quem.BringIntoView();
+    });
+
+    private FrameworkElement? Onde(Lugar lugar, string qual) => lugar switch
+    {
+        Lugar.Produto => Conteudo.Dentro<EntradaDaVenda>().FirstOrDefault()?.Busca,
+        Lugar.Regua => Conteudo.Dentro<Regua>().FirstOrDefault()?.Escolhida,
+        Lugar.Hipotese => Hipoteses.Marcada(qual),
+        Lugar.Ponto => Conteudo.Dentro<PaginaDosPontos>().FirstOrDefault()?.Linha(qual),
+        _ => null,
+    };
+
+    /// <summary>F6: menu, topo, entrada (ou hipóteses) e resultado, em roda.</summary>
+    internal void MudarDeParte(int passo)
+    {
+        FrameworkElement?[] todas =
+        [
+            Lateral, Topo, Hipoteses,
+            .. _vm.NaVenda ? [Conteudo.Dentro<EntradaDaVenda>().FirstOrDefault(), Conteudo.Dentro<ResultadoDaVenda>().FirstOrDefault()] : new FrameworkElement?[] { Conteudo },
+        ];
+        var partes = todas.OfType<FrameworkElement>().Where(p => p.IsVisible).ToList();
+        var foco = FocusManager.GetFocusedElement(this) as DependencyObject;
+        while (foco is not null and not Visual)
+        {
+            // Um link é parte do texto, e não um elemento desenhado.
+            foco = LogicalTreeHelper.GetParent(foco);
+        }
+        var agora = partes.FindIndex(p => foco is not null && p.IsAncestorOf(foco));
+        partes[(agora + passo + partes.Count) % partes.Count].MoveFocus(new(FocusNavigationDirection.First));
+    }
+
+    private void AbrirIrPara(object quem, RoutedEventArgs e) => _vm.IrPara.Aberto = !_vm.IrPara.Aberto;
+
+    private IEnumerable<Destino> SoDaJanela() =>
+    [
+        Destino.Acao("Abrir…", "Ctrl+O", () => Saidas.Abrir(this, _vm.Arquivo), "arquivo carregar"),
+        Destino.Acao("Salvar", "Ctrl+S", () => Saidas.Salvar(this, _vm.Arquivo), "gravar guardar"),
+        Destino.Acao("Salvar como…", "Ctrl+Shift+S", () => Saidas.SalvarComo(this, _vm.Arquivo), "gravar guardar copia"),
+        .. _vm.Venda.Resultado is null ? [] : new[]
+        {
+            Destino.Acao("Relatório em PDF", null, () => Saidas.Pdf(this, _vm), "exportar imprimir"),
+            Destino.Acao("Planilha em CSV", null, () => Saidas.Csv(this, _vm), "exportar excel"),
+            Destino.Acao("Imagem do gráfico", null, () => Saidas.Imagem(this, _vm), "exportar png figura"),
+            Destino.Acao("Copiar a tabela", null, () => Saidas.CopiarTabela(_vm), "exportar excel colar"),
+        },
+        Destino.Acao("Preferências", null, () => AbrirPreferencias(this, new()), "opções configurações tema recentes recuperação"),
+        Destino.Acao("Sobre o programa", "F1", () => AbrirSobre(this, new()), "ajuda atalhos teclado versão licença"),
+    ];
 
     private void AbrirMenuDaEmpresa(object quem, RoutedEventArgs e)
     {

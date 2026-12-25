@@ -91,11 +91,16 @@
     <s:Double x:Key="LarguraDaEntradaEstreita">264</s:Double>
     <s:Double x:Key="LarguraDosAchados">440</s:Double>
     <s:Double x:Key="LarguraDaResposta">560</s:Double>
+    <s:Double x:Key="LarguraDoIrPara">560</s:Double>
     <s:Double x:Key="LarguraDaConta">320</s:Double>
     <s:Double x:Key="LarguraDeLeitura">640</s:Double>
     <s:Double x:Key="LarguraDaDica">360</s:Double>
     <s:Double x:Key="LarguraDaMensagem">420</s:Double>
     <s:Double x:Key="LarguraDaBusca">320</s:Double>
+    <s:Double x:Key="ColunaDasTeclas">128</s:Double>
+    <!-- Na lista do Ctrl+K -->
+    <s:Double x:Key="ColunaDoGrupo">72</s:Double>
+    <s:Double x:Key="LarguraDoDetalhe">260</s:Double>
     <GridLength x:Key="ColunaDoNome">88</GridLength>
     <!-- As colunas da página Tabelas: o cabeçalho e as linhas usam as mesmas -->
     <GridLength x:Key="ColunaDoParametro">220</GridLength>

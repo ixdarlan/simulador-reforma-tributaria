@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:r="clr-namespace:Simulador.Relatorio;assembly=Simulador.Relatorio"
         Title="Sobre"
-        Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        Width="760" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         FontFamily="{StaticResource Letra}" FontSize="{StaticResource LetraCorpo}"
         TextOptions.TextFormattingMode="Display"
@@ -13,15 +13,35 @@
         <StackPanel Margin="{StaticResource RespiroDoLado}">
             <TextBlock Style="{StaticResource Frase}" Text="Simulador da Reforma Tributária" />
             <TextBlock x:Name="Versao" Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" />
-            <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="{x:Static r:Textos.Aviso}" />
-            <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="O programa não acessa a internet. O que você digita fica neste computador." />
-            <TextBlock Style="{StaticResource Grupo}" Text="Projeto" />
-            <TextBlock Style="{StaticResource Corpo}"><Hyperlink NavigateUri="https://github.com/ixdarlan/simulador-reforma-tributaria" RequestNavigate="AbrirLigacao">Código, documentação e versões no GitHub</Hyperlink></TextBlock>
-            <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima6}" Text="Feito por Darlan Alencar. Licença MIT." />
-            <TextBlock Style="{StaticResource Grupo}" Text="Dados" />
-            <TextBlock Style="{StaticResource Corpo}">Classificações, NCM e NBS vêm da <Hyperlink NavigateUri="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular" RequestNavigate="AbrirLigacao">calculadora oficial da Receita Federal</Hyperlink>, licença MIT. Este programa não é da Receita nem tem ligação com ela.</TextBlock>
-            <TextBlock Style="{StaticResource Grupo}" Text="Teclado" />
-            <TextBlock Style="{StaticResource Corpo}" Text="Ctrl+O abre, Ctrl+S salva, Ctrl+E exporta, F1 mostra esta tela e Esc fecha. No gráfico, as setas trocam o período." />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="{StaticResource Depois24}">
+                    <TextBlock Style="{StaticResource Grupo}" Text="O que ele faz" />
+                    <TextBlock Style="{StaticResource Corpo}" Text="{x:Static r:Textos.Aviso}" />
+                    <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima6}" Text="O programa não acessa a internet. O que você digita fica neste computador." />
+                    <TextBlock Style="{StaticResource Grupo}" Text="Projeto" />
+                    <TextBlock Style="{StaticResource Corpo}"><Hyperlink NavigateUri="https://github.com/ixdarlan/simulador-reforma-tributaria" RequestNavigate="AbrirLigacao">Código, documentação e versões no GitHub</Hyperlink></TextBlock>
+                    <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima6}" Text="Feito por Darlan Alencar. Licença MIT." />
+                    <TextBlock Style="{StaticResource Grupo}" Text="Dados" />
+                    <TextBlock Style="{StaticResource Corpo}">Classificações, NCM e NBS vêm da <Hyperlink NavigateUri="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular" RequestNavigate="AbrirLigacao">calculadora oficial da Receita Federal</Hyperlink>, licença MIT. Este programa não é da Receita nem tem ligação com ela.</TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Style="{StaticResource Grupo}" Text="Teclado" />
+                    <ItemsControl x:Name="Teclado" Focusable="False" AutomationProperties.Name="Teclado">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="{StaticResource Acima2}">
+                                    <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Width="{StaticResource ColunaDasTeclas}" Text="{Binding Teclas}" />
+                                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Faz}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
             <Button x:Name="Fechar" Content="Fechar" IsCancel="True" IsDefault="True" HorizontalAlignment="Right" Margin="{StaticResource Acima24}" />
         </StackPanel>
     </Grid>

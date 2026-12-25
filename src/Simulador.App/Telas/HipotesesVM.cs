@@ -5,6 +5,9 @@ using Simulador.Relatorio;
 
 namespace Simulador.App.Telas;
 
+/// <summary>Uma pergunta da coluna, com as opções e a marcada, para achar pelo nome.</summary>
+public sealed record Escolha(string Nome, IReadOnlyList<string> Opcoes, string Atual);
+
 /// <summary>O que a lei ainda não decidiu, com a escolha de quem usa.</summary>
 public sealed class HipotesesVM : Observavel
 {
@@ -65,6 +68,16 @@ public sealed class HipotesesVM : Observavel
                 ? ""
                 : "Informe a CBS e o IBS, de 0% a 50%.";
 
+    /// <summary>As perguntas da coluna, com os mesmos nomes de lá.</summary>
+    public IReadOnlyList<Escolha> Escolhas =>
+    [
+        Pergunta("Início da cobrança", ("Março de 2027, como no acordo do STF", EmMarco), ("Janeiro de 2027, como na lei", EmJaneiro)),
+        Pergunta("CBS e IBS somados, de 2029 a 2033", ("26,5%, o teto que a lei persegue", Teto), ("27,91%, a estimativa do Comitê Gestor", Cgibs), ("29,2%, com a CBS de 2027 mantida", Mantida), ("Outra", Outra)),
+        Pergunta("CBS e IBS na base do ICMS e do ISS", ("Entram", NovosDentro), ("Ficam fora", NovosFora)),
+        Pergunta("ISS na base do PIS e da Cofins", ("Dentro", IssDentro), ("Fora", IssFora)),
+        Pergunta("Metade de um centavo", ("Vai para o par, como na calculadora oficial", ParaPar), ("Vai para cima", ParaCima)),
+    ];
+
     /// <summary>Quantas estão fora do padrão.</summary>
     public int Trocadas => Textos.ForaDoPadrao(_h).Count;
 
@@ -82,6 +95,8 @@ public sealed class HipotesesVM : Observavel
         "A14" => _h with { IssForaDoPisCofins = !_h.IssForaDoPisCofins },
         _ => _h with { Arredondamento = ParaPar ? MidpointRounding.AwayFromZero : MidpointRounding.ToEven },
     };
+
+    private static Escolha Pergunta(string nome, params (string Opcao, bool Marcada)[] opcoes) => new(nome, [.. opcoes.Select(o => o.Opcao)], opcoes.First(o => o.Marcada).Opcao);
 
     private bool Cenario([CallerMemberName] string nome = "") => _h.Cenario == nome.ToLowerInvariant();
 

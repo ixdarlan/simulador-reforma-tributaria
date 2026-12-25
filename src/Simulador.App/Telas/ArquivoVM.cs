@@ -105,6 +105,9 @@ public sealed class ArquivoVM : Observavel
         }
     }
 
+    /// <summary>A venda da tela é outra: um arquivo aberto, uma nova ou a recuperada.</summary>
+    public event Action? Trocou;
+
     public bool Abrir(string caminho)
     {
         var nome = Path.GetFileName(caminho);
@@ -162,6 +165,7 @@ public sealed class ArquivoVM : Observavel
         Usar(caso, new(caminho));
         _documento.Salvo = _venda.Caso;
         AvisarTudo();
+        Trocou?.Invoke();
         return true;
     }
 
@@ -172,6 +176,7 @@ public sealed class ArquivoVM : Observavel
         {
             Usar(_inicial, new() { Salvo = _inicial });
         }
+        Trocou?.Invoke();
     }
 
     /// <summary>Grava no arquivo aberto, ou neste, que passa a ser o aberto.</summary>
@@ -230,6 +235,7 @@ public sealed class ArquivoVM : Observavel
             // Primeiro guarda como desta janela, só depois esquece a que caiu.
             Proteger();
             Descartar();
+            Trocou?.Invoke();
         }
     }
 

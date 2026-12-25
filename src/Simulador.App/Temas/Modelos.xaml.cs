@@ -3,9 +3,9 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Media;
 using System.Windows.Navigation;
 using System.Windows.Threading;
+using Simulador.App.Base;
 using Simulador.App.Telas;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -42,18 +42,8 @@ public partial class Modelos : ResourceDictionary
         }
     }
 
-    private static Button? BotaoDo(string ponto, DependencyObject onde)
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(onde); i++)
-        {
-            var filho = VisualTreeHelper.GetChild(onde, i);
-            if ((filho is Button { IsVisible: true } botao && Equals(botao.Tag, ponto) ? botao : BotaoDo(ponto, filho)) is { } achado)
-            {
-                return achado;
-            }
-        }
-        return null;
-    }
+    /// <summary>O botão que troca aquele ponto. Nulo quando ele não mexe na venda.</summary>
+    internal static Button? BotaoDo(string ponto, DependencyObject onde) => onde.Dentro<Button>().FirstOrDefault(b => b.IsVisible && Equals(b.Tag, ponto));
 }
 
 /// <summary>O desenho de Icones.xaml com aquele nome.</summary>
@@ -64,11 +54,11 @@ public sealed class DesenhoPeloNome : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>"1006.30, sem CBS e IBS", embaixo do nome na busca.</summary>
+/// <summary>Embaixo do nome na busca.</summary>
 public sealed class DetalheDoProduto : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value is ProdutoEncontrado p ? $"{p.CodigoFormatado}, {FormularioVM.Resumir(p.Classificacao, p.Seletivo)}" : "";
+        value is ProdutoEncontrado p ? FormularioVM.Detalhar(p) : "";
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }

@@ -1,4 +1,7 @@
+using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -103,20 +106,31 @@ internal static class Palco
         return Color.FromArgb(ponto[3], ponto[2], ponto[1], ponto[0]);
     }
 
-    public static IEnumerable<T> Dentro<T>(DependencyObject raiz)
-        where T : DependencyObject
+    /// <summary>O texto aparece inteiro, sem reticências.</summary>
+    public static void Cabe(TextBlock texto) => Cabe(texto.Text, texto.FontFamily, texto.FontSize, texto.ActualWidth);
+
+    public static void Cabe(string texto, FontFamily letra, double tamanho, double espaco)
     {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(raiz); i++)
+        var medida = new TextBlock { Text = texto, FontFamily = letra, FontSize = tamanho };
+        TextOptions.SetTextFormattingMode(medida, TextFormattingMode.Display);
+        medida.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+        Assert.True(medida.DesiredSize.Width <= espaco + 0.5, string.Create(CultureInfo.InvariantCulture, $"{texto}: {medida.DesiredSize.Width} em {espaco}"));
+    }
+
+    /// <summary>A tecla passa pela janela como as de verdade, sem Ctrl nem Shift.</summary>
+    public static void Teclar(UIElement onde, Key tecla)
+    {
+        foreach (var evento in new[] { Keyboard.PreviewKeyDownEvent, Keyboard.KeyDownEvent })
         {
-            var filho = VisualTreeHelper.GetChild(raiz, i);
-            if (filho is T achado)
+            var e = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(onde)!, 0, tecla) { RoutedEvent = evento };
+            onde.RaiseEvent(e);
+            if (e.Handled)
             {
-                yield return achado;
-            }
-            foreach (var neto in Dentro<T>(filho))
-            {
-                yield return neto;
+                return;
             }
         }
     }
+
+    public static IEnumerable<T> Dentro<T>(DependencyObject raiz)
+        where T : DependencyObject => raiz.Dentro<T>();
 }

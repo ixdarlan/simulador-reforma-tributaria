@@ -1,0 +1,32 @@
+<UserControl x:Class="Simulador.App.Controles.IrPara"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             KeyboardNavigation.TabNavigation="Cycle"
+             PreviewKeyDown="Teclou" PreviewTextInput="Digitou">
+    <!-- O fundo segura o clique: fora da caixa, ele só fecha. A caixa fica presa em cima, e a lista cresce para baixo -->
+    <Grid Background="Transparent" MouseDown="ClicouFora">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="8*" />
+        </Grid.RowDefinitions>
+        <ContentControl x:Name="Painel" Grid.Row="1" Style="{StaticResource Flutuante}" Width="{StaticResource LarguraDoIrPara}" HorizontalAlignment="Center" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBox x:Name="Caixa" Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" c:Campo.Dica="Página, ano, produto, hipótese ou ação" AutomationProperties.Name="Ir para">
+                    <c:Campo.Unidade>
+                        <Path Style="{StaticResource Icone}" Data="{StaticResource IconeLupa}" />
+                    </c:Campo.Unidade>
+                </TextBox>
+                <ListBox x:Name="Lista" Margin="{StaticResource Acima4}" ItemsSource="{Binding Achados}" SelectedIndex="{Binding Escolhido}" ItemTemplate="{StaticResource ItemDoIrPara}" PreviewMouseLeftButtonUp="Clicou" AutomationProperties.Name="Resultados">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Leitura}" />
+                            <Setter Property="ToolTip" Value="{Binding Titulo}" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+                <TextBlock Style="{StaticResource ListaVazia}" Margin="{StaticResource RespiroDaCaixa}" Text="{Binding NadaAchado}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+        </ContentControl>
+    </Grid>
+</UserControl>

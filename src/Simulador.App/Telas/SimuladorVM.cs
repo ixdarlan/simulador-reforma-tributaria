@@ -118,7 +118,7 @@ public sealed partial class SimuladorVM : Observavel
 
     public Apuracao? DoPeriodo => Resultado?.Periodos.FirstOrDefault(p => p.Periodo == Periodo);
 
-    public string TituloDoPeriodo => Maiuscula(Textos.Longo(Periodo));
+    public string TituloDoPeriodo => Textos.Maiusculo(Textos.Longo(Periodo));
 
     public bool TodosOsPeriodos
     {
@@ -293,6 +293,4 @@ public sealed partial class SimuladorVM : Observavel
 
     [GeneratedRegex(@"\([^()]{1,24}\)")]
     private static partial Regex EntreParenteses();
-
-    private static string Maiuscula(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
 }

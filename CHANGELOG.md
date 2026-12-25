@@ -17,6 +17,8 @@ A janela nova. A versão publicada continua a 1.0.2.
 - Cores novas nos dois temas: cinza é o imposto de hoje, violeta é a reforma. No alto contraste, todas vêm do Windows.
 - Botões, campos e listas redesenhados, com foco visível no teclado. As animações param se o Windows estiver com elas desligadas.
 - Colunas de números alinhadas: todos os algarismos têm a mesma largura.
+- Ir para, com Ctrl+K: acha pelo nome uma página, um ano, um produto, uma hipótese, um ponto em aberto, um arquivo recente ou uma ação.
+- Teclado: Ctrl+H abre as hipóteses e F6 passa de uma parte da janela para a outra. A lista das teclas está em Sobre, no F1.
 - Desfazer e refazer, com Ctrl+Z e Ctrl+Y, até cem passos. Abrir um arquivo ou começar outra venda também se desfaz.
 - Salvar grava direto no arquivo aberto. O nome dele aparece na janela, com o aviso de alterações não salvas, e fechar pergunta antes de perder alguma coisa.
 - Os dez últimos arquivos ficam em Abrir recente.

@@ -25,7 +25,7 @@ internal static class Capturas
         new("cesta-basica", "arroz"),
         new("nao-coberto", "combustivel"),
         new("comprador", "mercadoria-para-revenda", "2033", Aba: Aba.QuemCompra),
-        new("memoria", "mercadoria", Aba: Aba.Conta, Ajustar: (_, j) => Dentro<ListBox>(j.Conteudo).First(l => l.Name is "ListaDaMemoria" or "ListaAoLado").SelectedIndex = 1),
+        new("memoria", "mercadoria", Aba: Aba.Conta, Ajustar: (_, j) => j.Conteudo.Dentro<ListBox>().First(l => l.Name is "ListaDaMemoria" or "ListaAoLado").SelectedIndex = 1),
         new("em-aberto", "servico", "2033", Aba: Aba.EmAberto),
         new("todos-os-periodos", "mercadoria", Ajustar: (vm, _) => vm.Venda.TodosOsPeriodos = true),
         new("segurando-o-preco", "servico-segurando-o-preco", "2033"),
@@ -46,6 +46,9 @@ internal static class Capturas
             vm.Ir(Pagina.Hipoteses);
         }),
         new("recuperacao", "mercadoria", DepoisDeUmaQueda: true),
+        new("ir-para", "mercadoria", Ajustar: (vm, _) => vm.IrPara.Aberto = true),
+        new("ir-para-achados", "mercadoria", Ajustar: (vm, _) => Procurar(vm, "teto")),
+        new("ir-para-nada", "mercadoria", Ajustar: (vm, _) => Procurar(vm, "xyz")),
         new("pontos", "mercadoria", Pagina: Pagina.EmAberto),
         new("tabelas", "mercadoria", Pagina: Pagina.Tabelas),
     ];
@@ -152,23 +155,12 @@ internal static class Capturas
         Directory.Delete(pasta, recursive: true);
     }
 
-    private static void AteOFim(JanelaVM vm, JanelaPrincipal janela) => Dentro<ScrollViewer>(janela.Conteudo).First(r => r.Name == "RolagemDoFormulario").ScrollToEnd();
+    private static void AteOFim(JanelaVM vm, JanelaPrincipal janela) => janela.Conteudo.Dentro<ScrollViewer>().First(r => r.Name == "RolagemDoFormulario").ScrollToEnd();
 
-    private static IEnumerable<T> Dentro<T>(DependencyObject raiz)
-        where T : DependencyObject
+    private static void Procurar(JanelaVM vm, string texto)
     {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(raiz); i++)
-        {
-            var filho = VisualTreeHelper.GetChild(raiz, i);
-            if (filho is T achado)
-            {
-                yield return achado;
-            }
-            foreach (var neto in Dentro<T>(filho))
-            {
-                yield return neto;
-            }
-        }
+        vm.IrPara.Aberto = true;
+        vm.IrPara.Texto = texto;
     }
 
     /// <summary>A letra é medida como em uma tela de alta densidade.</summary>

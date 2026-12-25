@@ -8,6 +8,9 @@ namespace Simulador.App.Telas;
 /// <summary>As páginas do programa. Cada uma entra aqui junto com a tela dela.</summary>
 public enum Pagina { UmaVenda, EmAberto, Hipoteses, Tabelas }
 
+/// <summary>A parte da página que recebe o foco do teclado quando a pessoa vai direto a alguma coisa.</summary>
+public enum Lugar { Titulo, Produto, Regua, Hipotese, Ponto }
+
 /// <summary>
 /// Uma linha do menu. A lista não é refeita quando a conta muda: quem está com o foco no menu continua nele.
 /// O grupo vem só na primeira linha dele.
@@ -91,12 +94,26 @@ public sealed class JanelaVM : Observavel
             new(Pagina.Hipoteses, "Hipóteses", "IconeAjustes"),
             new(Pagina.Tabelas, "Tabelas", "IconeTabela"),
         ];
+        IrPara = new(this, tabelas);
+        // Quem abre um arquivo quer ver a venda dele.
+        Arquivo.Trocou += () =>
+        {
+            if (!NaVenda)
+            {
+                IrAPagina(Pagina.UmaVenda);
+            }
+        };
         Venda.PropertyChanged += (_, _) => Acompanhar();
         Venda.Hipoteses.PropertyChanged += (_, _) => Acompanhar();
         Acompanhar();
     }
 
+    /// <summary>A pessoa foi direto a algum lugar. O texto diz qual, quando há mais de um.</summary>
+    public event Action<Lugar, string>? Chegou;
+
     public Preferencias Preferencias { get; }
+
+    public IrParaVM IrPara { get; }
 
     public ArquivoVM Arquivo { get; }
 
@@ -170,6 +187,55 @@ public sealed class JanelaVM : Observavel
             Avisar(nameof(NaVenda));
             Acompanhar();
         }
+    }
+
+    /// <summary>Como <see cref="Ir"/>, sem fechar as hipóteses que já estão abertas.</summary>
+    public void IrAPagina(Pagina pagina)
+    {
+        if (pagina == Pagina.Hipoteses)
+        {
+            IrAHipotese("");
+            return;
+        }
+        Ir(pagina);
+        Chegou?.Invoke(Lugar.Titulo, "");
+    }
+
+    /// <summary>Abre a coluna na pergunta com esse nome.</summary>
+    public void IrAHipotese(string nome)
+    {
+        if (!Venda.Hipoteses.Aberta)
+        {
+            Ir(Pagina.Hipoteses);
+        }
+        Chegou?.Invoke(Lugar.Hipotese, nome);
+    }
+
+    public void IrAoPeriodo(string periodo)
+    {
+        if (!NaVenda)
+        {
+            Ir(Pagina.UmaVenda);
+        }
+        Venda.Periodo = periodo;
+        Chegou?.Invoke(Lugar.Regua, periodo);
+    }
+
+    /// <summary>Põe o produto na venda aberta.</summary>
+    public void IrAoProduto(ProdutoEncontrado produto)
+    {
+        Ir(Pagina.UmaVenda);
+        Venda.Formulario.Produto = produto;
+        Chegou?.Invoke(Lugar.Produto, "");
+    }
+
+    public void IrAoPonto(string codigo)
+    {
+        if (Pagina != Pagina.EmAberto)
+        {
+            Ir(Pagina.EmAberto);
+        }
+        Chegou?.Invoke(Lugar.Ponto, codigo);
     }
 
     private void Acompanhar()

@@ -4,7 +4,7 @@
              xmlns:c="clr-namespace:Simulador.App.Controles">
     <Border Style="{StaticResource Moldura}">
         <ScrollViewer Style="{StaticResource RolagemNoRespiro}">
-            <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
+            <StackPanel x:Name="Perguntas" Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
                 <DockPanel>
                     <Button x:Name="Voltar" DockPanel.Dock="Right" Content="Voltar" Click="Fechar" AutomationProperties.Name="Voltar para a venda" />
                     <TextBlock Style="{StaticResource Titulo}" Text="Hipóteses" VerticalAlignment="Center" />

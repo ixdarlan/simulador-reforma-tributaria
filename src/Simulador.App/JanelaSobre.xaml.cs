@@ -13,6 +13,7 @@ public partial class JanelaSobre : Window
     public JanelaSobre(DateOnly tabelas)
     {
         InitializeComponent();
+        Teclado.ItemsSource = Atalho.Todos;
         Versao.Text = $"Versão {SimuladorVM.VersaoDoPrograma}, com as tabelas de {FormatoBr.Data(tabelas)}.";
         SourceInitialized += (_, _) => BarraDeTitulo.Pintar(this, Tema.Atual);
         Loaded += (_, _) => Fechar.Focus();

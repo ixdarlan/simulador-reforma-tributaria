@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using Simulador.App.Base;
 using Simulador.App.Telas;
 
@@ -19,6 +20,10 @@ public partial class ColunaDasHipoteses : UserControl
             }
         };
     }
+
+    /// <summary>A opção marcada da pergunta com esse nome. Sem nome, o botão de voltar.</summary>
+    internal ButtonBase Marcada(string pergunta) => pergunta.Length == 0 ? Voltar : Perguntas.Children.Cast<UIElement>()
+        .SkipWhile(e => e is not TextBlock t || t.Text != pergunta).OfType<RadioButton>().First(r => r.IsChecked == true);
 
     private HipotesesVM Escolhas => (HipotesesVM)DataContext;
 
