@@ -2,7 +2,7 @@ name: Verificação
 
 on:
   push:
-    branches: [main]
+    branches: [main, "fase-*", "conserto-*"]
   pull_request:
   workflow_dispatch:
 
@@ -33,7 +33,23 @@ jobs:
         run: dotnet build --no-restore -c Release
 
       - name: Testar
-        run: dotnet test --no-build -c Release
+        run: dotnet test --no-build -c Release --logger trx --results-directory resultados
+
+      - name: Dizer qual teste falhou
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($arquivo in Get-ChildItem resultados -Filter *.trx -Recurse -ErrorAction SilentlyContinue) {
+            [xml]$x = Get-Content $arquivo -Raw
+            $falhas = @($x.TestRun.Results.UnitTestResult | Where-Object outcome -eq "Failed")
+            if ($falhas.Count -eq 0) { continue }
+            $linhas = foreach ($f in $falhas) {
+              $texto = "$($f.Output.ErrorInfo.Message)"
+              "$($f.testName): $($texto.Substring(0, [Math]::Min(300, $texto.Length)))"
+            }
+            $tudo = ($linhas -join "`n").Replace("%", "%25").Replace("`r", "").Replace("`n", "%0A")
+            "::error title=$($falhas.Count) testes falharam::$tudo"
+          }
 
       - name: Conferir tabelas e exemplos
         run: dotnet run --project src/Simulador.Cli -c Release --no-build -- verificar
