@@ -1,0 +1,50 @@
+using Simulador.Motor;
+
+namespace Simulador.Relatorio;
+
+/// <summary>O que o gráfico pode mostrar.</summary>
+public enum Medida { Impostos, PrecoFinal, Sobra, CustoDoComprador }
+
+/// <summary>Um número do alto da tela, com a história dele em todos os períodos. Escolher o número escolhe o gráfico.</summary>
+public sealed record Indicador(Medida Medida, string Titulo, decimal Valor, decimal? Diferenca, decimal Hoje, IReadOnlyList<ValorDoPeriodo> Serie)
+{
+    /// <summary>Até dois centavos é arredondamento, não mudança.</summary>
+    public const decimal Tolerancia = 0.02m;
+
+    /// <summary>De que o valor é feito, quando ele se divide em camadas. Sem partes, o gráfico mostra a diferença contra hoje.</summary>
+    public IReadOnlyList<SerieDoPeriodo>? Partes { get; init; }
+
+    /// <summary>Nulo quando não há o que mostrar: sem imposto nenhum, ou igual a hoje em todos os períodos.</summary>
+    public GeometriaDePontos? Geometria(int linhas) => Partes is null
+        ? Serie.All(v => Math.Abs(v.Valor - Hoje) <= Tolerancia) ? null : GeometriaDePontos.Diferencas(Serie, Hoje, linhas)
+        : Hoje == 0 && Serie.All(v => v.Valor == 0) ? null : GeometriaDePontos.Empilhar(Partes, Hoje, linhas);
+}
+
+public static class Indicadores
+{
+    /// <summary>Vazio quando a venda não é calculada.</summary>
+    public static IReadOnlyList<Indicador> DaVenda(Resultado r, Operacao op, string periodo)
+    {
+        if (r.Periodos.Count == 0)
+        {
+            return [];
+        }
+        Indicador Um(Medida medida, string titulo, decimal hoje, Func<Apuracao, decimal> valor)
+        {
+            ValorDoPeriodo[] serie = [.. r.Periodos.Select(a => new ValorDoPeriodo(a.Periodo, valor(a), a.Situacao == Situacao.Projecao))];
+            var agora = serie.First(v => v.Periodo == periodo).Valor;
+            return new(medida, titulo, agora, agora - hoje, hoje, serie);
+        }
+        var lista = new List<Indicador>
+        {
+            Um(Medida.Impostos, "Impostos", r.Hoje.TotalTributos, a => a.TotalTributos) with { Partes = Camadas.DosImpostos(r) },
+            Um(Medida.PrecoFinal, "Preço final", r.Hoje.PrecoFinal, a => a.PrecoFinal),
+            Um(Medida.Sobra, "Sobra para você", r.Hoje.PrecoLiquido, a => a.PrecoLiquido),
+        };
+        if (op.Comprador is TipoComprador.LucroReal or TipoComprador.LucroPresumido)
+        {
+            lista.Add(Um(Medida.CustoDoComprador, "Custo de quem compra", r.Custos[0].Custo, a => r.Custos.First(c => c.Periodo == a.Periodo).Custo));
+        }
+        return lista;
+    }
+}

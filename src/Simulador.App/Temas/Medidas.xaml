@@ -70,11 +70,13 @@
     <s:Double x:Key="AlturaDoControle">30</s:Double>
     <s:Double x:Key="AlturaDaOpcao">24</s:Double>
     <s:Double x:Key="AlturaDaFrase">54</s:Double>
-    <s:Double x:Key="AlturaDoGrafico">170</s:Double>
+    <s:Double x:Key="AlturaDoCabecalho">40</s:Double>
+    <s:Double x:Key="AlturaDoGrafico">186</s:Double>
     <s:Double x:Key="AlturaDaLista">300</s:Double>
     <s:Double x:Key="AlturaDeDuasLinhas">36</s:Double>
     <s:Double x:Key="LarguraDeLeitura">640</s:Double>
     <s:Double x:Key="LarguraDaDica">360</s:Double>
+    <s:Double x:Key="LarguraDaMensagem">420</s:Double>
     <s:Double x:Key="LarguraDaBusca">320</s:Double>
     <s:Double x:Key="LarguraDoLado">380</s:Double>
     <GridLength x:Key="ColunaLarga">340</GridLength>

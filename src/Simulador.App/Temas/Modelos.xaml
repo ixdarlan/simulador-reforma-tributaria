@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     x:Class="Simulador.App.Temas.Modelos"
-                    xmlns:t="clr-namespace:Simulador.App.Temas">
+                    xmlns:t="clr-namespace:Simulador.App.Temas"
+                    xmlns:c="clr-namespace:Simulador.App.Controles">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Estilos.xaml" />
     </ResourceDictionary.MergedDictionaries>
@@ -87,18 +88,90 @@
         </Grid>
     </DataTemplate>
 
-    <!-- A coluna desenha a própria marca de escolhida. -->
+    <!-- Régua: o desenho é um elemento só, e por cima dele fica uma lista sem tinta, para o clique, o teclado e o leitor de tela -->
     <Style x:Key="ColunaDaRegua" TargetType="ListBoxItem">
-        <Setter Property="FocusVisualStyle" Value="{StaticResource Foco}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoPorDentro}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <ContentPresenter />
+                    <Border Background="Transparent" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
+    <DataTemplate x:Key="ItemDaLegenda">
+        <StackPanel Orientation="Horizontal">
+            <c:Amostra Cor="{Binding Cor}" Vazado="{Binding Vazado}" Margin="{StaticResource Depois6}" VerticalAlignment="Center" />
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding Nome}" TextWrapping="NoWrap" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+    <Style TargetType="c:Regua">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:Regua">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}">
+                            <TextBlock Style="{StaticResource Titulo}" Text="{Binding Indicador.Titulo, RelativeSource={RelativeSource TemplatedParent}, StringFormat='{}{0} em cada período'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding Ponto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
+                            <ItemsControl ItemsSource="{TemplateBinding Legenda}" ItemTemplate="{StaticResource ItemDaLegenda}" Focusable="False" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <c:Pilha Orientation="Horizontal" Vao="16" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </DockPanel>
+                        <Grid>
+                            <Border x:Name="PART_Acesa" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource Relevo}" CornerRadius="{StaticResource RaioControle}" />
+                            <c:DesenhoDaRegua x:Name="PART_Desenho" />
+                            <TextBlock x:Name="mensagem" Style="{StaticResource Corpo}" Text="{TemplateBinding Mensagem}" MaxWidth="{StaticResource LarguraDaMensagem}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                            <ListBox x:Name="PART_Lista" ItemContainerStyle="{StaticResource ColunaDaRegua}" SelectionMode="Single" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Períodos da transição">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <c:FilaDeColunas />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                            </ListBox>
+                        </Grid>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="SemPontos" Value="True">
+                            <Setter TargetName="mensagem" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <DataTemplate DataType="{x:Type c:DicaDoPeriodo}">
+        <StackPanel MinWidth="180">
+            <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Titulo}" />
+            <TextBlock x:Name="projecao" Style="{StaticResource Suave}" Text="projeção" Visibility="Collapsed" />
+            <ItemsControl ItemsSource="{Binding Partes}" Focusable="False" Margin="{StaticResource Acima4}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="{StaticResource Acima2}">
+                            <c:Amostra Cor="{Binding Cor}" Vazado="{Binding Vazado}" Margin="{StaticResource Depois8}" VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Text="{Binding Valor}" Margin="16,0,0,0" Typography.NumeralAlignment="Tabular" />
+                            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <DockPanel Margin="{StaticResource Acima4}">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Valor}" Margin="16,0,0,0" Typography.NumeralAlignment="Tabular" />
+                <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Nome}" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding Diferenca}" Margin="{StaticResource Acima2}" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Projecao}" Value="True">
+                <Setter TargetName="projecao" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
 
     <Style x:Key="Recolhido" TargetType="Expander">
         <Setter Property="Template">

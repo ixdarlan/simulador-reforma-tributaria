@@ -52,7 +52,7 @@ internal sealed class Mostruario : UniformGrid
             .. new[] { "normal", "mouse", "desligado" }.Select(e => Pose(e, new ListBoxItem { Width = 96, Content = "ICMS" })), Pose("escolhido", new ListBoxItem { Width = 96, Content = "ICMS", IsSelected = true }),
         ]);
         Secao("Situação do número", Enum.GetValues<Situacao>().Select(s => Juntar(Orientation.Horizontal, 6, new Marca { Situacao = s }, Texto("Corpo", s.Nome()))));
-        Secao("Cores do gráfico", Enum.GetValues<Camada>().Select(c => Juntar(Orientation.Horizontal, 6, new Amostra { Camada = c }, Texto("Corpo", Camadas.Nome(c)))));
+        Secao("Cores do gráfico", Enum.GetValues<Camada>().Select(c => Juntar(Orientation.Horizontal, 6, new Amostra { Cor = c.ToString() }, Texto("Corpo", Camadas.Nome(c)))));
         Secao("Etiqueta, progresso e controle deslizante",
             new Etiqueta { Content = "Tabelas de 23/12/2026" }, new Etiqueta { Content = "Tabelas de 23/12/2026", PedeAtencao = true },
             new ProgressBar { Width = 90, Value = 40 }, new Slider { Width = 90, Maximum = 100, Value = 50 });

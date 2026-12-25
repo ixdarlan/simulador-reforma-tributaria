@@ -1,102 +1,209 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media;
-using Simulador.Motor;
+using System.Windows.Media.Animation;
+using Simulador.App.Base;
 using Simulador.Relatorio;
 
 namespace Simulador.App.Controles;
 
-/// <summary>
-/// A régua da transição: o gráfico é também o seletor de período.
-/// Por baixo é uma lista, e por isso teclado e leitor de tela funcionam como em qualquer lista.
-/// </summary>
-public sealed class Regua : Grid
-{
-    internal const double Topo = 24, Rodape = 42;
+/// <summary>Uma linha da dica: a cor, o nome e o valor.</summary>
+public sealed record LinhaDaDica(string Cor, bool Vazado, string Nome, string Valor);
 
-    public static readonly DependencyProperty ResultadoProperty = DependencyProperty.Register(
-        nameof(Resultado), typeof(Resultado), typeof(Regua), new(null, (d, _) => ((Regua)d).Atualizar()));
+/// <summary>O que aparece com o mouse ou o foco em uma coluna.</summary>
+public sealed record DicaDoPeriodo(string Titulo, IReadOnlyList<LinhaDaDica> Partes, string Nome, string Valor, string Diferenca, bool Projecao);
+
+/// <summary>
+/// A régua da transição: mostra um número em todos os períodos e escolhe um deles.
+/// O desenho é um elemento só. Por cima dele fica uma lista sem tinta, e por isso o teclado e o leitor de tela
+/// funcionam como em qualquer lista.
+/// </summary>
+[TemplatePart(Name = "PART_Desenho", Type = typeof(DesenhoDaRegua))]
+[TemplatePart(Name = "PART_Lista", Type = typeof(ListBox))]
+[TemplatePart(Name = "PART_Acesa", Type = typeof(FrameworkElement))]
+public sealed class Regua : Control
+{
+    public static readonly DependencyProperty IndicadorProperty = DependencyProperty.Register(
+        nameof(Indicador), typeof(Indicador), typeof(Regua), new(null, (d, e) => ((Regua)d).Trocar(e.OldValue as Indicador)));
 
     public static readonly DependencyProperty PeriodoProperty = DependencyProperty.Register(
-        nameof(Periodo), typeof(string), typeof(Regua), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((Regua)d).Marcar()));
+        nameof(Periodo), typeof(string), typeof(Regua), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((Regua)d).Marcar(Movimento.Ligado)));
 
-    private readonly ListBox _lista = new() { SelectionMode = SelectionMode.Single };
-    private readonly LinhaDeHoje _linha = new() { IsHitTestVisible = false };
+    /// <summary>A frase no lugar dos pontos, quando nada muda.</summary>
+    public static readonly DependencyProperty MensagemProperty = DependencyProperty.Register(nameof(Mensagem), typeof(string), typeof(Regua), new(""));
+
+    private static readonly DependencyPropertyKey PontoChave = DependencyProperty.RegisterReadOnly(nameof(Ponto), typeof(string), typeof(Regua), new(""));
+    private static readonly DependencyPropertyKey LegendaChave = DependencyProperty.RegisterReadOnly(nameof(Legenda), typeof(IReadOnlyList<LinhaDaDica>), typeof(Regua), new(Array.Empty<LinhaDaDica>()));
+    private static readonly DependencyPropertyKey SemPontosChave = DependencyProperty.RegisterReadOnly(nameof(SemPontos), typeof(bool), typeof(Regua), new(false));
+
+    public static readonly DependencyProperty PontoProperty = PontoChave.DependencyProperty;
+    public static readonly DependencyProperty LegendaProperty = LegendaChave.DependencyProperty;
+    public static readonly DependencyProperty SemPontosProperty = SemPontosChave.DependencyProperty;
+
+    private static readonly Duration Tempo = new(TimeSpan.FromMilliseconds(160));
+
+    private readonly TranslateTransform _deslize = new();
+    private DesenhoDaRegua? _desenho;
+    private ListBox? _lista;
+    private FrameworkElement? _acesa;
     private bool _marcando;
 
-    public Regua()
-    {
-        _lista.ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(FilaDeColunas)));
-        _lista.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "ColunaDaRegua");
-        ScrollViewer.SetVerticalScrollBarVisibility(_lista, ScrollBarVisibility.Disabled);
-        ScrollViewer.SetHorizontalScrollBarVisibility(_lista, ScrollBarVisibility.Disabled);
-        AutomationProperties.SetName(_lista, "Períodos da transição");
-        _lista.SelectionChanged += (_, _) =>
-        {
-            if (!_marcando && _lista.SelectedItem is Coluna c)
-            {
-                SetCurrentValue(PeriodoProperty, c.Barra.Periodo);
-            }
-        };
-        Children.Add(_lista);
-        Children.Add(_linha);
-        SizeChanged += (_, _) => Atualizar();
-        Loaded += (_, _) => Base.Tema.Mudou += Atualizar;
-        Unloaded += (_, _) => Base.Tema.Mudou -= Atualizar;
-    }
-
-    public Resultado? Resultado { get => (Resultado?)GetValue(ResultadoProperty); set => SetValue(ResultadoProperty, value); }
+    public Indicador? Indicador { get => (Indicador?)GetValue(IndicadorProperty); set => SetValue(IndicadorProperty, value); }
 
     public string? Periodo { get => (string?)GetValue(PeriodoProperty); set => SetValue(PeriodoProperty, value); }
 
-    private void Atualizar()
+    public string Mensagem { get => (string)GetValue(MensagemProperty); set => SetValue(MensagemProperty, value); }
+
+    /// <summary>"cada ponto vale R$ 2,00".</summary>
+    public string Ponto => (string)GetValue(PontoProperty);
+
+    /// <summary>Só o que existe nesta venda.</summary>
+    public IReadOnlyList<LinhaDaDica> Legenda => (IReadOnlyList<LinhaDaDica>)GetValue(LegendaProperty);
+
+    public bool SemPontos => (bool)GetValue(SemPontosProperty);
+
+    /// <summary>O que está escrito em cima de cada coluna.</summary>
+    internal IReadOnlyList<string> Valores => _desenho?.Valores ?? [];
+
+    public override void OnApplyTemplate()
     {
-        if (Resultado is not { Periodos.Count: > 0 } r || ActualWidth < 50 || ActualHeight < Topo + Rodape + 20)
+        base.OnApplyTemplate();
+        _desenho = (DesenhoDaRegua)GetTemplateChild("PART_Desenho");
+        _lista = (ListBox)GetTemplateChild("PART_Lista");
+        _acesa = (FrameworkElement)GetTemplateChild("PART_Acesa");
+        _acesa.RenderTransform = _deslize;
+        _desenho.Refazer = () => Atualizar(null);
+        _lista.SelectionChanged += (_, _) =>
+        {
+            if (!_marcando && _lista.SelectedItem is ListBoxItem { Content: string periodo })
+            {
+                SetCurrentValue(PeriodoProperty, periodo);
+            }
+        };
+        Atualizar(null);
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        e.Handled |= Keyboard.Modifiers == ModifierKeys.None && Andar(e.Key);
+        base.OnPreviewKeyDown(e);
+    }
+
+    /// <summary>← e → vão ao período vizinho; Home e End, às pontas.</summary>
+    internal bool Andar(Key tecla)
+    {
+        if (_lista is not { Items.Count: > 0 })
+        {
+            return false;
+        }
+        var ultimo = _lista.Items.Count - 1;
+        int? destino = tecla switch
+        {
+            Key.Left => Math.Max(0, _lista.SelectedIndex - 1),
+            Key.Right => Math.Min(ultimo, _lista.SelectedIndex + 1),
+            Key.Home => 0,
+            Key.End => ultimo,
+            _ => null,
+        };
+        if (destino is not { } i)
+        {
+            return false;
+        }
+        _lista.SelectedIndex = i;
+        ((ListBoxItem)_lista.Items[i]).Focus();
+        return true;
+    }
+
+    /// <summary>Trocar de número ou de venda faz a barra crescer uma vez. Digitar um valor só atualiza.</summary>
+    private void Trocar(Indicador? antes) => Atualizar(IsLoaded && Movimento.Ligado && antes?.Medida != Indicador?.Medida ? Tempo : null);
+
+    private void Atualizar(Duration? crescendo)
+    {
+        if (_desenho is not { ActualHeight: > 0 } || _lista is null || Indicador is not { } i)
         {
             return;
         }
-        var g = GeometriaDaRegua.Montar(r, new(0, Topo, ActualWidth, ActualHeight - Topo - Rodape));
-        var colunas = _lista.Items.OfType<Coluna>().ToList();
-        if (!colunas.Select(c => c.Barra.Periodo).SequenceEqual(g.Barras.Select(b => b.Periodo)))
-        {
-            _marcando = true;
-            _lista.Items.Clear();
-            colunas = [.. g.Barras.Select(b => new Coluna(b))];
-            colunas.ForEach(c => _lista.Items.Add(c));
-            _marcando = false;
-        }
-        for (var i = 0; i < colunas.Count; i++)
-        {
-            colunas[i].Mostrar(g.Barras[i], g, r.Periodos[i]);
-        }
-        _linha.Altura = g.AlturaDeHoje;
-        _linha.InvalidateVisual();
-        Marcar();
-    }
+        _desenho.Mostrar(i, Periodo, crescendo);
+        var g = _desenho.Geometria;
+        SetValue(SemPontosChave, g is null);
+        SetValue(PontoChave, g is null ? "" : Textos.CadaPonto(g.ValorDoPonto));
+        SetValue(LegendaChave, g is null ? [] : (IReadOnlyList<LinhaDaDica>)[.. MontarLegenda(i, g)]);
 
-    private void Marcar()
-    {
         _marcando = true;
-        _lista.SelectedItem = _lista.Items.OfType<Coluna>().FirstOrDefault(c => c.Barra.Periodo == Periodo);
+        if (!_lista.Items.OfType<ListBoxItem>().Select(c => c.Content).SequenceEqual(i.Serie.Select(v => v.Periodo)))
+        {
+            _lista.Items.Clear();
+            foreach (var v in i.Serie)
+            {
+                _lista.Items.Add(new ListBoxItem { Content = v.Periodo });
+            }
+        }
+        foreach (ListBoxItem coluna in _lista.Items)
+        {
+            var periodo = (string)coluna.Content;
+            AutomationProperties.SetName(coluna, Textos.DaColuna(i, periodo));
+            coluna.ToolTip = Dica(i, periodo);
+        }
         _marcando = false;
+        Marcar(false);
     }
 
-    private sealed class LinhaDeHoje : FrameworkElement
+    private IEnumerable<LinhaDaDica> MontarLegenda(Indicador i, GeometriaDePontos g)
     {
-        public double Altura { get; set; }
-
-        protected override void OnRender(DrawingContext dc)
+        var partes = i.Partes?.SelectMany(s => s.Partes).Where(p => p.Valor > 0).ToList() ?? [];
+        foreach (var (camada, _) in Camadas.DeImposto.Where(c => partes.Exists(p => p.Camada == c.Camada)))
         {
-            var caneta = new Pen(Tinta.Pincel(this, "Texto"), 1) { DashStyle = new([4, 3], 0) };
-            var y = Math.Round(Altura) + 0.5;
-            dc.DrawLine(caneta, new(0, y), new(ActualWidth, y));
+            yield return new(camada.ToString(), false, camada.Nome(), "");
+        }
+        if (!_desenho!.TemColchete && g.Colunas.Any(c => c.Faixas.Any(f => f.Vazado)))
+        {
+            yield return new("Apoio", true, "projeção", "");
+        }
+    }
+
+    private static DicaDoPeriodo Dica(Indicador i, string periodo)
+    {
+        var v = i.Serie.First(x => x.Periodo == periodo);
+        var partes = (i.Partes?.First(s => s.Periodo == periodo).Partes ?? []).Where(p => p.Valor > 0).Reverse()
+            .Select(p => new LinhaDaDica(p.Camada.ToString(), p.Projecao, p.Camada.Nome(), FormatoBr.Numero(p.Valor)));
+        var titulo = Textos.Longo(periodo);
+        return new(char.ToUpperInvariant(titulo[0]) + titulo[1..], [.. partes], i.Titulo, FormatoBr.Numero(v.Valor), Textos.ContraHoje(v.Valor - i.Hoje), v.Projecao);
+    }
+
+    /// <summary>Acende a coluna do período, deslizando até ela quando a troca é da pessoa.</summary>
+    private void Marcar(bool deslizando)
+    {
+        if (_lista is null || _desenho is null || _acesa is null || Indicador is not { } i)
+        {
+            return;
+        }
+        var qual = i.Serie.ToList().FindIndex(v => v.Periodo == Periodo);
+        _marcando = true;
+        _lista.SelectedIndex = qual;
+        _marcando = false;
+        _desenho.Escolher(Periodo);
+        _acesa.Visibility = qual < 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (qual < 0)
+        {
+            return;
+        }
+        var area = _desenho.Acesa(qual);
+        (_acesa.Width, _acesa.Height) = (area.Width, area.Height);
+        if (deslizando && IsLoaded)
+        {
+            _deslize.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(area.X, Tempo) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+        else
+        {
+            _deslize.BeginAnimation(TranslateTransform.XProperty, null);
+            _deslize.X = area.X;
         }
     }
 }
 
-/// <summary>Colunas da mesma largura, sem arredondar: assim batem com a conta da geometria.</summary>
+/// <summary>Colunas da mesma largura, sem arredondar: assim batem com o desenho.</summary>
 public sealed class FilaDeColunas : Panel
 {
     protected override Size MeasureOverride(Size disponivel)
@@ -116,93 +223,5 @@ public sealed class FilaDeColunas : Panel
             InternalChildren[i].Arrange(new(i * largura, 0, largura, final.Height));
         }
         return final;
-    }
-}
-
-/// <summary>Uma barra com o preço em cima e o período embaixo.</summary>
-public sealed class Coluna : FrameworkElement
-{
-    public static readonly DependencyProperty EscolhidaProperty = DependencyProperty.Register(
-        nameof(Escolhida), typeof(bool), typeof(Coluna), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
-
-    private GeometriaDaRegua? _geometria;
-
-    public Coluna(Barra barra)
-    {
-        Barra = barra;
-        SetBinding(EscolhidaProperty, new Binding(nameof(ListBoxItem.IsSelected)) { RelativeSource = new(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) });
-        Loaded += (_, _) => Nomear();
-    }
-
-    public Barra Barra { get; private set; }
-
-    public bool Escolhida { get => (bool)GetValue(EscolhidaProperty); set => SetValue(EscolhidaProperty, value); }
-
-    /// <summary>O que o leitor de tela fala e a caixa mostra.</summary>
-    public string Descricao { get; private set; } = "";
-
-    internal void Mostrar(Barra barra, GeometriaDaRegua geometria, Apuracao a)
-    {
-        (Barra, _geometria) = (barra, geometria);
-        var titulo = Textos.Longo(a.Periodo);
-        Descricao = string.Join("\n",
-        [
-            $"{char.ToUpperInvariant(titulo[0])}{titulo[1..]}{(barra.Projecao ? " (projeção)" : "")}",
-            $"Preço final: {FormatoBr.Reais(barra.PrecoFinal)}",
-            .. barra.Pedacos.Reverse().Select(p => $"{Camadas.Nome(p.Camada)}: {FormatoBr.Reais(p.Valor)}"),
-        ]);
-        Nomear();
-        InvalidateVisual();
-    }
-
-    private void Nomear()
-    {
-        if (ItemsControl.ContainerFromElement(null, this) is ListBoxItem item)
-        {
-            AutomationProperties.SetName(item, Descricao.Replace("\n", ". "));
-            item.ToolTip = Descricao;
-        }
-    }
-
-    protected override Size MeasureOverride(Size disponivel) => disponivel;
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        if (_geometria is null)
-        {
-            return;
-        }
-        var meio = ActualWidth / 2;
-        // A área toda responde ao clique.
-        dc.DrawRoundedRectangle(Escolhida ? Tinta.Pincel(this, "Realce") : Brushes.Transparent, null, new(2, 0, Math.Max(0, ActualWidth - 4), ActualHeight), 4, 4);
-
-        foreach (var p in Barra.Pedacos)
-        {
-            Tinta.Pedaco(dc, this, p.Camada, p.Hachurado, new(p.Area.X - Barra.Alcance.X, p.Area.Y, p.Area.Largura, p.Area.Altura));
-        }
-
-        void Escrever(string texto, double topo, string cor, bool forte = false)
-        {
-            var t = Tinta.Texto(this, texto, 12, cor, forte);
-            dc.DrawText(t, new(meio - t.Width / 2, topo));
-        }
-        var preco = FormatoBr.Numero(Barra.PrecoFinal);
-        if (Tinta.Texto(this, preco, 12, "Texto", forte: true).Width > ActualWidth - 4)
-        {
-            // Preços muito grandes não cabem na coluna. O valor inteiro está na caixa e na tabela.
-            preco = Barra.PrecoFinal >= 1_000_000 ? $"{FormatoBr.Numero(Barra.PrecoFinal / 1_000_000)} mi" : $"{FormatoBr.Numero(Barra.PrecoFinal / 1000)} mil";
-        }
-        Escrever(preco, _geometria.BaseDoRotulo(Barra, 16, 3) - 16, "Texto", forte: true);
-
-        var (linha1, linha2) = Barra.Periodo switch
-        {
-            "2026" => ("2026", "como hoje"),
-            "2027-01" => ("2027", "jan–fev"),
-            "2027-03" => ("2027", "mar–dez"),
-            var ano => (ano, Barra.Projecao ? "projeção" : ""),
-        };
-        var pe = ActualHeight - Regua.Rodape + 6;
-        Escrever(linha1, pe, "Texto", Escolhida);
-        Escrever(linha2, pe + 16, "Apoio");
     }
 }

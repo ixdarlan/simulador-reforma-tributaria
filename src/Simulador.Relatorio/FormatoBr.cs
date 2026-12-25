@@ -19,6 +19,18 @@ public static partial class FormatoBr
     /// <summary>R$ 1.234,56</summary>
     public static string Reais(decimal valor) => (valor < 0 ? "−" : "") + "R$ " + Numero(Math.Abs(valor));
 
+    /// <summary>Sem os zeros do fim: 2,5 ou 10.</summary>
+    public static string SemZeros(decimal valor) => valor.ToString("#,##0.##", Br);
+
+    /// <summary>1,2 mi, para onde o número inteiro não cabe.</summary>
+    public static string Abreviado(decimal valor) => Math.Abs(valor) switch
+    {
+        >= 999_950_000 => $"{(valor / 1_000_000_000).ToString("#,##0.#", Br)} bi",
+        >= 999_950 => $"{(valor / 1_000_000).ToString("#,##0.#", Br)} mi",
+        >= 1_000 => $"{(valor / 1_000).ToString("#,##0.#", Br)} mil",
+        _ => Numero(valor),
+    };
+
     /// <summary>18%, 1,65% ou 0,0302%.</summary>
     public static string Porcento(decimal valor) => valor.ToString("#,##0.####", Br) + "%";
 

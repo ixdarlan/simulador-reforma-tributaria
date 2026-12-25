@@ -172,27 +172,22 @@ public partial class JanelaPrincipal : Window
         return _vm.TemConta;
     }
 
-    /// <summary>A frase, a régua e a legenda em uma imagem.</summary>
+    /// <summary>A frase e a régua em uma imagem.</summary>
     internal byte[] ImagemDoGrafico(double escala)
     {
         const double margem = 24;
         var largura = Grafico.ActualWidth + 2 * margem;
         var frase = Controles.Tinta.Texto(this, _vm.Frase, 18, "Texto");
         frase.MaxTextWidth = Grafico.ActualWidth;
-        var altura = margem * 2 + frase.Height + 14 + Grafico.ActualHeight + 8 + Legenda.ActualHeight;
+        var altura = margem * 2 + frase.Height + 8 + Grafico.ActualHeight;
         var desenho = new DrawingVisual();
         using (var dc = desenho.RenderOpen())
         {
             dc.DrawRectangle(Controles.Tinta.Pincel(this, "Painel"), null, new(0, 0, largura, altura));
             dc.DrawText(frase, new(margem, margem));
-            var y = margem + frase.Height + 14;
-            foreach (var parte in new FrameworkElement[] { Grafico, Legenda })
-            {
-                var onde = VisualTreeHelper.GetOffset(parte);
-                var pincel = new VisualBrush(parte) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new(onde.X, onde.Y, parte.ActualWidth, parte.ActualHeight) };
-                dc.DrawRectangle(pincel, null, new(margem, y, parte.ActualWidth, parte.ActualHeight));
-                y += parte.ActualHeight + 8;
-            }
+            var onde = VisualTreeHelper.GetOffset(Grafico);
+            var pincel = new VisualBrush(Grafico) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new(onde.X, onde.Y, Grafico.ActualWidth, Grafico.ActualHeight) };
+            dc.DrawRectangle(pincel, null, new(margem, margem + frase.Height + 8, Grafico.ActualWidth, Grafico.ActualHeight));
         }
         return Png(desenho, largura, altura, escala);
     }

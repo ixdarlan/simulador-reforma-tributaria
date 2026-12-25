@@ -29,6 +29,9 @@ public static class Textos
         _ => periodo,
     };
 
+    /// <summary>"mar–dez/27", embaixo de cada coluna do gráfico.</summary>
+    public static string NaRegua(string periodo) => Curto(periodo).Replace("/2027", "/27", StringComparison.Ordinal);
+
     /// <summary>"março de 2027", para o meio de uma frase.</summary>
     public static string NaFrase(string periodo) => periodo switch
     {
@@ -124,6 +127,47 @@ public static class Textos
         return quem is null ? $"Depois dos créditos, o custo desta empresa {mudanca}." : $"{quem}: o custo é o preço, que {mudanca}.";
     }
 
+    /// <summary>"cada ponto vale R$ 2,00", ao lado do título do gráfico.</summary>
+    public static string CadaPonto(decimal ponto) => "cada ponto vale " + (ponto switch
+    {
+        < 1_000_000 => Reais(ponto),
+        1_000_000 => "R$ 1 milhão",
+        _ => $"R$ {SemZeros(ponto / 1_000_000)} milhões",
+    });
+
+    /// <summary>"2,78 a mais que hoje".</summary>
+    public static string ContraHoje(decimal diferenca) => diferenca switch
+    {
+        0 => "igual a hoje",
+        > 0 => $"{Numero(diferenca)} a mais que hoje",
+        _ => $"{Numero(-diferenca)} a menos que hoje",
+    };
+
+    /// <summary>Uma coluna do gráfico para o leitor de tela, na ordem em que os olhos leem.</summary>
+    public static string DaColuna(Indicador i, string periodo)
+    {
+        var v = i.Serie.First(x => x.Periodo == periodo);
+        var partes = (i.Partes?.First(s => s.Periodo == periodo).Partes ?? []).Where(p => p.Valor > 0)
+            .Select(p => $"{(p.Camada == Camada.ImpostosDeHoje ? Minusculo(p.Camada.Nome()) : p.Camada.Nome())} {Numero(p.Valor)}").ToList();
+        return $"{Maiusculo(Longo(periodo))}. {i.Titulo} {Numero(v.Valor)}{(partes.Count > 1 ? $": {string.Join(", ", partes)}" : "")}. {Maiusculo(ContraHoje(v.Valor - i.Hoje))}.{(v.Projecao ? " Projeção." : "")}";
+    }
+
+    /// <summary>A frase no lugar do gráfico quando nada muda.</summary>
+    public static string SemGrafico(Indicador i, Resultado r, Hipoteses h)
+    {
+        var segurando = h.Preco == HipoteseDePreco.SegurarPreco;
+        bool Muda(Func<Apuracao, decimal> valor) => r.Periodos.Any(a => Math.Abs(valor(a) - valor(r.Hoje)) > Indicador.Tolerancia);
+        return i.Medida switch
+        {
+            Medida.Impostos => "Esta venda não paga imposto hoje nem na reforma.",
+            Medida.PrecoFinal when segurando && Muda(a => a.PrecoLiquido) => $"Segurando o preço, ele fica em {Reais(i.Hoje)}. Escolha Repassar tudo para ver quanto ele mudaria.",
+            Medida.PrecoFinal => $"O preço fica em {Reais(i.Hoje)} em todos os períodos.",
+            Medida.Sobra when !segurando && Muda(a => a.PrecoFinal) => $"Repassando tudo, sobra sempre {Reais(i.Hoje)}. Escolha Segurar o preço para ver quanto dela iria embora.",
+            Medida.Sobra => $"Sobra sempre {Reais(i.Hoje)}.",
+            _ => $"O custo de quem compra fica em {Reais(i.Hoje)} em todos os períodos.",
+        };
+    }
+
     public static string DescreverVenda(Operacao op)
     {
         var o = op.Tipo == TipoOperacao.Servico ? "Serviço" : "Mercadoria";
@@ -132,6 +176,8 @@ public static class Textos
     }
 
     private static string Minusculo(string texto) => char.ToLowerInvariant(texto[0]) + texto[1..];
+
+    private static string Maiusculo(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
 
     /// <summary>Cada escolha diferente do padrão, por extenso. Vazio quando nada foi mudado.</summary>
     public static IReadOnlyList<string> ForaDoPadrao(Hipoteses h)

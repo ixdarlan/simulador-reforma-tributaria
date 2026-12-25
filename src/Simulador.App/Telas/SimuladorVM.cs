@@ -74,9 +74,10 @@ public sealed class SimuladorVM : Observavel
         }
     }
 
-    public bool TemSeletivo => TemConta && Resultado!.Periodos.Any(p => p.Valor(Tributo.Seletivo) != 0);
+    /// <summary>O número que o gráfico mostra.</summary>
+    public Indicador? Indicador => TemConta ? Indicadores.DaVenda(Resultado!, Operacao!, Periodo)[0] : null;
 
-    public bool TemProjecao => TemConta && Resultado!.Periodos.Any(p => p.Situacoes.Values.Contains(Situacao.Projecao));
+    public string MensagemDoGrafico => Indicador is { } i ? Textos.SemGrafico(i, Resultado!, HipotesesDaConta) : "";
 
     public Apuracao? DoPeriodo => Resultado?.Periodos.FirstOrDefault(p => p.Periodo == Periodo);
 

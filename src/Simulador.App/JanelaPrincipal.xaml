@@ -230,16 +230,7 @@
                         <RadioButton Content="Segurar o preço" GroupName="preco" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe muda." />
                     </WrapPanel>
                 </StackPanel>
-                <c:Regua x:Name="Grafico" Grid.Row="2" Resultado="{Binding Resultado}" Periodo="{Binding Periodo}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}" />
-                <WrapPanel x:Name="Legenda" Grid.Row="3" Margin="{StaticResource EntreGraficoEAbas}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}">
-                    <c:Amostra Camada="PrecoLiquido" /><TextBlock Style="{StaticResource Suave}" Margin="{StaticResource EntreLegendas}" Text="Preço líquido" />
-                    <c:Amostra Camada="ImpostosDeHoje" /><TextBlock Style="{StaticResource Suave}" Margin="{StaticResource EntreLegendas}" Text="Impostos de hoje" />
-                    <c:Amostra Camada="Cbs" /><TextBlock Style="{StaticResource Suave}" Margin="{StaticResource EntreLegendas}" Text="CBS" />
-                    <c:Amostra Camada="Ibs" /><TextBlock Style="{StaticResource Suave}" Margin="{StaticResource EntreLegendas}" Text="IBS" />
-                    <StackPanel Orientation="Horizontal" Visibility="{Binding TemSeletivo, Converter={StaticResource Ver}}"><c:Amostra Camada="Seletivo" /><TextBlock Style="{StaticResource Suave}" Margin="{StaticResource EntreLegendas}" Text="Seletivo" /></StackPanel>
-                    <StackPanel Orientation="Horizontal" Visibility="{Binding TemProjecao, Converter={StaticResource Ver}}"><c:Amostra Camada="Ibs" Hachurado="True" /><TextBlock Style="{StaticResource Suave}" Margin="{StaticResource EntreLegendas}" Text="Listrado: projeção" /></StackPanel>
-                    <Line X2="18" Y1="8" Y2="8" Stroke="{DynamicResource Texto}" StrokeDashArray="4,3" /><TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Antes6}" Text="Preço de hoje" />
-                </WrapPanel>
+                <c:Regua x:Name="Grafico" Grid.Row="2" Indicador="{Binding Indicador}" Mensagem="{Binding MensagemDoGrafico}" Periodo="{Binding Periodo}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}" />
 
                 <TabControl x:Name="Abas" Grid.Row="4" Visibility="{Binding TemConta, Converter={StaticResource Ver}}">
                     <TabItem Header="Impostos">

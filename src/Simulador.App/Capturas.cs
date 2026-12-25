@@ -52,6 +52,7 @@ internal static class Capturas
     public static async Task<int> Fazer(string pasta, string? so = null)
     {
         Directory.CreateDirectory(pasta);
+        Movimento.Parado = true;
         try
         {
             if (so is null or "componentes")

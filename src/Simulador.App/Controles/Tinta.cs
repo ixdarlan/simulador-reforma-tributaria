@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Media;
-using Simulador.Relatorio;
 
 namespace Simulador.App.Controles;
 
@@ -8,37 +7,6 @@ namespace Simulador.App.Controles;
 internal static class Tinta
 {
     public static Brush Pincel(FrameworkElement quem, string nome) => (Brush)quem.FindResource(nome);
-
-    /// <summary>Cheia para o que está na lei; hachurada a 45°, com 2 de traço e 4 de vão, para projeção.</summary>
-    public static Brush DaCamada(FrameworkElement quem, Camada camada, bool hachurado)
-    {
-        var cor = Pincel(quem, camada.ToString());
-        if (!hachurado)
-        {
-            return cor;
-        }
-        var desenho = new DrawingGroup();
-        desenho.Children.Add(new GeometryDrawing(Pincel(quem, "Painel"), null, new RectangleGeometry(new(0, 0, 6, 6))));
-        desenho.Children.Add(new GeometryDrawing(cor, null, new RectangleGeometry(new(0, 0, 2, 6))));
-        return new DrawingBrush(desenho)
-        {
-            TileMode = TileMode.Tile,
-            Viewport = new(0, 0, 6, 6),
-            ViewportUnits = BrushMappingMode.Absolute,
-            Transform = new RotateTransform(45),
-        };
-    }
-
-    /// <summary>Um pedaço de barra. O preço líquido leva contorno, porque o cinza sozinho some no fundo.</summary>
-    public static void Pedaco(DrawingContext dc, FrameworkElement quem, Camada camada, bool hachurado, Rect area)
-    {
-        var contorno = camada == Camada.PrecoLiquido ? new Pen(Pincel(quem, "Apoio"), 1) : hachurado ? new Pen(Pincel(quem, camada.ToString()), 1) : null;
-        if (contorno is not null && area is { Width: > 1, Height: > 1 })
-        {
-            area.Inflate(-0.5, -0.5);
-        }
-        dc.DrawRectangle(DaCamada(quem, camada, hachurado), contorno, area);
-    }
 
     public static FormattedText Texto(FrameworkElement quem, string texto, double corpo, string cor, bool forte = false) => new(
         texto,
@@ -50,19 +18,35 @@ internal static class Tinta
         VisualTreeHelper.GetDpi(quem).PixelsPerDip);
 }
 
-/// <summary>O quadradinho da legenda.</summary>
+/// <summary>O quadradinho da legenda: cheio, ou vazado como os pontos de projeção.</summary>
 public sealed class Amostra : FrameworkElement
 {
+    public static readonly DependencyProperty CorProperty = DependencyProperty.Register(
+        nameof(Cor), typeof(string), typeof(Amostra), new FrameworkPropertyMetadata("Apoio", FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty VazadoProperty = DependencyProperty.Register(
+        nameof(Vazado), typeof(bool), typeof(Amostra), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
     public Amostra()
     {
-        (Width, Height) = (12, 12);
+        (Width, Height) = (8, 8);
         Loaded += (_, _) => Base.Tema.Mudou += InvalidateVisual;
         Unloaded += (_, _) => Base.Tema.Mudou -= InvalidateVisual;
     }
 
-    public Camada Camada { get; set; }
+    /// <summary>O nome da cor no tema.</summary>
+    public string Cor { get => (string)GetValue(CorProperty); set => SetValue(CorProperty, value); }
 
-    public bool Hachurado { get; set; }
+    public bool Vazado { get => (bool)GetValue(VazadoProperty); set => SetValue(VazadoProperty, value); }
 
-    protected override void OnRender(DrawingContext dc) => Tinta.Pedaco(dc, this, Camada, Hachurado, new(0, 0, Width, Height));
+    protected override void OnRender(DrawingContext dc)
+    {
+        var area = new Rect(0, 0, Width, Height);
+        if (Vazado)
+        {
+            area.Inflate(-0.5, -0.5);
+        }
+        var cor = Tinta.Pincel(this, Cor);
+        dc.DrawRectangle(Vazado ? null : cor, Vazado ? new Pen(cor, 1) : null, area);
+    }
 }
