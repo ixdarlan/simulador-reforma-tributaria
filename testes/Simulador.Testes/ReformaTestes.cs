@@ -37,6 +37,19 @@ public class ReformaTestes
         Assert.Equal(Situacao.EmDisputa, a.Situacao);
     }
 
+    /// <summary>A disputa é se CBS e IBS entram na base do ICMS. No produto sem CBS e IBS, o ICMS fica como hoje.</summary>
+    [Fact]
+    public void Sem_CBS_nem_IBS_o_ICMS_nao_esta_em_disputa()
+    {
+        foreach (var venda in new[] { Casos.Mercadoria(), Casos.ParaBahia() })
+        {
+            var op = venda with { Produto = "10063021", Classificacao = "200003" };
+            var (hoje, a) = (CalculoHoje.Calcular(op, new(), Casos.Tabelas), Calcular(93, op, "2027-03"));
+            Assert.Equal(0, a.Valor(Tributo.Cbs));
+            Assert.Equal((hoje.Situacoes[Tributo.Icms], Situacao.Informado), (a.Situacoes[Tributo.Icms], a.Situacao));
+        }
+    }
+
     [Fact]
     public void R2_com_CBS_e_IBS_fora_da_base() =>
         Conferir(Calcular(744.15m, Casos.Mercadoria(), "2027-03", new() { NovosNaBaseDoIcmsEIss = false }), 0, 77.39m, 0.37m, 0.37m, 163.35m, 0, 0, 985.63m);

@@ -63,6 +63,8 @@ Dois pesos: 400 e 600. Coluna de números com algarismos de mesma largura, alinh
 - **Linha:** 1 px em `Fio`. O campo tem linha de baixo em `Borda`.
 - **Sombra:** só no que flutua (lista aberta, menu, "Ir para").
 - **Controle:** 30 de altura, linha de tabela 30 (26 na janela estreita).
+- **Ícone:** 16, com traço de 1,4 e ponta reta. Desenhos próprios, em `Icones.xaml`. O nome vai ao lado ou na dica.
+- **Rolagem:** barra de 6 em `Borda`, sem trilho. Com o mouse em cima, 10.
 
 ## Componentes
 

@@ -5,6 +5,10 @@
 A janela nova. A versão publicada continua a 1.0.2.
 
 - Cores novas nos dois temas: cinza é o imposto de hoje, violeta é a reforma. No alto contraste, todas vêm do Windows.
+- Botões, campos e listas redesenhados, com foco visível no teclado. As animações param se o Windows estiver com elas desligadas.
+- Colunas de números alinhadas: todos os algarismos têm a mesma largura.
+- Barra de título com a cor do tema, rolagem fina e fim do quadrado branco no canto das tabelas, no tema escuro.
+- Produto sem CBS e IBS, como o arroz, não mostra mais o ICMS "em disputa". A disputa é se CBS e IBS entram na base do ICMS. O valor não muda.
 - As regras do visual estão em [`DESIGN.md`](DESIGN.md), com testes de contraste e de medida.
 
 ## 1.0.2 (2026-12-24)

@@ -146,6 +146,8 @@ public static class CalculoReforma
         var soInterestadual = op.EntreEstados && !op.TemDifal;
         var fcp = soInterestadual ? 0 : NoAno(op.Hoje.Fcp);
         var iss = NoAno(op.Hoje.Iss);
+        // A dúvida é se CBS e IBS entram nesta base. Sem eles, cada alíquota tem a situação de hoje.
+        Situacao Com(Situacao deHoje) => novos == 0 ? MaisFraca(fator.Situacao, deHoje) : Situacao.EmDisputa;
         var cheia = op.PagaIss ? iss : soInterestadual ? inter : interna + fcp;
 
         var fica = 1 - Fracao(reducao);
@@ -153,24 +155,25 @@ public static class CalculoReforma
         var formula = (h.NovosNaBaseDoIcmsEIss ? "({0} + {1})" : "{0}") + (reducao == 0 ? " ÷ (1 − {2})" : " ÷ (1 − {2} × (1 − {3})) × (1 − {3})");
         conta.Memoria.Registrar("baseVelha", op.PagaIss ? "Base do ISS" : "Base do ICMS", formula,
             [Reais("preço sem ICMS e ISS", nova), Reais("CBS e IBS", novos), Porcento("alíquota do ano", cheia), Porcento("redução da base", reducao)],
-            velha, Situacao.EmDisputa, [t.Norma(op.PagaIss ? "lc116" : "lc87"), t.Norma("baseIcms")]);
+            velha, Com(Situacao.Oficial), [t.Norma(op.PagaIss ? "lc116" : "lc87"), t.Norma("baseIcms")]);
 
-        IReadOnlyList<Fonte> fontes = [.. op.PagaIss ? [t.Norma("lc116")] : CalculoHoje.LeiDoImposto(op, t).Fontes, .. fator.Fontes];
+        var lei = CalculoHoje.LeiDoImposto(op, t);
+        IReadOnlyList<Fonte> fontes = [.. op.PagaIss ? [t.Norma("lc116")] : lei.Fontes, .. fator.Fontes];
         if (op.PagaIss)
         {
-            conta.Cobrar(Tributo.Iss, "iss", "ISS", "{0} × {1}", velha, iss, Situacao.EmDisputa, fontes);
+            conta.Cobrar(Tributo.Iss, "iss", "ISS", "{0} × {1}", velha, iss, Com(Situacao.Informado), fontes);
             return;
         }
         conta.Cobrar(Tributo.Icms, "icms", op.EntreEstados ? "ICMS da origem" : "ICMS", "{0} × {1}", velha,
-            op.EntreEstados ? inter : interna, Situacao.EmDisputa, fontes);
+            op.EntreEstados ? inter : interna, Com(op.EntreEstados ? Situacao.Oficial : MaisFraca(Situacao.Informado, lei.Situacao)), fontes);
         if (op.TemDifal)
         {
-            conta.Cobrar(Tributo.Difal, "difal", "DIFAL do destino", "{0} × ({2} − {3})", velha, interna - inter, Situacao.EmDisputa,
+            conta.Cobrar(Tributo.Difal, "difal", "DIFAL do destino", "{0} × ({2} − {3})", velha, interna - inter, Com(Situacao.Informado),
                 [t.Norma("cv236"), .. fator.Fontes], Porcento("interna do destino", interna), Porcento("interestadual", inter));
         }
         if (fcp != 0)
         {
-            conta.Cobrar(Tributo.Fcp, "fcp", "Fundo de combate à pobreza", "{0} × {1}", velha, fcp, Situacao.EmDisputa, fontes);
+            conta.Cobrar(Tributo.Fcp, "fcp", "Fundo de combate à pobreza", "{0} × {1}", velha, fcp, Com(Situacao.Informado), fontes);
         }
     }
 

@@ -60,7 +60,7 @@ O preço não muda em março de 2027. Em 2033, R$ 93,00 (projeção).
 | Preço líquido | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 | 93,00 |
 | **Preço final** | **100,00** | **100,00** | **100,00** | **100,00** | **100,00** | **99,25** | **98,52** | **97,79** | **97,08** | **93,00** |
 | Imposto sobre o preço líquido | 7,53% | 7,53% | 7,53% | 7,53% | 7,53% | 6,72% | 5,94% | 5,15% | 4,39% | 0,00% |
-| Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
+| Situação | informado | informado | informado | informado | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## cerveja-de-fabrica
 
