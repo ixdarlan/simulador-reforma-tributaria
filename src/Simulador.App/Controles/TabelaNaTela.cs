@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using Simulador.App.Telas;
 
 namespace Simulador.App.Controles;
@@ -10,6 +11,9 @@ public sealed class TabelaNaTela : Grid
 {
     public static readonly DependencyProperty QuadroProperty = DependencyProperty.Register(
         nameof(Quadro), typeof(Quadro), typeof(TabelaNaTela), new(null, (d, _) => ((TabelaNaTela)d).Montar()));
+
+    /// <summary>Algarismos da mesma largura: assim os centavos ficam um embaixo do outro.</summary>
+    public TabelaNaTela() => Typography.SetNumeralAlignment(this, FontNumeralAlignment.Tabular);
 
     public Quadro? Quadro { get => (Quadro?)GetValue(QuadroProperty); set => SetValue(QuadroProperty, value); }
 

@@ -118,6 +118,19 @@ public sealed class ComponentesTestes
         Assert.True(((ISelectionItemProvider)opcao.GetPattern(PatternInterface.SelectionItem)).IsSelected);
     });
 
+    /// <summary>Na Segoe UI Variable, o 1 é mais estreito que o 8. Em coluna, os centavos ficariam desalinhados.</summary>
+    [Fact]
+    public void Numeros_da_tabela_tem_a_mesma_largura() => Palco.Rodar(() =>
+    {
+        double Largura(string texto)
+        {
+            var tabela = new TabelaNaTela { Quadro = new(["Hoje"], [new("ICMS", [texto])]) };
+            Palco.Montar(new ContentControl { Content = tabela, FontFamily = (FontFamily)Application.Current.FindResource("Letra"), FontSize = 13 });
+            return Palco.Dentro<TextBlock>(tabela).Single(t => t.Text == texto).ActualWidth;
+        }
+        Assert.Equal(Largura("8.888,88"), Largura("1.111,11"), 3);
+    });
+
     [Fact]
     public void Pilha_nao_deixa_vao_no_que_esta_escondido() => Palco.Rodar(() =>
     {
