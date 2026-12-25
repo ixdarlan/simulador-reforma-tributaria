@@ -17,6 +17,12 @@ A janela nova. A versão publicada continua a 1.0.2.
 - Cores novas nos dois temas: cinza é o imposto de hoje, violeta é a reforma. No alto contraste, todas vêm do Windows.
 - Botões, campos e listas redesenhados, com foco visível no teclado. As animações param se o Windows estiver com elas desligadas.
 - Colunas de números alinhadas: todos os algarismos têm a mesma largura.
+- Desfazer e refazer, com Ctrl+Z e Ctrl+Y, até cem passos. Abrir um arquivo ou começar outra venda também se desfaz.
+- Salvar grava direto no arquivo aberto. O nome dele aparece na janela, com o aviso de alterações não salvas, e fechar pergunta antes de perder alguma coisa.
+- Os dez últimos arquivos ficam em Abrir recente.
+- Se o programa fechar sem avisar, ele oferece a venda que não foi salva na próxima vez que abrir.
+- Preferências: tema do Windows, claro ou escuro, e o que o programa pode lembrar. Tudo fica em `%LOCALAPPDATA%\SimuladorReforma`, neste computador, e se apaga com um botão.
+- A janela abre um segundo antes (de 2,3 para 1,4 segundo no computador do autor): a lista da busca é montada depois.
 - Barra de título com a cor do tema, rolagem fina e fim do quadrado branco no canto das tabelas, no tema escuro.
 - Produto sem CBS e IBS, como o arroz, não mostra mais o ICMS "em disputa". A disputa é se CBS e IBS entram na base do ICMS. O valor não muda.
 - As regras do visual estão em [`DESIGN.md`](DESIGN.md), com testes de contraste e de medida.

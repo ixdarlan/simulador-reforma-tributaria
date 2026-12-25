@@ -22,13 +22,11 @@ public sealed class Recuperacao : IDisposable
                 _caidas.Add((nome, trava));
             }
         }
+        // As travas das que caíram continuam seguras até a resposta: esta janela não pega o número de nenhuma delas.
         for (var n = 1; n <= MaisJanelas && _trava is null && pasta.Motivo.Length == 0; n++)
         {
             _nome = $"recuperacao-{n}.json";
-            if (_caidas.All(c => c.Nome != _nome))
-            {
-                _trava = pasta.Travar(Trava(_nome));
-            }
+            _trava = pasta.Travar(Trava(_nome));
         }
     }
 

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows.Controls;
 using Simulador.App.Base;
 using Simulador.App.Telas;
@@ -46,6 +47,9 @@ public sealed class ArquivosTestes : IDisposable
         vm.Venda.Formulario.Valor = valor;
         vm.Venda.EmDia();
     }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "CreateHardLinkW")]
+    private static extern bool CreateHardLink(string novo, string existente, IntPtr seguranca);
 
     private string[] NaPasta() => Directory.Exists(DoPrograma) ? [.. Directory.GetFiles(DoPrograma).Select(Path.GetFileName).Order()!] : [];
 
@@ -103,6 +107,23 @@ public sealed class ArquivosTestes : IDisposable
         Assert.Equal([loja], Directory.GetFiles(_raiz));
     }
 
+    /// <summary>
+    /// Grava ao lado e troca: se a luz cair no meio, um dos dois arquivos está inteiro.
+    /// O segundo nome continua no arquivo antigo quando ele é trocado, e mudaria junto se fosse escrito por cima.
+    /// </summary>
+    [Fact]
+    public void Salvar_troca_o_arquivo_em_vez_de_escrever_por_cima()
+    {
+        var vm = Nova();
+        var loja = Exemplo("servico", "Loja.json");
+        var (antes, segundoNome) = (File.ReadAllText(loja), Path.Combine(_raiz, "Segundo nome.json"));
+        Assert.True(CreateHardLink(segundoNome, loja, IntPtr.Zero));
+        vm.Arquivo.Abrir(loja);
+        Digitar(vm, "3.000,00");
+        Assert.True(vm.Arquivo.Salvar());
+        Assert.Equal((vm.Venda.ParaSalvar(), antes), (File.ReadAllText(loja), File.ReadAllText(segundoNome)));
+    }
+
     /// <summary>Com um campo errado, o que se salva é a última conta certa. O programa diz isso.</summary>
     [Fact]
     public void Salvar_com_um_campo_errado_avisa()
@@ -141,6 +162,7 @@ public sealed class ArquivosTestes : IDisposable
         // Abrir de novo traz para o começo, sem repetir. O Windows não separa maiúscula de minúscula.
         vm.Arquivo.Abrir(caminhos[4].ToUpperInvariant());
         Assert.Equal((10, caminhos[4].ToUpperInvariant()), (vm.Arquivo.Recentes.Caminhos.Count, vm.Arquivo.Recentes.Caminhos[0]));
+        Assert.DoesNotContain(caminhos[4], vm.Arquivo.Recentes.Caminhos);
         Assert.Equal(vm.Arquivo.Recentes.Caminhos, Nova().Arquivo.Recentes.Caminhos);
     }
 
@@ -406,6 +428,24 @@ public sealed class ArquivosTestes : IDisposable
         Assert.False(janela.IsVisible);
         Assert.Contains("\"valor\": \"3000\"", File.ReadAllText(loja));
         Assert.Equal(["Salvar as mudanças em Loja.json?", "Salvar as mudanças em Loja.json?"], perguntas);
+    });
+
+    /// <summary>Quem pediu para salvar não pode perder a venda porque o arquivo estava preso.</summary>
+    [Fact]
+    public void Fechar_sem_conseguir_salvar_nao_fecha() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var loja = Exemplo("servico", "Loja.json");
+        vm.Arquivo.Abrir(loja);
+        vm.Venda.Formulario.Valor = "3.000,00";
+        janela.Perguntar = _ => true;
+        using (File.Open(loja, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            janela.Close();
+        }
+        Assert.True(janela.IsVisible);
+        Assert.Equal(ArquivoVM.NaoGravou, vm.Arquivo.Recado);
+        janela.Close();
+        Assert.False(janela.IsVisible);
     });
 
     [Fact]
