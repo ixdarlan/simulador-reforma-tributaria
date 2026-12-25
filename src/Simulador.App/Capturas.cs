@@ -24,7 +24,7 @@ internal static class Capturas
         new("cesta-basica", "arroz"),
         new("nao-coberto", "combustivel"),
         new("comprador", "mercadoria-para-revenda", "2033", Aba: Aba.QuemCompra),
-        new("memoria", "mercadoria", Aba: Aba.Conta, Ajustar: (_, j) => Dentro<ListBox>(j.Conteudo).First(l => l.Name == "ListaDaMemoria").SelectedIndex = 1),
+        new("memoria", "mercadoria", Aba: Aba.Conta, Ajustar: (_, j) => Dentro<ListBox>(j.Conteudo).First(l => l.Name is "ListaDaMemoria" or "ListaAoLado").SelectedIndex = 1),
         new("em-aberto", "servico", "2033", Aba: Aba.EmAberto),
         new("todos-os-periodos", "mercadoria", Ajustar: (vm, _) => vm.Venda.TodosOsPeriodos = true),
         new("segurando-o-preco", "servico-segurando-o-preco", "2033"),
@@ -67,11 +67,11 @@ internal static class Capturas
                 {
                     await FotografarSobre(new TabelasVM(tabelas).Data, Path.Combine(pasta, $"sobre-{tema}.png"));
                 }
-                foreach (var (largura, altura) in new[] { (1280, 760), (1024, 640) })
+                foreach (var (largura, altura, escala) in new[] { (1280, 760, 2), (1024, 640, 1), (1600, 900, 1) })
                 {
                     foreach (var tela in Telas.Where(t => so is null || so == t.Nome))
                     {
-                        await Fotografar(tela, tabelas, largura, altura, Path.Combine(pasta, $"{tela.Nome}-{tema}-{largura}.png"));
+                        await Fotografar(tela, tabelas, largura, altura, escala, Path.Combine(pasta, $"{tela.Nome}-{tema}-{largura}.png"));
                     }
                 }
             }
@@ -138,7 +138,7 @@ internal static class Capturas
         return janela;
     }
 
-    private static async Task Fotografar(Tela tela, TabelasEmbutidas tabelas, int largura, int altura, string arquivo)
+    private static async Task Fotografar(Tela tela, TabelasEmbutidas tabelas, int largura, int altura, int escala, string arquivo)
     {
         var janelaVm = new JanelaVM(tabelas);
         var vm = janelaVm.Venda;
@@ -152,7 +152,6 @@ internal static class Capturas
         }
         var salvo = vm.ParaSalvar();
         vm.Periodo = tela.Periodo ?? vm.Periodo;
-        var escala = largura > 1100 ? 2 : 1;
         var janela = Escondida(new JanelaPrincipal(janelaVm) { Width = largura, Height = altura }, escala);
         vm.Aba = tela.Aba;
         janelaVm.Ir(tela.Pagina);

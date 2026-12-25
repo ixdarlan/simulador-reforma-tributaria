@@ -8,6 +8,10 @@ A janela nova. A versão publicada continua a 1.0.2.
 - Gráfico em pontos: cada ponto vale um valor redondo, escrito no título. Ponto vazado é projeção.
 - Formulário em lista: uma venda simples cabe na tela sem rolar. Os achados da busca abrem por cima, sem empurrar os campos.
 - Cada erro aparece embaixo do próprio campo.
+- A resposta tem dois níveis: o preço em letra grande e, embaixo, o último ano e os avisos da venda.
+- Tabela de impostos com a diferença contra hoje e a situação de cada um. O total continua à vista quando a lista rola.
+- Na janela larga, a conta fica sempre aberta à direita.
+- Página das tabelas em grupos, com as faixas do Simples, que faltavam na lista.
 - Cores novas nos dois temas: cinza é o imposto de hoje, violeta é a reforma. No alto contraste, todas vêm do Windows.
 - Botões, campos e listas redesenhados, com foco visível no teclado. As animações param se o Windows estiver com elas desligadas.
 - Colunas de números alinhadas: todos os algarismos têm a mesma largura.

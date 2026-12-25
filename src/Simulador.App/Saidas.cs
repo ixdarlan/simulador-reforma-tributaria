@@ -62,13 +62,22 @@ internal static class Saidas
 
     public static void CopiarConta(SimuladorVM venda) => Copiar(venda, () => Exportacao.MemoriaEmTexto(venda.DoPeriodo!), "Conta copiada.");
 
-    /// <summary>A frase e a régua em uma imagem do mesmo tamanho para todo mundo, qualquer que seja a janela.</summary>
+    /// <summary>A resposta e a régua em uma imagem do mesmo tamanho para todo mundo, qualquer que seja a janela.</summary>
     internal static byte[] Grafico(SimuladorVM venda, double escala)
     {
-        var frase = new TextBlock { Text = venda.Frase, Margin = new(0, 0, 0, 12) };
-        frase.SetResourceReference(FrameworkElement.StyleProperty, "Frase");
+        static TextBlock Escrever(string texto, string estilo)
+        {
+            var bloco = new TextBlock { Text = texto, Margin = new(0, 0, 0, 4) };
+            bloco.SetResourceReference(FrameworkElement.StyleProperty, estilo);
+            return bloco;
+        }
         var regua = new Regua { Indicador = venda.Indicador, Mensagem = venda.MensagemDoGrafico, Periodo = venda.Periodo, Height = 320 };
-        var folha = new Border { Width = 960, Padding = new(24), Child = new StackPanel { Children = { frase, regua } } };
+        var folha = new Border
+        {
+            Width = 960,
+            Padding = new(24),
+            Child = new StackPanel { Children = { Escrever(venda.Resposta, "Frase"), Escrever(venda.ComplementoDaConta, "Suave"), regua } },
+        };
         folha.SetResourceReference(Border.BackgroundProperty, "Painel");
         folha.SetResourceReference(TextElement.FontFamilyProperty, "Letra");
         folha.SetResourceReference(TextElement.FontSizeProperty, "LetraCorpo");

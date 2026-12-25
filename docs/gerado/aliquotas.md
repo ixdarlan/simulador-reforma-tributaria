@@ -2,7 +2,7 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-24. São 100 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-24. São 140 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 
@@ -40,56 +40,6 @@ Tabelas de 2026-12-24. São 100 valores, cada um com vigência, situação e fon
 | `cenario.mantida.cbs.2029` | 10,5% | 01/01/2029 | 31/12/2033 | projeção | E se a CBS continuar em 10,5% | [RSF 61/2026](https://www2.camara.leg.br/legin/fed/ressen/2026/resolucao-61-10-dezembro-2026-800467-publicacaooriginal-182479-pl.html) |
 | `cenario.mantida.ibs.2029` | 18,7% | 01/01/2029 | 31/12/2033 | projeção | E se a CBS continuar em 10,5%. IBS cheio, de 2033 | [Resolução CGIBS 14/2026 (estimativa)](https://www.cgibs.gov.br/upload/arquivos/202607/31144942-resoluc-ao-cgibs-n-14-de-29-de-julho-de-2026-proposta-percentual-ibs-cgibs-2027.pdf) |
 
-## Imposto Seletivo
-
-| Parâmetro | Valor | De | Até | Situação | Regra | Fonte |
-|---|--:|---|---|---|---|---|
-| `seletivo.refrigerante.2027` | 2,6% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 2,6% × fator 1,00 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.refrigerante.2028` | 2,6% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.cerveja.2027` | 4,2% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 3,9% × fator 1,07 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.cerveja.2028` | 4,2% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.vinho.2027` | 8% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 6,5% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.vinho.2028` | 8% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.vermute.2027` | 12% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 9,75% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.vermute.2028` | 12% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.vinho-licoroso.2027` | 16% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 13% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.vinho-licoroso.2028` | 16% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.fermentado-forte.2027` | 16% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 13% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.fermentado-forte.2028` | 16% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.refrescante.2027` | 16% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 13% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.refrescante.2028` | 16% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.cachaca.2027` | 20% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 16,25% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.cachaca.2028` | 20% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.rum-melaco.2027` | 24% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 19,5% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.rum-melaco.2028` | 24% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.destilado.2027` | 24% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 19,5% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.destilado.2028` | 24% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.fumo.2027` | 37,5% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 30% × fator 1,25 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.fumo.2028` | 37,5% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.aeronave.2027` | 6,8% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 6,5% × fator 1,04 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.aeronave.2028` | 6,8% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.barco-motor.2027` | 12% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 10% × fator 1,20 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.barco-motor.2028` | 12% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.embarcacao.2027` | 7,8% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 6,5% × fator 1,20 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-| `seletivo.embarcacao.2028` | 7,8% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
-
-## PIS e Cofins
-
-| Parâmetro | Valor | De | Até | Situação | Regra | Fonte |
-|---|--:|---|---|---|---|---|
-| `pis.real.2026` | 1,65% | 01/01/2026 | 28/02/2027 | oficial | Lucro Real, com crédito | [Lei 10.637/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm) |
-| `cofins.real.2026` | 7,6% | 01/01/2026 | 28/02/2027 | oficial | Lucro Real, com crédito | [Lei 10.833/2003](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
-| `pis.presumido.2026` | 0,65% | 01/01/2026 | 28/02/2027 | oficial | Lucro Presumido, sem crédito | [Lei 9.715/1998](https://www.planalto.gov.br/ccivil_03/leis/l9715.htm) |
-| `cofins.presumido.2026` | 3% | 01/01/2026 | 28/02/2027 | oficial | Lucro Presumido, sem crédito | [Lei 9.718/1998](https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm) |
-| `pis.cumulativo.2026` | 0,65% | 01/01/2026 | 28/02/2027 | oficial | Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real | [Lei 9.715/1998](https://www.planalto.gov.br/ccivil_03/leis/l9715.htm); [Lei 10.637/2002, art. 8º](https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm); [Lei 10.833/2003, arts. 10 e 15](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
-| `cofins.cumulativo.2026` | 3% | 01/01/2026 | 28/02/2027 | oficial | Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real | [Lei 9.718/1998](https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm); [Lei 10.833/2003, arts. 10 e 15](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
-| `pis.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
-| `cofins.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
-| `pis.realCorte.2026` | 0,165% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `cofins.realCorte.2026` | 0,76% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `pis.presumidoCorte.2026` | 0,065% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `cofins.presumidoCorte.2026` | 0,3% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-
 ## ICMS
 
 | Parâmetro | Valor | De | Até | Situação | Regra | Fonte |
@@ -126,6 +76,101 @@ Tabelas de 2026-12-24. São 100 valores, cada um com vigência, situação e fon
 | `interestadual.reduzida.2026` | 7% | 01/01/2026 | 31/12/2033 | oficial | Do Sul e Sudeste, menos ES, para Norte, Nordeste, Centro-Oeste e ES | [RSF 22/1989 e RSF 13/2012](https://www2.camara.leg.br/legin/fed/ressen/1989/resolucao-22-19-maio-1989-481183-publicacaooriginal-1-pl.html) |
 | `interestadual.geral.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Demais vendas entre estados | [RSF 22/1989 e RSF 13/2012](https://www2.camara.leg.br/legin/fed/ressen/1989/resolucao-22-19-maio-1989-481183-publicacaooriginal-1-pl.html) |
 | `interestadual.aereo.2026` | 4% | 01/01/2026 | 31/12/2033 | oficial | Frete aéreo entre estados | [RSF 95/1996](https://www2.camara.leg.br/legin/fed/ressen/1996/resolucao-95-13-dezembro-1996-394989-publicacaooriginal-1-pl.html) |
+
+## PIS e Cofins
+
+| Parâmetro | Valor | De | Até | Situação | Regra | Fonte |
+|---|--:|---|---|---|---|---|
+| `pis.real.2026` | 1,65% | 01/01/2026 | 28/02/2027 | oficial | Lucro Real, com crédito | [Lei 10.637/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm) |
+| `cofins.real.2026` | 7,6% | 01/01/2026 | 28/02/2027 | oficial | Lucro Real, com crédito | [Lei 10.833/2003](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
+| `pis.presumido.2026` | 0,65% | 01/01/2026 | 28/02/2027 | oficial | Lucro Presumido, sem crédito | [Lei 9.715/1998](https://www.planalto.gov.br/ccivil_03/leis/l9715.htm) |
+| `cofins.presumido.2026` | 3% | 01/01/2026 | 28/02/2027 | oficial | Lucro Presumido, sem crédito | [Lei 9.718/1998](https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm) |
+| `pis.cumulativo.2026` | 0,65% | 01/01/2026 | 28/02/2027 | oficial | Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real | [Lei 9.715/1998](https://www.planalto.gov.br/ccivil_03/leis/l9715.htm); [Lei 10.637/2002, art. 8º](https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm); [Lei 10.833/2003, arts. 10 e 15](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
+| `cofins.cumulativo.2026` | 3% | 01/01/2026 | 28/02/2027 | oficial | Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real | [Lei 9.718/1998](https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm); [Lei 10.833/2003, arts. 10 e 15](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
+| `pis.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
+| `cofins.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
+| `pis.realCorte.2026` | 0,165% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
+| `cofins.realCorte.2026` | 0,76% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
+| `pis.presumidoCorte.2026` | 0,065% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
+| `cofins.presumidoCorte.2026` | 0,3% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
+
+## Simples Nacional
+
+| Parâmetro | Valor | De | Até | Situação | Regra | Fonte |
+|---|--:|---|---|---|---|---|
+| `simples.I.1.2026` | 4% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses até R$ 180.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.I.2.2026` | 7,3% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 180.000,01 a R$ 360.000,00. Deduz R$ 5.940,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.I.3.2026` | 9,5% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 360.000,01 a R$ 720.000,00. Deduz R$ 13.860,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.I.4.2026` | 10,7% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 720.000,01 a R$ 1.800.000,00. Deduz R$ 22.500,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.I.5.2026` | 14,3% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 1.800.000,01 a R$ 3.600.000,00. Deduz R$ 87.300,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.I.6.2026` | 19% | 01/01/2026 | 28/02/2027 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 378.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm) |
+| `simples.I.6.2027` | 18,9% | 01/03/2027 | 31/12/2028 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 378.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.I.6.2029` | 19% | 01/01/2029 | 31/12/2033 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 378.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.II.1.2026` | 4,5% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses até R$ 180.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.II.2.2026` | 7,8% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 180.000,01 a R$ 360.000,00. Deduz R$ 5.940,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.II.3.2026` | 10% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 360.000,01 a R$ 720.000,00. Deduz R$ 13.860,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.II.4.2026` | 11,2% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 720.000,01 a R$ 1.800.000,00. Deduz R$ 22.500,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.II.5.2026` | 14,7% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 1.800.000,01 a R$ 3.600.000,00. Deduz R$ 85.500,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.II.6.2026` | 30% | 01/01/2026 | 28/02/2027 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 720.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm) |
+| `simples.II.6.2027` | 29,9% | 01/03/2027 | 31/12/2028 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 720.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.II.6.2029` | 30% | 01/01/2029 | 31/12/2033 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 720.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.III.1.2026` | 6% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses até R$ 180.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.III.2.2026` | 11,2% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 180.000,01 a R$ 360.000,00. Deduz R$ 9.360,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.III.3.2026` | 13,5% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 360.000,01 a R$ 720.000,00. Deduz R$ 17.640,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.III.4.2026` | 16% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 720.000,01 a R$ 1.800.000,00. Deduz R$ 35.640,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.III.5.2026` | 21% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 1.800.000,01 a R$ 3.600.000,00. Deduz R$ 125.640,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.III.6.2026` | 33% | 01/01/2026 | 28/02/2027 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 648.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm) |
+| `simples.III.6.2027` | 32,9% | 01/03/2027 | 31/12/2028 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 648.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.III.6.2029` | 33% | 01/01/2029 | 31/12/2033 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 648.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.IV.1.2026` | 4,5% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses até R$ 180.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.IV.2.2026` | 9% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 180.000,01 a R$ 360.000,00. Deduz R$ 8.100,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.IV.3.2026` | 10,2% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 360.000,01 a R$ 720.000,00. Deduz R$ 12.420,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.IV.4.2026` | 14% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 720.000,01 a R$ 1.800.000,00. Deduz R$ 39.780,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.IV.5.2026` | 22% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 1.800.000,01 a R$ 3.600.000,00. Deduz R$ 183.780,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.IV.6.2026` | 33% | 01/01/2026 | 28/02/2027 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 828.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm) |
+| `simples.IV.6.2027` | 32,9% | 01/03/2027 | 31/12/2028 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 828.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.IV.6.2029` | 33% | 01/01/2029 | 31/12/2033 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 828.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.V.1.2026` | 15,5% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses até R$ 180.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.V.2.2026` | 18% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 180.000,01 a R$ 360.000,00. Deduz R$ 4.500,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.V.3.2026` | 19,5% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 360.000,01 a R$ 720.000,00. Deduz R$ 9.900,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.V.4.2026` | 20,5% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 720.000,01 a R$ 1.800.000,00. Deduz R$ 17.100,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.V.5.2026` | 23% | 01/01/2026 | 31/12/2033 | oficial | Receita de 12 meses de R$ 1.800.000,01 a R$ 3.600.000,00. Deduz R$ 62.100,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.V.6.2026` | 30,5% | 01/01/2026 | 28/02/2027 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 540.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm) |
+| `simples.V.6.2027` | 30,4% | 01/03/2027 | 31/12/2028 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 540.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+| `simples.V.6.2029` | 30,5% | 01/01/2029 | 31/12/2033 | oficial | Receita de 12 meses de R$ 3.600.000,01 a R$ 4.800.000,00. Deduz R$ 540.000,00 | [LC 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm); [LC 214/2025, Anexos XVIII a XXII, com a LC 227/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
+
+## Imposto Seletivo
+
+| Parâmetro | Valor | De | Até | Situação | Regra | Fonte |
+|---|--:|---|---|---|---|---|
+| `seletivo.refrigerante.2027` | 2,6% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 2,6% × fator 1,00 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.refrigerante.2028` | 2,6% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.cerveja.2027` | 4,2% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 3,9% × fator 1,07 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.cerveja.2028` | 4,2% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.vinho.2027` | 8% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 6,5% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.vinho.2028` | 8% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.vermute.2027` | 12% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 9,75% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.vermute.2028` | 12% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.vinho-licoroso.2027` | 16% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 13% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.vinho-licoroso.2028` | 16% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.fermentado-forte.2027` | 16% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 13% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.fermentado-forte.2028` | 16% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.refrescante.2027` | 16% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 13% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.refrescante.2028` | 16% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.cachaca.2027` | 20% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 16,25% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.cachaca.2028` | 20% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.rum-melaco.2027` | 24% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 19,5% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.rum-melaco.2028` | 24% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.destilado.2027` | 24% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 19,5% × fator 1,23 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.destilado.2028` | 24% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.fumo.2027` | 37,5% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 30% × fator 1,25 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.fumo.2028` | 37,5% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.aeronave.2027` | 6,8% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 6,5% × fator 1,04 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.aeronave.2028` | 6,8% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.barco-motor.2027` | 12% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 10% × fator 1,20 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.barco-motor.2028` | 12% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.embarcacao.2027` | 7,8% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 6,5% × fator 1,20 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+| `seletivo.embarcacao.2028` | 7,8% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
 
 ## Governo
 

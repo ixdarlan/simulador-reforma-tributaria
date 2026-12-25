@@ -143,6 +143,44 @@ public sealed class ReguaTestes
         }
     });
 
+    /// <summary>A palavra fica à direita quando a última barra não chega à linha. Senão, no vão entre as duas primeiras, onde nunca há ponto.</summary>
+    [Fact]
+    public void Palavra_hoje_nao_encosta_nos_pontos() => Palco.Rodar(() =>
+    {
+        const double coluna = Largura / 9;
+        var desce = Nova();
+        Assert.InRange(LinhasComTinta(desce, Largura - 15, Largura), 6, 20);
+        Assert.InRange(LinhasComTinta(desce, coluna - 8, coluna + 8), 1, 2);
+
+        var servico = Venda with { Tipo = TipoOperacao.Servico, Vendedor = RegimeVendedor.LucroPresumido, Hoje = new() { Iss = 5 } };
+        var noSimples = Venda with { Valor = 1030, Vendedor = RegimeVendedor.SimplesNacional, Simples = new(AnexoSimples.I, 600_000, 50_000) };
+        // No Simples o imposto não muda, mas a última linha de pontos, incompleta, passa um pouco da linha de hoje.
+        foreach (var op in new[] { servico, noSimples })
+        {
+            var regua = Nova(op: op);
+            Assert.InRange(LinhasComTinta(regua, coluna - 8, coluna + 8), 6, 20);
+            // Antes da primeira coluna e depois da última só passam a linha de hoje e a da base.
+            Assert.InRange(LinhasComTinta(regua, 0, 18), 1, 2);
+            Assert.InRange(LinhasComTinta(regua, Largura - 15, Largura), 1, 2);
+        }
+
+        // Quantas linhas de pixels têm algo pintado naquela faixa, do valor até a base.
+        static int LinhasComTinta(Regua regua, double de, double ate)
+        {
+            var imagem = new RenderTargetBitmap((int)Largura, (int)Altura, 96, 96, PixelFormats.Pbgra32);
+            imagem.Render(regua);
+            var (x, l) = ((int)de, (int)(ate - de));
+            var linhas = 0;
+            for (var y = 65; y < Altura - 30; y++)
+            {
+                var pontos = new uint[l];
+                imagem.CopyPixels(new Int32Rect(x, y, l, 1), pontos, l * 4, 0);
+                linhas += pontos.Any(p => p >> 24 > 90) ? 1 : 0;
+            }
+            return linhas;
+        }
+    });
+
     [Fact]
     public void Valor_que_nao_cabe_na_coluna_vai_abreviado() => Palco.Rodar(() =>
     {

@@ -22,7 +22,8 @@ public sealed record NumeroNaTela(Indicador Indicador, int Escolhida)
 
     public string Complemento => Diferenca.Length > 0 ? " contra hoje" : "igual a hoje";
 
-    public IReadOnlyList<decimal> Diferencas { get; } = [.. Indicador.Serie.Select(v => v.Valor - Indicador.Hoje)];
+    /// <summary>Para as barrinhas. Sobra de arredondamento conta como igual: sozinha, viraria a maior barra.</summary>
+    public IReadOnlyList<decimal> Diferencas { get; } = [.. Indicador.Serie.Select(v => v.Valor - Indicador.Hoje is var d && Math.Abs(d) <= Indicador.Tolerancia ? 0 : d)];
 }
 
 /// <summary>Os números do alto da página. Cada um é uma opção, e o escolhido é o que o gráfico mostra.</summary>

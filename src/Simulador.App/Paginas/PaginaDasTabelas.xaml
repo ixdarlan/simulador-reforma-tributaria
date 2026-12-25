@@ -5,6 +5,13 @@
              xmlns:c="clr-namespace:Simulador.App.Controles"
              xmlns:p="clr-namespace:Simulador.App.Paginas"
              xmlns:t="clr-namespace:Simulador.App.Telas">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="PorAssunto" Source="{Binding Parametros}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Assunto" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
     <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
         <DockPanel>
             <StackPanel DockPanel.Dock="Top" Margin="{StaticResource Abaixo8}">
@@ -15,7 +22,43 @@
                     <Button Content="Procurar versão nova" Click="ProcurarVersao" Margin="{StaticResource Antes8}" Visibility="{Binding Antigas, Converter={StaticResource Ver}}" />
                 </WrapPanel>
             </StackPanel>
-            <ListBox ItemsSource="{Binding Parametros}" ItemTemplate="{StaticResource ItemDasTabelas}" AutomationProperties.Name="Alíquotas do programa" />
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource ListaVazia}" Text="{Binding NadaAchado}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="{StaticResource RespiroDaBarra}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Parametros.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource ColunaDoParametro}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDaAliquota}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDaVigencia}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDaSituacao}" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Suave}" Text="Imposto" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource Suave}" Text="Alíquota" HorizontalAlignment="Right" Margin="{StaticResource Depois24}" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Suave}" Text="Vale de" />
+                    <TextBlock Grid.Column="3" Style="{StaticResource Suave}" Text="Situação" />
+                    <TextBlock Grid.Column="4" Style="{StaticResource Suave}" Text="Regra e norma" />
+                </Grid>
+            </Border>
+            <ListBox ItemsSource="{Binding Source={StaticResource PorAssunto}}" ItemTemplate="{StaticResource ItemDasTabelas}" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Alíquotas do programa">
+                <ListBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource Titulo}" Text="{Binding Name}" Margin="{StaticResource EntreGruposDaTabela}" AutomationProperties.HeadingLevel="Level2" />
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListBox.GroupStyle>
+            </ListBox>
         </DockPanel>
     </Border>
 </UserControl>

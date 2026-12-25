@@ -13,6 +13,7 @@
         TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True"
         b:Grade.Estreita="{Binding Estreita}"
+        b:Grade.Larga="{Binding Larga}"
         Language="pt-BR">
     <Window.InputBindings>
         <KeyBinding Gesture="Ctrl+O" Command="{Binding ComandoAbrir, RelativeSource={RelativeSource AncestorType=Window}}" />

@@ -55,6 +55,19 @@ public sealed class NumerosTestes
         Assert.Equal("Sobra para você, 744,15, igual a hoje. Mostrado no gráfico.", Lidos(numeros).Last());
     });
 
+    /// <summary>Segurando o preço, 2031 fica com 1.000,01. Um centavo sozinho, na escala dele mesmo, viraria a maior barra.</summary>
+    [Fact]
+    public void Sobra_do_arredondamento_nao_vira_barra()
+    {
+        var servico = Venda with { Tipo = TipoOperacao.Servico, Vendedor = RegimeVendedor.LucroPresumido, Hoje = new() { Iss = 5 } };
+        var tabelas = TabelasEmbutidas.Carregar();
+        var numeros = Indicadores.DaVenda(Comparador.Comparar(servico, new() { Preco = HipoteseDePreco.SegurarPreco }, tabelas), servico, "2033");
+        var preco = numeros.Single(n => n.Medida == Medida.PrecoFinal);
+        Assert.Contains(preco.Serie, v => v.Valor != preco.Hoje);
+        Assert.All(new NumeroNaTela(preco, -1).Diferencas, d => Assert.Equal(0, d));
+        Assert.Contains(new NumeroNaTela(numeros.Single(n => n.Medida == Medida.Sobra), -1).Diferencas, d => d < -100);
+    }
+
     [Fact]
     public void Escolher_o_numero_muda_a_medida() => Palco.Rodar(() =>
     {

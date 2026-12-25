@@ -10,6 +10,9 @@ namespace Simulador.App.Telas;
 public sealed class ErrosDoFormulario(Dictionary<string, string> erros)
 {
     public string this[string campo] => erros.GetValueOrDefault(campo, "");
+
+    /// <summary>O nome de cada campo errado, na ordem da tela.</summary>
+    public IReadOnlyList<string> Campos => [.. FormularioVM.NomesDosCampos.Where(n => erros.ContainsKey(n.Key)).Select(n => n.Value)];
 }
 
 /// <summary>A venda, como a pessoa a digita.</summary>
@@ -18,6 +21,26 @@ public sealed class FormularioVM : Observavel
     public const string NaoEntendi = "Não entendi este número. Exemplo: 1.234,56.";
     public const string Integral = "tributação integral";
     private const string RegraGeral = "000001";
+
+    /// <summary>Todo campo que pode dar erro, na ordem e com o nome que tem na tela.</summary>
+    public static readonly IReadOnlyDictionary<string, string> NomesDosCampos = new Dictionary<string, string>
+    {
+        ["Valor"] = "Valor",
+        ["Frete"] = "Frete",
+        ["Seguro"] = "Seguro",
+        ["Outras"] = "Outras",
+        ["Desconto"] = "Desconto",
+        ["Receita12Meses"] = "Receita em 12 meses",
+        ["ReceitaDoMes"] = "Receita do mês",
+        ["Icms"] = "ICMS",
+        ["Fcp"] = "FCP",
+        ["ReducaoDaBase"] = "Redução",
+        ["Ipi"] = "IPI",
+        ["Iss"] = "ISS",
+        ["PisCofins"] = "PIS e Cofins",
+        ["Pis"] = "PIS",
+        ["Cofins"] = "Cofins",
+    };
 
     private readonly TabelasEmbutidas _tabelas;
     private readonly BuscaDeProdutos _busca;

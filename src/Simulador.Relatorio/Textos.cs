@@ -78,14 +78,21 @@ public static class Textos
     /// <summary>A resposta em uma ou duas frases.</summary>
     public static string Frase(Resultado r, Hipoteses h, string? periodo = null)
     {
+        var (principal, apoio) = FraseEmDuas(r, h, periodo);
+        return apoio.Length > 0 ? $"{principal} {apoio}" : principal;
+    }
+
+    /// <summary>A resposta no período e, separado, aonde ela chega no último ano.</summary>
+    public static (string Principal, string Apoio) FraseEmDuas(Resultado r, Hipoteses h, string? periodo = null)
+    {
         if (r.Periodos.Count == 0)
         {
-            return r.Avisos.Count > 0 ? r.Avisos[0].Texto : "Esta venda não é calculada.";
+            return (r.Avisos.Count > 0 ? r.Avisos[0].Texto : "Esta venda não é calculada.", "");
         }
         periodo ??= InicioDaCobranca(r);
         var a = r.Periodos.First(p => p.Periodo == periodo);
         var fim = r.Periodos[^1];
-        var quando = NaFrase(periodo);
+        var quando = NaFrase(periodo) + (a.Situacao == Situacao.Projecao ? " (projeção)" : "");
         var segurando = h.Preco == HipoteseDePreco.SegurarPreco;
         decimal Valor(Apuracao x) => segurando ? x.PrecoLiquido : x.PrecoFinal;
 
@@ -100,14 +107,18 @@ public static class Textos
         {
             frase = segurando
                 ? $"Mantendo o preço em {Reais(r.Hoje.PrecoFinal)}, sobram {Reais(a.PrecoLiquido)} em {quando}, e não {Reais(r.Hoje.PrecoLiquido)}."
-                : $"Repassando todo o imposto, o preço vai de {Reais(r.Hoje.PrecoFinal)} para {Reais(a.PrecoFinal)} em {quando}{(a.Situacao == Situacao.Projecao ? " (projeção)" : "")}.";
+                : $"Repassando todo o imposto, o preço vai de {Reais(r.Hoje.PrecoFinal)} para {Reais(a.PrecoFinal)} em {quando}.";
         }
         if (!segurando && r.Periodos.All(p => Math.Abs(p.PrecoFinal - r.Hoje.PrecoFinal) <= 0.01m))
         {
-            return $"O preço não muda até {fim.Periodo}.";
+            return ($"O preço não muda até {fim.Periodo}.", "");
         }
-        return periodo == fim.Periodo ? frase : $"{frase} Em {fim.Periodo}, {Reais(Valor(fim))}{(fim.Situacao == Situacao.Projecao ? " (projeção)" : "")}.";
+        return (frase, periodo == fim.Periodo ? "" : $"Em {fim.Periodo}, {Reais(Valor(fim))}{(fim.Situacao == Situacao.Projecao ? " (projeção)" : "")}.");
     }
+
+    /// <summary>"Valor", "Valor e ICMS" ou "Valor, Frete e ICMS".</summary>
+    public static string Lista(IReadOnlyList<string> nomes) =>
+        nomes.Count < 2 ? string.Concat(nomes) : $"{string.Join(", ", nomes.SkipLast(1))} e {nomes[^1]}";
 
     /// <summary>O que o comprador sente, em uma frase.</summary>
     public static string FraseDoComprador(Resultado r, Operacao op, string periodo)

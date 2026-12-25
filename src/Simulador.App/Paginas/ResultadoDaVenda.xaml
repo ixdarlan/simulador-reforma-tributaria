@@ -3,73 +3,167 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:b="clr-namespace:Simulador.App.Base"
              xmlns:c="clr-namespace:Simulador.App.Controles"
-             xmlns:p="clr-namespace:Simulador.App.Paginas"
              xmlns:t="clr-namespace:Simulador.App.Telas">
+    <UserControl.Resources>
+        <!-- Sem conta, some. Com campo errado, fica apagado: é a conta de antes -->
+        <Style x:Key="DaConta" TargetType="FrameworkElement">
+            <Setter Property="Visibility" Value="{Binding TemConta, Converter={StaticResource Ver}}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Desatualizado}" Value="True">
+                    <Setter Property="Opacity" Value="0.5" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="c:Numeros" BasedOn="{StaticResource {x:Type c:Numeros}}">
+            <Setter Property="Margin" Value="{StaticResource Acima12}" />
+            <Style.Triggers>
+                <Trigger Property="b:Grade.Estreita" Value="True">
+                    <Setter Property="Margin" Value="{StaticResource Acima8}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- O que dá para fazer em cada aba, à direita dos nomes -->
+        <Button x:Key="AcaoDosImpostos" Style="{StaticResource Ligacao}" Content="{Binding RotuloDeTodos}" Click="AlternarPeriodos" />
+        <StackPanel x:Key="AcaoDaConta" Orientation="Horizontal">
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding TituloDoPeriodo}" VerticalAlignment="Center" Margin="{StaticResource Lados12}" />
+            <Button Style="{StaticResource Ligacao}" Content="Copiar" Click="CopiarConta" AutomationProperties.Name="Copiar a conta" />
+        </StackPanel>
+    </UserControl.Resources>
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="5*" MinHeight="{StaticResource AlturaDoGrafico}" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="7*" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource Frase}" Text="{Binding Frase}" MinHeight="{StaticResource AlturaDaFrase}" AutomationProperties.LiveSetting="Polite" />
-        <StackPanel Grid.Row="1" Margin="{StaticResource EntreFraseEGrafico}">
-            <TextBlock Style="{StaticResource Suave}" Text="{Binding Observacao}" Margin="{StaticResource Abaixo6}" Visibility="{Binding TemObservacao, Converter={StaticResource Ver}}" />
-            <WrapPanel Visibility="{Binding TemConta, Converter={StaticResource Ver}}">
+
+        <StackPanel Style="{StaticResource LugarDaResposta}">
+        <DockPanel>
+            <c:Segmento DockPanel.Dock="Right" VerticalAlignment="Top" Margin="{StaticResource Antes12}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}" AutomationProperties.Name="Quem fica com a diferença de imposto">
                 <RadioButton Content="Repassar tudo" GroupName="preco" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que você recebe fica igual. O preço muda." />
                 <RadioButton Content="Segurar o preço" GroupName="preco" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe muda." />
-            </WrapPanel>
+            </c:Segmento>
+            <TextBlock x:Name="Resposta" Text="{Binding Resposta}" HorizontalAlignment="Left" AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Resposta}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Desatualizado}" Value="True">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DockPanel>
+        <TextBlock x:Name="Complemento" Text="{Binding Complemento}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Corpo}">
+                    <Setter Property="Foreground" Value="{DynamicResource Apoio}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Desatualizado}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
         </StackPanel>
-        <c:Regua x:Name="Grafico" Grid.Row="2" Indicador="{Binding Indicador}" Mensagem="{Binding MensagemDoGrafico}" Periodo="{Binding Periodo}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}" />
 
-        <TabControl Grid.Row="4" SelectedValuePath="Tag" SelectedValue="{Binding Aba}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}">
-            <TabItem Header="Impostos" Tag="{x:Static t:Aba.Impostos}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
-                    <StackPanel Margin="{StaticResource RespiroDaAba}" HorizontalAlignment="Left">
-                        <c:TabelaNaTela Quadro="{Binding Impostos}" HorizontalAlignment="Left" />
-                        <Button Style="{StaticResource Ligacao}" Content="{Binding RotuloDeTodos}" Click="AlternarPeriodos" Margin="{StaticResource Acima8}" />
-                        <ItemsControl ItemsSource="{Binding Avisos}" Margin="{StaticResource Acima8}" Focusable="False">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Mode=OneWay}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-            <TabItem Header="Quem compra" Tag="{x:Static t:Aba.QuemCompra}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                    <StackPanel Margin="{StaticResource RespiroDaAba}">
-                        <TextBlock Style="{StaticResource Corpo}" Text="{Binding TituloDoComprador}" FontWeight="SemiBold" Margin="{StaticResource Abaixo4}" />
-                        <c:TabelaNaTela Quadro="{Binding Comprador}" HorizontalAlignment="Left" />
-                        <TextBlock Style="{StaticResource Corpo}" Text="{Binding FraseDoComprador}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
-                        <StackPanel Visibility="{Binding VendeNoSimples, Converter={StaticResource Ver}}">
-                            <TextBlock Style="{StaticResource Grupo}" Text="Como o DAS de quem vende se divide" />
-                            <c:TabelaNaTela Quadro="{Binding Das}" HorizontalAlignment="Left" />
-                            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Empate}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
-                        </StackPanel>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-            <TabItem Header="Memória" Tag="{x:Static t:Aba.Conta}">
-                <DockPanel Margin="{StaticResource Acima8}">
-                    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="{StaticResource CabecalhoDaMemoria}">
-                        <TextBlock Style="{StaticResource Corpo}" Text="{Binding TituloDoPeriodo}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Button DockPanel.Dock="Right" Content="Copiar" Click="CopiarConta" />
-                    </DockPanel>
-                    <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" ItemTemplate="{StaticResource ItemDaMemoria}" AutomationProperties.Name="Memória de cálculo" />
+        <Grid x:Name="Partes" Grid.Row="1" Style="{StaticResource DaConta}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="6*" />
+                <RowDefinition Height="5*">
+                    <RowDefinition.Style>
+                        <Style TargetType="RowDefinition">
+                            <Setter Property="MinHeight" Value="{StaticResource AlturaDasAbas}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Estreita" Value="True">
+                                    <Setter Property="MinHeight" Value="0" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </RowDefinition.Style>
+                </RowDefinition>
+            </Grid.RowDefinitions>
+            <c:Numeros x:Name="Numeros" Indicadores="{Binding Numeros}" Medida="{Binding Medida}" Periodo="{Binding Periodo}" />
+            <Border x:Name="PainelDoGrafico" Grid.Row="1" Style="{StaticResource PainelDaPagina}">
+                <c:Regua x:Name="Grafico" Indicador="{Binding Indicador}" Mensagem="{Binding MensagemDoGrafico}" Periodo="{Binding Periodo}" />
+            </Border>
+            <Border x:Name="PainelDasAbas" Grid.Row="2" Style="{StaticResource PainelDaPagina}">
+                <TabControl SelectedValuePath="Tag" SelectedValue="{Binding Aba}">
+                    <TabItem Header="Impostos" Tag="{x:Static t:Aba.Impostos}" c:Segmento.Acao="{StaticResource AcaoDosImpostos}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+                            <c:TabelaNaTela Quadro="{Binding Impostos}" />
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="Quem compra" Tag="{x:Static t:Aba.QuemCompra}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <StackPanel Margin="{StaticResource RespiroDaAba}">
+                                <TextBlock Style="{StaticResource Corpo}" Text="{Binding TituloDoComprador}" FontWeight="SemiBold" Margin="{StaticResource Abaixo4}" />
+                                <c:TabelaNaTela Quadro="{Binding Comprador}" />
+                                <TextBlock Style="{StaticResource Corpo}" Text="{Binding FraseDoComprador}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
+                                <StackPanel Visibility="{Binding VendeNoSimples, Converter={StaticResource Ver}}">
+                                    <TextBlock Style="{StaticResource Grupo}" Text="Como o DAS de quem vende se divide" />
+                                    <c:TabelaNaTela Quadro="{Binding Das}" />
+                                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Empate}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="A conta" Tag="{x:Static t:Aba.Conta}" c:Segmento.Acao="{StaticResource AcaoDaConta}">
+                        <TabItem.Style>
+                            <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                                <Style.Triggers>
+                                    <!-- Na janela larga, ela fica sempre à vista, na coluna ao lado -->
+                                    <Trigger Property="b:Grade.Larga" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TabItem.Style>
+                        <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" ItemTemplate="{StaticResource ItemDaMemoria}" AutomationProperties.Name="A conta, linha por linha" />
+                    </TabItem>
+                    <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding ContagemDeAbertos}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <StackPanel Margin="{StaticResource RespiroDaAba}">
+                                <TextBlock Style="{StaticResource Corpo}" Text="Nenhum ponto em aberto muda o preço desta venda." Visibility="{Binding NadaEmAberto, Converter={StaticResource Ver}}" />
+                                <ItemsControl ItemsSource="{Binding Abertos}" ItemTemplate="{StaticResource ItemEmAberto}" Focusable="False" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+
+        <Border x:Name="Lado" Grid.Column="1" Grid.RowSpan="2" Width="{StaticResource LarguraDaConta}" Margin="{StaticResource Antes12}">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource PainelDaPagina}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding (b:Grade.Larga), RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding TemConta}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                        <DataTrigger Binding="{Binding Desatualizado}" Value="True">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Ligacao}" Content="Copiar" Click="CopiarConta" AutomationProperties.Name="Copiar a conta" />
+                    <TextBlock Style="{StaticResource Titulo}" Text="A conta" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding TituloDoPeriodo}" VerticalAlignment="Center" Margin="{StaticResource Lados8}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
-            </TabItem>
-            <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding Abertos.Count}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                    <StackPanel Margin="{StaticResource RespiroDaAba}">
-                        <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima8}" Text="Nenhum ponto em aberto muda o preço desta venda." Visibility="{Binding NadaEmAberto, Converter={StaticResource Ver}}" />
-                        <ItemsControl ItemsSource="{Binding Abertos}" ItemTemplate="{StaticResource ItemEmAberto}" Focusable="False" />
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-        </TabControl>
+                <ListBox x:Name="ListaAoLado" ItemsSource="{Binding Memoria}" ItemTemplate="{StaticResource ItemDaMemoriaAoLado}" AutomationProperties.Name="A conta, linha por linha" />
+            </DockPanel>
+        </Border>
     </Grid>
 </UserControl>

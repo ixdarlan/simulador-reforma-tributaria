@@ -75,6 +75,21 @@ public sealed class VerificadorTestes : IDisposable
         Assert.Empty(VerificadorDeTabelas.Verificar(Path.Combine(Repositorio.Raiz, "testes", "tabelas-congeladas", "2026-12-24")));
         Assert.Equal("2026-12-24", TabelasEmbutidas.Carregar().Versao);
     }
+
+    /// <summary>A lista promete toda alíquota que o programa usa. Faixa que não muda de um período para o outro aparece uma vez.</summary>
+    [Fact]
+    public void Lista_de_aliquotas_tem_as_faixas_do_Simples()
+    {
+        var simples = Casos.Tabelas.Todos.Where(p => p.Assunto == "Simples Nacional").ToList();
+        Assert.Equal(40, simples.Count);
+        Assert.All(simples, p => Assert.NotEmpty(p.Fontes));
+        Assert.Equal(simples.Count, simples.Select(p => p.Id).Distinct().Count());
+        var primeira = Assert.Single(simples, p => p.Id.StartsWith("simples.I.1.", StringComparison.Ordinal));
+        Assert.Equal((4m, new DateOnly(2026, 1, 1), new DateOnly(2033, 12, 31)), (primeira.Valor, primeira.De, primeira.Ate));
+        Assert.Equal("Receita de 12 meses até R$ 180.000,00", primeira.Regra);
+        Assert.Equal("Receita de 12 meses de R$ 180.000,01 a R$ 360.000,00. Deduz R$ 5.940,00", simples.First(p => p.Id.StartsWith("simples.I.2.", StringComparison.Ordinal)).Regra);
+        Assert.Equal([19m, 18.9m, 19m], simples.Where(p => p.Id.StartsWith("simples.I.6.", StringComparison.Ordinal)).Select(p => p.Valor));
+    }
 }
 
 public class ValoresDasTabelas

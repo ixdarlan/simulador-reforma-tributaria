@@ -21,11 +21,15 @@ public sealed class TabelasVM(TabelasEmbutidas tabelas) : Observavel
             if (Mudar(ref _busca, value))
             {
                 Avisar(nameof(Parametros));
+                Avisar(nameof(NadaAchado));
             }
         }
     }
 
     public IReadOnlyList<ParametroNaTela> Parametros => [.. tabelas.Todos.Select(p => new ParametroNaTela(p)).Where(p => p.Contem(Busca))];
+
+    /// <summary>O que dizer quando a busca não acha nada. Vazio quando acha.</summary>
+    public string NadaAchado => Parametros.Count > 0 ? "" : $"Não achei \"{Busca.Trim()}\" nas tabelas. Tente o nome do imposto, a sigla do estado ou o número da lei.";
 
     public DateOnly Data => DateOnly.ParseExact(tabelas.Versao, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -90,6 +94,10 @@ public sealed record ParametroNaTela(ParametroListado Origem)
         get
         {
             var partes = Id.Split('.');
+            if (partes is ["simples", var anexo, var faixa, _])
+            {
+                return $"Anexo {anexo}, faixa {faixa}";
+            }
             return string.Join(", ", partes.Skip(1).Where(p => !char.IsAsciiDigit(p[0])).Select(p => Detalhes.GetValueOrDefault(p, p.Replace('-', ' '))).Prepend(Nomes.GetValueOrDefault(partes[0], partes[0])));
         }
     }
@@ -98,12 +106,14 @@ public sealed record ParametroNaTela(ParametroListado Origem)
 
     public string Vigencia => $"{FormatoBr.Data(Origem.De)} a {FormatoBr.Data(Origem.Ate)}";
 
-    public string Situacao => Origem.Situacao.Nome();
+    public Situacao Situacao => Origem.Situacao;
+
+    public string NomeDaSituacao => Situacao.Nome();
 
     public string Regra => Origem.Regra;
 
     public IReadOnlyList<Fonte> Fontes => Origem.Fontes;
 
     public bool Contem(string texto) => texto.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(p =>
-        $"{Assunto} {Nome} {Regra} {Situacao} {Valor} {string.Join(' ', Fontes.Select(f => f.Norma))}".Contains(p, StringComparison.CurrentCultureIgnoreCase));
+        $"{Assunto} {Nome} {Regra} {NomeDaSituacao} {Valor} {string.Join(' ', Fontes.Select(f => f.Norma))}".Contains(p, StringComparison.CurrentCultureIgnoreCase));
 }

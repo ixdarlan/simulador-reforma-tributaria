@@ -13,7 +13,7 @@ namespace Simulador.App.Controles;
 public sealed class DesenhoDaRegua : FrameworkElement
 {
     /// <summary>O lugar do valor em cima e do período embaixo. O colchete da projeção só entra quando sobra altura.</summary>
-    private const double Topo = 34, AlturaDoValor = 24, Pe = 28, PeComColchete = 46, AlturaParaOColchete = 180;
+    private const double Topo = 34, AlturaDoValor = 24, Pe = 28, PeComColchete = 44, AlturaParaOColchete = 180;
 
     private static readonly DependencyProperty AndamentoProperty = DependencyProperty.Register(
         "Andamento", typeof(double), typeof(DesenhoDaRegua), new FrameworkPropertyMetadata(1d, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -149,7 +149,7 @@ public sealed class DesenhoDaRegua : FrameworkElement
             Barra(dc, i, acesa);
             dc.Pop();
         }
-        LinhaDeHoje(dc, indicador);
+        LinhaDeHoje(dc);
         for (var i = 0; i < indicador.Serie.Count; i++)
         {
             Rotulos(dc, i, indicador.Serie[i].Periodo);
@@ -193,7 +193,7 @@ public sealed class DesenhoDaRegua : FrameworkElement
         }
     }
 
-    private void LinhaDeHoje(DrawingContext dc, Indicador indicador)
+    private void LinhaDeHoje(DrawingContext dc)
     {
         var altura = Geometria switch
         {
@@ -203,9 +203,9 @@ public sealed class DesenhoDaRegua : FrameworkElement
         };
         Linha(dc, altura, new(Tinta.Pincel(this, "Apoio"), Pixel) { DashStyle = new([6 * Escala, 4 * Escala], 0) }, 0.8);
         var hoje = Tinta.Texto(this, "hoje", 12, "Apoio");
-        // À direita, a não ser que a última barra passe da linha: aí a palavra vai para a esquerda, em cima de 2026, que é igual a hoje.
-        var x = Geometria is not null && indicador.Serie[^1].Valor > indicador.Hoje ? 0 : ActualWidth - hoje.Width;
-        dc.DrawText(hoje, new(NoPixel(x), altura - 2 - hoje.Height));
+        // À direita, a não ser que a última barra chegue lá: aí a palavra vai para o vão entre as duas primeiras, onde nunca há ponto.
+        var chega = _colunas.Count > 0 && _colunas[^1] is { Abaixo: false } ultima && ultima.Linhas > 0 && Eixo - ultima.Linhas * Passo < altura;
+        dc.DrawText(hoje, new(NoPixel(chega ? LarguraDaColuna - hoje.Width / 2 : ActualWidth - hoje.Width), altura - 2 - hoje.Height));
     }
 
     private void Linha(DrawingContext dc, double y, Pen caneta, double opacidade)

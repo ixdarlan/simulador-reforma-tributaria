@@ -10,12 +10,17 @@ public sealed record LinhaDaTabela(string Titulo, TipoDeLinha Tipo, IReadOnlyLis
 /// <summary>A mesma tabela na tela, no PDF, no CSV e na linha de comando.</summary>
 public sealed record TabelaDoResultado(IReadOnlyList<string> Colunas, IReadOnlyList<Situacao> SituacaoDasColunas, IReadOnlyList<LinhaDaTabela> Linhas)
 {
+    public const string Fcp = "Combate à pobreza (FCP)";
+    public const string Total = "Total de impostos";
+    public const string Percentual = "Imposto sobre o preço líquido";
+    public const string Teste = "CBS e IBS de teste, fora do preço";
+
     private static readonly (string Titulo, Tributo[] Tributos)[] Grupos =
     [
         ("IPI", [Tributo.Ipi]),
         ("ICMS", [Tributo.Icms]),
         ("DIFAL do destino", [Tributo.Difal]),
-        ("Combate à pobreza (FCP)", [Tributo.Fcp]),
+        (Fcp, [Tributo.Fcp]),
         ("ISS", [Tributo.Iss]),
         ("PIS e Cofins", [Tributo.Pis, Tributo.Cofins]),
         ("Seletivo", [Tributo.Seletivo]),
@@ -39,16 +44,16 @@ public sealed record TabelaDoResultado(IReadOnlyList<string> Colunas, IReadOnlyL
             }
         }
         Situacao?[] daColuna = [.. colunas.Select(a => (Situacao?)a.Situacao)];
-        linhas.Add(new("Total de impostos", TipoDeLinha.Total, [.. colunas.Select(a => (decimal?)a.TotalTributos)], daColuna));
+        linhas.Add(new(Total, TipoDeLinha.Total, [.. colunas.Select(a => (decimal?)a.TotalTributos)], daColuna));
         linhas.Add(new("Preço líquido", TipoDeLinha.Preco, [.. colunas.Select(a => (decimal?)a.PrecoLiquido)], daColuna));
         linhas.Add(new("Preço final", TipoDeLinha.Total, [.. colunas.Select(a => (decimal?)a.PrecoFinal)], daColuna));
-        linhas.Add(new("Imposto sobre o preço líquido", TipoDeLinha.Percentual,
+        linhas.Add(new(Percentual, TipoDeLinha.Percentual,
             [.. colunas.Select(a => a.PrecoLiquido == 0 ? null : (decimal?)decimal.Round(a.TotalTributos / a.PrecoLiquido * 100, 2))], daColuna));
 
         decimal?[] teste = [.. colunas.Select(a => a.Memoria.Where(l => l.Id is "cbsTeste" or "ibsTeste").Sum(l => l.Valor) is var v && v != 0 ? v : (decimal?)null)];
         if (teste.Any(v => v is not null))
         {
-            linhas.Add(new("CBS e IBS de teste, fora do preço", TipoDeLinha.Preco, teste, [.. teste.Select(v => v is null ? null : (Situacao?)Situacao.Oficial)]));
+            linhas.Add(new(Teste, TipoDeLinha.Preco, teste, [.. teste.Select(v => v is null ? null : (Situacao?)Situacao.Oficial)]));
         }
         return new([.. colunas.Select(a => Textos.Curto(a.Periodo))], [.. colunas.Select(a => a.Situacao)], linhas);
     }

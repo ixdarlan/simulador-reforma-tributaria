@@ -12,6 +12,9 @@ public sealed class Segmento : ItemsControl
     /// <summary>O número ao lado do nome da opção ou da aba: "Em aberto 3".</summary>
     public static readonly DependencyProperty ContagemProperty = DependencyProperty.RegisterAttached("Contagem", typeof(string), typeof(Segmento), new(""));
 
+    /// <summary>O que dá para fazer na aba aberta, à direita da fila de abas.</summary>
+    public static readonly DependencyProperty AcaoProperty = DependencyProperty.RegisterAttached("Acao", typeof(object), typeof(Segmento));
+
     public Segmento()
     {
         AddHandler(ToggleButton.CheckedEvent, (RoutedEventHandler)((_, _) => ArrumarOTab()));
@@ -21,6 +24,10 @@ public sealed class Segmento : ItemsControl
     public static string GetContagem(DependencyObject quem) => (string)quem.GetValue(ContagemProperty);
 
     public static void SetContagem(DependencyObject quem, string valor) => quem.SetValue(ContagemProperty, valor);
+
+    public static object? GetAcao(DependencyObject quem) => quem.GetValue(AcaoProperty);
+
+    public static void SetAcao(DependencyObject quem, object? valor) => quem.SetValue(AcaoProperty, valor);
 
     protected override bool IsItemItsOwnContainerOverride(object item) => item is RadioButton;
 

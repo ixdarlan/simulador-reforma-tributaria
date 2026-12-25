@@ -10,6 +10,7 @@ public sealed record ParametroListado(string Assunto, string Id, decimal Valor, 
 public sealed class TabelasEmbutidas : ITabelas
 {
     private static readonly DateOnly Fim = new(2033, 12, 31);
+    private static readonly NumberFormatInfo Br = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
 
     private readonly Dictionary<string, Fonte> _normas;
     private readonly Dictionary<string, List<(DateOnly De, DateOnly Ate, Parametro<decimal> Parametro)>> _series = [];
@@ -33,9 +34,10 @@ public sealed class TabelasEmbutidas : ITabelas
 
         Acrescentar("CBS, IBS e transição", leitor.Ler<ArquivoDeParametros>("transicao.json").Parametros);
         Acrescentar("Cenários de 2029 a 2033", cenarios.Parametros);
-        Acrescentar("Imposto Seletivo", _seletivo.SelectMany(s => s.Parametros));
-        Acrescentar("PIS e Cofins", leitor.Ler<ArquivoDeParametros>("federais.json").Parametros);
         Acrescentar("ICMS", _icms.Parametros);
+        Acrescentar("PIS e Cofins", leitor.Ler<ArquivoDeParametros>("federais.json").Parametros);
+        _todos.AddRange(FaixasDoSimples());
+        Acrescentar("Imposto Seletivo", _seletivo.SelectMany(s => s.Parametros));
         Acrescentar("Governo", leitor.Ler<ArquivoDeParametros>("regimes.json").Parametros);
 
         _alcances = leitor.Ler<ArquivoDeClassificacoes>("classificacao.json").Classificacoes;
@@ -271,6 +273,38 @@ public sealed class TabelasEmbutidas : ITabelas
             }
         }
         throw new KeyNotFoundException($"{serie}: sem valor em {dia:yyyy-MM-dd}.");
+    }
+
+    // Só para mostrar: a conta lê o arquivo do Simples direto. Faixa que não muda de um período para o outro entra uma vez.
+    private IEnumerable<ParametroListado> FaixasDoSimples()
+    {
+        static string Reais(decimal valor) => "R$ " + valor.ToString("#,##0.00", Br);
+        foreach (var anexo in _simples.Periodos[0].Faixas.Keys)
+        {
+            for (var i = 0; i < _simples.Limites.Count; i++)
+            {
+                var ate = Numero(_simples.Limites[i]);
+                var receita = i == 0 ? $"até {Reais(ate)}" : $"de {Reais(Numero(_simples.Limites[i - 1]) + 0.01m)} a {Reais(ate)}";
+                ParametroListado? faixa = null;
+                foreach (var p in _simples.Periodos)
+                {
+                    var (nominal, deduzir) = (Numero(p.Faixas[anexo][i].Nominal), Numero(p.Faixas[anexo][i].Deduzir));
+                    var regra = $"Receita de 12 meses {receita}{(deduzir > 0 ? $". Deduz {Reais(deduzir)}" : "")}";
+                    var fontes = p.Fontes.Select(Norma);
+                    if (faixa is not null && (faixa.Valor, faixa.Regra) == (nominal, regra))
+                    {
+                        faixa = faixa with { Ate = p.Ate, Fontes = [.. faixa.Fontes.Union(fontes)] };
+                        continue;
+                    }
+                    if (faixa is not null)
+                    {
+                        yield return faixa;
+                    }
+                    faixa = new("Simples Nacional", $"simples.{anexo}.{i + 1}.{p.De.Year}", nominal, Operando.Porcentagem, p.De, p.Ate, Enum.Parse<Situacao>(p.Situacao, ignoreCase: true), regra, [.. fontes]);
+                }
+                yield return faixa!;
+            }
+        }
     }
 
     private void Acrescentar(string assunto, IEnumerable<ParametroJson> parametros)

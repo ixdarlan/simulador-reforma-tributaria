@@ -64,6 +64,24 @@
         <Setter Property="FontSize" Value="{StaticResource LetraNumero}" />
         <Setter Property="LineHeight" Value="{StaticResource LinhaNumero}" />
     </Style>
+    <!-- A resposta da página: até três linhas. O lugar guardado é de duas, mais uma do complemento: trocar a venda não empurra os números -->
+    <Style x:Key="LugarDaResposta" TargetType="StackPanel">
+        <Setter Property="MinHeight" Value="{StaticResource AlturaDaResposta}" />
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="MinHeight" Value="{StaticResource AlturaDaRespostaEstreita}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Resposta" TargetType="TextBlock" BasedOn="{StaticResource Frase}">
+        <Setter Property="MaxWidth" Value="{StaticResource LarguraDaResposta}" />
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="FontSize" Value="{StaticResource LetraMedia}" />
+                <Setter Property="LineHeight" Value="{StaticResource LinhaMedia}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="Rotulo" TargetType="TextBlock" BasedOn="{StaticResource Corpo}">
         <Setter Property="Margin" Value="0,8,0,4" />
     </Style>
@@ -78,6 +96,15 @@
         <Style.Triggers>
             <Trigger Property="b:Grade.Estreita" Value="True">
                 <Setter Property="Margin" Value="{StaticResource EntreTrechosEstreitos}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- O que se diz no lugar de uma lista vazia. Sem texto, some -->
+    <Style x:Key="ListaVazia" TargetType="TextBlock" BasedOn="{StaticResource Corpo}">
+        <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -115,6 +142,16 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Fio}" />
         <Setter Property="BorderThickness" Value="{StaticResource FioInteiro}" />
         <Setter Property="CornerRadius" Value="{StaticResource RaioPainel}" />
+    </Style>
+    <!-- Os painéis de uma página ficam um embaixo do outro. O título de cada um traz o respiro de cima -->
+    <Style x:Key="PainelDaPagina" TargetType="Border" BasedOn="{StaticResource Moldura}">
+        <Setter Property="Margin" Value="{StaticResource Acima12}" />
+        <Setter Property="Padding" Value="{StaticResource RespiroDoPainelComTitulo}" />
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Estreita" Value="True">
+                <Setter Property="Margin" Value="{StaticResource Acima8}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <!-- Botões -->
@@ -665,11 +702,15 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabControl">
+                    <!-- Pelo teclado: as abas, a ação da aba aberta e o que ela mostra -->
                     <DockPanel KeyboardNavigation.TabNavigation="Local">
-                        <Border DockPanel.Dock="Top" HorizontalAlignment="Left" Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="2">
-                            <c:Pilha Orientation="Horizontal" Vao="2" IsItemsHost="True" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" />
-                        </Border>
-                        <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="2" />
+                        <DockPanel DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}" LastChildFill="False">
+                            <Border VerticalAlignment="Center" Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="2">
+                                <c:Pilha Orientation="Horizontal" Vao="2" IsItemsHost="True" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" />
+                            </Border>
+                            <ContentPresenter DockPanel.Dock="Right" Content="{Binding SelectedItem.(c:Segmento.Acao), RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" KeyboardNavigation.TabIndex="2" />
+                        </DockPanel>
+                        <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="3" />
                     </DockPanel>
                 </ControlTemplate>
             </Setter.Value>
@@ -731,6 +772,28 @@
         <Setter Property="Foreground" Value="{DynamicResource Texto}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <!-- Os modelos do Windows põem 1 em volta da lista e 5 antes de cada grupo: o título das colunas ficaria fora do lugar -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="GroupItem">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="GroupItem">
+                    <StackPanel>
+                        <ContentPresenter x:Name="PART_Header" />
+                        <ItemsPresenter x:Name="ItemsPresenter" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="ListBoxItem">
         <Setter Property="Foreground" Value="{DynamicResource Texto}" />

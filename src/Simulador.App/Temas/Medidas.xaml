@@ -45,6 +45,7 @@
     <Thickness x:Key="Depois6">0,0,6,0</Thickness>
     <Thickness x:Key="Depois4">0,0,4,0</Thickness>
     <Thickness x:Key="Depois8">0,0,8,0</Thickness>
+    <Thickness x:Key="Depois24">0,0,24,0</Thickness>
     <Thickness x:Key="Lados2">2,0</Thickness>
     <Thickness x:Key="Lados4">4,0</Thickness>
     <Thickness x:Key="Lados8">8,0</Thickness>
@@ -59,18 +60,16 @@
     <Thickness x:Key="RespiroDaBarra">8,4</Thickness>
     <Thickness x:Key="RespiroDaPagina">24,16,24,0</Thickness>
     <Thickness x:Key="RespiroDoFormulario">16,0,16,16</Thickness>
-    <Thickness x:Key="RespiroDaAba">0,8,12,16</Thickness>
+    <Thickness x:Key="RespiroDaAba">0,0,12,12</Thickness>
+    <Thickness x:Key="RespiroDoPainelComTitulo">12,0,12,4</Thickness>
     <Thickness x:Key="RespiroDoLado">24,16,24,24</Thickness>
     <Thickness x:Key="EntreCampos">0,2</Thickness>
     <Thickness x:Key="EntreTrechos">0,12,0,4</Thickness>
     <Thickness x:Key="EntreTrechosEstreitos">0,8,0,2</Thickness>
     <Thickness x:Key="RotuloJunto">0,2,0,4</Thickness>
     <Thickness x:Key="EntreLegendas">6,0,16,0</Thickness>
-    <Thickness x:Key="EntreFraseEGrafico">0,6,0,8</Thickness>
-    <Thickness x:Key="EntreGraficoEAbas">0,6,0,4</Thickness>
     <Thickness x:Key="EntreTituloEBusca">0,2,0,12</Thickness>
-    <Thickness x:Key="CabecalhoDaMemoria">8,0,12,4</Thickness>
-    <Thickness x:Key="CabecalhoDasTabelas">0,0,12,12</Thickness>
+    <Thickness x:Key="EntreGruposDaTabela">8,16,8,4</Thickness>
     <!-- Janela: 12 entre o menu, as colunas e a borda -->
     <Thickness x:Key="RespiroDoMenu">12,4,8,12</Thickness>
     <Thickness x:Key="RespiroDoMenuEstreito">8,4,8,12</Thickness>
@@ -85,9 +84,11 @@
     <s:Double x:Key="AlturaDoControle">30</s:Double>
     <s:Double x:Key="AlturaDaOpcao">24</s:Double>
     <s:Double x:Key="AlturaDoTopo">46</s:Double>
-    <s:Double x:Key="AlturaDaFrase">54</s:Double>
+    <s:Double x:Key="AlturaDaResposta">76</s:Double>
+    <!-- Cabe a tabela da venda mais comum sem rolar: os nomes das abas, os títulos das colunas e cinco linhas -->
+    <s:Double x:Key="AlturaDasAbas">226</s:Double>
+    <s:Double x:Key="AlturaDaRespostaEstreita">70</s:Double>
     <s:Double x:Key="AlturaDoCabecalho">40</s:Double>
-    <s:Double x:Key="AlturaDoGrafico">186</s:Double>
     <s:Double x:Key="AlturaDaLista">300</s:Double>
     <s:Double x:Key="AlturaDeDuasLinhas">36</s:Double>
     <s:Double x:Key="LarguraDoMenu">216</s:Double>
@@ -95,11 +96,16 @@
     <s:Double x:Key="LarguraDaEntrada">292</s:Double>
     <s:Double x:Key="LarguraDaEntradaEstreita">264</s:Double>
     <s:Double x:Key="LarguraDosAchados">440</s:Double>
+    <s:Double x:Key="LarguraDaResposta">560</s:Double>
+    <s:Double x:Key="LarguraDaConta">320</s:Double>
     <s:Double x:Key="LarguraDeLeitura">640</s:Double>
     <s:Double x:Key="LarguraDaDica">360</s:Double>
     <s:Double x:Key="LarguraDaMensagem">420</s:Double>
     <s:Double x:Key="LarguraDaBusca">320</s:Double>
-    <s:Double x:Key="LarguraDoLado">380</s:Double>
-    <GridLength x:Key="ColunaLarga">340</GridLength>
     <GridLength x:Key="ColunaDoNome">88</GridLength>
+    <!-- As colunas da página Tabelas: o cabeçalho e as linhas usam as mesmas -->
+    <GridLength x:Key="ColunaDoParametro">220</GridLength>
+    <GridLength x:Key="ColunaDaAliquota">90</GridLength>
+    <GridLength x:Key="ColunaDaVigencia">196</GridLength>
+    <GridLength x:Key="ColunaDaSituacao">112</GridLength>
 </ResourceDictionary>

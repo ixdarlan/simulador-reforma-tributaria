@@ -111,11 +111,20 @@ public sealed class JanelaVM : Observavel
             if (Mudar(ref _largura, value))
             {
                 Avisar(nameof(Estreita));
+                Avisar(nameof(Larga));
+                if (Larga && Venda.Aba == Aba.Conta)
+                {
+                    // A conta saiu da aba e foi para a coluna ao lado.
+                    Venda.Aba = Aba.Impostos;
+                }
             }
         }
     }
 
     public bool Estreita => Largura < 1100;
+
+    /// <summary>A conta fica sempre à vista, à direita.</summary>
+    public bool Larga => Largura >= 1600;
 
     /// <summary>Abre uma página. As hipóteses não são página: abrem ao lado, para a conta continuar à vista.</summary>
     public void Ir(Pagina pagina)

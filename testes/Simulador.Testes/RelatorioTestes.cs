@@ -38,11 +38,37 @@ public class RelatorioTestes
     {
         var h = new Hipoteses { Preco = HipoteseDePreco.SegurarPreco };
         Assert.StartsWith("Mantendo o preço em R$ 1.000,00, sobram R$ 742,08 em março de 2027, e não R$ 744,15.", Textos.Frase(Comparar(Casos.Mercadoria(), h), h));
+        // Projeção se diz projeção, segurando o preço ou não.
+        Assert.StartsWith("Mantendo o preço em R$ 1.000,00, sobram R$ 781,80 em 2033 (projeção), e não R$ 744,15.", Textos.Frase(Comparar(Casos.Mercadoria(), h), h, "2033"));
     }
 
     [Fact]
     public void Frase_quando_o_preco_nao_muda() =>
         Assert.Equal("O preço não muda até 2033.", Textos.Frase(Comparar(Casos.DoSimples(AnexoSimples.I, 600_000, 0)), new()));
+
+    /// <summary>A frase de cada exemplo está no documento gerado. Dividi-la em duas não pode mudar uma letra.</summary>
+    [Fact]
+    public void Frase_em_duas_junta_igual_a_de_hoje()
+    {
+        var documento = File.ReadAllText(Path.Combine(Repositorio.Raiz, "docs", "gerado", "exemplos.md"));
+        var exemplos = Directory.GetFiles(Path.Combine(Repositorio.Raiz, "exemplos"), "*.json");
+        Assert.Equal(17, exemplos.Length);
+        foreach (var arquivo in exemplos)
+        {
+            var caso = ArquivoDeCaso.Ler(File.ReadAllText(arquivo), Casos.Tabelas)!;
+            var r = Comparar(caso.Operacao, caso.Hipoteses);
+            var (principal, apoio) = Textos.FraseEmDuas(r, caso.Hipoteses);
+            var junta = apoio.Length > 0 ? $"{principal} {apoio}" : principal;
+            Assert.Contains($"## {Path.GetFileNameWithoutExtension(arquivo)}\n\n{Textos.DescreverVenda(caso.Operacao)}.\n\n{junta}\n", documento);
+            foreach (var p in r.Periodos.Select(p => p.Periodo))
+            {
+                var (resposta, fim) = Textos.FraseEmDuas(r, caso.Hipoteses, p);
+                Assert.Equal(Textos.Frase(r, caso.Hipoteses, p), fim.Length > 0 ? $"{resposta} {fim}" : resposta);
+                Assert.DoesNotContain(". Em 2033", resposta);
+                Assert.True(fim.Length == 0 || (p != "2033" && fim.StartsWith("Em 2033, R$ ", StringComparison.Ordinal)), $"{arquivo}, {p}: {fim}");
+            }
+        }
+    }
 
     [Fact]
     public void Memoria_mostra_a_conta_com_os_numeros()

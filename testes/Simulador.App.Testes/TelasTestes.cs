@@ -22,7 +22,7 @@ public sealed class TelasTestes
     {
         var vm = Nova();
         Assert.True(vm.TemConta);
-        Assert.Contains("1.002,78", vm.Frase);
+        Assert.Contains("1.002,78", vm.Resposta);
         Assert.Equal(3, vm.Abertos.Count);
     }
 
@@ -106,7 +106,7 @@ public sealed class TelasTestes
         Assert.Equal(esperado, vm.Formulario.Erros["Valor"]);
         Assert.Equal("", vm.Formulario.Erros["Icms"]);
         Assert.True(vm.Desatualizado);
-        Assert.Contains("1.002,78", vm.Frase);
+        Assert.Contains("1.002,78", vm.Resposta);
 
         vm.Formulario.Valor = "2.000,00";
         vm.Calcular();
@@ -250,7 +250,7 @@ public sealed class TelasTestes
         var f = vm.Formulario;
         Assert.Equal((true, true, false, false, false), (f.VerImpostoDoServico, f.PagaNenhum, f.VerIss, f.VerIcms, f.VerEstados));
         Assert.Equal(ServicoSemIss.Nenhum, vm.Operacao!.SemIss);
-        Assert.Contains("4.969,25", Com("5.000,00").Frase);
+        Assert.Contains("4.969,25", Com("5.000,00").Resposta);
 
         SimuladorVM Com(string valor)
         {
@@ -278,7 +278,7 @@ public sealed class TelasTestes
         vm.Calcular();
         Assert.False(vm.Formulario.VerImpostoDoServico || vm.Formulario.VerIcms || vm.Formulario.VerEstados);
         Assert.Null(vm.Operacao!.SemIss);
-        Assert.Contains(vm.Avisos, a => a.Contains("a parte do ISS, que este serviço não paga"));
+        Assert.Contains("a parte do ISS, que este serviço não paga", vm.Complemento);
 
         var outra = Nova();
         Assert.True(outra.Abrir(vm.ParaSalvar()));
@@ -324,7 +324,7 @@ public sealed class TelasTestes
         vm.Formulario.Produto = vm.Formulario.Achados.First(p => p.Codigo.StartsWith("490", StringComparison.Ordinal));
         vm.Calcular();
         Assert.False(vm.TemConta);
-        Assert.StartsWith("Livro, jornal e revista são imunes", vm.Frase);
+        Assert.StartsWith("Livro, jornal e revista são imunes", vm.Resposta);
     }
 
     [Fact]
@@ -335,13 +335,13 @@ public sealed class TelasTestes
         vm.Trocar("A4");
         vm.Calcular();
         Assert.NotEqual(antes, vm.Resultado!.Periodos[^1].PrecoFinal);
-        Assert.Contains("29,2%", vm.Observacao);
+        Assert.EndsWith("Hipóteses trocadas: alíquota de 2029 a 2033: 29,2%.", vm.Complemento);
         Assert.Equal(1, vm.Hipoteses.Trocadas);
 
         vm.Hipoteses.VoltarAoPadrao();
         vm.Calcular();
         Assert.Equal(antes, vm.Resultado!.Periodos[^1].PrecoFinal);
-        Assert.False(vm.TemObservacao);
+        Assert.DoesNotContain("trocadas", vm.Complemento);
     }
 
     [Fact]

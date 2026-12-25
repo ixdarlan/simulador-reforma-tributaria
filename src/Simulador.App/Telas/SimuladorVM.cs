@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Simulador.App.Base;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -9,10 +10,13 @@ namespace Simulador.App.Telas;
 public enum Aba { Impostos, QuemCompra, Conta, EmAberto }
 
 /// <summary>Uma linha da memória, com a conta e as normas.</summary>
-public sealed record LinhaNaTela(string Titulo, string Conta, string Valor, string Situacao, IReadOnlyList<Fonte> Fontes);
+public sealed record LinhaNaTela(string Titulo, string Conta, string Valor, Situacao Situacao, IReadOnlyList<Fonte> Fontes)
+{
+    public string NomeDaSituacao => Situacao.Nome();
+}
 
 /// <summary>A página Uma venda, sem saber desenhar.</summary>
-public sealed class SimuladorVM : Observavel
+public sealed partial class SimuladorVM : Observavel
 {
     private readonly TabelasEmbutidas _tabelas;
     private string _periodo = "2027-03", _recado = "";
@@ -46,19 +50,31 @@ public sealed class SimuladorVM : Observavel
 
     public bool TemConta => Resultado is { Periodos.Count: > 0 };
 
-    /// <summary>Nos períodos de teste o preço não muda: a frase fala do começo da cobrança.</summary>
-    public string Frase => Resultado is null
-        ? ""
-        : Textos.Frase(Resultado, HipotesesDaConta, TemConta && Periodo is not ("2026" or "2027-01") ? Periodo : null).Replace("R$ ", "R\u2060$\u00A0");
+    /// <summary>A resposta da página, no período escolhido.</summary>
+    public string Resposta => SemQuebra(Frase.Principal);
 
-    /// <summary>O que foi trocado do padrão, para ninguém esquecer.</summary>
-    public string Observacao => string.Join(" ", new[]
+    /// <summary>Embaixo da resposta. Com campo errado, diz qual é: o resto da página é a conta de antes.</summary>
+    public string Complemento => !Desatualizado ? ComplementoDaConta : "Mostrando a última conta certa. Corrija " + Formulario.Erros.Campos switch
     {
-        Desatualizado ? "Há um campo a corrigir. Abaixo está a última conta válida." : "",
-        Textos.ForaDoPadrao(HipotesesDaConta) is { Count: > 0 } fora ? $"Hipóteses trocadas: {string.Join("; ", fora)}." : "",
-    }.Where(t => t.Length > 0));
+        { Count: 0 } => "a CBS e o IBS em Hipóteses.",
+        { Count: 1 } c => $"o campo {c[0]}.",
+        var c => $"os campos {Textos.Lista(c)}.",
+    };
 
-    public bool TemObservacao => Observacao.Length > 0;
+    /// <summary>Aonde o preço chega, o que esta venda tem de diferente e o que foi trocado do padrão.</summary>
+    public string ComplementoDaConta
+    {
+        get
+        {
+            string[] partes =
+            [
+                Frase.Apoio,
+                .. TemConta ? Resultado!.Avisos.Select(a => a.Texto) : [],
+                Textos.ForaDoPadrao(HipotesesDaConta) is { Count: > 0 } fora ? $"Hipóteses trocadas: {string.Join("; ", fora)}." : "",
+            ];
+            return SemQuebra(string.Join(" ", partes.Where(p => p.Length > 0)));
+        }
+    }
 
     public string Periodo
     {
@@ -116,9 +132,7 @@ public sealed class SimuladorVM : Observavel
 
     public string RotuloDeTodos => TodosOsPeriodos ? "Ver só o período escolhido" : "Ver todos os períodos";
 
-    public Quadro? Impostos => !TemConta ? null : TodosOsPeriodos ? Quadro.DeTodos(Resultado!) : Quadro.DosImpostos(Resultado!, Periodo);
-
-    public IReadOnlyList<string> Avisos => TemConta ? [.. Resultado!.Avisos.Select(a => a.Texto)] : [];
+    public Quadro? Impostos => !TemConta ? null : TodosOsPeriodos ? Quadro.DeTodos(Resultado!, Periodo) : Quadro.DosImpostos(Resultado!, Periodo);
 
     public Quadro? Comprador => TemConta ? Quadro.DoComprador(Resultado!, Periodo) : null;
 
@@ -160,11 +174,14 @@ public sealed class SimuladorVM : Observavel
     }
 
     public IReadOnlyList<LinhaNaTela> Memoria =>
-        [.. DoPeriodo?.Memoria.Select(l => new LinhaNaTela(l.Titulo, Textos.Conta(l), Textos.Valor(l), l.Situacao.Nome(), l.Fontes)) ?? []];
+        [.. DoPeriodo?.Memoria.Select(l => new LinhaNaTela(l.Titulo, SemQuebra(Textos.Conta(l)), Textos.Valor(l), l.Situacao, l.Fontes)) ?? []];
 
     public IReadOnlyList<PontoEmAberto> Abertos => TemConta ? Textos.Abertos(Resultado!, Operacao!, HipotesesDaConta) : [];
 
     public bool NadaEmAberto => Abertos.Count == 0;
+
+    /// <summary>O número ao lado do nome da aba. Zero não aparece.</summary>
+    public string ContagemDeAbertos => Abertos.Count is > 0 and var n ? $"{n}" : "";
 
     /// <summary>Troca a escolha de um ponto em aberto pela outra possível: na venda ou nas hipóteses.</summary>
     public void Trocar(string ponto)
@@ -181,6 +198,11 @@ public sealed class SimuladorVM : Observavel
     public static string VersaoDoPrograma => typeof(SimuladorVM).Assembly.GetName().Version!.ToString(3);
 
     private Hipoteses HipotesesDaConta { get; set; } = new();
+
+    // Nos períodos de teste o preço não muda: a frase fala do começo da cobrança.
+    private (string Principal, string Apoio) Frase => Resultado is null
+        ? ("", "")
+        : Textos.FraseEmDuas(Resultado, HipotesesDaConta, TemConta && Periodo is not ("2026" or "2027-01") ? Periodo : null);
 
     /// <summary>Quanto do IBS já é cobrado no período escolhido.</summary>
     public Transicao Transicao => Transicao.Em(Periodo, HipotesesDaConta, _tabelas);
@@ -245,6 +267,12 @@ public sealed class SimuladorVM : Observavel
         _pendente = true;
         PrecisaCalcular?.Invoke();
     }
+
+    // O WPF separaria o R do $ no fim da linha, e abriria "(1 − 18%)" ao meio.
+    private static string SemQuebra(string texto) => EntreParenteses().Replace(texto.Replace("R$ ", "R\u2060$\u00A0"), m => m.Value.Replace(' ', '\u00A0'));
+
+    [GeneratedRegex(@"\([^()]{1,24}\)")]
+    private static partial Regex EntreParenteses();
 
     private static string Maiuscula(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
 }

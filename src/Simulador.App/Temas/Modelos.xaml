@@ -50,16 +50,25 @@
     </DataTemplate>
 
     <DataTemplate x:Key="Normas">
-        <TextBlock Style="{StaticResource Suave}" HorizontalAlignment="Left"><Hyperlink NavigateUri="{Binding Url}" RequestNavigate="AbrirNorma"><Run Text="{Binding Norma, Mode=OneWay}" /></Hyperlink><Run Text="{Binding LidoEm, Mode=OneWay, StringFormat=' · lido em {0:dd/MM/yyyy}'}" /></TextBlock>
+        <TextBlock Style="{StaticResource Suave}" HorizontalAlignment="Left"><Hyperlink NavigateUri="{Binding Url}" RequestNavigate="AbrirNorma"><Run Text="{Binding Norma, Mode=OneWay}" /></Hyperlink><Run Text="{Binding LidoEm, Mode=OneWay, StringFormat=', lido em {0:dd/MM/yyyy}'}" /></TextBlock>
     </DataTemplate>
 
+    <!-- O símbolo e a palavra: a forma sozinha não diz nada a quem a vê pela primeira vez -->
+    <DataTemplate x:Key="SituacaoComNome">
+        <StackPanel Orientation="Horizontal">
+            <c:Marca Situacao="{Binding Situacao}" VerticalAlignment="Center" />
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding NomeDaSituacao}" Margin="{StaticResource Antes6}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Uma linha da conta. Escolhida, mostra de qual norma o número saiu -->
     <DataTemplate x:Key="ItemDaMemoria">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="190" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" MinWidth="90" />
-                <ColumnDefinition Width="100" />
+                <ColumnDefinition Width="{StaticResource ColunaDaSituacao}" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition />
@@ -68,12 +77,31 @@
             <TextBlock Style="{StaticResource Corpo}" Text="{Binding Titulo}" />
             <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Conta}" Margin="8,0" />
             <TextBlock Grid.Column="2" Style="{StaticResource Corpo}" Text="{Binding Valor}" HorizontalAlignment="Right" FontWeight="SemiBold" />
-            <TextBlock Grid.Column="3" Style="{StaticResource Suave}" Text="{Binding Situacao}" HorizontalAlignment="Right" />
+            <ContentPresenter Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource SituacaoComNome}" Margin="16,0,0,0" VerticalAlignment="Top" />
             <ItemsControl x:Name="fontes" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,6,0,2" ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" Visibility="Collapsed" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                 <Setter TargetName="fontes" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <!-- A mesma linha na coluna da janela larga: a conta embaixo do título -->
+    <DataTemplate x:Key="ItemDaMemoriaAoLado">
+        <StackPanel>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Text="{Binding Valor}" FontWeight="SemiBold" Margin="{StaticResource Antes12}" />
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Titulo}" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding Conta}" />
+            <StackPanel x:Name="origem" Visibility="Collapsed" Margin="{StaticResource Acima6}">
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SituacaoComNome}" />
+                <ItemsControl ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" Margin="{StaticResource Acima2}" />
+            </StackPanel>
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter TargetName="origem" Property="Visibility" Value="Visible" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
@@ -94,19 +122,16 @@
     <DataTemplate x:Key="ItemDasTabelas">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
-                <ColumnDefinition Width="90" />
-                <ColumnDefinition Width="180" />
-                <ColumnDefinition Width="100" />
+                <ColumnDefinition Width="{StaticResource ColunaDoParametro}" />
+                <ColumnDefinition Width="{StaticResource ColunaDaAliquota}" />
+                <ColumnDefinition Width="{StaticResource ColunaDaVigencia}" />
+                <ColumnDefinition Width="{StaticResource ColunaDaSituacao}" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
-                <TextBlock Style="{StaticResource Suave}" Text="{Binding Assunto}" />
-            </StackPanel>
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
             <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Valor}" HorizontalAlignment="Right" FontWeight="SemiBold" Margin="0,0,24,0" />
             <TextBlock Grid.Column="2" Style="{StaticResource Corpo}" Text="{Binding Vigencia}" />
-            <TextBlock Grid.Column="3" Style="{StaticResource Corpo}" Text="{Binding Situacao}" />
+            <ContentPresenter Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource SituacaoComNome}" VerticalAlignment="Top" />
             <StackPanel Grid.Column="4">
                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding Regra}" />
                 <ItemsControl ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" />
@@ -231,17 +256,17 @@
             <Setter.Value>
                 <ControlTemplate TargetType="c:Regua">
                     <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}">
+                        <c:CabecalhoDaRegua DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}">
                             <TextBlock Style="{StaticResource Titulo}" Text="{Binding Indicador.Titulo, RelativeSource={RelativeSource TemplatedParent}, StringFormat='{}{0} em cada período'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding Ponto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
-                            <ItemsControl ItemsSource="{TemplateBinding Legenda}" ItemTemplate="{StaticResource ItemDaLegenda}" Focusable="False" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <ItemsControl ItemsSource="{TemplateBinding Legenda}" ItemTemplate="{StaticResource ItemDaLegenda}" Focusable="False" VerticalAlignment="Center">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <c:Pilha Orientation="Horizontal" Vao="16" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                             </ItemsControl>
-                        </DockPanel>
+                        </c:CabecalhoDaRegua>
                         <Grid>
                             <Border x:Name="PART_Acesa" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource Relevo}" CornerRadius="{StaticResource RaioControle}" />
                             <c:DesenhoDaRegua x:Name="PART_Desenho" />
