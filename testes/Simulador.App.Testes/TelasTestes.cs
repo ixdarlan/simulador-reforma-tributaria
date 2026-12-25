@@ -239,7 +239,17 @@ public sealed class TelasTestes
         peixe.Trocar("A31");
         Assert.Equal("200003", peixe.Formulario.Tributacao.Codigo);
 
-        Assert.All(new[] { internet, peixe }, vm => Assert.Equal(new Hipoteses(), vm.Hipoteses.Atual));
+        var salmao = Nova();
+        salmao.Formulario.TextoDaBusca = "03021400";
+        salmao.Formulario.Produto = salmao.Formulario.Achados[0];
+        salmao.Calcular();
+        Assert.Contains(salmao.Abertos, p => p.Codigo == "A33");
+        salmao.Trocar("A33");
+        Assert.Equal("200036", salmao.Formulario.Tributacao.Codigo);
+        salmao.Trocar("A33");
+        Assert.Equal("000001", salmao.Formulario.Tributacao.Codigo);
+
+        Assert.All(new[] { internet, peixe, salmao }, vm => Assert.Equal(new Hipoteses(), vm.Hipoteses.Atual));
     }
 
     [Fact]

@@ -100,10 +100,79 @@
       "reducaoIbs": "0",
       "credito": true,
       "temConta": false,
-      "motivoSemConta": "Este regime tem alíquota e base próprias. Por isso esta venda não é calculada.",
+      "motivoSemConta": "Banco, seguro e outros serviços financeiros têm alíquota e base próprias. Por isso esta venda não é calculada.",
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "109013",
+          "exceto": null
+        },
+        {
+          "codigo": "109014",
+          "exceto": null
+        },
+        {
+          "codigo": "109015",
+          "exceto": null
+        },
+        {
+          "codigo": "109019",
+          "exceto": null
+        },
+        {
+          "codigo": "109022",
+          "exceto": null
+        },
+        {
+          "codigo": "109031",
+          "exceto": null
+        },
+        {
+          "codigo": "109032200",
+          "exceto": null
+        },
+        {
+          "codigo": "109033",
+          "exceto": null
+        },
+        {
+          "codigo": "109051",
+          "exceto": null
+        },
+        {
+          "codigo": "109052",
+          "exceto": null
+        },
+        {
+          "codigo": "109053",
+          "exceto": null
+        },
+        {
+          "codigo": "109054",
+          "exceto": null
+        },
+        {
+          "codigo": "109056",
+          "exceto": null
+        },
+        {
+          "codigo": "109061100",
+          "exceto": null
+        },
+        {
+          "codigo": "109064",
+          "exceto": null
+        },
+        {
+          "codigo": "109070",
+          "exceto": null
+        },
+        {
+          "codigo": "109080",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "011001",
@@ -111,12 +180,18 @@
       "artigo": "LC 214/2025, art. 236",
       "reducaoCbs": "60",
       "reducaoIbs": "60",
-      "credito": true,
+      "credito": false,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ressalva": "A base do plano é a mensalidade menos o que ele gasta com atendimento e corretagem. Informe só a diferença.",
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "126030000",
+          "exceto": null,
+          "nome": "Plano de assistência funerária"
+        }
+      ]
     },
     {
       "codigo": "011002",
@@ -124,12 +199,25 @@
       "artigo": "LC 214/2025, art. 237",
       "reducaoCbs": "60",
       "reducaoIbs": "60",
-      "credito": true,
+      "credito": false,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ressalva": "A base do plano é a mensalidade menos o que ele gasta com atendimento e corretagem. Informe só a diferença.",
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "109032100",
+          "exceto": null
+        },
+        {
+          "codigo": "109101000",
+          "exceto": null
+        },
+        {
+          "codigo": "109109000",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "011003",
@@ -140,9 +228,18 @@
       "credito": true,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "109061200",
+          "exceto": null
+        },
+        {
+          "codigo": "109102000",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "011004",
@@ -151,9 +248,9 @@
       "reducaoCbs": "0",
       "reducaoIbs": "0",
       "credito": true,
-      "temConta": true,
-      "motivoSemConta": null,
-      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "temConta": false,
+      "motivoSemConta": "Loteria e aposta pagam CBS e IBS sobre o que sobra depois dos prêmios, e também o Imposto Seletivo. Por isso esta venda não é calculada.",
+      "ressalva": null,
       "ncm": [],
       "nbs": []
     },
@@ -163,12 +260,17 @@
       "artigo": "LC 214/2025, art. 243",
       "reducaoCbs": "30",
       "reducaoIbs": "30",
-      "credito": true,
+      "credito": false,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": "Este regime tem deduções próprias na base. Informe o valor já com elas.",
+      "ressalva": "A base do plano é a mensalidade menos o que ele gasta com atendimento e corretagem. Informe só a diferença.",
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "114055000",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200001",
@@ -1584,7 +1686,12 @@
       "motivoSemConta": null,
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "112",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200017",
@@ -1610,7 +1717,12 @@
       "motivoSemConta": null,
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "10904",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200019",
@@ -1647,9 +1759,27 @@
       "credito": false,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": null,
+      "ressalva": "Só vale para linha regular, com autorização, permissão ou concessão pública.",
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "104011610",
+          "exceto": null
+        },
+        {
+          "codigo": "104012110",
+          "exceto": null
+        },
+        {
+          "codigo": "104012190",
+          "exceto": null
+        },
+        {
+          "codigo": "104012900",
+          "exceto": null,
+          "opcao": true
+        }
+      ]
     },
     {
       "codigo": "200022",
@@ -1701,7 +1831,16 @@
       "motivoSemConta": null,
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "122041000",
+          "exceto": null
+        },
+        {
+          "codigo": "122044000",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200026",
@@ -2308,6 +2447,58 @@
         {
           "codigo": "3004",
           "exceto": null
+        },
+        {
+          "codigo": "30021221",
+          "exceto": null
+        },
+        {
+          "codigo": "30021222",
+          "exceto": null
+        },
+        {
+          "codigo": "30021223",
+          "exceto": null
+        },
+        {
+          "codigo": "30021229",
+          "exceto": null
+        },
+        {
+          "codigo": "30021232",
+          "exceto": null
+        },
+        {
+          "codigo": "30021233",
+          "exceto": null
+        },
+        {
+          "codigo": "30021234",
+          "exceto": null
+        },
+        {
+          "codigo": "30021235",
+          "exceto": null
+        },
+        {
+          "codigo": "30021236",
+          "exceto": null
+        },
+        {
+          "codigo": "30021239",
+          "exceto": null
+        },
+        {
+          "codigo": "300215",
+          "exceto": null
+        },
+        {
+          "codigo": "30063",
+          "exceto": null
+        },
+        {
+          "codigo": "30066000",
+          "exceto": null
         }
       ],
       "nbs": []
@@ -2868,7 +3059,8 @@
         {
           "codigo": "0802",
           "exceto": null,
-          "condicao": "se for fruta regional"
+          "condicao": "se for fruta regional",
+          "ponto": "A34"
         },
         {
           "codigo": "151530",
@@ -2940,8 +3132,473 @@
       "credito": true,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": null,
-      "ncm": [],
+      "ressalva": "Só vale in natura: como sai do campo, da floresta ou da água, sem industrializar e sem embalagem de venda.",
+      "ncm": [
+        {
+          "codigo": "0101",
+          "exceto": null
+        },
+        {
+          "codigo": "0102",
+          "exceto": null
+        },
+        {
+          "codigo": "0103",
+          "exceto": null
+        },
+        {
+          "codigo": "0104",
+          "exceto": null
+        },
+        {
+          "codigo": "0105",
+          "exceto": null
+        },
+        {
+          "codigo": "010614",
+          "exceto": null
+        },
+        {
+          "codigo": "010633",
+          "exceto": null
+        },
+        {
+          "codigo": "010641",
+          "exceto": null
+        },
+        {
+          "codigo": "0301",
+          "exceto": null
+        },
+        {
+          "codigo": "04071",
+          "exceto": null
+        },
+        {
+          "codigo": "1301",
+          "exceto": null
+        },
+        {
+          "codigo": "14011000",
+          "exceto": null
+        },
+        {
+          "codigo": "14012000",
+          "exceto": null
+        },
+        {
+          "codigo": "14049010",
+          "exceto": null
+        },
+        {
+          "codigo": "44011",
+          "exceto": null
+        },
+        {
+          "codigo": "44032",
+          "exceto": null
+        },
+        {
+          "codigo": "44034",
+          "exceto": null
+        },
+        {
+          "codigo": "44039",
+          "exceto": null
+        },
+        {
+          "codigo": "50010000",
+          "exceto": null
+        },
+        {
+          "codigo": "51011",
+          "exceto": null
+        },
+        {
+          "codigo": "5201",
+          "exceto": null
+        },
+        {
+          "codigo": "010611",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "010612",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "010613",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "010619",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "010620",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "010631",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "010632",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "010639",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "010649",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "24011",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "40011000",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "40012990",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "44012",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "53011000",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "53021000",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "530310",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "53050010",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "53050090",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "14049090",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "030211",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030213",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030214",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030219",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "03023",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030251",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030252",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030253",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "03029",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030311",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030312",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030313",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030314",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030319",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "03034",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030363",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030364",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030365",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "03039",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "03061110",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030615",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030631",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030634",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "03063910",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030711",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030712",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030721",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030722",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030760",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030771",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030772",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030781",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030782",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030783",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "030784",
+          "exceto": null,
+          "opcao": true,
+          "ponto": "A33"
+        },
+        {
+          "codigo": "090411",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090421",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090510",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090611",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090619",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090710",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090811",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090821",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090831",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090921",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090931",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "090961",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "09101100",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "09103000",
+          "exceto": null,
+          "condicao": "in natura, a granel"
+        },
+        {
+          "codigo": "18010000",
+          "exceto": null,
+          "nome": "Cacau em amêndoa, cru"
+        }
+      ],
       "nbs": []
     },
     {
@@ -3602,7 +4259,16 @@
       "motivoSemConta": null,
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "114013100",
+          "exceto": null
+        },
+        {
+          "codigo": "114013200",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200041",
@@ -3615,7 +4281,12 @@
       "motivoSemConta": null,
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "122051200",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200042",
@@ -3626,9 +4297,18 @@
       "credito": true,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": null,
+      "ressalva": "Só vale para clube ou associação filiada à entidade que coordena o esporte.",
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "125051000",
+          "exceto": null
+        },
+        {
+          "codigo": "125052000",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "200043",
@@ -4002,6 +4682,26 @@
         {
           "codigo": "10302",
           "exceto": null
+        },
+        {
+          "codigo": "103013100",
+          "exceto": null,
+          "condicao": "para pessoa física"
+        },
+        {
+          "codigo": "103013200",
+          "exceto": null,
+          "condicao": "para pessoa física"
+        },
+        {
+          "codigo": "103013900",
+          "exceto": null,
+          "condicao": "para pessoa física"
+        },
+        {
+          "codigo": "103020000",
+          "exceto": null,
+          "nome": "Bebida sem álcool preparada na hora"
         }
       ]
     },
@@ -4022,7 +4722,15 @@
           "exceto": null
         },
         {
+          "codigo": "10304",
+          "exceto": null
+        },
+        {
           "codigo": "11002",
+          "exceto": null
+        },
+        {
+          "codigo": "12507",
           "exceto": null
         }
       ]
@@ -4036,16 +4744,46 @@
       "credito": true,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": null,
+      "ressalva": "Só vale para linha regular, com autorização, permissão ou concessão pública.",
       "ncm": [],
       "nbs": [
         {
-          "codigo": "104021",
+          "codigo": "104021110",
           "exceto": null
         },
         {
-          "codigo": "104022",
+          "codigo": "104021190",
           "exceto": null
+        },
+        {
+          "codigo": "104021200",
+          "exceto": null
+        },
+        {
+          "codigo": "104021400",
+          "exceto": null
+        },
+        {
+          "codigo": "104022110",
+          "exceto": null
+        },
+        {
+          "codigo": "104022190",
+          "exceto": null
+        },
+        {
+          "codigo": "104022200",
+          "exceto": null
+        },
+        {
+          "codigo": "104021900",
+          "exceto": null,
+          "opcao": true
+        },
+        {
+          "codigo": "104022900",
+          "exceto": null,
+          "opcao": true
         }
       ]
     },
@@ -4082,7 +4820,25 @@
       "motivoSemConta": null,
       "ressalva": "Na agência de turismo, o que é repassado aos fornecedores sai da base. Informe só a parte da agência.",
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "118051",
+          "exceto": null
+        },
+        {
+          "codigo": "118052",
+          "exceto": null
+        },
+        {
+          "codigo": "118054000",
+          "exceto": null
+        },
+        {
+          "codigo": "118053",
+          "exceto": null,
+          "opcao": true
+        }
+      ]
     },
     {
       "codigo": "200052",
@@ -4093,7 +4849,7 @@
       "credito": true,
       "temConta": true,
       "motivoSemConta": null,
-      "ressalva": null,
+      "ressalva": "Só vale com registro no conselho da profissão. Menos na academia, os sócios têm de ser da área, e nenhum pode ser empresa.",
       "ncm": [],
       "nbs": [
         {
@@ -4103,6 +4859,63 @@
         {
           "codigo": "11302",
           "exceto": null
+        },
+        {
+          "codigo": "11303",
+          "exceto": null
+        },
+        {
+          "codigo": "114011",
+          "exceto": null
+        },
+        {
+          "codigo": "114012",
+          "exceto": null
+        },
+        {
+          "codigo": "114013200",
+          "exceto": null
+        },
+        {
+          "codigo": "11402",
+          "exceto": null
+        },
+        {
+          "codigo": "11403",
+          "exceto": null
+        },
+        {
+          "codigo": "114042",
+          "exceto": null
+        },
+        {
+          "codigo": "114044",
+          "exceto": null
+        },
+        {
+          "codigo": "114051",
+          "exceto": null
+        },
+        {
+          "codigo": "114052",
+          "exceto": null
+        },
+        {
+          "codigo": "114059000",
+          "exceto": null
+        },
+        {
+          "codigo": "114070000",
+          "exceto": null
+        },
+        {
+          "codigo": "117051000",
+          "exceto": null
+        },
+        {
+          "codigo": "126023000",
+          "exceto": null,
+          "nome": "Academia de ginástica"
         }
       ]
     },
@@ -4116,7 +4929,16 @@
       "temConta": true,
       "motivoSemConta": null,
       "ressalva": null,
-      "ncm": [],
+      "ncm": [
+        {
+          "codigo": "3002121",
+          "exceto": null
+        },
+        {
+          "codigo": "300241",
+          "exceto": null
+        }
+      ],
       "nbs": []
     },
     {
@@ -4231,10 +5053,35 @@
       "reducaoIbs": "0",
       "credito": false,
       "temConta": false,
-      "motivoSemConta": "Esta operação é isenta, imune ou fora do alcance de CBS e IBS. O programa ainda não faz essa conta.",
+      "motivoSemConta": "Passagem de ônibus, metrô e VLT na cidade é isenta de CBS e IBS. O programa ainda não faz essa conta.",
       "ressalva": null,
       "ncm": [],
-      "nbs": []
+      "nbs": [
+        {
+          "codigo": "104011111",
+          "exceto": null
+        },
+        {
+          "codigo": "104011119",
+          "exceto": null
+        },
+        {
+          "codigo": "104011120",
+          "exceto": null
+        },
+        {
+          "codigo": "104011620",
+          "exceto": null
+        },
+        {
+          "codigo": "104011690",
+          "exceto": null
+        },
+        {
+          "codigo": "104013000",
+          "exceto": null
+        }
+      ]
     },
     {
       "codigo": "400002",

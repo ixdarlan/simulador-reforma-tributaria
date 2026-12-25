@@ -74,7 +74,50 @@ public class AtalhosTestes
     [InlineData("conserto de celular", "120017000")]
     [InlineData("pintor", "101073000")] // e não quadro
     [InlineData("funerária", "126030000")] // e não a de animais
-    public void Expressao_abre_o_atalho_dela(string texto, string codigo) => Assert.Equal(codigo, Busca.Buscar(texto)[0].Codigo);
+    [InlineData("convênio médico", "109101000")]
+    [InlineData("plano de saúde", "109101000")]
+    [InlineData("seguro de vida", "109031100")]
+    [InlineData("leasing", "109015")]
+    [InlineData("ônibus urbano", "104011111")]
+    [InlineData("balsa", "104012110")]
+    [InlineData("motel", "10303")]
+    [InlineData("boi vivo", "01022990")]
+    [InlineData("frango vivo", "01059400")]
+    [InlineData("anticoncepcional", "30066000")]
+    public void Expressao_abre_o_atalho_dela(string texto, string codigo) => Assert.StartsWith(codigo, Busca.Buscar(texto)[0].Codigo);
+
+    /// <summary>Um código, duas regras: quem procura academia não quer a do spa.</summary>
+    [Theory]
+    [InlineData("academia", "Academia de ginástica", "200052")]
+    [InlineData("massagem", "Massagem, sauna e spa", "000001")]
+    [InlineData("plano funerário", "Plano de assistência funerária", "011001")]
+    [InlineData("funerária", "Serviço funerário", "200029")]
+    [InlineData("bar", "Bebida servida em bar", "000001")]
+    [InlineData("suco natural", "Bebida sem álcool preparada na hora", "200047")]
+    [InlineData("buffet", "Buffet para festa de pessoa física", "200047")]
+    [InlineData("buffet empresa", "Buffet para evento de empresa", "000001")]
+    [InlineData("amêndoa de cacau", "Cacau em amêndoa, cru", "200036")]
+    public void Atalho_leva_a_parte_certa_do_codigo(string texto, string nome, string classe)
+    {
+        var primeiro = Busca.Buscar(texto)[0];
+        Assert.Equal((nome, classe), (primeiro.Nome, primeiro.Classificacao.Codigo));
+    }
+
+    /// <summary>Com duas letras ainda não dá para saber a palavra: "ca" é carne, café, cama e carro.</summary>
+    [Fact]
+    public void Duas_letras_nao_abrem_atalho() => Assert.DoesNotContain(Busca.Buscar("ca"), p => Dados.Atalhos.Any(a => a.Nome == p.Nome));
+
+    /// <summary>"Funerária" é o serviço, e a tabela também diz "urnas funerárias".</summary>
+    [Fact]
+    public void Sinonimo_nao_apaga_a_palavra_digitada() => Assert.Contains(Busca.Buscar("funerária", 50), p => p.Codigo == "44212000");
+
+    /// <summary>A lista mostra só o começo do nome do grupo, mas o que ficou de fora também acha: tremoço é forragem.</summary>
+    [Fact]
+    public void Palavra_cortada_do_nome_ainda_acha() => Assert.Contains(Busca.Buscar("tremoço"), p => p.Codigo == "12149000");
+
+    /// <summary>O nome é "Copos com pé, exceto de vitrocerâmica: outros". Quem diz que é de vidro é o capítulo.</summary>
+    [Fact]
+    public void Palavra_do_grupo_tambem_acha() => Assert.Contains(Busca.Buscar("copo de vidro", 50), p => p.Codigo == "70132800");
 
     [Theory]
     [InlineData("fisioterapeuta", "123019200")]

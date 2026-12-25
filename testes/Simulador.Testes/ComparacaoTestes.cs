@@ -87,6 +87,15 @@ public class ComparacaoTestes
     public void Efeito_do_file_que_a_base_oficial_recusa(string classe, double menor, double maior) =>
         Efeito(Comparar(Casos.Peixe() with { Classificacao = classe }), "A31", "2033", (decimal)menor, (decimal)maior);
 
+    /// <summary>Salmão, que a lei tira da cesta, e noz, que ela não diz se é regional: de 207,70 para 83,07.</summary>
+    [Theory]
+    [InlineData("03021400", "A33", "000001", -124.63, 0)]
+    [InlineData("03021400", "A33", "200036", 0, 124.63)]
+    [InlineData("08023200", "A34", "000001", -124.63, 0)]
+    [InlineData("08023200", "A34", "200034", 0, 124.63)]
+    public void Efeito_do_desconto_que_a_lei_nao_deixa_claro(string ncm, string ponto, string classe, double menor, double maior) =>
+        Efeito(Comparar(Casos.Mercadoria() with { Produto = ncm, Classificacao = classe }), ponto, "2033", (decimal)menor, (decimal)maior);
+
     /// <summary>Com ICMS é telecomunicação, e PIS e Cofins são cumulativos: 505,29. Sem ele, 9,25%: 580,39. Com ISS de 5%: 548,42.</summary>
     [Theory]
     [InlineData(ServicoSemIss.Icms, 0, 75.10)]
@@ -101,7 +110,7 @@ public class ComparacaoTestes
     [Fact]
     public void Ponto_do_produto_so_aparece_no_produto_dele() => Assert.All(
         new[] { Casos.Mercadoria(), Casos.Frete(), Casos.Aluguel(), Casos.Peixe() with { Produto = "03043100" }, Casos.Internet() with { Produto = "117021000" }, Casos.DoSimples(AnexoSimples.III, 600_000, 0) with { Produto = "117022200" } },
-        op => Assert.DoesNotContain(Comparar(op).Abertos, e => e.Ponto is "A31" or "A32"));
+        op => Assert.DoesNotContain(Comparar(op).Abertos, e => e.Ponto is "A31" or "A32" or "A33" or "A34"));
 
     [Fact]
     public void Aliquota_zero_em_duvida_e_interpretacao()

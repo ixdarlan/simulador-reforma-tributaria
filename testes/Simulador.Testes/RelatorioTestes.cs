@@ -113,6 +113,8 @@ public class RelatorioTestes
         Diz(mercadoria, new() { NovosNaBaseDoIcmsEIss = false }, "A9", "2027-03", "Se entrarem, o preço de março de 2027 sobe R$ 17,15.");
         Diz(mercadoria, new(), "A1", null, "Se começar em janeiro, o preço de janeiro de 2027 sobe R$ 2,78.");
         Diz(mercadoria, new() { InicioDaCobranca = Hipoteses.Janeiro }, "A1", null, "Se começar em março, o preço de janeiro de 2027 cai R$ 2,78.");
+        Diz(mercadoria, new() { Cenario = "teto" }, "A4", "2033", "Com os outros cenários, o preço de 2033 sobe no máximo R$ 20,09.");
+        Diz(mercadoria, new() { Cenario = "mantida" }, "A4", "2033", "Com os outros cenários, o preço de 2033 cai no máximo R$ 20,09.");
         Diz(servico, new(), "A14", "2033", "Se sair, o preço de 2033 sobe R$ 2,34.");
         Diz(peixe, new(), "A31", "2033", "Com tributação integral, o preço de 2033 sobe R$ 207,70.");
         Diz(peixe with { Classificacao = "000001" }, new(), "A31", "2033", "Com alíquota zero, o preço de 2033 cai R$ 207,70.");
@@ -148,6 +150,22 @@ public class RelatorioTestes
         var ponto = Textos.Abertos(Comparar(op), op, new()).Single(p => p.Codigo == "A31");
         Assert.Equal("A alíquota zero deste peixe está em dúvida", ponto.Titulo);
         Assert.Equal($"A lei dá alíquota zero. A calculadora oficial ainda não aceita. Você está usando: {uso}.", ponto.Explicacao);
+    }
+
+    [Theory]
+    [InlineData("03021400", "000001", "O desconto deste pescado está em dúvida", "A lei tira este pescado da cesta e dá 60% de desconto ao pescado in natura, sem dizer se ele entra. Você está usando: tributação integral.",
+        "Com redução de 60%, o preço de 2033 cai R$ 124,63.")]
+    [InlineData("03021400", "200036", "O desconto deste pescado está em dúvida", "A lei tira este pescado da cesta e dá 60% de desconto ao pescado in natura, sem dizer se ele entra. Você está usando: redução de 60%.",
+        "Com tributação integral, o preço de 2033 sobe R$ 124,63.")]
+    [InlineData("08023200", "000001", "O desconto desta fruta está em dúvida", "A lei dá 60% de desconto à fruta de casca rija regional, sem dizer quais são. Você está usando: tributação integral.",
+        "Com redução de 60%, o preço de 2033 cai R$ 124,63.")]
+    [InlineData("08023200", "200003", "O desconto desta fruta está em dúvida", "A lei dá 60% de desconto à fruta de casca rija regional, sem dizer quais são. Você está usando: outra tributação.",
+        "Nos outros jeitos, o preço de 2033 sobe no máximo R$ 207,70.")]
+    public void Ponto_do_desconto_que_a_lei_nao_deixa_claro(string ncm, string classe, string titulo, string explicacao, string efeito)
+    {
+        var op = Casos.Mercadoria() with { Produto = ncm, Classificacao = classe };
+        var ponto = Textos.Abertos(Comparar(op), op, new(), "2033").Single(p => p.Codigo is "A33" or "A34");
+        Assert.Equal((titulo, explicacao, efeito), (ponto.Titulo, ponto.Explicacao, ponto.Efeito));
     }
 
     [Theory]

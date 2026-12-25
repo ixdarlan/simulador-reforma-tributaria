@@ -122,7 +122,7 @@
     },
     {
       "codigo": "A21",
-      "duvida": "Quanto pagam combustíveis, planos de saúde e outros regimes específicos",
+      "duvida": "Quanto pagam combustíveis, bancos, seguros e outros regimes específicos",
       "enquantoIsso": "Não calcula, e explica o motivo.",
       "decide": "Vários"
     },
@@ -161,6 +161,18 @@
       "duvida": "Se o acesso à internet paga ICMS hoje",
       "enquantoIsso": "Sugere ICMS. Dá para trocar na venda.",
       "decide": "STJ, estados"
+    },
+    {
+      "codigo": "A33",
+      "duvida": "Se salmão, lagosta e outros pescados fora da cesta têm os 60% do pescado in natura",
+      "enquantoIsso": "Usa tributação integral. Dá para trocar na venda.",
+      "decide": "Receita, CGIBS"
+    },
+    {
+      "codigo": "A34",
+      "duvida": "Quais frutas de casca rija são regionais e têm redução de 60%",
+      "enquantoIsso": "Usa tributação integral. Dá para trocar na venda.",
+      "decide": "Receita, CGIBS"
     },
     {
       "codigo": "A26",

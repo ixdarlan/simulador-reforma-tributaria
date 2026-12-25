@@ -4,7 +4,9 @@
 
 A janela nova. A versão publicada continua a 1.0.2.
 
-**Uma correção de conta.** Em alguns códigos, a lei dá o desconto só a uma parte dos produtos, e o programa dava ao código inteiro. Agora vale a regra do resto, e a parte com desconto aparece na busca com nome próprio. A lista está em [legislação](docs/legislacao.md#34-reduções).
+**Duas correções de conta.** O arquivo salvo abre como foi salvo: se for um destes casos, escolha o produto de novo. As listas inteiras estão em [legislação](docs/legislacao.md#34-reduções).
+
+**Desconto a mais.** Em alguns códigos, a lei dá o desconto só a uma parte dos produtos, e o programa dava ao código inteiro. Agora vale a regra do resto, e a parte com desconto aparece na busca com nome próprio.
 
 | Venda de R$ 1.000,00, ICMS de 18% | Imposto em 2033 até a 1.0.2 | Agora |
 |---|--:|--:|
@@ -13,7 +15,19 @@ A janela nova. A versão publicada continua a 1.0.2.
 | Energético, chá pronto e outros do código da bebida láctea (2202.99.00) | 83,07 | 207,70 |
 | Conserva com sal, suco com açúcar, desinfetante | 83,07 | 207,70 |
 
-O arquivo salvo abre como foi salvo. Se for um destes casos, escolha o produto de novo.
+**Desconto a menos.** A base oficial não diz a que produtos algumas regras se aplicam, e eles saíam com imposto cheio.
+
+| Venda de R$ 1.000,00 | Imposto em 2033 até a 1.0.2 | Agora |
+|---|--:|--:|
+| Vacina e soro, ICMS de 18% | 220,52 | 0,00 |
+| Boi, algodão, lenha e outros produtos do campo, in natura, ICMS de 18% | 220,52 | 88,21 |
+| Passagem de ônibus entre cidades, ICMS de 12% | 236,64 | 141,98 |
+| Plano de saúde, aula de esporte, ISS de 5% | 254,95 | 101,98 |
+| Parque, agência de turismo, buffet para pessoa física, ISS de 5% | 254,95 | 152,97 |
+| Academia de ginástica, ISS de 5% | 254,95 | 178,46 |
+| Banco, seguro, aposta, ônibus e metrô na cidade | calculava | avisa, sem calcular |
+
+Advogado, contador e as outras profissões da lei têm agora a opção da redução de 30%. A regra que tem condição diz qual é.
 
 - Janela com menu à esquerda. As hipóteses abrem no lugar do formulário, com o resultado ao lado; as tabelas têm página própria.
 - Gráfico em pontos: cada ponto vale um valor redondo, escrito no título. Ponto vazado é projeção.
@@ -26,7 +40,8 @@ O arquivo salvo abre como foi salvo. Se for um destes casos, escolha o produto d
 - Na janela larga, a conta fica sempre aberta à direita.
 - Clicar em um número da tabela abre a conta dele, na linha certa. No teclado, as setas vão de um número a outro e o Enter abre.
 - A conta vai até o custo de quem compra, com os créditos e a norma de cada um. "Hoje" ao lado do período mostra a mesma linha antes da reforma.
-- Página dos 32 pontos em aberto: em cima, os que mudam o preço da venda aberta, com quanto mudam e o botão para trocar. Embaixo, os outros, com o que o programa faz e quem decide.
+- Dois pontos em aberto novos: o desconto do salmão e de outros pescados que a lei tira da cesta, e o das castanhas "regionais".
+- Página dos 34 pontos em aberto: em cima, os que mudam o preço da venda aberta, com quanto mudam e o botão para trocar. Embaixo, os outros, com o que o programa faz e quem decide.
 - O ponto que mais pesa no período escolhido vem em destaque: "Se ficarem fora, o preço de março de 2027 cai R$ 17,15."
 - Página das tabelas em grupos, com as faixas do Simples, que faltavam na lista.
 - Cores novas nos dois temas: cinza é o imposto de hoje, violeta é a reforma. No alto contraste, todas vêm do Windows.

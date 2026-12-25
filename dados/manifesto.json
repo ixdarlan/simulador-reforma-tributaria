@@ -11,15 +11,15 @@
     "ncm.json"
   ],
   "sha256": {
-    "atalhos.json": "ba3e77850cdb0caadbdbf265f7c795a70edd8315518f29c72635c2d8ada314d8",
+    "atalhos.json": "9ba2cfbfbee56a3fcc9db5524c7c137d5e9c043dde86c0ec4d05632aa9bbf5a9",
     "cenarios.json": "8a53e85d0ad823c54eeebce5d87e078a7ac1aa94759f5bc16b1922d8471032e3",
-    "classificacao.json": "f9f8defe82510d577001940b2035ae1a6efea998e3534657c16a0c66cbf833ed",
+    "classificacao.json": "502bdb7b4fff46de67927d74fba9bfb83598dbd5f676938fb01f619bfbe66582",
     "federais.json": "95d89e5a49ab29ad48cf08020a99253d1c763a6fae671003e76851467fa558e0",
     "icms.json": "836f062eaa285c0121afd04e0544801f5af930f70cb296b01915ec529a44ee68",
     "nbs.json": "1e6afbb1771e68fb15123696432f2c00ec037218cb3b5482beb6f8061d287cdb",
     "ncm.json": "4059eb20353124375c230587a5173b7cb80d2bf8382ce5553a454b9e9b041d4b",
     "normas.json": "caaab15429f98977d8a24b44da18bc0f2cdd7757228e7c2a9c63db2ccc5bf6bc",
-    "pontos.json": "c3ec4d2cc48ae82f30b3b602e4a2864005003b647602bd3390806937eae3824a",
+    "pontos.json": "75f28faef6ca1baab8363b94df32643f6a4c5c950cb988edf837cd7dcc173ce4",
     "regimes.json": "be3aad3e796f991912c6e68e2d5969678cdc37f597348fcf4951c659256df529",
     "seletivo.json": "981292dbcb4a51bce0653679efcb427a01fa40df54853af5450090bcdd004657",
     "servicos.json": "8aef5c9054fb1f03d403cb5d653f3a33a9748652469992ee9b1bf081e71e0747",

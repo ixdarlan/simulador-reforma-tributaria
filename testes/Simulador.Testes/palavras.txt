@@ -90,4 +90,4 @@ software;111032
 consultoria;114011
 publicidade;114061
 energia elétrica;27160000
-seguro;10903
+seguro;109033100

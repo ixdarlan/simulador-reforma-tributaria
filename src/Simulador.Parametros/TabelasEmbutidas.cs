@@ -19,7 +19,7 @@ public sealed class TabelasEmbutidas : ITabelas
     private readonly ArquivoDoSimples _simples;
     private readonly Dictionary<string, Classificacao> _classificacoes;
     private readonly List<ClassificacaoJson> _alcances;
-    private readonly List<ClassificacaoJson> _comPartes;
+    private readonly List<ClassificacaoJson> _comOpcoes;
     private readonly List<(AlcanceJson Alcance, DuvidaDoProduto Duvida)> _duvidas;
     private readonly List<SeletivoJson> _seletivo;
     private readonly List<(ServicoJson Linha, RegraDoServico Regra)> _servicos;
@@ -46,7 +46,7 @@ public sealed class TabelasEmbutidas : ITabelas
         _classificacoes = _alcances.ToDictionary(c => c.Codigo, c => new Classificacao(
             c.Codigo, c.Descricao, Numero(c.ReducaoCbs), Numero(c.ReducaoIbs), c.Credito, c.TemConta, c.MotivoSemConta, c.Ressalva,
             [_normas["lc214"] with { Norma = c.Artigo }, _normas["baseOficial"]]));
-        _comPartes = [.. _alcances.Where(c => c.Ncm.Concat(c.Nbs).Any(a => a.EhParte))];
+        _comOpcoes = [.. _alcances.Where(c => c.Ncm.Concat(c.Nbs).Any(a => a.SoOpcao))];
         _duvidas = [.. from c in _alcances from a in c.Ncm where a.Ponto is not null select (a, new DuvidaDoProduto(c.Codigo, a.Ponto!))];
         _servicos = [.. leitor.Ler<ArquivoDeServicos>("servicos.json").Servicos.Select(s => (s, new RegraDoServico(
             Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.Telecomunicacao, s.Explicacao,
@@ -199,9 +199,12 @@ public sealed class TabelasEmbutidas : ITabelas
 
     /// <summary>O que a lei trata de outro jeito dentro do código: um produto com nome próprio ou o mesmo produto com uma condição.</summary>
     internal IEnumerable<(Classificacao Classificacao, string? Nome, string? Condicao)> Partes(string codigo) =>
-        from x in Alcances(_comPartes, codigo)
+        from x in Alcances(_comOpcoes, codigo)
         where x.Linha.EhParte
         select (_classificacoes[x.Classe.Codigo], x.Linha.Nome, x.Linha.Condicao);
+
+    /// <summary>As classes que podem valer para o código, mas não para tudo o que cabe nele.</summary>
+    internal IEnumerable<string> SoOpcao(string codigo) => Alcances(_comOpcoes, codigo).Where(x => x.Linha.SoOpcao).Select(x => x.Classe.Codigo);
 
     private static IEnumerable<string> Codigos(AlcanceJson a) => [a.Codigo, .. a.Exceto ?? []];
 

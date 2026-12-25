@@ -45,12 +45,13 @@ public sealed class BuscaDeProdutos
 
     private const string RegraGeral = "000001";
 
-    // Combustível e livro vêm na frente mesmo sem conta: mostrar a tributação integral seria pior.
-    private static readonly string[] NaFrenteSemConta = ["620001", "410008"];
+    // Combustível, livro, banco, seguro, ônibus e metrô vêm na frente mesmo sem conta: mostrar a tributação integral seria pior.
+    private static readonly string[] NaFrenteSemConta = ["620001", "410008", "010002", "400001"];
 
-    // Reduções que valem pelo que o produto é. As outras dependem de quem compra, de quem vende ou do uso.
+    // Regras que valem pelo que o produto é, na ordem em que uma passa na frente da outra. As demais dependem de quem compra, de quem vende ou do uso.
     private static readonly string[] DoProprioProduto =
-        ["200003", "200014", "200027", "200028", "200029", "200032", "200034", "200035", "200046", "200047", "200048"];
+        ["200003", "200014", "200018", "200021", "200053", "200027", "200028", "200029", "200032", "200034", "200035", "200036", "200041", "200046", "200047", "200048",
+            "200049", "200051", "011002", "011003", "011005"];
 
     // No começo do nome, estas palavras não dizem de que produto se trata: "Outros", "De algodão", "Congelado".
     private static readonly HashSet<string> NaoDizemNada = [.. Palavras("""
@@ -116,11 +117,10 @@ public sealed class BuscaDeProdutos
         return [.. achados.Take(maximo).SelectMany(Principais).Take(maximo)];
     }
 
-    /// <summary>Quem digita "aluguel de carro" acerta duas palavras de um atalho e uma dos outros: o de duas vem antes.</summary>
+    /// <summary>O atalho só abre com todas as palavras digitadas: "aluguel de carro" não abre o do aluguel de casa.</summary>
     private IEnumerable<Item> PeloAtalho(string[] digitadas) => _itens.Value
         .Where(i => i.Atalho is { } a && a.Chaves.Any(c => c.All(p => digitadas.Any(d => Reconhece(p, d)))) && digitadas.All(d => a.Todas.Any(p => Comeca(p, d))))
-        .OrderByDescending(i => digitadas.Count(d => i.Atalho!.Todas.Any(p => Igual(p, d))))
-        .ThenBy(i => i.Atalho!.Ordem);
+        .OrderBy(i => i.Atalho!.Ordem);
 
     /// <summary>Quem fica longe do primeiro só tem a palavra de passagem: a tabela cita "pós de arroz" no estojo de maquiagem.</summary>
     private IEnumerable<Item> PorNome(string[] palavras)
@@ -144,9 +144,8 @@ public sealed class BuscaDeProdutos
             return [semConta, _tabelas.Classificacao(RegraGeral)];
         }
         // A regra que a lei só dá a uma parte do código fica como opção: o resto paga a geral.
-        var deParte = _tabelas.Partes(codigo).Select(p => p.Classificacao.Codigo);
         var comConta = classes.Where(c => c.TemConta).ToList();
-        var proprias = DoProprioProduto.Except(deParte).Select(p => comConta.Find(c => c.Codigo == p)).OfType<Classificacao>().ToList();
+        var proprias = DoProprioProduto.Except(_tabelas.SoOpcao(codigo)).Select(p => comConta.Find(c => c.Codigo == p)).OfType<Classificacao>().ToList();
         return [.. proprias, _tabelas.Classificacao(RegraGeral), .. comConta.Except(proprias).Where(c => c.Codigo != RegraGeral)];
     }
 

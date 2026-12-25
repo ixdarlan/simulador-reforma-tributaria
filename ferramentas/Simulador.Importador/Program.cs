@@ -170,9 +170,18 @@ internal static partial class Exportacao
         List<object> Alcance(Dictionary<long, SortedDictionary<string, SortedSet<string>>> daBase, long id, string codigo, string tipo)
         {
             var produtos = daBase.GetValueOrDefault(id, []).ToDictionary(p => p.Key, p => Linha(p.Key, p.Value.Count == 0 ? null : p.Value));
-            foreach (var prefixo in acrescentados[(codigo, tipo)].SelectMany(a => Lista(a, "prefixos")))
+            foreach (var produto in acrescentados[(codigo, tipo)])
             {
-                produtos.Add(prefixo, Linha(prefixo, null));
+                foreach (var prefixo in Lista(produto, "prefixos"))
+                {
+                    var linha = Linha(prefixo, null);
+                    produtos.Add(prefixo, linha);
+                    if (produto.TryGetProperty("opcao", out _))
+                    {
+                        linha["opcao"] = true;
+                    }
+                    Anotar(linha, produto);
+                }
             }
             foreach (var excecao in excecoes[(codigo, tipo)])
             {
@@ -182,10 +191,10 @@ internal static partial class Exportacao
                     throw new InvalidOperationException($"Correcoes.json muda a exceção de {prefixo} em {codigo}, e a base não tem mais essa linha.");
                 }
                 linha["exceto"] = Lista(excecao, "exceto");
-                if (excecao.TryGetProperty("ponto", out var ponto))
+                if (Anotar(linha, excecao))
                 {
-                    // O que a base tira a mais fica anotado: é o que está em aberto.
-                    (linha["ponto"], linha["foraDaBase"]) = (ponto.GetString(), daBase[id][prefixo]);
+                    // Só está em aberto o que a base tira a mais.
+                    linha["foraDaBase"] = daBase[id][prefixo];
                 }
             }
             foreach (var parte in partes[(codigo, tipo)])
@@ -199,9 +208,19 @@ internal static partial class Exportacao
                     var linha = produtos.TryGetValue(prefixo, out var daLei) ? daLei : produtos[prefixo] = Linha(prefixo, null);
                     var campo = parte.TryGetProperty("nome", out _) ? "nome" : "condicao";
                     linha[campo] = parte.GetProperty(campo).GetString();
+                    Anotar(linha, parte);
                 }
             }
             return [.. produtos.Values];
+        }
+        static bool Anotar(Dictionary<string, object?> linha, JsonElement e)
+        {
+            var temPonto = e.TryGetProperty("ponto", out var ponto);
+            if (temPonto)
+            {
+                linha["ponto"] = ponto.GetString();
+            }
+            return temPonto;
         }
         static List<string> Lista(JsonElement e, string campo) => [.. e.GetProperty(campo).EnumerateArray().Select(x => x.GetString()!)];
         static Dictionary<string, object?> Linha(string codigo, IReadOnlyCollection<string>? exceto) => new() { ["codigo"] = codigo, ["exceto"] = exceto };

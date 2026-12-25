@@ -9,6 +9,21 @@
       "codigo": "200048",
       "credito": false,
       "motivo": "LC 214/2025, art. 283: quem compra de hotéis e parques não toma crédito"
+    },
+    {
+      "codigo": "011001",
+      "credito": false,
+      "motivo": "LC 214/2025, arts. 236 e 238: quem compra plano funerário não toma crédito"
+    },
+    {
+      "codigo": "011002",
+      "credito": false,
+      "motivo": "LC 214/2025, art. 238: quem compra plano de saúde não toma crédito. A exceção é o plano dado aos empregados por acordo coletivo"
+    },
+    {
+      "codigo": "011005",
+      "credito": false,
+      "motivo": "LC 214/2025, art. 243: quem compra plano de saúde para animal não toma crédito"
     }
   ],
   "ressalvas": [
@@ -41,11 +56,34 @@
       "codigos": [
         "011001",
         "011002",
-        "011003",
-        "011004",
         "011005"
       ],
-      "texto": "Este regime tem deduções próprias na base. Informe o valor já com elas."
+      "texto": "A base do plano é a mensalidade menos o que ele gasta com atendimento e corretagem. Informe só a diferença."
+    },
+    {
+      "codigos": [
+        "200036"
+      ],
+      "texto": "Só vale in natura: como sai do campo, da floresta ou da água, sem industrializar e sem embalagem de venda."
+    },
+    {
+      "codigos": [
+        "200042"
+      ],
+      "texto": "Só vale para clube ou associação filiada à entidade que coordena o esporte."
+    },
+    {
+      "codigos": [
+        "200021",
+        "200049"
+      ],
+      "texto": "Só vale para linha regular, com autorização, permissão ou concessão pública."
+    },
+    {
+      "codigos": [
+        "200052"
+      ],
+      "texto": "Só vale com registro no conselho da profissão. Menos na academia, os sócios têm de ser da área, e nenhum pode ser empresa."
     }
   ],
   "motivos": [
@@ -116,6 +154,18 @@
     {
       "codigo": "410008",
       "texto": "Livro, jornal e revista são imunes: não pagam CBS nem IBS. O programa ainda não faz essa conta."
+    },
+    {
+      "codigo": "011004",
+      "texto": "Loteria e aposta pagam CBS e IBS sobre o que sobra depois dos prêmios, e também o Imposto Seletivo. Por isso esta venda não é calculada."
+    },
+    {
+      "codigo": "010002",
+      "texto": "Banco, seguro e outros serviços financeiros têm alíquota e base próprias. Por isso esta venda não é calculada."
+    },
+    {
+      "codigo": "400001",
+      "texto": "Passagem de ônibus, metrô e VLT na cidade é isenta de CBS e IBS. O programa ainda não faz essa conta."
     }
   ],
   "excecoes": [
@@ -173,9 +223,31 @@
       "tipo": "ncm",
       "prefixos": [
         "3003",
-        "3004"
+        "3004",
+        "30021221",
+        "30021222",
+        "30021223",
+        "30021229",
+        "30021232",
+        "30021233",
+        "30021234",
+        "30021235",
+        "30021236",
+        "30021239",
+        "300215",
+        "30063",
+        "30066000"
       ],
-      "motivo": "LC 214/2025, art. 133: medicamento registrado na Anvisa. A lista com redução de 100% (200009) não está ligada a código"
+      "motivo": "LC 214/2025, art. 133: medicamento registrado na Anvisa, seja qual for o código. A lista com redução de 100% (200009) não está ligada a código"
+    },
+    {
+      "codigo": "200053",
+      "tipo": "ncm",
+      "prefixos": [
+        "3002121",
+        "300241"
+      ],
+      "motivo": "LC 214/2025, art. 146, § 1º, III: soro e vacina para gente"
     },
     {
       "codigo": "410008",
@@ -203,6 +275,127 @@
         "96190000"
       ],
       "motivo": "LC 214/2025, art. 147: absorvente, tampão e coletor menstrual"
+    },
+    {
+      "codigo": "200036",
+      "tipo": "ncm",
+      "prefixos": [
+        "0101",
+        "0102",
+        "0103",
+        "0104",
+        "0105",
+        "010614",
+        "010633",
+        "010641",
+        "0301",
+        "04071",
+        "1301",
+        "14011000",
+        "14012000",
+        "14049010",
+        "44011",
+        "44032",
+        "44034",
+        "44039",
+        "50010000",
+        "51011",
+        "5201"
+      ],
+      "motivo": "LC 214/2025, art. 137: produto agropecuário, aquícola, florestal ou extrativista vegetal in natura. Secar, limpar, debulhar, descaroçar e resfriar não tira a redução (§ 1º)"
+    },
+    {
+      "codigo": "200036",
+      "tipo": "ncm",
+      "prefixos": [
+        "010611",
+        "010612",
+        "010613",
+        "010619",
+        "010620",
+        "010631",
+        "010632",
+        "010639",
+        "010649",
+        "24011",
+        "40011000",
+        "40012990",
+        "44012",
+        "53011000",
+        "53021000",
+        "530310",
+        "53050010",
+        "53050090",
+        "14049090"
+      ],
+      "opcao": true,
+      "motivo": "LC 214/2025, art. 137. Só opção: o código também cobre o que não vem do campo ou já passou por preparo"
+    },
+    {
+      "codigo": "200036",
+      "tipo": "ncm",
+      "prefixos": [
+        "030211",
+        "030213",
+        "030214",
+        "030219",
+        "03023",
+        "030251",
+        "030252",
+        "030253",
+        "03029",
+        "030311",
+        "030312",
+        "030313",
+        "030314",
+        "030319",
+        "03034",
+        "030363",
+        "030364",
+        "030365",
+        "03039",
+        "03061110",
+        "030615",
+        "030631",
+        "030634",
+        "03063910",
+        "030711",
+        "030712",
+        "030721",
+        "030722",
+        "030760",
+        "030771",
+        "030772",
+        "030781",
+        "030782",
+        "030783",
+        "030784"
+      ],
+      "opcao": true,
+      "ponto": "A33",
+      "motivo": "LC 214/2025, art. 137. Só opção: os Anexos I e VII tiram estes peixes, crustáceos e moluscos da lista. Inteiros, eles ainda são pescado in natura, e a lei não diz se a exclusão vale aqui também"
+    },
+    {
+      "codigo": "200036",
+      "tipo": "ncm",
+      "prefixos": [
+        "090411",
+        "090421",
+        "090510",
+        "090611",
+        "090619",
+        "090710",
+        "090811",
+        "090821",
+        "090831",
+        "090921",
+        "090931",
+        "090961",
+        "09101100",
+        "09103000",
+        "18010000"
+      ],
+      "motivo": "LC 214/2025, art. 137: especiaria inteira e cacau cru"
     },
     {
       "codigo": "200027",
@@ -238,7 +431,9 @@
       "tipo": "nbs",
       "prefixos": [
         "10303",
-        "11002"
+        "10304",
+        "11002",
+        "12507"
       ],
       "motivo": "LC 214/2025, art. 281: hotéis, parques e semelhantes. O aluguel residencial de até 90 dias segue a mesma regra (art. 253)"
     },
@@ -246,10 +441,76 @@
       "codigo": "200049",
       "tipo": "nbs",
       "prefixos": [
-        "104021",
-        "104022"
+        "104021110",
+        "104021190",
+        "104021200",
+        "104021400",
+        "104022110",
+        "104022190",
+        "104022200"
       ],
-      "motivo": "LC 214/2025, art. 286: transporte coletivo entre cidades, por terra e água. Só opção: vale para linha autorizada, permitida ou concedida"
+      "motivo": "LC 214/2025, art. 286: linha regular de ônibus, trem e barco entre cidades. Fretamento e cruzeiro não vendem lugar a qualquer pessoa (Decreto 12.955/2026, art. 414, § 3º)"
+    },
+    {
+      "codigo": "200049",
+      "tipo": "nbs",
+      "prefixos": [
+        "104021900",
+        "104022900"
+      ],
+      "opcao": true,
+      "motivo": "LC 214/2025, art. 286. Só opção: o código junta linha regular e outros serviços"
+    },
+    {
+      "codigo": "200021",
+      "tipo": "nbs",
+      "prefixos": [
+        "104011610",
+        "104012110",
+        "104012190"
+      ],
+      "motivo": "LC 214/2025, art. 285, I: trem e barca de linha, na cidade e na região metropolitana"
+    },
+    {
+      "codigo": "200021",
+      "tipo": "nbs",
+      "prefixos": [
+        "104012900"
+      ],
+      "opcao": true,
+      "motivo": "LC 214/2025, art. 285, I. Só opção: o código junta linha regular e outros serviços"
+    },
+    {
+      "codigo": "400001",
+      "tipo": "nbs",
+      "prefixos": [
+        "104011111",
+        "104011119",
+        "104011120",
+        "104011620",
+        "104011690",
+        "104013000"
+      ],
+      "motivo": "LC 214/2025, art. 157: ônibus e metrô, na cidade e na região metropolitana, são isentos. VLT e monotrilho contam como metrô (Decreto 12.955/2026, art. 233)"
+    },
+    {
+      "codigo": "200051",
+      "tipo": "nbs",
+      "prefixos": [
+        "118051",
+        "118052",
+        "118054000"
+      ],
+      "motivo": "LC 214/2025, art. 289, II: agência de turismo"
+    },
+    {
+      "codigo": "200051",
+      "tipo": "nbs",
+      "prefixos": [
+        "118053"
+      ],
+      "opcao": true,
+      "motivo": "LC 214/2025, art. 289, II. Só opção: a reserva também pode ser de quem não é agência"
     },
     {
       "codigo": "200050",
@@ -265,9 +526,133 @@
       "tipo": "nbs",
       "prefixos": [
         "11301",
-        "11302"
+        "11302",
+        "11303",
+        "114011",
+        "114012",
+        "114013200",
+        "11402",
+        "11403",
+        "114042",
+        "114044",
+        "114051",
+        "114052",
+        "114059000",
+        "114070000",
+        "117051000",
+        "126023000"
       ],
-      "motivo": "LC 214/2025, art. 127: advocacia e contabilidade, se a empresa cumprir as condições do artigo"
+      "motivo": "LC 214/2025, art. 127: serviço das dezoito profissões, se a empresa cumprir as condições do artigo"
+    },
+    {
+      "codigo": "011002",
+      "tipo": "nbs",
+      "prefixos": [
+        "109032100",
+        "109101000",
+        "109109000"
+      ],
+      "motivo": "LC 214/2025, arts. 234 e 237: plano e seguro-saúde"
+    },
+    {
+      "codigo": "011003",
+      "tipo": "nbs",
+      "prefixos": [
+        "109061200",
+        "109102000"
+      ],
+      "motivo": "LC 214/2025, art. 240: corretagem de plano e de seguro-saúde"
+    },
+    {
+      "codigo": "011005",
+      "tipo": "nbs",
+      "prefixos": [
+        "114055000"
+      ],
+      "motivo": "LC 214/2025, art. 243: plano de saúde para animal doméstico"
+    },
+    {
+      "codigo": "011001",
+      "tipo": "nbs",
+      "prefixos": [
+        "126030000"
+      ],
+      "motivo": "LC 214/2025, art. 236: plano de assistência funerária"
+    },
+    {
+      "codigo": "200041",
+      "tipo": "nbs",
+      "prefixos": [
+        "122051200"
+      ],
+      "motivo": "LC 214/2025, art. 141, I: educação desportiva, com este código na lei"
+    },
+    {
+      "codigo": "200042",
+      "tipo": "nbs",
+      "prefixos": [
+        "125051000",
+        "125052000"
+      ],
+      "motivo": "LC 214/2025, art. 141, II: clube e associação do esporte. Só opção: depende da filiação"
+    },
+    {
+      "codigo": "200025",
+      "tipo": "nbs",
+      "prefixos": [
+        "122041000",
+        "122044000"
+      ],
+      "motivo": "LC 214/2025, art. 308: ensino superior no Prouni. Só opção: depende da adesão da faculdade"
+    },
+    {
+      "codigo": "200016",
+      "tipo": "nbs",
+      "prefixos": [
+        "112"
+      ],
+      "motivo": "LC 214/2025, art. 156: pesquisa feita por instituição científica sem fins lucrativos. Só opção: depende de quem faz"
+    },
+    {
+      "codigo": "200040",
+      "tipo": "nbs",
+      "prefixos": [
+        "114013100",
+        "114013200"
+      ],
+      "motivo": "LC 214/2025, art. 140: comunicação institucional para o governo. Só opção: depende de quem compra"
+    },
+    {
+      "codigo": "010002",
+      "tipo": "nbs",
+      "prefixos": [
+        "109013",
+        "109014",
+        "109015",
+        "109019",
+        "109022",
+        "109031",
+        "109032200",
+        "109033",
+        "109051",
+        "109052",
+        "109053",
+        "109054",
+        "109056",
+        "109061100",
+        "109064",
+        "109070",
+        "109080"
+      ],
+      "motivo": "LC 214/2025, art. 182: crédito, cartão, leasing, títulos, seguro, previdência, câmbio e factoring. Conta em banco e outras tarifas ficam na regra geral"
+    },
+    {
+      "codigo": "200018",
+      "tipo": "nbs",
+      "prefixos": [
+        "10904"
+      ],
+      "motivo": "LC 214/2025, art. 223, § 4º: resseguro e retrocessão"
     }
   ],
   "partes": [
@@ -360,6 +745,7 @@
         "0802"
       ],
       "condicao": "se for fruta regional",
+      "ponto": "A34",
       "motivo": "LC 214/2025, Anexo VII, item 14: tira a fruta de casca rija não regional. A lei não diz quais são"
     },
     {
@@ -420,6 +806,75 @@
       ],
       "nome": "Água sanitária",
       "motivo": "LC 214/2025, Anexo VIII, item 5. Desinfetante tem o mesmo código"
+    },
+    {
+      "codigo": "200036",
+      "tipo": "ncm",
+      "prefixos": [
+        "090411",
+        "090421",
+        "090510",
+        "090611",
+        "090619",
+        "090710",
+        "090811",
+        "090821",
+        "090831",
+        "090921",
+        "090931",
+        "090961",
+        "09101100",
+        "09103000"
+      ],
+      "condicao": "in natura, a granel",
+      "motivo": "LC 214/2025, art. 137, § 1º: a embalagem de venda tira a redução"
+    },
+    {
+      "codigo": "200036",
+      "tipo": "ncm",
+      "prefixos": [
+        "18010000"
+      ],
+      "nome": "Cacau em amêndoa, cru",
+      "motivo": "LC 214/2025, art. 137. O mesmo código cobre o cacau torrado"
+    },
+    {
+      "codigo": "200047",
+      "tipo": "nbs",
+      "prefixos": [
+        "103013100",
+        "103013200",
+        "103013900"
+      ],
+      "condicao": "para pessoa física",
+      "motivo": "LC 214/2025, art. 273, § 2º, I: a refeição sob contrato para empresa fica fora do regime dos restaurantes"
+    },
+    {
+      "codigo": "200047",
+      "tipo": "nbs",
+      "prefixos": [
+        "103020000"
+      ],
+      "nome": "Bebida sem álcool preparada na hora",
+      "motivo": "LC 214/2025, art. 273, § 2º, II e III: bebida alcoólica e bebida comprada pronta ficam fora do regime dos bares"
+    },
+    {
+      "codigo": "200052",
+      "tipo": "nbs",
+      "prefixos": [
+        "126023000"
+      ],
+      "nome": "Academia de ginástica",
+      "motivo": "LC 214/2025, art. 127, X e § 3º: profissional de educação física. O mesmo código cobre massagem, sauna e spa"
+    },
+    {
+      "codigo": "011001",
+      "tipo": "nbs",
+      "prefixos": [
+        "126030000"
+      ],
+      "nome": "Plano de assistência funerária",
+      "motivo": "LC 214/2025, art. 236. O funeral avulso é serviço de saúde do Anexo III"
     }
   ]
 }

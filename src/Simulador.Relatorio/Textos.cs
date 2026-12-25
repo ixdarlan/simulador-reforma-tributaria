@@ -250,6 +250,12 @@ public static class Textos
     private static PontoEmAberto Aberto(EfeitoDePonto e, Resultado r, Operacao op, Hipoteses h)
     {
         var (marco, entram, issFora, par) = (h.InicioDaCobranca == Hipoteses.Marco, h.NovosNaBaseDoIcmsEIss, h.IssForaDoPisCofins, h.Arredondamento == MidpointRounding.ToEven);
+        // Dúvida do produto: um desconto contra a tributação integral.
+        (string Uso, string? SeTrocar) DoDesconto(string classe, string desconto) =>
+            op.Classificacao == classe ? (desconto, "Com tributação integral")
+            : op.Classificacao == "000001" ? ("tributação integral", $"Com {desconto}")
+            : ("outra tributação", null);
+        var (zero, pescado, casca) = (DoDesconto("200003", "alíquota zero"), DoDesconto("200036", "redução de 60%"), DoDesconto("200034", "redução de 60%"));
         // Sem o "Se...", há mais de um outro jeito, e o efeito é uma faixa.
         var (titulo, explicacao, uso, seTrocar) = e.Ponto switch
         {
@@ -260,9 +266,10 @@ public static class Textos
                 entram ? "entram" : "ficam fora", entram ? "Se ficarem fora" : "Se entrarem"),
             "A14" => ("O ISS na base do PIS e da Cofins está em disputa", "O STF ainda não terminou o Tema 118.",
                 issFora ? "fora" : "dentro", issFora ? "Se continuar dentro" : "Se sair"),
-            "A31" => ("A alíquota zero deste peixe está em dúvida", "A lei dá alíquota zero. A calculadora oficial ainda não aceita.",
-                op.Classificacao switch { "200003" => "alíquota zero", "000001" => "tributação integral", _ => "outra tributação" },
-                op.Classificacao switch { "200003" => "Com tributação integral", "000001" => "Com alíquota zero", _ => null }),
+            "A31" => ("A alíquota zero deste peixe está em dúvida", "A lei dá alíquota zero. A calculadora oficial ainda não aceita.", zero.Uso, zero.SeTrocar),
+            "A33" => ("O desconto deste pescado está em dúvida", "A lei tira este pescado da cesta e dá 60% de desconto ao pescado in natura, sem dizer se ele entra.",
+                pescado.Uso, pescado.SeTrocar),
+            "A34" => ("O desconto desta fruta está em dúvida", "A lei dá 60% de desconto à fruta de casca rija regional, sem dizer quais são.", casca.Uso, casca.SeTrocar),
             "A32" => ("O ICMS na internet está em disputa", "Os estados cobram. A Súmula 334 do STJ diz que não cabe no provedor de acesso.",
                 op.SemIss switch { ServicoSemIss.Icms => "ICMS", ServicoSemIss.Nenhum => "nem ICMS nem ISS", _ => "ISS" },
                 op.SemIss switch { ServicoSemIss.Icms => "Sem ICMS nem ISS", ServicoSemIss.Nenhum => "Com ICMS", _ => null }),
@@ -275,9 +282,11 @@ public static class Textos
         var oQue = segurando ? $"o que sobra em {quando}" : $"o preço de {quando}";
         var a = r.Periodos.First(p => p.Periodo == e.Periodo);
         var valor = segurando ? a.PrecoLiquido : a.PrecoFinal;
-        var efeito = seTrocar is null
-            ? $"{(e.Ponto == "A4" ? "Com os outros cenários" : "Nos outros jeitos")}, {oQue} vai de {Reais(valor + e.Menor)} a {Reais(valor + e.Maior)}."
-            : $"{seTrocar}, {oQue} {(e.Maior > 0 ? "sobe" : "cai")} {Reais(Math.Max(e.Maior, -e.Menor))}.";
+        var outros = e.Ponto == "A4" ? "Com os outros cenários" : "Nos outros jeitos";
+        var (sentido, tamanho) = (e.Maior > 0 ? "sobe" : "cai", Reais(Math.Max(e.Maior, -e.Menor)));
+        var efeito = seTrocar is not null ? $"{seTrocar}, {oQue} {sentido} {tamanho}."
+            : e.Menor < 0 && e.Maior > 0 ? $"{outros}, {oQue} vai de {Reais(valor + e.Menor)} a {Reais(valor + e.Maior)}."
+            : $"{outros}, {oQue} {sentido} no máximo {tamanho}.";
         return new(e.Ponto, titulo, $"{explicacao} Você está usando: {uso}.", efeito);
     }
 

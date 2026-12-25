@@ -27,15 +27,19 @@ internal sealed record ClassificacaoJson(string Codigo, string Descricao, string
 /// <summary>
 /// Às vezes a lei só dá a regra a uma parte do que cabe no código. Quando a parte tem nome, ele vem em Nome ("Pão francês");
 /// quando é um jeito do mesmo produto, em Condicao ("sem sal nem outro ingrediente").
-/// O ponto, quando a lei e a base oficial não batem: ForaDaBase é o que só a base tira.
+/// O ponto, quando não dá para ter certeza da regra. Com ForaDaBase, a dúvida é só no que a base oficial tira e a lei não.
+/// Com Opcao, a regra pode valer para o código, mas não é a que vem escolhida.
 /// </summary>
-internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? Nome = null, string? Condicao = null, string? Ponto = null, List<string>? ForaDaBase = null)
+internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? Nome = null, string? Condicao = null, string? Ponto = null, List<string>? ForaDaBase = null,
+    bool Opcao = false)
 {
     public bool EhParte => Nome is not null || Condicao is not null;
 
+    public bool SoOpcao => Opcao || EhParte;
+
     public bool Cobre(string produto) => produto.StartsWith(Codigo, StringComparison.Ordinal) && !Contem(Exceto, produto);
 
-    public bool EmDuvida(string produto) => Cobre(produto) && Contem(ForaDaBase, produto);
+    public bool EmDuvida(string produto) => Cobre(produto) && (ForaDaBase is null || Contem(ForaDaBase, produto));
 
     private static bool Contem(List<string>? prefixos, string produto) => prefixos?.Any(p => produto.StartsWith(p, StringComparison.Ordinal)) == true;
 }

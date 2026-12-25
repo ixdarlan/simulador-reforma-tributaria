@@ -110,20 +110,49 @@ A lista completa, código a código, está em [tabela de alíquotas](gerado/aliq
 | 1104.19.00 | Milho: zero | Outros cereais: redução de 60% |
 | 2202.99.00 | Bebida láctea: redução de 60% | Energético, chá pronto e néctar: integral |
 | 3808.94.19 | Água sanitária: redução de 60% | Outro desinfetante: integral |
-| 08.02 | Fruta de casca rija regional: redução de 60%. A lei não diz quais são | Integral |
+| 08.02 | Fruta de casca rija regional: redução de 60%. A lei não diz quais são (A34) | Integral |
 | 2002.10.00, 20.04, 20.05 e 2008.1 | Sem sal nem outro ingrediente: redução de 60% | Integral |
 | 20.08 | Polpa sem açúcar nem conservante: redução de 60% | Integral. Fruta em calda não tem a opção |
 | 20.09 | Suco sem açúcar nem conservante: redução de 60% | Integral |
 | 1515.30.00, 1515.90.10 e 1515.90.2 | Para consumo como alimento: redução de 60% | Integral |
+| 09.04 a 09.10 | Especiaria inteira, a granel: redução de 60% | Moída ou em embalagem de venda: integral |
+| 1801.00.00 | Cacau em amêndoa, cru: redução de 60% | Cacau torrado: integral |
+| 1.0301.31, .32 e .39 | Refeição sob contrato para pessoa física: redução de 40% | Para empresa: integral |
+| 1.0302.00.00 | Bebida sem álcool preparada na hora: redução de 40% | Bebida alcoólica e bebida comprada pronta: integral |
+| 1.2602.30.00 | Academia de ginástica: redução de 30% | Massagem, sauna e spa: integral |
+| 1.2603.00.00 | Plano de assistência funerária: redução de 60%, sobre a base do plano | Funeral avulso: redução de 60% |
 
 Nos queijos (04.06), a lei cita mozarela, minas, prato, coalho, ricota, requeijão, provolone, parmesão, fresco e do reino. Os códigos são por umidade e quase tudo que se vende neles está na lista: o programa usa zero. Para outro queijo, troque a tributação.
+
+**Regra que a base oficial não liga a código nenhum.** A base tem a regra, mas não diz de que produto ela é. O programa liga pelo texto da lei:
+
+| Produto ou serviço | Regra | Onde está |
+|---|---|---|
+| Vacina e soro para gente (3002.12.1 e 3002.41) | Zero | Art. 146, § 1º, III |
+| Outros medicamentos (30.02, 3006.3 e 3006.60) | Redução de 60% | Art. 133 |
+| O que sai do campo, da floresta ou da água sem indústria: animal vivo, algodão, lenha, tora, lã suja | Redução de 60% | Art. 137 |
+| Educação desportiva | Redução de 60% | Art. 141, I |
+| Plano de saúde e plano funerário | Redução de 60%, sobre a mensalidade menos o que o plano gasta | Arts. 234 a 238 |
+| Plano de saúde de animal doméstico | Redução de 30%, na mesma base | Art. 243 |
+| Corretagem de plano de saúde | Redução de 60% | Art. 240 |
+| Parque e outras hospedagens | Redução de 40% | Art. 281 |
+| Linha regular de ônibus, trem e barco entre cidades | Redução de 40% | Art. 286 |
+| Agência de turismo | Redução de 40%, sobre a parte da agência | Art. 289 |
+| Trem e barca na cidade | Zero | Art. 285, I |
+| Ônibus, metrô e VLT na cidade | Isento. O programa não calcula | Art. 157; Decreto 12.955/2026, art. 233 |
+| Resseguro | Zero | Art. 223, § 4º |
+| Empréstimo, cartão, leasing, seguro, previdência e câmbio | Alíquota e base próprias. O programa não calcula | Art. 182 |
+
+Na tarifa de conta em banco, no fretamento, no cruzeiro e no táxi vale a regra geral.
+
+**Regra que depende de quem vende ou de quem compra.** O código não diz, então o programa usa a regra geral e deixa a outra como opção em Tributação, com a condição escrita: as dezoito profissões (art. 127), clube filiado à entidade do esporte (art. 141, II), faculdade no Prouni (art. 308), pesquisa de instituição sem fins lucrativos (art. 156), comunicação para o governo (art. 140) e avião regional (art. 287). Também fica como opção o que pode ou não ser in natura: fumo em folha, látex, juta, linho, cânhamo e o pescado que a lei tira da cesta (A33).
 
 ### 3.5 Créditos (arts. 47 a 57)
 - Quem está no regime regular toma crédito do que foi cobrado nas compras (art. 47). CBS só abate CBS; IBS só abate IBS (§ 1º).
 - O crédito depende do pagamento do débito pelo fornecedor. Enquanto o split payment não funciona, essa exigência é dispensada (art. 48).
 - Compra imune, isenta, com alíquota zero, diferida ou suspensa não dá crédito (art. 49).
 - **Fornecedor do Simples:** o crédito é só o que foi pago no DAS (art. 47, § 9º).
-- **Sem crédito para o comprador:** bares e restaurantes (art. 276), hotéis e parques (art. 283), transporte urbano (art. 285), uso e consumo pessoal (art. 57).
+- **Sem crédito para o comprador:** bares e restaurantes (art. 276), hotéis e parques (art. 283), transporte urbano (art. 285), planos de saúde, funerário e de animal (arts. 236, 238 e 243), uso e consumo pessoal (art. 57). A exceção é o plano de saúde dado aos empregados por acordo coletivo, que esta conta não considera.
 
 ### 3.6 Split payment (arts. 31 a 35)
 O valor do tributo é separado no pagamento. Há um modo padrão e um simplificado, com entrada gradual por ato conjunto da Receita e do CGIBS. Não muda o valor do imposto, muda **quando** o dinheiro sai. Por isso o programa não calcula o split payment.
@@ -194,7 +223,7 @@ Leitura **secundária**: as respostas dos fiscos não foram abertas uma a uma. P
 2. **Anexos do Simples em dobro** na página compilada da LC 214. Vale a versão com a redação da LC 227.
 3. **Futebol (SAF):** a tabela fala em IBS crescente até 2032, e o art. 293 fixa 1% cheio. Não fecha.
 4. **Redistribuição do teto do ISS:** três linhas publicadas somam 99,99 ou 100,01, e o PIS do Anexo IV está em 6,54 quando a conta dá 6,53. São arredondamentos da própria lei. O programa usa o número publicado.
-5. **Base oficial × lei:** a tabela da calculadora marca crédito para o comprador em bares e hotéis, e a lei veda (arts. 276 e 283). A mesma tabela recusa a alíquota zero para 43 códigos de peixe em filé ou pedaço que a lei deixa na cesta (A31). E lista por inteiro os códigos que a lei só cobre em parte (3.4). Nos três casos, o programa segue a lei.
+5. **Base oficial × lei:** a tabela da calculadora marca crédito para o comprador em bares, hotéis e planos, e a lei veda (arts. 276, 283, 236, 238 e 243). A mesma tabela recusa a alíquota zero para 43 códigos de peixe em filé ou pedaço que a lei deixa na cesta (A31). Lista por inteiro os códigos que a lei só cobre em parte (3.4). E deixa sem código nenhum regras como a do plano de saúde e a do produto in natura (3.4). Nos quatro casos, o programa segue a lei.
 
 ## 7. O que acompanhar
 

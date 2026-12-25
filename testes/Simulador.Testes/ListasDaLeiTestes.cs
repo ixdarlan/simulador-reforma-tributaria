@@ -18,6 +18,8 @@ public class ListasDaLeiTestes
 
     private static List<string> Tributacoes(string codigo) => [.. Busca.Tributacoes(codigo).Select(c => c.Codigo)];
 
+    private static List<string> EmDuvida(string ponto) => [.. Casos.Tabelas.Ncm.Keys.Where(c => c.Length == 8 && Casos.Tabelas.DuvidaDoProduto(c)?.Ponto == ponto)];
+
     [Theory]
     [InlineData("03021400", "000001")] // salmão
     [InlineData("03047100", "000001")] // filé de bacalhau
@@ -34,12 +36,24 @@ public class ListasDaLeiTestes
     [Fact]
     public void Files_em_que_a_lei_e_a_base_oficial_nao_batem()
     {
-        var emDuvida = Casos.Tabelas.Ncm.Keys.Where(c => c.Length == 8 && Casos.Tabelas.DuvidaDoProduto(c) is not null).ToList();
+        var emDuvida = EmDuvida("A31");
         Assert.Equal(43, emDuvida.Count);
         Assert.All(emDuvida, c => Assert.Equal((new DuvidaDoProduto("200003", "A31"), "200003"), (Casos.Tabelas.DuvidaDoProduto(c), Tributacoes(c)[0])));
         Assert.Null(Casos.Tabelas.DuvidaDoProduto("03043100")); // filé de tilápia fresco: as duas dão zero
         Assert.Null(Casos.Tabelas.DuvidaDoProduto("03044100")); // filé de salmão: nenhuma dá
         Assert.Null(Casos.Tabelas.DuvidaDoProduto(null));
+    }
+
+    /// <summary>A lei tira salmão, lagosta e ostra da cesta, e não diz se inteiros eles têm o desconto de pescado in natura. Nem diz qual noz é regional.</summary>
+    [Fact]
+    public void Descontos_que_a_lei_nao_deixa_claros()
+    {
+        Assert.All(["03021400", "03031100", "03063100", "03071100"], c => Assert.Contains(c, EmDuvida("A33")));
+        Assert.All(["08021200", "08023200", "08025100"], c => Assert.Contains(c, EmDuvida("A34")));
+        Assert.All(EmDuvida("A33"), c => Assert.Equal((new DuvidaDoProduto("200036", "A33"), "000001"), (Casos.Tabelas.DuvidaDoProduto(c), Tributacoes(c)[0])));
+        Assert.All(EmDuvida("A34"), c => Assert.Equal((new DuvidaDoProduto("200034", "A34"), "000001"), (Casos.Tabelas.DuvidaDoProduto(c), Tributacoes(c)[0])));
+        Assert.Null(Casos.Tabelas.DuvidaDoProduto("03044100")); // filé não é mais in natura
+        Assert.Null(Casos.Tabelas.DuvidaDoProduto("08013200")); // castanha-de-caju tem código próprio na lei
     }
 
     [Fact]
@@ -93,18 +107,169 @@ public class ListasDaLeiTestes
     [InlineData("110015000")] // condomínio
     public void Obra_corretagem_e_administracao_de_imovel_tem_reducao_de_50(string nbs) => Assert.Equal("200046", Tributacoes(nbs)[0]);
 
-    /// <summary>O código não diz quem vende nem de onde o avião sai. A pessoa escolhe.</summary>
+    /// <summary>A base oficial não liga estas regras a código nenhum. A lei diz de quem elas são.</summary>
     [Theory]
-    [InlineData("104021110", "200049", "000001")] // ônibus entre cidades
-    [InlineData("104022110", "200049", "000001")] // barco
+    [InlineData("103041000", "200048")] // residência de estudante
+    [InlineData("103049000", "200048")] // pensão
+    [InlineData("125071000", "200048")] // parque temático
+    [InlineData("118051100", "200051")] // reserva de passagem
+    [InlineData("118052400", "200051")] // pacote de viagem
+    [InlineData("118054000", "200051")] // operadora de turismo
+    [InlineData("122051200", "200041")] // escola de esporte
+    [InlineData("104011610", "200021")] // trem na cidade
+    [InlineData("104012110", "200021")] // barca na cidade
+    [InlineData("104021110", "200049")] // ônibus entre cidades
+    [InlineData("104021400", "200049")] // trem entre cidades
+    [InlineData("104022110", "200049")] // barco entre cidades
+    [InlineData("109041000", "200018")] // resseguro
+    [InlineData("109101000", "011002")] // plano de saúde
+    [InlineData("109032100", "011002")] // seguro-saúde
+    [InlineData("109102000", "011003")] // corretagem de plano de saúde
+    [InlineData("109061200", "011003")] // corretagem de seguro-saúde
+    [InlineData("114055000", "011005")] // plano para animal de estimação
+    public void Servico_com_regra_propria_ja_vem_com_ela(string nbs, string regra) => Assert.Equal(regra, Tributacoes(nbs)[0]);
+
+    /// <summary>O regime é outro, e o programa ainda não faz a conta: dizer isso é melhor que cobrar a alíquota cheia.</summary>
+    [Theory]
+    [InlineData("109013300", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // empréstimo
+    [InlineData("109014000", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // cartão de crédito
+    [InlineData("109015111", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // leasing
+    [InlineData("109031100", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // seguro de vida
+    [InlineData("109032200", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // seguro de acidentes
+    [InlineData("109033100", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // seguro de carro
+    [InlineData("109056000", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // câmbio
+    [InlineData("109061100", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // corretagem de seguro
+    [InlineData("109080000", "010002", "Banco, seguro e outros serviços financeiros têm alíquota e base próprias.")] // factoring
+    [InlineData("104011111", "400001", "Passagem de ônibus, metrô e VLT na cidade é isenta de CBS e IBS.")] // ônibus na cidade
+    [InlineData("104011620", "400001", "Passagem de ônibus, metrô e VLT na cidade é isenta de CBS e IBS.")] // metrô
+    [InlineData("104011690", "400001", "Passagem de ônibus, metrô e VLT na cidade é isenta de CBS e IBS.")] // VLT e monotrilho
+    [InlineData("104013000", "400001", "Passagem de ônibus, metrô e VLT na cidade é isenta de CBS e IBS.")] // bilhete integrado
+    public void Servico_de_regime_sem_conta_diz_por_que(string nbs, string regra, string motivo)
+    {
+        Assert.Equal([regra, "000001"], Tributacoes(nbs));
+        var primeira = Busca.Tributacoes(nbs)[0];
+        Assert.False(primeira.TemConta);
+        Assert.StartsWith(motivo, primeira.MotivoSemConta);
+    }
+
+    /// <summary>A tabela não tem código de aposta: a regra só chega por um arquivo salvo.</summary>
+    [Fact]
+    public void Aposta_nao_tem_conta()
+    {
+        var r = Comparador.Comparar(Casos.Servico() with { Classificacao = "011004" }, new(), Casos.Tabelas);
+        Assert.Empty(r.Periodos);
+        Assert.StartsWith("Loteria e aposta pagam CBS e IBS sobre o que sobra depois dos prêmios", Assert.Single(r.Avisos).Texto);
+    }
+
+    [Theory]
+    [InlineData("103011000", "200047")] // restaurante
+    [InlineData("125071000", "200048")] // parque
+    [InlineData("109101000", "011002")] // plano de saúde
+    [InlineData("126030000", "011001")] // plano funerário
+    [InlineData("114055000", "011005")] // plano de saúde de animal
+    public void Quem_compra_nao_toma_credito(string nbs, string regra)
+    {
+        Assert.Contains(regra, Tributacoes(nbs));
+        var r = Comparador.Comparar(Casos.Servico() with { Comprador = TipoComprador.LucroReal, Produto = nbs, Classificacao = regra }, new(), Casos.Tabelas);
+        Assert.Equal(0, r.Custos[^1].Creditos);
+        Assert.Contains(r.Avisos, a => a.Codigo == "sem-credito");
+    }
+
+    [Theory]
+    [InlineData("01022990", "200036", "Só vale in natura")]
+    [InlineData("125052000", "200042", "Só vale para clube ou associação filiada")]
+    [InlineData("104011610", "200021", "Só vale para linha regular")]
+    [InlineData("104021110", "200049", "Só vale para linha regular")]
+    [InlineData("126023000", "200052", "Só vale com registro no conselho da profissão. Menos na academia,")]
+    [InlineData("109101000", "011002", "A base do plano é a mensalidade menos o que ele gasta")]
+    [InlineData("126030000", "011001", "A base do plano é a mensalidade menos o que ele gasta")]
+    [InlineData("114055000", "011005", "A base do plano é a mensalidade menos o que ele gasta")]
+    public void Regra_com_condicao_diz_a_condicao(string codigo, string regra, string comeco)
+    {
+        Assert.Contains(regra, Tributacoes(codigo));
+        var r = Comparador.Comparar(Casos.Servico() with { Produto = codigo, Classificacao = regra }, new(), Casos.Tabelas);
+        Assert.StartsWith(comeco, r.Avisos.Single(a => a.Codigo == "ressalva").Texto);
+    }
+
+    /// <summary>Parecem do regime, mas a lei deixa na regra geral.</summary>
+    [Theory]
+    [InlineData("109012200")] // conta em banco: a tarifa de banco fica de fora
+    [InlineData("109063000")] // atuária
+    [InlineData("104011300")] // táxi
+    [InlineData("104011520")] // fretamento na cidade
+    [InlineData("104021320")] // fretamento entre cidades: não vende lugar a qualquer pessoa
+    [InlineData("104022120")] // cruzeiro
+    [InlineData("118055000")] // guia de turismo
+    public void Servico_parecido_fica_na_regra_geral(string nbs) => Assert.Equal(["000001"], Tributacoes(nbs));
+
+    /// <summary>O código não diz quem vende, quem compra nem de onde o avião sai. A pessoa escolhe.</summary>
+    [Theory]
+    [InlineData("104021900", "200049", "000001")] // transporte entre cidades de outro tipo
     [InlineData("104023100", "200050", "000001")] // avião
     [InlineData("105031000", "200050", "000001")] // carga aérea
     [InlineData("11002", "200048", "200027")] // aluguel residencial de até 90 dias
+    [InlineData("113012000", "200052", "000001")] // advocacia
+    [InlineData("113032000", "200052", "000001")] // consultoria de imposto
+    [InlineData("114011900", "200052", "000001")] // consultoria empresarial
+    [InlineData("114021200", "200052", "000001")] // arquitetura
+    [InlineData("114032110", "200052", "000001")] // engenharia
+    [InlineData("114051200", "200052", "000001")] // veterinário
+    [InlineData("125052000", "200042", "000001")] // clube
+    [InlineData("114013200", "200040", "000001")] // relações públicas para o governo
+    [InlineData("118053200", "200051", "000001")] // ingresso vendido por agência
+    [InlineData("112011100", "200016", "000001")] // pesquisa feita por instituição de ciência
+    [InlineData("122041000", "200025", "200028")] // faculdade no Prouni
     public void Regra_que_depende_do_caso_fica_como_opcao(string nbs, string opcao, string primeira)
     {
         Assert.Equal(primeira, Tributacoes(nbs)[0]);
         Assert.Contains(opcao, Tributacoes(nbs));
     }
+
+    [Theory]
+    [InlineData("01022990")] // boi
+    [InlineData("01059400")] // frango vivo
+    [InlineData("03019919")] // peixe vivo
+    [InlineData("04071100")] // ovo para chocar
+    [InlineData("50010000")] // casulo do bicho-da-seda
+    [InlineData("51011900")] // lã suja
+    [InlineData("52010020")] // algodão em pluma
+    [InlineData("44011200")] // lenha
+    [InlineData("44039800")] // tora de eucalipto
+    [InlineData("14011000")] // bambu
+    [InlineData("13012000")] // goma-arábica
+    public void Produto_do_campo_in_natura_tem_reducao_de_60(string ncm) => Assert.Equal("200036", Tributacoes(ncm)[0]);
+
+    /// <summary>O anexo tira o salmão da lista, e a regra do in natura não fala dele. No fumo, na borracha e na fibra, depende do preparo.</summary>
+    [Theory]
+    [InlineData("03021400")] // salmão inteiro
+    [InlineData("03034200")] // atum congelado
+    [InlineData("03063100")] // lagosta viva
+    [InlineData("03071100")] // ostra
+    [InlineData("24011030")] // fumo em folha
+    [InlineData("40011000")] // látex
+    [InlineData("53031010")] // juta
+    public void In_natura_na_duvida_fica_como_opcao(string ncm)
+    {
+        Assert.Equal("000001", Tributacoes(ncm)[0]);
+        Assert.Contains("200036", Tributacoes(ncm));
+    }
+
+    [Theory]
+    [InlineData("44020000")] // carvão
+    [InlineData("44031100")] // madeira tratada
+    [InlineData("03044100")] // filé de salmão
+    [InlineData("14042010")] // línter de algodão
+    public void Produto_industrializado_nao_e_in_natura(string ncm) => Assert.DoesNotContain("200036", Tributacoes(ncm));
+
+    [Theory]
+    [InlineData("30024111", "200053")] // vacina da gripe
+    [InlineData("30024125", "200053")] // vacina da meningite
+    [InlineData("30021212", "200053")] // soro antitetânico
+    [InlineData("30021223", "200032")] // fator VIII
+    [InlineData("30021520", "200032")] // remédio biológico
+    [InlineData("30063011", "200032")] // contraste
+    [InlineData("30066000", "200032")] // anticoncepcional
+    public void Vacina_e_soro_pagam_zero_e_remedio_tem_reducao_de_60(string ncm, string regra) => Assert.Equal(regra, Tributacoes(ncm)[0]);
 
     [Fact]
     public void Absorvente_e_fralda_tem_o_mesmo_codigo()
@@ -146,6 +311,13 @@ public class ListasDaLeiTestes
     [InlineData("20081100", "000001", "Sem sal nem outro ingrediente: amendoins", "200034")]
     [InlineData("20088000", "000001", "Em polpa, sem açúcar nem conservante: morangos", "200034")]
     [InlineData("20095000", "000001", "Sem açúcar nem conservante: suco (sumo) de tomate", "200034")]
+    [InlineData("18010000", "000001", "Cacau em amêndoa, cru", "200036")]
+    [InlineData("09061900", "000001", "In natura, a granel: canela e flores de caneleira: outras", "200036")]
+    [InlineData("09103000", "000001", "In natura, a granel: cúrcuma", "200036")]
+    [InlineData("103013900", "000001", "Para pessoa física: fornecimento de alimentação, incluindo refeições, sob contrato não classificado em subposições anteriores", "200047")]
+    [InlineData("103020000", "000001", "Bebida sem álcool preparada na hora", "200047")]
+    [InlineData("126023000", "000001", "Academia de ginástica", "200052")]
+    [InlineData("126030000", "200029", "Plano de assistência funerária", "011001")]
     public void Desconto_de_parte_do_codigo_tem_nome_proprio(string ncm, string resto, string nome, string classe)
     {
         Assert.Equal(resto, Tributacoes(ncm)[0]);

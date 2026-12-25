@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-São **32 pontos** que as normas não resolviam em 24/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
+São **34 pontos** que as normas não resolviam em 25/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
 
 ## 1. O que já dá para afirmar
 
@@ -62,13 +62,15 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A18** | Alíquotas do Seletivo de 2028 em diante | A lei de 2027 é transitória. O governo deve mandar projeto até 31/05/2027. De 2029 a 2033, o IS deve subir para compensar o ICMS | Repete as de 2027, como projeção | Congresso |
 | **A19** | Regulamento do Seletivo | Falta fixar o arredondamento. Um decreto pode reduzir os fatores de conversão da lei | Usa os fatores da lei e 4 casas na alíquota | Receita |
 | **A20** | Quais produtos continuam com IPI | Só os incentivados da Zona Franca. A lista estava em consulta até 09/12/2026 | IPI zero a partir de março, com aviso | Receita |
-| **A21** | Regimes específicos: combustíveis, planos de saúde, crédito presumido | Falta parte das alíquotas e dos percentuais | Não calcula. A tela avisa e explica o motivo | Vários |
+| **A21** | Regimes específicos: combustíveis, bancos e seguros, loteria, crédito presumido | Falta parte das alíquotas e dos percentuais | Não calcula. A tela avisa e explica o motivo. Plano de saúde e plano funerário têm conta: a redução é de 60%, sobre a mensalidade menos o que o plano gasta | Vários |
 | **A22** | Cashback na prática | Percentuais na lei; a operação depende de regulamento | Não calcula | Receita, CGIBS |
 | **A23** | Se o IS entra na receita bruta do Simples | A calculadora oficial deixou de fora; a nota técnica põe na fórmula | Deixa fora, como a calculadora | Comitê Gestor do Simples |
 | **A24** | IBS das sociedades de futebol (SAF) | A tabela da lei e o art. 293 não batem | Não calcula | Congresso |
 | **A25** | Crédito para quem compra de bares e hotéis | A lei veda. A base oficial marca que há | Segue a lei. Divergência registrada nos testes | Receita |
 | **A31** | Se filé de merluza, linguado, garoupa, cação e outros peixes têm alíquota zero | A LC 214 (Anexo I) tira da cesta só salmonídeos, atuns, bacalhaus, hadoque e saithe. A base oficial recusa também estes: 43 códigos da posição 0304 | Segue a lei: zero, marcado como interpretação. Mostra o valor do outro jeito | Receita, CGIBS |
 | **A32** | Se o acesso à internet paga ICMS hoje | Os estados cobram. A [Súmula 334 do STJ](https://arquivocidadao.stj.jus.br/index.php/sumula-334?sf_culture=pt_BR) diz que não cabe no provedor de acesso | Sugere ICMS, marcado "em disputa", e deixa trocar. Sem ICMS, o PIS e a Cofins de quem está no Lucro Real passam a 9,25%. Mostra o valor do outro jeito | STJ, estados |
+| **A33** | Se salmão, atum, bacalhau, lagosta, ostra e outros pescados que a lei tira da cesta têm a redução do pescado in natura | Os Anexos I e VII tiram estes produtos da lista. O art. 137 dá redução de 60% ao pescado in natura e não repete a exclusão | Usa tributação integral, marcada como interpretação, e deixa trocar. Mostra o valor do outro jeito. Filé não entra: já passou por preparo | Receita, CGIBS |
+| **A34** | Quais frutas de casca rija da posição 08.02 são "regionais" | O Anexo VII (item 14) dá redução de 60% e tira as não regionais. A lei não diz quais são. Castanha-de-caju e castanha-do-pará têm outro código, e a redução vale | Usa tributação integral, marcada como interpretação, e deixa trocar. Mostra o valor do outro jeito | Receita, CGIBS |
 
 ## 6. Operação e contexto
 
