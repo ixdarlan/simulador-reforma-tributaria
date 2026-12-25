@@ -1,7 +1,6 @@
 using System.Windows;
-using System.Windows.Automation;
-using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using Simulador.App.Base;
 using Simulador.App.Telas;
 
 namespace Simulador.App.Paginas;
@@ -27,8 +26,7 @@ public partial class ResultadoDaVenda : UserControl
         {
             // O foco não saiu do número: quem não vê a coluna do lado precisa ouvir o que mudou nela.
             Rolar(ListaAoLado);
-            UIElementAutomationPeer.CreatePeerForElement(ListaAoLado).RaiseNotificationEvent(
-                AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent, ((LinhaNaTela)ListaAoLado.SelectedItem).Leitura, nameof(ListaAoLado));
+            Leitor.Dizer(ListaAoLado, ((LinhaNaTela)ListaAoLado.SelectedItem).Leitura);
         }
     }
 

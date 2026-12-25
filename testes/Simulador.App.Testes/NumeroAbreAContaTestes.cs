@@ -190,6 +190,57 @@ public sealed class NumeroAbreAContaTestes
     });
 
     /// <summary>A tabela de quem compra perde uma coluna quando o último ano vira o escolhido: o foco vai para onde o número foi parar.</summary>
+    /// <summary>A conta da fábrica não cabe na coluna. O clique num número do fim precisa trazer a linha dele.</summary>
+    [Fact]
+    public void A_coluna_do_lado_rola_ate_a_linha_aberta() => Palco.Abrir(1600, (vm, janela) =>
+    {
+        vm.Arquivo.Abrir(ResultadoTestes.Caminho("cerveja-de-fabrica"));
+        vm.Venda.Formulario.Comprador = TipoComprador.LucroReal;
+        vm.Venda.Calcular();
+        janela.Height = 640;
+        Palco.Assentar();
+        var rolagem = Palco.Dentro<ScrollViewer>(Resultado(janela).ListaAoLado).First();
+        Assert.True(rolagem.ScrollableHeight > 0, "a conta precisa ser maior que a coluna");
+        Assert.Equal(0, rolagem.VerticalOffset);
+        Clicar(janela, Numeros(Tabela(janela)).Select(AutomationProperties.GetName).First(n => n.StartsWith("Total de impostos, mar–dez/27")));
+        Assert.Equal("total", ((LinhaNaTela)Resultado(janela).ListaAoLado.SelectedItem).Id);
+        Assert.True(rolagem.VerticalOffset > 0, "a linha aberta ficou fora da vista");
+    });
+
+    /// <summary>Com a conta ao lado, o foco não sai do número: a linha que abriu precisa ser dita. Na janela menor o foco vai até ela, e dizer de novo seria repetir.</summary>
+    [Theory]
+    [InlineData(1600, "CBS: 744,15 × 10,4%, igual a 77,39")]
+    [InlineData(1280, null)]
+    public void A_linha_aberta_ao_lado_e_dita_ao_leitor_de_tela(double largura, string? comeco) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        List<string> frases = [];
+        Leitor.Disse += frases.Add;
+        try
+        {
+            Clicar(janela, "CBS, mar–dez/27: 77,39");
+        }
+        finally
+        {
+            Leitor.Disse -= frases.Add;
+        }
+        Assert.Equal(comeco is null ? 0 : 1, frases.Count);
+        Assert.All(frases, f => Assert.StartsWith(comeco!, f));
+    });
+
+    [Fact]
+    public void A_tabela_do_das_tambem_abre_a_conta() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Arquivo.Abrir(ResultadoTestes.Caminho("simples-comercio"));
+        vm.Venda.Aba = Aba.QuemCompra;
+        Palco.Assentar();
+        // Só a tabela do DAS tem a linha da CPP.
+        var numero = Palco.Dentro<Button>(janela.Conteudo).First(b => AutomationProperties.GetName(b).StartsWith("CPP"));
+        numero.RaiseEvent(new(ButtonBase.ClickEvent));
+        Palco.Assentar();
+        Assert.Equal(Aba.Conta, vm.Venda.Aba);
+        Assert.Equal("cpp", ((LinhaNaTela)Resultado(janela).ListaDaMemoria.SelectedItem).Id);
+    });
+
     [Fact]
     public void O_foco_segue_o_numero_quando_a_coluna_muda_de_lugar() => Palco.Abrir(1600, (vm, janela) =>
     {
