@@ -25,11 +25,14 @@ internal sealed record ClassificacaoJson(string Codigo, string Descricao, string
     bool TemConta, string? MotivoSemConta, string? Ressalva, List<AlcanceJson> Ncm, List<AlcanceJson> Nbs);
 
 /// <summary>
-/// O nome só vem quando o mesmo código tem dois produtos com regras diferentes, como a fralda e o absorvente.
+/// Às vezes a lei só dá a regra a uma parte do que cabe no código. Quando a parte tem nome, ele vem em Nome ("Pão francês");
+/// quando é um jeito do mesmo produto, em Condicao ("sem sal nem outro ingrediente").
 /// O ponto, quando a lei e a base oficial não batem: ForaDaBase é o que só a base tira.
 /// </summary>
-internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? Nome = null, string? Ponto = null, List<string>? ForaDaBase = null)
+internal sealed record AlcanceJson(string Codigo, List<string>? Exceto, string? Nome = null, string? Condicao = null, string? Ponto = null, List<string>? ForaDaBase = null)
 {
+    public bool EhParte => Nome is not null || Condicao is not null;
+
     public bool Cobre(string produto) => produto.StartsWith(Codigo, StringComparison.Ordinal) && !Contem(Exceto, produto);
 
     public bool EmDuvida(string produto) => Cobre(produto) && Contem(ForaDaBase, produto);

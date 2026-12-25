@@ -357,8 +357,10 @@ public sealed class FormularioVM : Observavel
         set
         {
             // A caixa manda nulo por um instante quando a lista troca.
-            if (value is not null)
+            if (value is not null && value != _tributacao)
             {
+                // Dois produtos com o mesmo código têm nomes diferentes: com a regra do pão francês, o produto é o pão francês.
+                _produto = _produto is { } p ? _busca.PorCodigo(p.Codigo, p.Seletivo?.Id, value.Codigo) : null;
                 Escolher(ref _tributacao, value);
             }
         }

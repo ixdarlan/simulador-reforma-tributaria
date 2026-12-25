@@ -4,6 +4,17 @@
 
 A janela nova. A versão publicada continua a 1.0.2.
 
+**Uma correção de conta.** Em alguns códigos, a lei dá o desconto só a uma parte dos produtos, e o programa dava ao código inteiro. Agora vale a regra do resto, e a parte com desconto aparece na busca com nome próprio. A lista está em [legislação](docs/legislacao.md#34-reduções).
+
+| Venda de R$ 1.000,00, ICMS de 18% | Imposto em 2033 até a 1.0.2 | Agora |
+|---|--:|--:|
+| Bolo, salgado e outros do código do pão francês (1905.90.90) | 0,00 | 207,70 |
+| Preparação alimentícia do código da fórmula infantil (2106.90.90) | 0,00 | 207,70 |
+| Energético, chá pronto e outros do código da bebida láctea (2202.99.00) | 83,07 | 207,70 |
+| Conserva com sal, suco com açúcar, desinfetante | 83,07 | 207,70 |
+
+O arquivo salvo abre como foi salvo. Se for um destes casos, escolha o produto de novo.
+
 - Janela com menu à esquerda. As hipóteses abrem no lugar do formulário, com o resultado ao lado; as tabelas têm página própria.
 - Gráfico em pontos: cada ponto vale um valor redondo, escrito no título. Ponto vazado é projeção.
 - Formulário em lista: uma venda simples cabe na tela sem rolar. Os achados da busca abrem por cima, sem empurrar os campos.

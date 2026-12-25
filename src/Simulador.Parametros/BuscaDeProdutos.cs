@@ -27,7 +27,7 @@ public sealed record ProdutoEncontrado(string Codigo, string Nome, bool Servico,
 /// <summary>Acha produto por nome ou código, sem acento e sem diferença de maiúscula.</summary>
 public sealed class BuscaDeProdutos
 {
-    /// <summary>A classificação só vem quando o produto tem nome próprio dentro do código.</summary>
+    /// <summary>A classificação só vem quando o produto é a parte do código que tem regra própria.</summary>
     private sealed record Item(string Codigo, string Nome, bool Servico, string[] Palavras, string[] PalavrasDoCaminho, bool NaBusca, Classificacao? Propria = null);
 
     private const string RegraGeral = "000001";
@@ -123,8 +123,10 @@ public sealed class BuscaDeProdutos
         {
             return [semConta, _tabelas.Classificacao(RegraGeral)];
         }
+        // A regra que a lei só dá a uma parte do código fica como opção: o resto paga a geral.
+        var deParte = _tabelas.Partes(codigo).Select(p => p.Classificacao.Codigo);
         var comConta = classes.Where(c => c.TemConta).ToList();
-        var proprias = DoProprioProduto.Select(p => comConta.Find(c => c.Codigo == p)).OfType<Classificacao>().ToList();
+        var proprias = DoProprioProduto.Except(deParte).Select(p => comConta.Find(c => c.Codigo == p)).OfType<Classificacao>().ToList();
         return [.. proprias, _tabelas.Classificacao(RegraGeral), .. comConta.Except(proprias).Where(c => c.Codigo != RegraGeral)];
     }
 
@@ -166,15 +168,22 @@ public sealed class BuscaDeProdutos
             var visivel = nome;
             if (PrecisaDoPai(nome) && pais.Find(p => !PrecisaDoPai(p)) is { } pai)
             {
-                visivel = $"{pai.TrimEnd('.', ':')}: {char.ToLowerInvariant(nome[0])}{nome[1..]}";
+                visivel = Juntar(pai.TrimEnd('.', ':'), nome);
             }
-            yield return new Item(codigo, visivel.TrimEnd('.', ':'), servico, Palavras(nome), Palavras(string.Join(' ', pais)), !ambiguos.Contains(codigo));
-            foreach (var p in _tabelas.NomesProprios(codigo, servico))
+            visivel = visivel.TrimEnd('.', ':');
+            var caminho = Palavras(string.Join(' ', pais));
+            var naBusca = !ambiguos.Contains(codigo);
+            yield return new Item(codigo, visivel, servico, Palavras(nome), caminho, naBusca);
+            foreach (var (classe, proprio, condicao) in _tabelas.Partes(codigo))
             {
-                yield return new Item(codigo, p.Nome, servico, Palavras(p.Nome), [], true, p.Classificacao);
+                yield return proprio is null
+                    ? new Item(codigo, Juntar(char.ToUpperInvariant(condicao![0]) + condicao[1..], visivel), servico, Palavras($"{nome} {condicao}"), caminho, naBusca, classe)
+                    : new Item(codigo, proprio, servico, Palavras(proprio), [], naBusca, classe);
             }
         }
     }
+
+    private static string Juntar(string antes, string nome) => $"{antes}: {char.ToLowerInvariant(nome[0])}{nome[1..]}";
 
     /// <summary>"Outros" ou "Com motor a gasolina" não dizem de que produto se trata.</summary>
     private static bool PrecisaDoPai(string nome) =>

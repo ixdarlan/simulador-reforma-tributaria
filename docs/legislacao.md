@@ -96,6 +96,28 @@ Os artigos são da LC 214/2025, salvo indicação.
 
 A lista completa, código a código, está em [tabela de alíquotas](gerado/aliquotas.md).
 
+**Desconto só para uma parte do código.** Em alguns códigos NCM, a lei dá a redução a uma parte do que cabe neles, e a base oficial lista o código inteiro. O programa usa a regra do resto e mostra a parte com nome próprio, para a pessoa escolher:
+
+| Código | Com desconto | O resto |
+|---|---|---|
+| 1905.90.90 | Pão francês: zero | Bolo, salgado e outros pães: integral |
+| 1901.20.10 e 1901.20.90 | Massa ou pré-mistura para pão francês: zero | Integral |
+| 1901.90.90 | Farinha com baixo teor de proteína: zero | Integral |
+| 2106.90.90 | Fórmula infantil ou dietoterápica: zero | Integral |
+| 0210.99.90 | Carne de cabra: zero | Integral |
+| 2501.00.90 | Sal para consumo humano: zero | Integral |
+| 1102.90.00 | Farinha de aveia: zero | Outras farinhas de cereal: redução de 60% |
+| 1104.19.00 | Milho: zero | Outros cereais: redução de 60% |
+| 2202.99.00 | Bebida láctea: redução de 60% | Energético, chá pronto e néctar: integral |
+| 3808.94.19 | Água sanitária: redução de 60% | Outro desinfetante: integral |
+| 08.02 | Fruta de casca rija regional: redução de 60%. A lei não diz quais são | Integral |
+| 2002.10.00, 20.04, 20.05 e 2008.1 | Sem sal nem outro ingrediente: redução de 60% | Integral |
+| 20.08 | Polpa sem açúcar nem conservante: redução de 60% | Integral. Fruta em calda não tem a opção |
+| 20.09 | Suco sem açúcar nem conservante: redução de 60% | Integral |
+| 1515.30.00, 1515.90.10 e 1515.90.2 | Para consumo como alimento: redução de 60% | Integral |
+
+Nos queijos (04.06), a lei cita mozarela, minas, prato, coalho, ricota, requeijão, provolone, parmesão, fresco e do reino. Os códigos são por umidade e quase tudo que se vende neles está na lista: o programa usa zero. Para outro queijo, troque a tributação.
+
 ### 3.5 Créditos (arts. 47 a 57)
 - Quem está no regime regular toma crédito do que foi cobrado nas compras (art. 47). CBS só abate CBS; IBS só abate IBS (§ 1º).
 - O crédito depende do pagamento do débito pelo fornecedor. Enquanto o split payment não funciona, essa exigência é dispensada (art. 48).
@@ -172,7 +194,7 @@ Leitura **secundária**: as respostas dos fiscos não foram abertas uma a uma. P
 2. **Anexos do Simples em dobro** na página compilada da LC 214. Vale a versão com a redação da LC 227.
 3. **Futebol (SAF):** a tabela fala em IBS crescente até 2032, e o art. 293 fixa 1% cheio. Não fecha.
 4. **Redistribuição do teto do ISS:** três linhas publicadas somam 99,99 ou 100,01, e o PIS do Anexo IV está em 6,54 quando a conta dá 6,53. São arredondamentos da própria lei. O programa usa o número publicado.
-5. **Base oficial × lei:** a tabela da calculadora marca crédito para o comprador em bares e hotéis, e a lei veda (arts. 276 e 283). A mesma tabela recusa a alíquota zero para 43 códigos de peixe em filé ou pedaço que a lei deixa na cesta (A31). Nos dois casos, o programa segue a lei.
+5. **Base oficial × lei:** a tabela da calculadora marca crédito para o comprador em bares e hotéis, e a lei veda (arts. 276 e 283). A mesma tabela recusa a alíquota zero para 43 códigos de peixe em filé ou pedaço que a lei deixa na cesta (A31). E lista por inteiro os códigos que a lei só cobre em parte (3.4). Nos três casos, o programa segue a lei.
 
 ## 7. O que acompanhar
 

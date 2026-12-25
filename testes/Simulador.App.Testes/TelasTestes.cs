@@ -312,6 +312,27 @@ public sealed class TelasTestes
         Assert.Equal(100, outra.Formulario.Tributacao.ReducaoCbs);
     }
 
+    /// <summary>O bolo e o pão francês têm o mesmo código: quem muda a regra muda de produto.</summary>
+    [Fact]
+    public void O_nome_acompanha_a_tributacao_escolhida()
+    {
+        var vm = Nova();
+        var f = vm.Formulario;
+        f.Produto = Tabelas.Busca.PorCodigo("19059090", null);
+        var resto = f.Produto!.Nome;
+        Assert.Equal("000001", f.Tributacao.Codigo);
+
+        f.Tributacao = Tabelas.Classificacao("200003");
+        Assert.Equal("Pão francês", f.Produto.Nome);
+        vm.Calcular();
+        var outra = Nova();
+        Assert.True(outra.Abrir(vm.ParaSalvar()));
+        Assert.Equal(("Pão francês", "200003"), (outra.Formulario.Produto!.Nome, outra.Formulario.Tributacao.Codigo));
+
+        f.Tributacao = Tabelas.Classificacao("000001");
+        Assert.Equal(resto, f.Produto.Nome);
+    }
+
     [Theory]
     [InlineData("livro")]
     [InlineData("jornal")]

@@ -164,28 +164,47 @@ internal static partial class Exportacao
 
         var ncm = Produtos(banco, "NCM");
         var nbs = Produtos(banco, "NBS");
-        var acrescentados = raiz.GetProperty("produtos").EnumerateArray().ToLookup(
-            p => (p.GetProperty("codigo").GetString()!, p.GetProperty("tipo").GetString()!),
-            p => p.GetProperty("prefixos").EnumerateArray().Select(x => Linha(x.GetString()!, null, p.TryGetProperty("nome", out var nome) ? nome.GetString() : null)));
-        var excecoes = raiz.GetProperty("excecoes").EnumerateArray().ToLookup(
-            e => (e.GetProperty("codigo").GetString()!, e.GetProperty("tipo").GetString()!),
-            e => (Prefixo: e.GetProperty("prefixo").GetString()!, Exceto: e.GetProperty("exceto").EnumerateArray().Select(x => x.GetString()!).ToList(), Ponto: e.GetProperty("ponto").GetString()!));
+        ILookup<(string, string), JsonElement> Bloco(string nome) => raiz.GetProperty(nome).EnumerateArray().ToLookup(
+            x => (x.GetProperty("codigo").GetString()!, x.GetProperty("tipo").GetString()!));
+        var (acrescentados, excecoes, partes) = (Bloco("produtos"), Bloco("excecoes"), Bloco("partes"));
         List<object> Alcance(Dictionary<long, SortedDictionary<string, SortedSet<string>>> daBase, long id, string codigo, string tipo)
         {
-            var produtos = daBase.GetValueOrDefault(id, []).ToDictionary(p => p.Key, p => Linha(p.Key, p.Value.Count == 0 ? null : p.Value, null));
-            foreach (var (prefixo, exceto, ponto) in excecoes[(codigo, tipo)])
+            var produtos = daBase.GetValueOrDefault(id, []).ToDictionary(p => p.Key, p => Linha(p.Key, p.Value.Count == 0 ? null : p.Value));
+            foreach (var prefixo in acrescentados[(codigo, tipo)].SelectMany(a => Lista(a, "prefixos")))
             {
-                if (!produtos.ContainsKey(prefixo))
+                produtos.Add(prefixo, Linha(prefixo, null));
+            }
+            foreach (var excecao in excecoes[(codigo, tipo)])
+            {
+                var prefixo = excecao.GetProperty("prefixo").GetString()!;
+                if (!produtos.TryGetValue(prefixo, out var linha))
                 {
                     throw new InvalidOperationException($"Correcoes.json muda a exceção de {prefixo} em {codigo}, e a base não tem mais essa linha.");
                 }
-                // O que a base tira a mais fica anotado: é o que está em aberto.
-                produtos[prefixo] = new { codigo = prefixo, exceto, ponto, foraDaBase = daBase[id][prefixo] };
+                linha["exceto"] = Lista(excecao, "exceto");
+                if (excecao.TryGetProperty("ponto", out var ponto))
+                {
+                    // O que a base tira a mais fica anotado: é o que está em aberto.
+                    (linha["ponto"], linha["foraDaBase"]) = (ponto.GetString(), daBase[id][prefixo]);
+                }
             }
-            return [.. produtos.Values, .. acrescentados[(codigo, tipo)].SelectMany(x => x)];
+            foreach (var parte in partes[(codigo, tipo)])
+            {
+                foreach (var prefixo in Lista(parte, "prefixos"))
+                {
+                    if (!produtos.Keys.Any(p => prefixo.StartsWith(p, StringComparison.Ordinal)))
+                    {
+                        throw new InvalidOperationException($"Correcoes.json dá nome a uma parte de {prefixo} em {codigo}, e a base não tem mais esse código.");
+                    }
+                    var linha = produtos.TryGetValue(prefixo, out var daLei) ? daLei : produtos[prefixo] = Linha(prefixo, null);
+                    var campo = parte.TryGetProperty("nome", out _) ? "nome" : "condicao";
+                    linha[campo] = parte.GetProperty(campo).GetString();
+                }
+            }
+            return [.. produtos.Values];
         }
-        static object Linha(string codigo, IReadOnlyCollection<string>? exceto, string? nome) =>
-            nome is null ? new { codigo, exceto } : new { codigo, exceto, nome };
+        static List<string> Lista(JsonElement e, string campo) => [.. e.GetProperty(campo).EnumerateArray().Select(x => x.GetString()!)];
+        static Dictionary<string, object?> Linha(string codigo, IReadOnlyCollection<string>? exceto) => new() { ["codigo"] = codigo, ["exceto"] = exceto };
 
         var lista = new List<object>();
         // Tributo 1 é o Seletivo, que tem códigos próprios e repetidos. Aqui entram só os de CBS (2) e IBS (3).

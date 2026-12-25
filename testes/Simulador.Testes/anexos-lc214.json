@@ -1,8 +1,10 @@
 {
-  "fonte": "LC 214/2025, anexos I, VII, VIII, XII, XIII e XV, lidos em https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp214compilado.htm em 2026-12-24",
+  "fonte": "LC 214/2025, anexos I, VII, VIII, XII, XIII e XV, lidos em https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp214compilado.htm em 2026-12-25",
   "leitura": [
     "O código 0710.80.00 está nos dois: a lei tira do Anexo XV só os cogumelos e as trufas, que ficam no VII. A outra verdura congelada continua no XV.",
-    "O Anexo VII, item 15, fala em sementes e frutos oleaginosos do capítulo 12. A base oficial aceita o capítulo inteiro, e aqui também."
+    "O Anexo VII, item 15, fala em sementes e frutos oleaginosos do capítulo 12. A base oficial aceita o capítulo inteiro, e aqui também.",
+    "Os códigos 1102.90.00 e 1104.19.00 estão nos dois: o Anexo I leva só a farinha de aveia e o milho. As outras farinhas e os outros grãos ficam no VII.",
+    "O Anexo VII, item 11, leva só a polpa sem açúcar da posição 20.08. Fruta em água edulcorada, ou seja, em calda, fica fora."
   ],
   "anexos": [
     {
@@ -39,7 +41,7 @@
             "1514", "1515", "19022000", "19023000", "2009", "2008", "19059010", "20029000", "2004", "2005",
             "20021000", "20081"
           ],
-          "exceto": ["030611", "03061500", "03063100", "03063400", "03063910"]
+          "exceto": ["030611", "03061500", "03063100", "03063400", "03063910", "20082010", "20084010", "20086010", "20087010", "20089710"]
         },
         {
           "inclui": [
@@ -54,7 +56,7 @@
           "foraDe": ["I", "XV"]
         },
         {
-          "inclui": ["07108000"]
+          "inclui": ["07108000", "11029000", "11041900"]
         }
       ]
     },

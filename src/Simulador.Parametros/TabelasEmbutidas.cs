@@ -19,6 +19,7 @@ public sealed class TabelasEmbutidas : ITabelas
     private readonly ArquivoDoSimples _simples;
     private readonly Dictionary<string, Classificacao> _classificacoes;
     private readonly List<ClassificacaoJson> _alcances;
+    private readonly List<ClassificacaoJson> _comPartes;
     private readonly List<(AlcanceJson Alcance, DuvidaDoProduto Duvida)> _duvidas;
     private readonly List<SeletivoJson> _seletivo;
     private readonly List<(ServicoJson Linha, RegraDoServico Regra)> _servicos;
@@ -45,6 +46,7 @@ public sealed class TabelasEmbutidas : ITabelas
         _classificacoes = _alcances.ToDictionary(c => c.Codigo, c => new Classificacao(
             c.Codigo, c.Descricao, Numero(c.ReducaoCbs), Numero(c.ReducaoIbs), c.Credito, c.TemConta, c.MotivoSemConta, c.Ressalva,
             [_normas["lc214"] with { Norma = c.Artigo }, _normas["baseOficial"]]));
+        _comPartes = [.. _alcances.Where(c => c.Ncm.Concat(c.Nbs).Any(a => a.EhParte))];
         _duvidas = [.. from c in _alcances from a in c.Ncm where a.Ponto is not null select (a, new DuvidaDoProduto(c.Codigo, a.Ponto!))];
         _servicos = [.. leitor.Ler<ArquivoDeServicos>("servicos.json").Servicos.Select(s => (s, new RegraDoServico(
             Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.Telecomunicacao, s.Explicacao,
@@ -113,14 +115,19 @@ public sealed class TabelasEmbutidas : ITabelas
     public Classificacao Classificacao(string codigo) =>
         _classificacoes.TryGetValue(codigo, out var c) ? c : throw new ArgumentException($"Classificação desconhecida: {codigo}.", nameof(codigo));
 
-    public IReadOnlyList<Classificacao> ClassificacoesDoProduto(string ncmOuNbs)
+    public IReadOnlyList<Classificacao> ClassificacoesDoProduto(string ncmOuNbs) =>
+        [.. Alcances(_alcances, ncmOuNbs).Select(x => _classificacoes[x.Classe.Codigo]).OrderByDescending(c => c.TemConta)];
+
+    /// <summary>As classes que citam o código, cada uma com a linha que fala mais de perto dele.</summary>
+    private IEnumerable<(ClassificacaoJson Classe, AlcanceJson Linha)> Alcances(List<ClassificacaoJson> classes, string codigo)
     {
         // NBS tem nove dígitos e começa com 1; NCM tem até oito.
-        var servico = ncmOuNbs.Length > 8 || (!Ncm.ContainsKey(ncmOuNbs) && Nbs.ContainsKey(ncmOuNbs));
-        return [.. _alcances
-            .Where(c => (servico ? c.Nbs : c.Ncm).Any(a => a.Cobre(ncmOuNbs)))
-            .Select(c => _classificacoes[c.Codigo])
-            .OrderByDescending(c => c.TemConta)];
+        var servico = codigo.Length > 8 || (!Ncm.ContainsKey(codigo) && Nbs.ContainsKey(codigo));
+        return
+            from classe in classes
+            let linha = (servico ? classe.Nbs : classe.Ncm).Where(a => a.Cobre(codigo)).MaxBy(a => a.Codigo.Length)
+            where linha is not null
+            select (classe, linha);
     }
 
     public DuvidaDoProduto? DuvidaDoProduto(string? ncm) => ncm is null ? null : _duvidas.Find(d => d.Alcance.EmDuvida(ncm)).Duvida;
@@ -190,12 +197,11 @@ public sealed class TabelasEmbutidas : ITabelas
         ? _alcances.SelectMany(c => c.Nbs).Concat(_servicos.SelectMany(s => s.Linha.Nbs)).SelectMany(Codigos)
         : _alcances.SelectMany(c => c.Ncm).SelectMany(Codigos).Concat(_seletivo.SelectMany(s => s.Ncm.Concat(s.Exceto ?? [])));
 
-    /// <summary>Os produtos que têm nome próprio dentro do código, cada um com a sua regra.</summary>
-    internal IEnumerable<(string Nome, Classificacao Classificacao)> NomesProprios(string codigo, bool servico) =>
-        from c in _alcances
-        from a in servico ? c.Nbs : c.Ncm
-        where a.Nome is not null && a.Codigo == codigo
-        select (a.Nome, _classificacoes[c.Codigo]);
+    /// <summary>O que a lei trata de outro jeito dentro do código: um produto com nome próprio ou o mesmo produto com uma condição.</summary>
+    internal IEnumerable<(Classificacao Classificacao, string? Nome, string? Condicao)> Partes(string codigo) =>
+        from x in Alcances(_comPartes, codigo)
+        where x.Linha.EhParte
+        select (_classificacoes[x.Classe.Codigo], x.Linha.Nome, x.Linha.Condicao);
 
     private static IEnumerable<string> Codigos(AlcanceJson a) => [a.Codigo, .. a.Exceto ?? []];
 

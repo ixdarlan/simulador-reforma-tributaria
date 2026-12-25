@@ -125,12 +125,50 @@ public class ListasDaLeiTestes
         Assert.Equal((90.76m, 74.42m), (periodos.Single(p => p.Periodo == "2027-03").PrecoFinal, periodos[^1].PrecoFinal));
     }
 
+    /// <summary>A lei só dá o desconto a uma parte do que cabe no código: vale a regra do resto, e a parte aparece com o nome dela.</summary>
+    [Theory]
+    [InlineData("19059090", "000001", "Pão francês", "200003")]
+    [InlineData("19012010", "000001", "Massa ou pré-mistura para pão francês", "200003")]
+    [InlineData("19012090", "000001", "Massa ou pré-mistura para pão francês", "200003")]
+    [InlineData("19019090", "000001", "Farinha com baixo teor de proteína", "200003")]
+    [InlineData("21069090", "000001", "Fórmula infantil ou dietoterápica", "200003")]
+    [InlineData("11029000", "200034", "Farinha de aveia", "200003")]
+    [InlineData("11041900", "200034", "Milho esmagado ou em flocos", "200003")]
+    [InlineData("02109990", "000001", "Carne de cabra salgada, seca ou defumada", "200003")]
+    [InlineData("25010090", "000001", "Sal para consumo humano", "200003")]
+    [InlineData("15153000", "000001", "Para consumo como alimento: óleo de rícino (mamona) e respectivas frações", "200034")]
+    [InlineData("22029900", "000001", "Bebida láctea", "200034")]
+    [InlineData("38089419", "000001", "Água sanitária", "200035")]
+    [InlineData("08021200", "000001", "Se for fruta regional: amêndoas: sem casca", "200034")]
+    [InlineData("20021000", "000001", "Sem sal nem outro ingrediente: tomates inteiros ou em pedaços", "200034")]
+    [InlineData("20041000", "000001", "Sem sal nem outro ingrediente: batatas", "200034")]
+    [InlineData("20057000", "000001", "Sem sal nem outro ingrediente: azeitonas", "200034")]
+    [InlineData("20081100", "000001", "Sem sal nem outro ingrediente: amendoins", "200034")]
+    [InlineData("20088000", "000001", "Em polpa, sem açúcar nem conservante: morangos", "200034")]
+    [InlineData("20095000", "000001", "Sem açúcar nem conservante: suco (sumo) de tomate", "200034")]
+    public void Desconto_de_parte_do_codigo_tem_nome_proprio(string ncm, string resto, string nome, string classe)
+    {
+        Assert.Equal(resto, Tributacoes(ncm)[0]);
+        Assert.Contains(classe, Tributacoes(ncm));
+        var achados = Busca.Buscar(ncm);
+        Assert.Equal([resto, classe], achados.Select(p => p.Classificacao.Codigo));
+        Assert.NotEqual(nome, achados[0].Nome);
+        Assert.Equal(nome, achados[1].Nome);
+        Assert.Equal(nome, Busca.PorCodigo(ncm, null, classe)!.Nome);
+        Assert.Equal(achados[0].Nome, Busca.PorCodigo(ncm, null, resto)!.Nome);
+    }
+
+    [Theory]
+    [InlineData("20082010")] // abacaxi em calda
+    [InlineData("20087010")] // pêssego em calda
+    public void Fruta_em_calda_nao_tem_desconto(string ncm) => Assert.DoesNotContain("200034", Tributacoes(ncm));
+
     /// <summary>O que o programa muda na base oficial precisa dizer por quê.</summary>
     [Fact]
     public void Toda_correcao_diz_o_motivo()
     {
         using var arquivo = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repositorio.Raiz, "ferramentas", "Simulador.Importador", "Correcoes.json")));
-        foreach (var bloco in new[] { "creditos", "excecoes", "produtos" })
+        foreach (var bloco in new[] { "creditos", "excecoes", "produtos", "partes" })
         {
             Assert.All(arquivo.RootElement.GetProperty(bloco).EnumerateArray(), c => Assert.Contains("LC 214/2025", c.GetProperty("motivo").GetString()));
         }

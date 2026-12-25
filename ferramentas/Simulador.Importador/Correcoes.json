@@ -136,6 +136,19 @@
       ],
       "ponto": "A31",
       "motivo": "LC 214/2025, Anexo I, item 20, c: só salmonídeos, atuns, bacalhaus, hadoque e saithe. A base oficial tira os grupos inteiros"
+    },
+    {
+      "codigo": "200034",
+      "tipo": "ncm",
+      "prefixo": "2008",
+      "exceto": [
+        "20082010",
+        "20084010",
+        "20086010",
+        "20087010",
+        "20089710"
+      ],
+      "motivo": "LC 214/2025, Anexo VII, item 11: só a polpa sem açúcar. Fruta em água edulcorada, ou seja, em calda, tem açúcar"
     }
   ],
   "produtos": [
@@ -175,13 +188,21 @@
       "motivo": "LC 214/2025, art. 9º, IV: livro, jornal e periódico são imunes"
     },
     {
+      "codigo": "200034",
+      "tipo": "ncm",
+      "prefixos": [
+        "11029000",
+        "11041900"
+      ],
+      "motivo": "LC 214/2025, Anexo VII, itens 4 e 6: farinha das posições e grão das subposições que não estão no Anexo I. O Anexo I leva só a farinha de aveia (1102.90.00) e o milho (1104.19.00), e a base oficial tira o código inteiro"
+    },
+    {
       "codigo": "200013",
       "tipo": "ncm",
       "prefixos": [
         "96190000"
       ],
-      "nome": "Absorvente higiênico",
-      "motivo": "LC 214/2025, art. 147: absorvente, tampão e coletor menstrual. A fralda tem o mesmo código e outra regra (200035)"
+      "motivo": "LC 214/2025, art. 147: absorvente, tampão e coletor menstrual"
     },
     {
       "codigo": "200027",
@@ -247,6 +268,158 @@
         "11302"
       ],
       "motivo": "LC 214/2025, art. 127: advocacia e contabilidade, se a empresa cumprir as condições do artigo"
+    }
+  ],
+  "partes": [
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixos": [
+        "02109990"
+      ],
+      "nome": "Carne de cabra salgada, seca ou defumada",
+      "motivo": "LC 214/2025, Anexo I, item 19, c"
+    },
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixos": [
+        "11029000"
+      ],
+      "nome": "Farinha de aveia",
+      "motivo": "LC 214/2025, Anexo I, item 18"
+    },
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixos": [
+        "11041900"
+      ],
+      "nome": "Milho esmagado ou em flocos",
+      "motivo": "LC 214/2025, Anexo I, item 12"
+    },
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixos": [
+        "19012010",
+        "19012090"
+      ],
+      "nome": "Massa ou pré-mistura para pão francês",
+      "motivo": "LC 214/2025, Anexo I, item 16"
+    },
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixos": [
+        "19019090"
+      ],
+      "nome": "Farinha com baixo teor de proteína",
+      "motivo": "LC 214/2025, Anexo I, item 24"
+    },
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixos": [
+        "19059090"
+      ],
+      "nome": "Pão francês",
+      "motivo": "LC 214/2025, Anexo I, item 16. Bolo, salgado e outros pães têm o mesmo código"
+    },
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixos": [
+        "21069090"
+      ],
+      "nome": "Fórmula infantil ou dietoterápica",
+      "motivo": "LC 214/2025, Anexo I, itens 4 e 26. O código é o de toda preparação alimentícia sem código próprio"
+    },
+    {
+      "codigo": "200003",
+      "tipo": "ncm",
+      "prefixos": [
+        "25010090"
+      ],
+      "nome": "Sal para consumo humano",
+      "motivo": "LC 214/2025, Anexo I, item 22. Sal para gado, piscina e indústria tem o mesmo código"
+    },
+    {
+      "codigo": "200013",
+      "tipo": "ncm",
+      "prefixos": [
+        "96190000"
+      ],
+      "nome": "Absorvente higiênico",
+      "motivo": "LC 214/2025, art. 147. A fralda tem o mesmo código e outra regra (200035)"
+    },
+    {
+      "codigo": "200034",
+      "tipo": "ncm",
+      "prefixos": [
+        "0802"
+      ],
+      "condicao": "se for fruta regional",
+      "motivo": "LC 214/2025, Anexo VII, item 14: tira a fruta de casca rija não regional. A lei não diz quais são"
+    },
+    {
+      "codigo": "200034",
+      "tipo": "ncm",
+      "prefixos": [
+        "151530",
+        "15159010",
+        "1515902"
+      ],
+      "condicao": "para consumo como alimento",
+      "motivo": "LC 214/2025, Anexo VII, item 8. Óleo de mamona, de jojoba e de tungue quase sempre vai para a indústria"
+    },
+    {
+      "codigo": "200034",
+      "tipo": "ncm",
+      "prefixos": [
+        "20021000",
+        "2004",
+        "2005",
+        "20081"
+      ],
+      "condicao": "sem sal nem outro ingrediente",
+      "motivo": "LC 214/2025, Anexo VII, itens 16 e 17"
+    },
+    {
+      "codigo": "200034",
+      "tipo": "ncm",
+      "prefixos": [
+        "2008"
+      ],
+      "condicao": "em polpa, sem açúcar nem conservante",
+      "motivo": "LC 214/2025, Anexo VII, item 11"
+    },
+    {
+      "codigo": "200034",
+      "tipo": "ncm",
+      "prefixos": [
+        "2009"
+      ],
+      "condicao": "sem açúcar nem conservante",
+      "motivo": "LC 214/2025, Anexo VII, item 10"
+    },
+    {
+      "codigo": "200034",
+      "tipo": "ncm",
+      "prefixos": [
+        "22029900"
+      ],
+      "nome": "Bebida láctea",
+      "motivo": "LC 214/2025, Anexo VII, item 2. Chá pronto, energético e néctar têm o mesmo código"
+    },
+    {
+      "codigo": "200035",
+      "tipo": "ncm",
+      "prefixos": [
+        "38089419"
+      ],
+      "nome": "Água sanitária",
+      "motivo": "LC 214/2025, Anexo VIII, item 5. Desinfetante tem o mesmo código"
     }
   ]
 }

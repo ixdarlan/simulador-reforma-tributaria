@@ -280,7 +280,8 @@
         },
         {
           "codigo": "02109990",
-          "exceto": null
+          "exceto": null,
+          "nome": "Carne de cabra salgada, seca ou defumada"
         },
         {
           "codigo": "0302",
@@ -448,7 +449,8 @@
         },
         {
           "codigo": "11029000",
-          "exceto": null
+          "exceto": null,
+          "nome": "Farinha de aveia"
         },
         {
           "codigo": "11031300",
@@ -460,7 +462,8 @@
         },
         {
           "codigo": "11041900",
-          "exceto": null
+          "exceto": null,
+          "nome": "Milho esmagado ou em flocos"
         },
         {
           "codigo": "11042200",
@@ -500,15 +503,18 @@
         },
         {
           "codigo": "19012010",
-          "exceto": null
+          "exceto": null,
+          "nome": "Massa ou pré-mistura para pão francês"
         },
         {
           "codigo": "19012090",
-          "exceto": null
+          "exceto": null,
+          "nome": "Massa ou pré-mistura para pão francês"
         },
         {
           "codigo": "19019090",
-          "exceto": null
+          "exceto": null,
+          "nome": "Farinha com baixo teor de proteína"
         },
         {
           "codigo": "19021",
@@ -524,7 +530,8 @@
         },
         {
           "codigo": "19059090",
-          "exceto": null
+          "exceto": null,
+          "nome": "Pão francês"
         },
         {
           "codigo": "21011",
@@ -532,7 +539,8 @@
         },
         {
           "codigo": "21069090",
-          "exceto": null
+          "exceto": null,
+          "nome": "Fórmula infantil ou dietoterápica"
         },
         {
           "codigo": "25010020",
@@ -540,7 +548,8 @@
         },
         {
           "codigo": "25010090",
-          "exceto": null
+          "exceto": null,
+          "nome": "Sal para consumo humano"
         }
       ],
       "nbs": []
@@ -2805,7 +2814,8 @@
         },
         {
           "codigo": "20021000",
-          "exceto": null
+          "exceto": null,
+          "condicao": "sem sal nem outro ingrediente"
         },
         {
           "codigo": "20029000",
@@ -2813,27 +2823,67 @@
         },
         {
           "codigo": "2004",
-          "exceto": null
+          "exceto": null,
+          "condicao": "sem sal nem outro ingrediente"
         },
         {
           "codigo": "2005",
-          "exceto": null
+          "exceto": null,
+          "condicao": "sem sal nem outro ingrediente"
         },
         {
           "codigo": "2008",
-          "exceto": null
+          "exceto": [
+            "20082010",
+            "20084010",
+            "20086010",
+            "20087010",
+            "20089710"
+          ],
+          "condicao": "em polpa, sem açúcar nem conservante"
         },
         {
           "codigo": "20081",
-          "exceto": null
+          "exceto": null,
+          "condicao": "sem sal nem outro ingrediente"
         },
         {
           "codigo": "2009",
-          "exceto": null
+          "exceto": null,
+          "condicao": "sem açúcar nem conservante"
         },
         {
           "codigo": "22029900",
+          "exceto": null,
+          "nome": "Bebida láctea"
+        },
+        {
+          "codigo": "11029000",
           "exceto": null
+        },
+        {
+          "codigo": "11041900",
+          "exceto": null
+        },
+        {
+          "codigo": "0802",
+          "exceto": null,
+          "condicao": "se for fruta regional"
+        },
+        {
+          "codigo": "151530",
+          "exceto": null,
+          "condicao": "para consumo como alimento"
+        },
+        {
+          "codigo": "15159010",
+          "exceto": null,
+          "condicao": "para consumo como alimento"
+        },
+        {
+          "codigo": "1515902",
+          "exceto": null,
+          "condicao": "para consumo como alimento"
         }
       ],
       "nbs": []
@@ -2863,7 +2913,8 @@
         },
         {
           "codigo": "38089419",
-          "exceto": null
+          "exceto": null,
+          "nome": "Água sanitária"
         },
         {
           "codigo": "48181000",
