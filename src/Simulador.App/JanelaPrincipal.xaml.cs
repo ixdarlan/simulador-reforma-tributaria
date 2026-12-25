@@ -12,7 +12,7 @@ public partial class JanelaPrincipal : Window
 {
     private readonly JanelaVM _vm;
     private readonly DispatcherTimer _espera = new() { Interval = TimeSpan.FromMilliseconds(150) };
-    private IInputElement? _focoAnterior;
+    private UIElement? _focoAnterior;
 
     public JanelaPrincipal(JanelaVM vm)
     {
@@ -32,6 +32,13 @@ public partial class JanelaPrincipal : Window
         {
             _espera.Stop();
             _espera.Start();
+        };
+        vm.Venda.Hipoteses.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(HipotesesVM.Aberta))
+            {
+                LevarOFoco();
+            }
         };
         SizeChanged += (_, _) => vm.Largura = ActualWidth;
         SourceInitialized += (_, _) => PintarBarraDeTitulo();
@@ -72,25 +79,29 @@ public partial class JanelaPrincipal : Window
 
     private void Ir(Pagina pagina)
     {
-        var antes = Keyboard.FocusedElement;
         _vm.Ir(pagina);
         if (pagina != Pagina.Hipoteses)
         {
-            Focar(TituloDaPagina);
+            Focar(() => TituloDaPagina);
         }
-        else if (_vm.Venda.Hipoteses.Aberta)
+    }
+
+    // Abriu, vai para dentro. Fechou, volta para onde a pessoa estava.
+    private void LevarOFoco()
+    {
+        if (_vm.Venda.Hipoteses.Aberta)
         {
-            _focoAnterior = antes;
-            Focar(Hipoteses.Voltar);
+            _focoAnterior = FocusManager.GetFocusedElement(this) as UIElement;
+            Focar(() => Hipoteses.Voltar);
         }
         else
         {
-            _focoAnterior?.Focus();
+            Focar(() => _focoAnterior is { IsVisible: true } antes ? antes : TituloDaPagina);
         }
     }
 
     // A página nova só existe depois que o WPF a monta.
-    private void Focar(IInputElement onde) => Dispatcher.BeginInvoke(DispatcherPriority.Input, () => onde.Focus());
+    private void Focar(Func<UIElement> onde) => Dispatcher.BeginInvoke(DispatcherPriority.Input, () => onde().Focus());
 
     private void AbrirMenuDaEmpresa(object quem, RoutedEventArgs e) => Descer(Empresa);
 

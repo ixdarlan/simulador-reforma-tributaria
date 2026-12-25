@@ -2,7 +2,9 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
+using Simulador.App.Base;
 using Simulador.App.Controles;
 using Simulador.App.Paginas;
 using Simulador.App.Telas;
@@ -92,6 +94,85 @@ public sealed class JanelaTestes
         Ir(vm, Pagina.Hipoteses);
         Assert.Equal((true, false), (entrada.IsVisible, janela.Hipoteses.IsVisible));
         Assert.Equal((antes, lugar), (Onde(conta), Onde(entrada)));
+    });
+
+    /// <summary>O defeito que motivou a coluna: a pessoa trocava a hipótese e não via o efeito.</summary>
+    [Theory]
+    [InlineData(1024)]
+    [InlineData(1280)]
+    [InlineData(1600)]
+    public void Trocar_hipotese_muda_a_frase_sem_fechar_a_coluna(double largura) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        vm.Venda.Periodo = "2033";
+        Ir(vm, Pagina.Hipoteses);
+        var resposta = Palco.Dentro<ResultadoDaVenda>(janela.Conteudo).Single().Resposta;
+        Assert.Contains("951,85", resposta.Text);
+        Palco.Dentro<RadioButton>(janela.Hipoteses).Single(r => r.Content is string texto && texto.StartsWith("26,5%", StringComparison.Ordinal)).IsChecked = true;
+        vm.Venda.Calcular();
+        Palco.Assentar();
+        Assert.True(janela.Hipoteses.IsVisible && resposta.IsVisible);
+        Assert.Contains("941,36", resposta.Text);
+        Assert.Equal("Hipóteses trocadas: alíquota de 2029 a 2033: 26,5%.", vm.Venda.Complemento);
+        Assert.Equal(1, vm.Menu.Single(i => i.Pagina == Pagina.Hipoteses).Contagem);
+    });
+
+    /// <summary>Em 1024, "27,91%, a estimativa do Comitê Gestor" terminava em "Comitê".</summary>
+    [Theory]
+    [InlineData(1024)]
+    [InlineData(1280)]
+    public void Texto_das_hipoteses_aparece_inteiro(double largura) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        vm.Venda.Hipoteses.Outra = true;
+        Ir(vm, Pagina.Hipoteses);
+        var limite = Palco.Onde(janela.Hipoteses, janela).Right - 12;
+        var textos = Palco.Dentro<TextBlock>(janela.Hipoteses).Where(t => t.IsVisible).ToList();
+        Assert.Contains(textos, t => t.Text == "27,91%, a estimativa do Comitê Gestor");
+        Assert.All(textos, t => Assert.True(Palco.Onde(t, janela).Right <= limite, $"\"{t.Text}\" passa da coluna"));
+    });
+
+    [Fact]
+    public void Menu_marca_um_lugar_so() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        string Marcado() => Assert.Single(vm.Menu, i => i.Aberta).Nome;
+        Assert.Equal("Uma venda", Marcado());
+        Ir(vm, Pagina.Hipoteses);
+        Assert.Equal("Hipóteses", Marcado());
+        // O nome da página de baixo volta para ela.
+        Ir(vm, Pagina.UmaVenda);
+        Assert.Equal(("Uma venda", false), (Marcado(), janela.Hipoteses.IsVisible));
+        Ir(vm, Pagina.Tabelas);
+        Assert.Equal("Tabelas", Marcado());
+        // Nas tabelas nada muda com a hipótese: a conta volta junto.
+        Ir(vm, Pagina.Hipoteses);
+        Assert.Equal(("Hipóteses", Pagina.UmaVenda), (Marcado(), vm.Pagina));
+        Ir(vm, Pagina.Tabelas);
+        Assert.Equal(("Tabelas", false), (Marcado(), janela.Hipoteses.IsVisible));
+    });
+
+    [Fact]
+    public void Fechar_as_hipoteses_devolve_o_foco() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var valor = Palco.Dentro<EntradaDaVenda>(janela.Conteudo).Single().CampoValor;
+        valor.Focus();
+        Ir(vm, Pagina.Hipoteses);
+        Assert.Same(janela.Hipoteses.Voltar, FocusManager.GetFocusedElement(janela));
+        janela.Hipoteses.Voltar.RaiseEvent(new(ButtonBase.ClickEvent));
+        Palco.Assentar();
+        Assert.False(janela.Hipoteses.IsVisible);
+        Assert.Same(valor, FocusManager.GetFocusedElement(janela));
+    });
+
+    [Fact]
+    public void Coluna_so_entra_andando_com_as_animacoes_ligadas() => Palco.Rodar(() =>
+    {
+        var coluna = new Border();
+        Movimento.Entrar(coluna);
+        Assert.Equal(SystemParameters.ClientAreaAnimation, coluna.HasAnimatedProperties);
+        Movimento.Parado = true;
+        coluna = new();
+        Movimento.Entrar(coluna);
+        Movimento.Parado = false;
+        Assert.False(coluna.HasAnimatedProperties);
     });
 
     [Fact]

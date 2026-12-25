@@ -1,54 +1,48 @@
 <UserControl x:Class="Simulador.App.Paginas.ColunaDasHipoteses"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:b="clr-namespace:Simulador.App.Base"
-             xmlns:c="clr-namespace:Simulador.App.Controles"
-             xmlns:p="clr-namespace:Simulador.App.Paginas"
-             xmlns:t="clr-namespace:Simulador.App.Telas">
-    <Border Style="{StaticResource Moldura}" KeyboardNavigation.TabNavigation="Local">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <StackPanel Margin="{StaticResource RespiroDoFormulario}">
-            <DockPanel Margin="{StaticResource Acima12}">
-                    <Button x:Name="Voltar" DockPanel.Dock="Right" Content="Voltar" Click="Fechar" />
+             xmlns:c="clr-namespace:Simulador.App.Controles">
+    <Border Style="{StaticResource Moldura}">
+        <ScrollViewer Style="{StaticResource RolagemNoRespiro}">
+            <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
+                <DockPanel>
+                    <Button x:Name="Voltar" DockPanel.Dock="Right" Content="Voltar" Click="Fechar" AutomationProperties.Name="Voltar para a venda" />
                     <TextBlock Style="{StaticResource Titulo}" Text="Hipóteses" VerticalAlignment="Center" />
                 </DockPanel>
-            <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima6}" Text="O que a lei ainda não decidiu. A conta muda na hora." />
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima4}" Text="O que a lei ainda não decidiu. A conta muda na hora." />
 
-            <TextBlock Style="{StaticResource Grupo}" Text="Início da cobrança" />
-            <RadioButton Content="Março de 2027, como no acordo do STF" GroupName="inicio" IsChecked="{Binding EmMarco}" />
-            <RadioButton Content="Janeiro de 2027, como na lei" GroupName="inicio" IsChecked="{Binding EmJaneiro}" />
+                <TextBlock Style="{StaticResource Trecho}" Text="Início da cobrança" />
+                <RadioButton Content="Março de 2027, como no acordo do STF" GroupName="inicio" IsChecked="{Binding EmMarco}" />
+                <RadioButton Content="Janeiro de 2027, como na lei" GroupName="inicio" IsChecked="{Binding EmJaneiro}" />
 
-            <TextBlock Style="{StaticResource Grupo}" Text="CBS e IBS somados, de 2029 a 2033" />
-            <RadioButton Content="26,5%, o teto que a lei persegue" GroupName="cenario" IsChecked="{Binding Teto}" />
-            <RadioButton Content="27,91%, a estimativa do Comitê Gestor" GroupName="cenario" IsChecked="{Binding Cgibs}" />
-            <RadioButton Content="29,2%, com a CBS de 2027 mantida" GroupName="cenario" IsChecked="{Binding Mantida}" />
-            <RadioButton Content="Outra" GroupName="cenario" IsChecked="{Binding Outra}" />
-            <UniformGrid Columns="2" Visibility="{Binding Outra, Converter={StaticResource Ver}}">
-                <StackPanel Margin="{StaticResource Depois6}">
-                    <TextBlock Style="{StaticResource Rotulo}" Text="CBS, %" />
-                    <TextBox Style="{StaticResource Numero}" Text="{Binding Cbs, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="CBS em porcentagem" />
+                <TextBlock Style="{StaticResource Trecho}" Text="CBS e IBS somados, de 2029 a 2033" />
+                <RadioButton Content="26,5%, o teto que a lei persegue" GroupName="cenario" IsChecked="{Binding Teto}" />
+                <RadioButton Content="27,91%, a estimativa do Comitê Gestor" GroupName="cenario" IsChecked="{Binding Cgibs}" />
+                <RadioButton Content="29,2%, com a CBS de 2027 mantida" GroupName="cenario" IsChecked="{Binding Mantida}" />
+                <RadioButton Content="Outra" GroupName="cenario" IsChecked="{Binding Outra}" />
+                <StackPanel Margin="{StaticResource Acima4}" Visibility="{Binding Outra, Converter={StaticResource Ver}}">
+                    <c:Campo Nome="CBS">
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" Text="{Binding Cbs, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="CBS em porcentagem" />
+                    </c:Campo>
+                    <c:Campo Nome="IBS" Erro="{Binding Erro}">
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" Text="{Binding Ibs, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="IBS em porcentagem" />
+                    </c:Campo>
                 </StackPanel>
-                <StackPanel Margin="{StaticResource Antes6}">
-                    <TextBlock Style="{StaticResource Rotulo}" Text="IBS, %" />
-                    <TextBox Style="{StaticResource Numero}" Text="{Binding Ibs, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="IBS em porcentagem" />
-                </StackPanel>
-            </UniformGrid>
-            <TextBlock Style="{StaticResource Problema}" Text="{Binding Erro}" />
 
-            <TextBlock Style="{StaticResource Grupo}" Text="CBS e IBS na base do ICMS e do ISS" />
-            <RadioButton Content="Entram" GroupName="novos" IsChecked="{Binding NovosDentro}" />
-            <RadioButton Content="Ficam fora" GroupName="novos" IsChecked="{Binding NovosFora}" />
+                <TextBlock Style="{StaticResource Trecho}" Text="CBS e IBS na base do ICMS e do ISS" />
+                <RadioButton Content="Entram" GroupName="novos" IsChecked="{Binding NovosDentro}" />
+                <RadioButton Content="Ficam fora" GroupName="novos" IsChecked="{Binding NovosFora}" />
 
-            <TextBlock Style="{StaticResource Grupo}" Text="ISS na base do PIS e da Cofins" />
-            <RadioButton Content="Dentro" GroupName="iss" IsChecked="{Binding IssDentro}" />
-            <RadioButton Content="Fora" GroupName="iss" IsChecked="{Binding IssFora}" />
+                <TextBlock Style="{StaticResource Trecho}" Text="ISS na base do PIS e da Cofins" />
+                <RadioButton Content="Dentro" GroupName="iss" IsChecked="{Binding IssDentro}" />
+                <RadioButton Content="Fora" GroupName="iss" IsChecked="{Binding IssFora}" />
 
-            <TextBlock Style="{StaticResource Grupo}" Text="Metade de um centavo" />
-            <RadioButton Content="Vai para o par, como na calculadora oficial" GroupName="centavo" IsChecked="{Binding ParaPar}" />
-            <RadioButton Content="Vai para cima" GroupName="centavo" IsChecked="{Binding ParaCima}" />
+                <TextBlock Style="{StaticResource Trecho}" Text="Metade de um centavo" />
+                <RadioButton Content="Vai para o par, como na calculadora oficial" GroupName="centavo" IsChecked="{Binding ParaPar}" />
+                <RadioButton Content="Vai para cima" GroupName="centavo" IsChecked="{Binding ParaCima}" />
 
-            <Button Content="Voltar ao padrão" Click="VoltarAoPadrao" HorizontalAlignment="Left" Margin="{StaticResource Acima24}" Visibility="{Binding TemMudanca, Converter={StaticResource Ver}}" />
-        </StackPanel>
-    </ScrollViewer>
+                <Button Content="Voltar ao padrão" Click="VoltarAoPadrao" HorizontalAlignment="Left" Margin="{StaticResource Acima12}" Visibility="{Binding TemMudanca, Converter={StaticResource Ver}}" AutomationProperties.Name="Voltar todas as hipóteses ao padrão" />
+            </StackPanel>
+        </ScrollViewer>
     </Border>
 </UserControl>

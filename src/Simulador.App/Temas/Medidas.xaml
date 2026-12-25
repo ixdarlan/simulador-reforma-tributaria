@@ -59,7 +59,6 @@
     <Thickness x:Key="RespiroDaCaixa">12,8</Thickness>
     <Thickness x:Key="RespiroDaBarra">8,4</Thickness>
     <Thickness x:Key="RespiroDaPagina">24,16,24,0</Thickness>
-    <Thickness x:Key="RespiroDoFormulario">16,0,16,16</Thickness>
     <Thickness x:Key="RespiroDaAba">0,0,12,12</Thickness>
     <Thickness x:Key="RespiroDoPainelComTitulo">12,0,12,4</Thickness>
     <Thickness x:Key="RespiroDoLado">24,16,24,24</Thickness>

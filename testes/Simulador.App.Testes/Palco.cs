@@ -60,6 +60,8 @@ internal static class Palco
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+        // Quem mede não pode pegar nada no meio do caminho.
+        Movimento.Parado = true;
         janela.Show();
         try
         {
@@ -68,6 +70,7 @@ internal static class Palco
         }
         finally
         {
+            Movimento.Parado = false;
             janela.Close();
         }
     });

@@ -126,13 +126,18 @@ public sealed class JanelaVM : Observavel
     /// <summary>A conta fica sempre à vista, à direita.</summary>
     public bool Larga => Largura >= 1600;
 
-    /// <summary>Abre uma página. As hipóteses não são página: abrem ao lado, para a conta continuar à vista.</summary>
+    /// <summary>
+    /// Abre uma página. As hipóteses não são página: abrem no lugar do formulário, para a conta continuar à vista.
+    /// Escolher de novo, ou ir a qualquer página, fecha.
+    /// </summary>
     public void Ir(Pagina pagina)
     {
-        if (pagina == Pagina.Hipoteses)
+        var hipoteses = pagina == Pagina.Hipoteses;
+        Venda.Hipoteses.Aberta = hipoteses && !Venda.Hipoteses.Aberta;
+        if (hipoteses)
         {
-            Venda.Hipoteses.Aberta = !Venda.Hipoteses.Aberta;
-            return;
+            // Nas tabelas, nenhuma hipótese muda nada: a conta volta junto.
+            pagina = Venda.Hipoteses.Aberta && Pagina == Pagina.Tabelas ? Pagina.UmaVenda : Pagina;
         }
         if (pagina != Pagina)
         {
@@ -148,7 +153,7 @@ public sealed class JanelaVM : Observavel
     {
         foreach (var item in Menu)
         {
-            item.Aberta = item.Pagina == Pagina.Hipoteses ? Venda.Hipoteses.Aberta : item.Pagina == Pagina;
+            item.Aberta = item.Pagina == (Venda.Hipoteses.Aberta ? Pagina.Hipoteses : Pagina);
         }
         Menu.First(i => i.Pagina == Pagina.Hipoteses).Contar(Venda.Hipoteses.Trocadas, "fora do padrão");
         Avisar(nameof(Caminho));
