@@ -6,7 +6,7 @@ using Simulador.Relatorio;
 namespace Simulador.App.Telas;
 
 /// <summary>As páginas do programa. Cada uma entra aqui junto com a tela dela.</summary>
-public enum Pagina { UmaVenda, Hipoteses, Tabelas }
+public enum Pagina { UmaVenda, EmAberto, Hipoteses, Tabelas }
 
 /// <summary>
 /// Uma linha do menu. A lista não é refeita quando a conta muda: quem está com o foco no menu continua nele.
@@ -72,11 +72,13 @@ public sealed class JanelaVM : Observavel
     public JanelaVM(TabelasEmbutidas tabelas)
     {
         Venda = new(tabelas);
+        Pontos = new(Venda);
         Tabelas = new(tabelas);
         Menu =
         [
             new(Pagina.UmaVenda, "Uma venda", "IconeEtiqueta"),
-            new(Pagina.Hipoteses, "Hipóteses", "IconeAjustes", "Regras"),
+            new(Pagina.EmAberto, "Em aberto", "IconeLosango", "Regras"),
+            new(Pagina.Hipoteses, "Hipóteses", "IconeAjustes"),
             new(Pagina.Tabelas, "Tabelas", "IconeTabela"),
         ];
         Venda.PropertyChanged += (_, _) => Acompanhar();
@@ -86,6 +88,8 @@ public sealed class JanelaVM : Observavel
 
     public SimuladorVM Venda { get; }
 
+    public PontosVM Pontos { get; }
+
     public TabelasVM Tabelas { get; }
 
     public IReadOnlyList<ItemDoMenu> Menu { get; }
@@ -93,7 +97,12 @@ public sealed class JanelaVM : Observavel
     public Pagina Pagina { get; private set; }
 
     /// <summary>O que a página mostra. O desenho de cada uma está nos recursos da janela.</summary>
-    public object Conteudo => Pagina == Pagina.Tabelas ? Tabelas : Venda;
+    public object Conteudo => Pagina switch
+    {
+        Pagina.EmAberto => Pontos,
+        Pagina.Tabelas => Tabelas,
+        _ => Venda,
+    };
 
     /// <summary>"Uma venda / ", apagado, antes do título.</summary>
     public string Caminho => NaVenda ? "Uma venda / " : "";
@@ -155,7 +164,9 @@ public sealed class JanelaVM : Observavel
         {
             item.Aberta = item.Pagina == (Venda.Hipoteses.Aberta ? Pagina.Hipoteses : Pagina);
         }
-        Menu.First(i => i.Pagina == Pagina.Hipoteses).Contar(Venda.Hipoteses.Trocadas, "fora do padrão");
+        void Contar(Pagina pagina, int quantos, string oQue) => Menu.First(i => i.Pagina == pagina).Contar(quantos, oQue);
+        Contar(Pagina.EmAberto, Venda.Abertos.Count, Venda.Abertos.Count == 1 ? "mexe nesta venda" : "mexem nesta venda");
+        Contar(Pagina.Hipoteses, Venda.Hipoteses.Trocadas, "fora do padrão");
         Avisar(nameof(Caminho));
         Avisar(nameof(Titulo));
     }

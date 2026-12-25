@@ -224,36 +224,51 @@ public static class Textos
         _ => Porcento((h.CbsPersonalizada ?? 0) + (h.IbsPersonalizado ?? 0)),
     };
 
-    public static IReadOnlyList<PontoEmAberto> Abertos(Resultado r, Operacao op, Hipoteses h)
+    /// <summary>
+    /// O que está em aberto e muda esta venda, do maior efeito para o menor.
+    /// Com um período escolhido, vem antes o que pesa mais nele.
+    /// </summary>
+    public static IReadOnlyList<PontoEmAberto> Abertos(Resultado r, Operacao op, Hipoteses h, string? periodo = null)
     {
-        var lista = new List<PontoEmAberto>();
-        foreach (var grupo in r.Abertos.GroupBy(e => e.Ponto).OrderByDescending(g => g.Max(e => e.Maior - e.Menor)))
+        static decimal Tamanho(EfeitoDePonto? e) => e is null ? 0 : e.Maior - e.Menor;
+        return [.. r.Abertos.GroupBy(e => e.Ponto)
+            .Select(g => (NoPeriodo: g.FirstOrDefault(e => e.Periodo == periodo), Maior: g.MaxBy(Tamanho)!))
+            .OrderByDescending(p => Tamanho(p.NoPeriodo)).ThenByDescending(p => Tamanho(p.Maior))
+            .Select(p => Aberto(p.NoPeriodo ?? p.Maior, r, op, h))];
+    }
+
+    private static PontoEmAberto Aberto(EfeitoDePonto e, Resultado r, Operacao op, Hipoteses h)
+    {
+        var (marco, entram, issFora, par) = (h.InicioDaCobranca == Hipoteses.Marco, h.NovosNaBaseDoIcmsEIss, h.IssForaDoPisCofins, h.Arredondamento == MidpointRounding.ToEven);
+        // Sem o "Se...", há mais de um outro jeito, e o efeito é uma faixa.
+        var (titulo, explicacao, uso, seTrocar) = e.Ponto switch
         {
-            var (titulo, explicacao) = grupo.Key switch
-            {
-                "A1" => ("Início da cobrança",
-                    $"O acordo no STF ainda vai ao Plenário. Você está usando: {(h.InicioDaCobranca == Hipoteses.Marco ? "março" : "janeiro")} de 2027."),
-                "A4" => ("Alíquota de 2029 a 2033", $"Ainda não foi fixada. Você está usando: {NomeDoCenario(h)}."),
-                "A9" => ("CBS e IBS na base do ICMS e do ISS",
-                    $"Nenhuma lei trata. Fiscos estaduais dizem que entram. Você está usando: {(h.NovosNaBaseDoIcmsEIss ? "entram" : "ficam fora")}."),
-                "A14" => ("ISS na base do PIS e da Cofins",
-                    $"O STF ainda não terminou o Tema 118. Você está usando: {(h.IssForaDoPisCofins ? "fora" : "dentro")}."),
-                "A31" => ("Alíquota zero deste peixe",
-                    $"A lei dá alíquota zero. A calculadora oficial ainda não aceita. Você está usando: {op.Classificacao switch { "200003" => "alíquota zero", "000001" => "tributação integral", _ => "outra tributação" }}."),
-                "A32" => ("ICMS na internet",
-                    $"Os estados cobram. A Súmula 334 do STJ diz que não cabe no provedor de acesso. Você está usando: {op.SemIss switch { ServicoSemIss.Icms => "ICMS", ServicoSemIss.Nenhum => "nem ICMS nem ISS", _ => "ISS" }}."),
-                _ => ("Arredondamento do meio centavo",
-                    $"A calculadora oficial leva para o par. Você está usando: {(h.Arredondamento == MidpointRounding.ToEven ? "metade para o par" : "metade para cima")}."),
-            };
-            // O exemplo é o período em que o ponto pesa mais.
-            var e = grupo.MaxBy(x => x.Maior - x.Menor)!;
-            var a = r.Periodos.First(p => p.Periodo == e.Periodo);
-            var segurando = h.Preco == HipoteseDePreco.SegurarPreco;
-            var valor = segurando ? a.PrecoLiquido : a.PrecoFinal;
-            lista.Add(new PontoEmAberto(grupo.Key, titulo, explicacao,
-                $"Em {NaFrase(e.Periodo)}, {(segurando ? "o que sobra" : "o preço")} pode ficar entre {Reais(valor + e.Menor)} e {Reais(valor + e.Maior)}."));
-        }
-        return lista;
+            "A1" => ("O início da cobrança pode mudar", "O acordo no STF ainda vai ao Plenário.",
+                $"{(marco ? "março" : "janeiro")} de 2027", $"Se começar em {(marco ? "janeiro" : "março")}"),
+            "A4" => ("A alíquota de 2029 a 2033 não foi fixada", "O Senado decide a partir de 2028.", NomeDoCenario(h), null),
+            "A9" => ($"CBS e IBS na base do {(op is { Tipo: TipoOperacao.Servico, SemIss: null } ? "ISS" : "ICMS")} estão em disputa", "Nenhuma lei trata. Fiscos estaduais dizem que entram.",
+                entram ? "entram" : "ficam fora", entram ? "Se ficarem fora" : "Se entrarem"),
+            "A14" => ("O ISS na base do PIS e da Cofins está em disputa", "O STF ainda não terminou o Tema 118.",
+                issFora ? "fora" : "dentro", issFora ? "Se continuar dentro" : "Se sair"),
+            "A31" => ("A alíquota zero deste peixe está em dúvida", "A lei dá alíquota zero. A calculadora oficial ainda não aceita.",
+                op.Classificacao switch { "200003" => "alíquota zero", "000001" => "tributação integral", _ => "outra tributação" },
+                op.Classificacao switch { "200003" => "Com tributação integral", "000001" => "Com alíquota zero", _ => null }),
+            "A32" => ("O ICMS na internet está em disputa", "Os estados cobram. A Súmula 334 do STJ diz que não cabe no provedor de acesso.",
+                op.SemIss switch { ServicoSemIss.Icms => "ICMS", ServicoSemIss.Nenhum => "nem ICMS nem ISS", _ => "ISS" },
+                op.SemIss switch { ServicoSemIss.Icms => "Sem ICMS nem ISS", ServicoSemIss.Nenhum => "Com ICMS", _ => null }),
+            _ => ("Nenhuma norma diz como arredondar", "A calculadora oficial leva a metade de um centavo para o par.",
+                par ? "metade para o par" : "metade para cima", par ? "Se for para cima" : "Se for para o par"),
+        };
+        // Com a cobrança desde janeiro, 2027 é um período só, mas o que muda são os dois primeiros meses.
+        var quando = e.Ponto == "A1" ? "janeiro de 2027" : NaFrase(e.Periodo);
+        var segurando = h.Preco == HipoteseDePreco.SegurarPreco;
+        var oQue = segurando ? $"o que sobra em {quando}" : $"o preço de {quando}";
+        var a = r.Periodos.First(p => p.Periodo == e.Periodo);
+        var valor = segurando ? a.PrecoLiquido : a.PrecoFinal;
+        var efeito = seTrocar is null
+            ? $"{(e.Ponto == "A4" ? "Com os outros cenários" : "Nos outros jeitos")}, {oQue} vai de {Reais(valor + e.Menor)} a {Reais(valor + e.Maior)}."
+            : $"{seTrocar}, {oQue} {(e.Maior > 0 ? "sobe" : "cai")} {Reais(Math.Max(e.Maior, -e.Menor))}.";
+        return new(e.Ponto, titulo, $"{explicacao} Você está usando: {uso}.", efeito);
     }
 
     /// <summary>A conta de uma linha com os números no lugar: "744,15 × 10,4%".</summary>

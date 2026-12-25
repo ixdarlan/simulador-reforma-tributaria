@@ -176,9 +176,18 @@ public sealed partial class SimuladorVM : Observavel
     public IReadOnlyList<LinhaNaTela> Memoria =>
         [.. DoPeriodo?.Memoria.Select(l => new LinhaNaTela(l.Titulo, SemQuebra(Textos.Conta(l)), Textos.Valor(l), l.Situacao, l.Fontes)) ?? []];
 
-    public IReadOnlyList<PontoEmAberto> Abertos => TemConta ? Textos.Abertos(Resultado!, Operacao!, HipotesesDaConta) : [];
+    /// <summary>O que a lei não resolveu e muda esta venda. Vem antes o que pesa mais no período escolhido.</summary>
+    public IReadOnlyList<PontoEmAberto> Abertos => TemConta ? Textos.Abertos(Resultado!, Operacao!, HipotesesDaConta, Periodo) : [];
 
-    public bool NadaEmAberto => Abertos.Count == 0;
+    public bool TemDuvida => Abertos.Count > 0;
+
+    /// <summary>O de maior efeito vira o aviso.</summary>
+    public PontoEmAberto? MaiorDuvida => Abertos.FirstOrDefault();
+
+    public IReadOnlyList<PontoEmAberto> OutrasDuvidas => [.. Abertos.Skip(1)];
+
+    /// <summary>O que dizer quando não há nenhum. Vazio quando há.</summary>
+    public string NadaEmAberto => !TemConta ? "Esta venda ainda não tem conta." : Abertos.Count == 0 ? "Nenhum ponto em aberto muda o preço desta venda." : "";
 
     /// <summary>O número ao lado do nome da aba. Zero não aparece.</summary>
     public string ContagemDeAbertos => Abertos.Count is > 0 and var n ? $"{n}" : "";

@@ -62,9 +62,7 @@ public sealed class TabelasEmbutidas : ITabelas
     public IReadOnlyDictionary<string, string> Nbs { get; }
 
     /// <summary>As tabelas que vão dentro do programa.</summary>
-    public static TabelasEmbutidas Carregar() => new(new LeitorDeTabelas(nome =>
-        typeof(TabelasEmbutidas).Assembly.GetManifestResourceStream($"dados/{nome}")
-        ?? throw new FileNotFoundException($"Tabela que falta no programa: {nome}.")));
+    public static TabelasEmbutidas Carregar() => new(LeitorDeTabelas.DoPrograma);
 
     public static TabelasEmbutidas DePasta(string pasta) => new(new LeitorDeTabelas(nome => File.OpenRead(Path.Combine(pasta, nome))));
 

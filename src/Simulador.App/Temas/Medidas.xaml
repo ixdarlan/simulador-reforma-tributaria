@@ -69,6 +69,7 @@
     <Thickness x:Key="EntreLegendas">6,0,16,0</Thickness>
     <Thickness x:Key="EntreTituloEBusca">0,2,0,12</Thickness>
     <Thickness x:Key="EntreGruposDaTabela">8,16,8,4</Thickness>
+    <Thickness x:Key="CabecalhoDaLista">0,4</Thickness>
     <!-- Janela: 12 entre o menu, as colunas e a borda -->
     <Thickness x:Key="RespiroDoMenu">12,4,8,12</Thickness>
     <Thickness x:Key="RespiroDoMenuEstreito">8,4,8,12</Thickness>
@@ -107,4 +108,8 @@
     <GridLength x:Key="ColunaDaAliquota">90</GridLength>
     <GridLength x:Key="ColunaDaVigencia">196</GridLength>
     <GridLength x:Key="ColunaDaSituacao">112</GridLength>
+    <!-- As da página Em aberto -->
+    <GridLength x:Key="ColunaDaDuvida">5*</GridLength>
+    <GridLength x:Key="ColunaDoEnquantoIsso">4*</GridLength>
+    <GridLength x:Key="ColunaDeQuemDecide">176</GridLength>
 </ResourceDictionary>

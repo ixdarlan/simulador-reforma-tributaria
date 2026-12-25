@@ -52,6 +52,15 @@ internal sealed record FaixaJson(string Nominal, string Deduzir);
 
 internal sealed record TetoJson(DateOnly De, DateOnly Ate, string Teto, Dictionary<string, string> III, Dictionary<string, string> IV);
 
+internal sealed record ArquivoDePontos(List<PontoDaLei> Pontos);
+
+/// <summary>Um ponto que a lei ainda não resolveu. O que se sabe de cada um, com as fontes, está em docs/pontos-em-aberto.md.</summary>
+public sealed record PontoDaLei(string Codigo, string Duvida, string EnquantoIsso, string Decide)
+{
+    /// <summary>Todos, na ordem do documento.</summary>
+    public static IReadOnlyList<PontoDaLei> Todos { get; } = LeitorDeTabelas.DoPrograma.Ler<ArquivoDePontos>("pontos.json").Pontos;
+}
+
 /// <summary>Um conjunto de alíquotas possível para 2029 a 2033.</summary>
 public sealed record Cenario(string Id, string Nome, string Descricao);
 
@@ -62,6 +71,11 @@ internal sealed class LeitorDeTabelas(Func<string, Stream> abrir)
     {
         NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict,
     };
+
+    /// <summary>As tabelas que vão dentro do programa.</summary>
+    public static LeitorDeTabelas DoPrograma { get; } = new(nome =>
+        typeof(LeitorDeTabelas).Assembly.GetManifestResourceStream($"dados/{nome}")
+        ?? throw new FileNotFoundException($"Tabela que falta no programa: {nome}."));
 
     public T Ler<T>(string arquivo)
     {

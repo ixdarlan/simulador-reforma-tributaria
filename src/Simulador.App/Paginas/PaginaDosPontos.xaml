@@ -1,0 +1,32 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaDosPontos"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Moldura}">
+        <ScrollViewer Style="{StaticResource RolagemNoRespiro}">
+            <StackPanel Margin="{StaticResource RespiroDoPainel}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Ligacao}" Content="Ler o que se sabe de cada um" Click="AbrirDocumento" ToolTip="Abre a documentação no navegador" />
+                    <TextBlock Style="{StaticResource Titulo}" Text="Mexem nesta venda" AutomationProperties.HeadingLevel="Level2" />
+                </DockPanel>
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima2}" Text="{Binding DeQue}" />
+                <ContentControl Content="{Binding Venda}" ContentTemplate="{StaticResource DuvidasDaVenda}" Focusable="False" Margin="{StaticResource Acima8}" />
+
+                <TextBlock Style="{StaticResource Titulo}" Margin="{StaticResource Acima24}" Text="{Binding TituloDosOutros}" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima2}" Text="Não mudam o preço desta venda. Enquanto a lei não resolve, o programa segue a coluna do meio." />
+                <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Margin="{StaticResource Acima8}" Padding="{StaticResource CabecalhoDaLista}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource ColunaDaDuvida}" />
+                            <ColumnDefinition Width="{StaticResource ColunaDoEnquantoIsso}" />
+                            <ColumnDefinition Width="{StaticResource ColunaDeQuemDecide}" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Suave}" Text="O que falta decidir" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource Suave}" Text="O que o programa faz" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource Suave}" Text="Quem decide" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Outros}" ItemTemplate="{StaticResource PontoDaLista}" Focusable="False" AutomationProperties.Name="Pontos que não mexem nesta venda" />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

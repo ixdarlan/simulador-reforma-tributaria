@@ -95,9 +95,47 @@ public class RelatorioTestes
     [Fact]
     public void Pontos_em_aberto_vem_do_maior_efeito_para_o_menor()
     {
-        var pontos = Textos.Abertos(Comparar(Casos.Mercadoria()), Casos.Mercadoria(), new());
-        Assert.Equal(["A4", "A9", "A1"], pontos.Take(3).Select(p => p.Codigo));
-        Assert.Contains("Em 2033, o preço pode ficar entre R$ 941,36 e R$ 961,45", pontos[0].Efeito);
+        var op = Casos.Mercadoria();
+        var pontos = Textos.Abertos(Comparar(op), op, new());
+        Assert.Equal(["A4", "A9", "A1"], pontos.Select(p => p.Codigo));
+        Assert.Equal("Com os outros cenários, o preço de 2033 vai de R$ 941,36 a R$ 961,45.", pontos[0].Efeito);
+        // Com um período escolhido, vem antes o que pesa mais nele.
+        Assert.Equal(["A9", "A4", "A1"], Textos.Abertos(Comparar(op), op, new(), "2027-03").Select(p => p.Codigo));
+    }
+
+    [Fact]
+    public void Ponto_em_aberto_diz_quanto_muda_do_outro_jeito()
+    {
+        static void Diz(Operacao op, Hipoteses h, string ponto, string? periodo, string texto) =>
+            Assert.Equal(texto, Textos.Abertos(Comparar(op, h), op, h, periodo).Single(p => p.Codigo == ponto).Efeito);
+        var (mercadoria, servico, peixe, internet) = (Casos.Mercadoria(), Casos.Servico(), Casos.Peixe(), Casos.Internet());
+        Diz(mercadoria, new(), "A9", "2027-03", "Se ficarem fora, o preço de março de 2027 cai R$ 17,15.");
+        Diz(mercadoria, new() { NovosNaBaseDoIcmsEIss = false }, "A9", "2027-03", "Se entrarem, o preço de março de 2027 sobe R$ 17,15.");
+        Diz(mercadoria, new(), "A1", null, "Se começar em janeiro, o preço de janeiro de 2027 sobe R$ 2,78.");
+        Diz(mercadoria, new() { InicioDaCobranca = Hipoteses.Janeiro }, "A1", null, "Se começar em março, o preço de janeiro de 2027 cai R$ 2,78.");
+        Diz(servico, new(), "A14", "2033", "Se sair, o preço de 2033 sobe R$ 2,34.");
+        Diz(peixe, new(), "A31", "2033", "Com tributação integral, o preço de 2033 sobe R$ 207,70.");
+        Diz(peixe with { Classificacao = "000001" }, new(), "A31", "2033", "Com alíquota zero, o preço de 2033 cai R$ 207,70.");
+        Diz(internet, new(), "A32", "2033", "Sem ICMS nem ISS, o preço de 2033 sobe R$ 75,10.");
+        Diz(internet with { SemIss = ServicoSemIss.Nenhum, Hoje = new() }, new(), "A32", "2033", "Com ICMS, o preço de 2033 cai R$ 75,10.");
+        Diz(internet with { SemIss = null, Hoje = new() { Iss = 5 } }, new(), "A32", "2033", "Nos outros jeitos, o preço de 2033 vai de R$ 505,29 a R$ 580,39.");
+    }
+
+    [Fact]
+    public void Segurando_o_preco_o_ponto_mexe_no_que_sobra()
+    {
+        var (op, h) = (Casos.Mercadoria(), new Hipoteses { Preco = HipoteseDePreco.SegurarPreco });
+        var ponto = Textos.Abertos(Comparar(op, h), op, h, "2027-03")[0];
+        Assert.StartsWith("Se ficarem fora, o que sobra em março de 2027 sobe R$ ", ponto.Efeito);
+    }
+
+    [Fact]
+    public void Titulo_do_ponto_diz_o_imposto_da_venda()
+    {
+        static string Titulo(Operacao op) => Textos.Abertos(Comparar(op), op, new()).Single(p => p.Codigo == "A9").Titulo;
+        Assert.Equal("CBS e IBS na base do ICMS estão em disputa", Titulo(Casos.Mercadoria()));
+        Assert.Equal("CBS e IBS na base do ISS estão em disputa", Titulo(Casos.Servico()));
+        Assert.Equal("CBS e IBS na base do ICMS estão em disputa", Titulo(Casos.Frete()));
     }
 
     [Theory]
@@ -108,7 +146,7 @@ public class RelatorioTestes
     {
         var op = Casos.Peixe() with { Classificacao = classe };
         var ponto = Textos.Abertos(Comparar(op), op, new()).Single(p => p.Codigo == "A31");
-        Assert.Equal("Alíquota zero deste peixe", ponto.Titulo);
+        Assert.Equal("A alíquota zero deste peixe está em dúvida", ponto.Titulo);
         Assert.Equal($"A lei dá alíquota zero. A calculadora oficial ainda não aceita. Você está usando: {uso}.", ponto.Explicacao);
     }
 
@@ -120,7 +158,7 @@ public class RelatorioTestes
     {
         var op = Casos.Internet() with { SemIss = paga };
         var ponto = Textos.Abertos(Comparar(op), op, new()).Single(p => p.Codigo == "A32");
-        Assert.Equal("ICMS na internet", ponto.Titulo);
+        Assert.Equal("O ICMS na internet está em disputa", ponto.Titulo);
         Assert.Equal($"Os estados cobram. A Súmula 334 do STJ diz que não cabe no provedor de acesso. Você está usando: {uso}.", ponto.Explicacao);
     }
 

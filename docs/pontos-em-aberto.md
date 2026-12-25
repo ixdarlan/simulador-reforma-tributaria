@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-São **32 pontos** que as normas não resolviam em 24/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais.
+São **32 pontos** que as normas não resolviam em 24/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
 
 ## 1. O que já dá para afirmar
 

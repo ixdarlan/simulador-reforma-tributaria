@@ -66,7 +66,7 @@ public static class Exportacao
             texto.Append(abertos.Count > 0 ? "\nPontos em aberto que mexem nesta venda\n" : "");
             foreach (var p in abertos)
             {
-                texto.Append("- ").Append(p.Titulo).Append(": ").Append(p.Efeito).Append('\n');
+                texto.Append("- ").Append(p.Titulo).Append(". ").Append(p.Efeito).Append('\n');
             }
             foreach (var aviso in r.Avisos)
             {

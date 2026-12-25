@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using Simulador.Motor;
+using Simulador.Parametros;
 
 namespace Simulador.Testes;
 
@@ -28,6 +30,27 @@ public sealed partial class DocumentosTestes
             }
         }
         Assert.Empty(quebradas);
+    }
+
+    /// <summary>A página do programa e o documento falam dos mesmos pontos, na mesma ordem, e dizem o mesmo sobre quem decide.</summary>
+    [Fact]
+    public void Pontos_do_programa_sao_os_do_documento()
+    {
+        var documento = File.ReadAllText(Path.Combine(Repositorio.Raiz, "docs", "pontos-em-aberto.md"));
+        var linhas = documento.Split('\n').Where(l => l.StartsWith("| **A", StringComparison.Ordinal)).Select(l => l.Split('|', StringSplitOptions.TrimEntries)).ToList();
+        Assert.Equal(linhas.Select(c => (c[1].Trim('*'), c[^2])), PontoDaLei.Todos.Select(p => (p.Codigo, p.Decide)));
+        Assert.Contains($"São **{PontoDaLei.Todos.Count} pontos**", documento);
+        Assert.All(PontoDaLei.Todos, p => Assert.All([p.Duvida, p.EnquantoIsso, p.Decide], t => Assert.False(string.IsNullOrWhiteSpace(t))));
+    }
+
+    /// <summary>Todo ponto que a conta mede está na lista: a página nunca mostra um código sem explicação.</summary>
+    [Fact]
+    public void Todo_ponto_da_conta_esta_na_lista()
+    {
+        var medidos = new[] { Casos.Mercadoria(), Casos.Servico(), Casos.Peixe(), Casos.Internet(), Casos.Frete() }
+            .SelectMany(op => Comparador.Comparar(op, new(), Casos.Tabelas).Abertos.Select(e => e.Ponto)).Distinct().ToList();
+        Assert.True(medidos.Count >= 6);
+        Assert.Subset(PontoDaLei.Todos.Select(p => p.Codigo).ToHashSet(), medidos.ToHashSet());
     }
 
     [GeneratedRegex("""\]\(([^)\s]+)\)|(?:src|srcset|href)=\x22([^\x22]+)\x22""")]

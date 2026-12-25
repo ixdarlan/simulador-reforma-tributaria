@@ -44,6 +44,7 @@ internal static class Capturas
             vm.Venda.Calcular();
             vm.Ir(Pagina.Hipoteses);
         }),
+        new("pontos", "mercadoria", Pagina: Pagina.EmAberto),
         new("tabelas", "mercadoria", Pagina: Pagina.Tabelas),
     ];
 

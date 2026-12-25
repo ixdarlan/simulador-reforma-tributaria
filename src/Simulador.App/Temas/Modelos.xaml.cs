@@ -1,8 +1,11 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Navigation;
+using System.Windows.Threading;
 using Simulador.App.Telas;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -30,10 +33,26 @@ public partial class Modelos : ResourceDictionary
 
     private void Trocar(object quem, RoutedEventArgs e)
     {
-        if (quem is FrameworkElement { Tag: string codigo } botao && Window.GetWindow(botao)?.DataContext is JanelaVM janela)
+        if (quem is FrameworkElement { Tag: string codigo } botao && Window.GetWindow(botao) is { DataContext: JanelaVM vm } janela)
         {
-            janela.Venda.Trocar(codigo);
+            vm.Venda.Trocar(codigo);
+            vm.Venda.EmDia();
+            // A lista muda de ordem com a conta: o foco segue o ponto, onde quer que ele tenha ficado.
+            janela.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => BotaoDo(codigo, janela)?.Focus());
         }
+    }
+
+    private static Button? BotaoDo(string ponto, DependencyObject onde)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(onde); i++)
+        {
+            var filho = VisualTreeHelper.GetChild(onde, i);
+            if ((filho is Button { IsVisible: true } botao && Equals(botao.Tag, ponto) ? botao : BotaoDo(ponto, filho)) is { } achado)
+            {
+                return achado;
+            }
+        }
+        return null;
     }
 }
 

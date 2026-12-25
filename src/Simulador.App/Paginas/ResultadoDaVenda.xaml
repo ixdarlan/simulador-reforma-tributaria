@@ -128,10 +128,7 @@
                     </TabItem>
                     <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding ContagemDeAbertos}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                            <StackPanel Margin="{StaticResource RespiroDaAba}">
-                                <TextBlock Style="{StaticResource Corpo}" Text="Nenhum ponto em aberto muda o preço desta venda." Visibility="{Binding NadaEmAberto, Converter={StaticResource Ver}}" />
-                                <ItemsControl ItemsSource="{Binding Abertos}" ItemTemplate="{StaticResource ItemEmAberto}" Focusable="False" />
-                            </StackPanel>
+                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DuvidasDaVenda}" Focusable="False" Margin="{StaticResource RespiroDaAba}" />
                         </ScrollViewer>
                     </TabItem>
                 </TabControl>

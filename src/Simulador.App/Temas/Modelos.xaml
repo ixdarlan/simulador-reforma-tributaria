@@ -106,10 +106,26 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
+    <!-- Um ponto da lei que não muda a venda aberta -->
+    <DataTemplate x:Key="PontoDaLista">
+        <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="0,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource ColunaDaDuvida}" />
+                    <ColumnDefinition Width="{StaticResource ColunaDoEnquantoIsso}" />
+                    <ColumnDefinition Width="{StaticResource ColunaDeQuemDecide}" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Duvida}" Margin="0,0,24,0" />
+                <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding EnquantoIsso}" Margin="0,0,24,0" />
+                <TextBlock Grid.Column="2" Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Decide}" />
+            </Grid>
+        </Border>
+    </DataTemplate>
+
     <DataTemplate x:Key="ItemEmAberto">
         <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="0,8">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource Decisao}" Content="Trocar" Tag="{Binding Codigo}" Click="Trocar" VerticalAlignment="Top" Margin="16,0,0,0" AutomationProperties.Name="{Binding Titulo, StringFormat='Trocar: {0}'}" />
+                <Button DockPanel.Dock="Right" Content="Trocar" Tag="{Binding Codigo}" Click="Trocar" VerticalAlignment="Top" Margin="16,0,0,0" AutomationProperties.Name="{Binding Titulo, StringFormat='Trocar: {0}'}" />
                 <StackPanel>
                     <TextBlock Style="{StaticResource Corpo}" Text="{Binding Titulo}" FontWeight="SemiBold" />
                     <TextBlock Style="{StaticResource Corpo}" Text="{Binding Explicacao}" Margin="0,2,0,0" />
@@ -117,6 +133,23 @@
                 </StackPanel>
             </DockPanel>
         </Border>
+    </DataTemplate>
+
+    <!-- O que está em aberto e muda a venda: o de maior efeito no aviso, os outros em lista. Aparece na aba e na página -->
+    <DataTemplate x:Key="DuvidasDaVenda">
+        <StackPanel>
+            <TextBlock Style="{StaticResource ListaVazia}" Text="{Binding NadaEmAberto}" />
+            <c:Aviso Titulo="{Binding MaiorDuvida.Titulo}" Visibility="{Binding TemDuvida, Converter={StaticResource Ver}}">
+                <c:Aviso.Texto>
+                    <MultiBinding StringFormat="{}{0} {1}">
+                        <Binding Path="MaiorDuvida.Explicacao" />
+                        <Binding Path="MaiorDuvida.Efeito" />
+                    </MultiBinding>
+                </c:Aviso.Texto>
+                <Button Style="{StaticResource Decisao}" Content="Trocar" Tag="{Binding MaiorDuvida.Codigo}" Click="Trocar" AutomationProperties.Name="{Binding MaiorDuvida.Titulo, StringFormat='Trocar: {0}'}" />
+            </c:Aviso>
+            <ItemsControl ItemsSource="{Binding OutrasDuvidas}" ItemTemplate="{StaticResource ItemEmAberto}" Focusable="False" />
+        </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="ItemDasTabelas">

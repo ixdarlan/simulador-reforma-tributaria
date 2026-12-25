@@ -26,6 +26,9 @@
         <DataTemplate DataType="{x:Type t:SimuladorVM}">
             <p:PaginaDaVenda />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type t:PontosVM}">
+            <p:PaginaDosPontos />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type t:TabelasVM}">
             <p:PaginaDasTabelas />
         </DataTemplate>

@@ -1,0 +1,196 @@
+{
+  "pontos": [
+    {
+      "codigo": "A1",
+      "duvida": "Se a cobrança começa mesmo em março de 2027",
+      "enquantoIsso": "Usa março. Dá para trocar por janeiro em Hipóteses.",
+      "decide": "STF"
+    },
+    {
+      "codigo": "A2",
+      "duvida": "Como ficam o Simples, o cashback e o split payment em janeiro e fevereiro de 2027",
+      "enquantoIsso": "No Simples, usa a tabela de 2026 nesses dois meses.",
+      "decide": "STF, Comitê Gestor do Simples"
+    },
+    {
+      "codigo": "A3",
+      "duvida": "Quanto será a CBS de 2028 em diante",
+      "enquantoIsso": "Em 2028, repete os 10,4% de 2027. Depois, usa o cenário escolhido.",
+      "decide": "Senado, com cálculo do TCU"
+    },
+    {
+      "codigo": "A4",
+      "duvida": "Quanto será o IBS de 2029 a 2033",
+      "enquantoIsso": "Oferece três cenários em Hipóteses, e um para digitar.",
+      "decide": "Senado, a partir de 2028"
+    },
+    {
+      "codigo": "A5",
+      "duvida": "Quanto do IBS fica com o estado e quanto com o município",
+      "enquantoIsso": "Divide como a arrecadação de 2025: 15,85% e 2,85%.",
+      "decide": "Senado"
+    },
+    {
+      "codigo": "A6",
+      "duvida": "Se cada estado e cada município terá alíquota própria",
+      "enquantoIsso": "Usa a mesma para todos. Outra pode ser digitada em Hipóteses.",
+      "decide": "Estados e municípios"
+    },
+    {
+      "codigo": "A7",
+      "duvida": "O que acontece se CBS e IBS passarem de 26,5% em 2033",
+      "enquantoIsso": "O cenário de 26,5% mostra o efeito.",
+      "decide": "Congresso"
+    },
+    {
+      "codigo": "A8",
+      "duvida": "Qual será o redutor das vendas ao governo depois de 2027",
+      "enquantoIsso": "Repete os 39,7% de 2027 até 2033.",
+      "decide": "Senado"
+    },
+    {
+      "codigo": "A9",
+      "duvida": "Se CBS e IBS entram na base do ICMS e do ISS até 2032",
+      "enquantoIsso": "Entram. Dá para trocar em Hipóteses.",
+      "decide": "Congresso ou tribunais"
+    },
+    {
+      "codigo": "A10",
+      "duvida": "Se CBS e IBS entram na base do IPI",
+      "enquantoIsso": "Ficam fora.",
+      "decide": "Receita"
+    },
+    {
+      "codigo": "A11",
+      "duvida": "Se CBS, IBS e Seletivo entram na base da substituição tributária",
+      "enquantoIsso": "Não calcula substituição tributária.",
+      "decide": "Confaz"
+    },
+    {
+      "codigo": "A12",
+      "duvida": "Se o FCP cai junto com o ICMS de 2029 a 2032",
+      "enquantoIsso": "Cai na mesma proporção.",
+      "decide": "Estados"
+    },
+    {
+      "codigo": "A13",
+      "duvida": "Como calcular o DIFAL de quem compra para uso próprio",
+      "enquantoIsso": "Não calcula. Avisa que quem paga é o comprador.",
+      "decide": "Estados"
+    },
+    {
+      "codigo": "A14",
+      "duvida": "Desde quando o ISS sai da base do PIS e da Cofins",
+      "enquantoIsso": "Mantém dentro. Dá para trocar em Hipóteses.",
+      "decide": "STF"
+    },
+    {
+      "codigo": "A15",
+      "duvida": "Como fica a alíquota zero de PIS e Cofins depois do corte da LC 224",
+      "enquantoIsso": "Você escolhe na venda: normal, zero, zero com o corte ou outra.",
+      "decide": "STF, Receita"
+    },
+    {
+      "codigo": "A16",
+      "duvida": "Qual é a base da CBS e do IBS de quem está no Simples e paga por fora do DAS",
+      "enquantoIsso": "Tira da base o ICMS ou o ISS que está no DAS.",
+      "decide": "CGIBS, Receita"
+    },
+    {
+      "codigo": "A17",
+      "duvida": "Como arredondar",
+      "enquantoIsso": "Metade de um centavo vai para o par. Dá para trocar em Hipóteses.",
+      "decide": "CGIBS, Receita"
+    },
+    {
+      "codigo": "A18",
+      "duvida": "Quais serão as alíquotas do Seletivo de 2028 em diante",
+      "enquantoIsso": "Repete as de 2027.",
+      "decide": "Congresso"
+    },
+    {
+      "codigo": "A19",
+      "duvida": "Como o regulamento do Seletivo vai arredondar e converter medidas",
+      "enquantoIsso": "Usa os fatores da lei, com quatro casas.",
+      "decide": "Receita"
+    },
+    {
+      "codigo": "A20",
+      "duvida": "Quais produtos continuam com IPI",
+      "enquantoIsso": "Zera o IPI a partir de março de 2027 e avisa.",
+      "decide": "Receita"
+    },
+    {
+      "codigo": "A21",
+      "duvida": "Quanto pagam combustíveis, planos de saúde e outros regimes específicos",
+      "enquantoIsso": "Não calcula, e explica o motivo.",
+      "decide": "Vários"
+    },
+    {
+      "codigo": "A22",
+      "duvida": "Como o cashback vai funcionar na prática",
+      "enquantoIsso": "Não calcula.",
+      "decide": "Receita, CGIBS"
+    },
+    {
+      "codigo": "A23",
+      "duvida": "Se o Seletivo entra na receita bruta do Simples",
+      "enquantoIsso": "Deixa fora, como a calculadora oficial.",
+      "decide": "Comitê Gestor do Simples"
+    },
+    {
+      "codigo": "A24",
+      "duvida": "Quanto as sociedades de futebol pagam de IBS",
+      "enquantoIsso": "Não calcula.",
+      "decide": "Congresso"
+    },
+    {
+      "codigo": "A25",
+      "duvida": "Se quem compra de bares e hotéis toma crédito",
+      "enquantoIsso": "Segue a lei: sem crédito.",
+      "decide": "Receita"
+    },
+    {
+      "codigo": "A31",
+      "duvida": "Se filés de peixes como merluza e linguado têm alíquota zero",
+      "enquantoIsso": "Segue a lei: zero. Dá para trocar na venda.",
+      "decide": "Receita, CGIBS"
+    },
+    {
+      "codigo": "A32",
+      "duvida": "Se o acesso à internet paga ICMS hoje",
+      "enquantoIsso": "Sugere ICMS. Dá para trocar na venda.",
+      "decide": "STJ, estados"
+    },
+    {
+      "codigo": "A26",
+      "duvida": "Quando o split payment passa a valer",
+      "enquantoIsso": "Não trata: ele não muda o valor do imposto.",
+      "decide": "Receita, CGIBS"
+    },
+    {
+      "codigo": "A27",
+      "duvida": "Se a regra fiscal da EC 143 vai limitar compensações",
+      "enquantoIsso": "Nenhum efeito na venda.",
+      "decide": "—"
+    },
+    {
+      "codigo": "A28",
+      "duvida": "Qual é o ICMS e o FCP de cada produto em cada estado",
+      "enquantoIsso": "Sugere a alíquota padrão do estado e deixa trocar.",
+      "decide": "Estados"
+    },
+    {
+      "codigo": "A29",
+      "duvida": "Se o texto da lei no site oficial está atualizado",
+      "enquantoIsso": "Guarda o dia em que cada alíquota foi lida.",
+      "decide": "—"
+    },
+    {
+      "codigo": "A30",
+      "duvida": "Se a empresa vai repassar o imposto ao preço",
+      "enquantoIsso": "Mostra as duas pontas: repassar tudo ou segurar o preço.",
+      "decide": "Quem vende"
+    }
+  ]
+}
