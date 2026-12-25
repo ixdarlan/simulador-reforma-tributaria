@@ -141,18 +141,24 @@ internal static class Capturas
         var janela = ForaDaTela.Levar(new JanelaPrincipal(vm) { Perguntar = _ => false }, 1280, 760);
         janela.Show();
         janela.Empresa.RaiseEvent(new(ButtonBase.ClickEvent));
-        janela.Recentes.IsSubmenuOpen = true;
-        await Task.Delay(500);
-        await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        var recentes = ((Popup)janela.Recentes.Template.FindName("PART_Popup", janela.Recentes)).Child;
-        foreach (var (parte, onde) in new[] { (janela.Empresa.ContextMenu!, arquivo), (recentes, arquivo.Replace("menu-", "menu-recentes-")) })
+        foreach (var (item, nome) in new[] { (janela.Exemplos, "menu-exemplos-"), (janela.Recentes, "menu-recentes-") })
         {
-            var inteiro = (FrameworkElement)PresentationSource.FromVisual(parte)!.RootVisual;
-            await File.WriteAllBytesAsync(onde, Saidas.Png(inteiro, inteiro.ActualWidth, inteiro.ActualHeight, 2));
+            item.IsSubmenuOpen = true;
+            await Task.Delay(500);
+            await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            await FotografarFlutuante(((Popup)item.Template.FindName("PART_Popup", item)).Child, arquivo.Replace("menu-", nome));
         }
+        await FotografarFlutuante(janela.Empresa.ContextMenu!, arquivo);
         janela.Empresa.ContextMenu!.IsOpen = false;
         janela.Close();
         Directory.Delete(pasta, recursive: true);
+    }
+
+    // O menu aberto é uma janela à parte, com a sombra em volta.
+    private static async Task FotografarFlutuante(Visual parte, string arquivo)
+    {
+        var inteiro = (FrameworkElement)PresentationSource.FromVisual(parte)!.RootVisual;
+        await File.WriteAllBytesAsync(arquivo, Saidas.Png(inteiro, inteiro.ActualWidth, inteiro.ActualHeight, 2));
     }
 
     private static void AteOFim(JanelaVM vm, JanelaPrincipal janela) => janela.Conteudo.Dentro<ScrollViewer>().First(r => r.Name == "RolagemDoFormulario").ScrollToEnd();
@@ -184,13 +190,9 @@ internal static class Capturas
         }
         var janelaVm = new JanelaVM(tabelas, new(lembranca));
         var vm = janelaVm.Venda;
-        using (var exemplo = typeof(Capturas).Assembly.GetManifestResourceStream($"exemplos/{tela.Exemplo}.json")!)
-        using (var leitor = new StreamReader(exemplo))
+        if (!janelaVm.Arquivo.Carregar(Exemplo.Ler(tela.Exemplo!)))
         {
-            if (!vm.Abrir(await leitor.ReadToEndAsync()))
-            {
-                throw new InvalidDataException($"O exemplo {tela.Exemplo} não abriu.");
-            }
+            throw new InvalidDataException($"O exemplo {tela.Exemplo} não abriu.");
         }
         var salvo = vm.ParaSalvar();
         vm.Periodo = tela.Periodo ?? vm.Periodo;

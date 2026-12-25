@@ -87,7 +87,10 @@ public static class Textos
     {
         if (r.Periodos.Count == 0)
         {
-            return (r.Avisos.Count > 0 ? r.Avisos[0].Texto : "Esta venda não é calculada.", "");
+            // Primeiro o motivo; o resto do texto vai embaixo.
+            var motivo = r.Avisos[0].Texto;
+            var fimDoMotivo = motivo.IndexOf(". ", StringComparison.Ordinal);
+            return fimDoMotivo < 0 ? (motivo, "") : (motivo[..(fimDoMotivo + 1)], motivo[(fimDoMotivo + 2)..]);
         }
         periodo ??= InicioDaCobranca(r);
         var a = r.Periodos.First(p => p.Periodo == periodo);
@@ -115,6 +118,12 @@ public static class Textos
         }
         return (frase, periodo == fim.Periodo ? "" : $"Em {fim.Periodo}, {Reais(Valor(fim))}{(fim.Situacao == Situacao.Projecao ? " (projeção)" : "")}.");
     }
+
+    /// <summary>
+    /// O ponto em aberto que deixa a venda sem conta. Só os combustíveis (620 e a mistura com gasolina) esperam a lei:
+    /// nos outros casos ela já diz como é, e nulo quer dizer que é o programa que ainda não faz.
+    /// </summary>
+    public static string? PontoQueFalta(Operacao op) => op.Classificacao == "000005" || op.Classificacao.StartsWith("620", StringComparison.Ordinal) ? "A21" : null;
 
     /// <summary>"Valor", "Valor e ICMS" ou "Valor, Frete e ICMS".</summary>
     public static string Lista(IReadOnlyList<string> nomes) =>

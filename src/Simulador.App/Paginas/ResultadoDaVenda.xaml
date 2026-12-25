@@ -71,6 +71,12 @@
         </TextBlock>
         </StackPanel>
 
+        <!-- Venda sem conta: o motivo está em cima, e aqui, o que dá para fazer -->
+        <c:Pilha x:Name="SemConta" Grid.Row="1" Orientation="Horizontal" Vao="{StaticResource Vao8}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{StaticResource Acima12}" Visibility="{Binding SemConta, Converter={StaticResource Ver}}">
+            <Button Style="{StaticResource Decisao}" Content="Escolher outro produto" Click="EscolherOutroProduto" />
+            <Button Content="Ver o que falta na lei" Click="VerNaLei" Visibility="{Binding FaltaNaLei, Converter={StaticResource Ver}}" />
+        </c:Pilha>
+
         <Grid x:Name="Partes" Grid.Row="1" Style="{StaticResource DaConta}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />

@@ -13,5 +13,11 @@ public partial class ResultadoDaVenda : UserControl
 
     private void AlternarPeriodos(object quem, RoutedEventArgs e) => Venda.TodosOsPeriodos = !Venda.TodosOsPeriodos;
 
-    private void CopiarConta(object quem, RoutedEventArgs e) => Saidas.CopiarConta((JanelaVM)Window.GetWindow(this)!.DataContext);
+    private JanelaVM Janela => (JanelaVM)Window.GetWindow(this)!.DataContext;
+
+    private void CopiarConta(object quem, RoutedEventArgs e) => Saidas.CopiarConta(Janela);
+
+    private void EscolherOutroProduto(object quem, RoutedEventArgs e) => Janela.IrAoCampoDoProduto();
+
+    private void VerNaLei(object quem, RoutedEventArgs e) => Janela.IrAoPonto(Venda.PontoQueFalta!);
 }

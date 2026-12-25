@@ -6,6 +6,7 @@
         xmlns:p="clr-namespace:Simulador.App.Paginas"
         xmlns:t="clr-namespace:Simulador.App.Telas"
         Title="{Binding Arquivo.TituloDaJanela, Mode=OneWay}"
+        AllowDrop="True"
         Width="1280" Height="760" MinWidth="1024" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Fundo}"
@@ -49,6 +50,11 @@
                     <Setter Property="Foreground" Value="{DynamicResource Apoio}" />
                 </DataTrigger>
             </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ItemDeExemplo" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+            <Setter Property="Header" Value="{Binding Nome}" />
+            <EventSetter Event="Click" Handler="AbrirExemplo" />
         </Style>
 
         <DataTemplate x:Key="LinhaDoMenu">
@@ -100,6 +106,7 @@
                             <MenuItem Header="Nova venda" InputGestureText="Ctrl+N" Click="Nova" />
                             <MenuItem Header="Abrir…" InputGestureText="Ctrl+O" Click="Abrir" />
                             <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
+                            <MenuItem x:Name="Exemplos" Header="Exemplos" ItemsSource="{x:Static t:Exemplo.Todos}" ItemContainerStyle="{StaticResource ItemDeExemplo}" />
                             <Separator />
                             <MenuItem Header="Salvar" InputGestureText="Ctrl+S" Click="Salvar" />
                             <MenuItem Header="Salvar como…" InputGestureText="Ctrl+Shift+S" Click="SalvarComo" />
@@ -122,9 +129,9 @@
             <c:Pilha DockPanel.Dock="Right" Orientation="Horizontal" Vao="{StaticResource Vao8}" VerticalAlignment="Center">
                 <Button x:Name="BotaoDesfazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeDesfazer}" Click="Desfazer" IsEnabled="{Binding Arquivo.PodeDesfazer, Mode=OneWay}" ToolTip="Desfazer (Ctrl+Z)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Desfazer" />
                 <Button x:Name="BotaoRefazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeRefazer}" Click="Refazer" IsEnabled="{Binding Arquivo.PodeRefazer, Mode=OneWay}" ToolTip="Refazer (Ctrl+Y)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Refazer" />
-                <Button Content="Abrir" Click="Abrir" ToolTip="Abrir uma simulação salva (Ctrl+O)" />
+                <Button Content="Abrir" Click="Abrir" ToolTip="Abrir uma simulação salva (Ctrl+O). Também dá para soltar o arquivo na janela" />
                 <Button Content="Salvar" Click="Salvar" ToolTip="{Binding Arquivo.DicaDeSalvar, Mode=OneWay}" />
-                <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="PDF, planilha, imagem ou área de transferência (Ctrl+E)" Visibility="{Binding NaVenda, Converter={StaticResource Ver}}">
+                <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="PDF, planilha, imagem ou área de transferência (Ctrl+E)" Visibility="{Binding TemOQueExportar, Converter={StaticResource Ver}}">
                     <Button.ContextMenu>
                         <ContextMenu>
                             <MenuItem Header="Relatório em PDF" Click="ExportarPdf" />

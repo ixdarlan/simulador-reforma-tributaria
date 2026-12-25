@@ -142,6 +142,8 @@ public sealed class JanelaVM : Observavel
 
     public bool NaVenda => Pagina == Pagina.UmaVenda;
 
+    public bool TemOQueExportar => NaVenda && Venda.TemConta;
+
     /// <summary>A da janela, dividida pelo zoom.</summary>
     public double Largura
     {
@@ -221,12 +223,18 @@ public sealed class JanelaVM : Observavel
         Chegou?.Invoke(Lugar.Regua, periodo);
     }
 
+    /// <summary>Leva ao campo do produto, para a pessoa escolher outro.</summary>
+    public void IrAoCampoDoProduto()
+    {
+        Ir(Pagina.UmaVenda);
+        Chegou?.Invoke(Lugar.Produto, "");
+    }
+
     /// <summary>Põe o produto na venda aberta.</summary>
     public void IrAoProduto(ProdutoEncontrado produto)
     {
-        Ir(Pagina.UmaVenda);
         Venda.Formulario.Produto = produto;
-        Chegou?.Invoke(Lugar.Produto, "");
+        IrAoCampoDoProduto();
     }
 
     public void IrAoPonto(string codigo)
@@ -249,5 +257,6 @@ public sealed class JanelaVM : Observavel
         Contar(Pagina.Hipoteses, Venda.Hipoteses.Trocadas, "fora do padrão");
         Avisar(nameof(Caminho));
         Avisar(nameof(Titulo));
+        Avisar(nameof(TemOQueExportar));
     }
 }

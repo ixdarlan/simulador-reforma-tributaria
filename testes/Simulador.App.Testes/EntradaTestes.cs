@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Simulador.App.Controles;
 using Simulador.App.Paginas;
@@ -59,6 +60,16 @@ public sealed class EntradaTestes
         f.TextoDaBusca = "arroz b";
         Palco.Assentar();
         Assert.True(Entrada(janela).Achados.IsVisible);
+    });
+
+    /// <summary>Ao trocar de página, o formulário sai da janela antes de o campo da busca perder o foco.</summary>
+    [Fact]
+    public void Trocar_de_pagina_com_o_foco_na_busca_nao_derruba() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var busca = Entrada(janela).Busca;
+        vm.Ir(Pagina.Tabelas);
+        Palco.Assentar();
+        busca.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, busca, janela) { RoutedEvent = Keyboard.LostKeyboardFocusEvent });
     });
 
     [Fact]

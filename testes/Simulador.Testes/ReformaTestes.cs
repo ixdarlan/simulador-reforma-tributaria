@@ -1,5 +1,6 @@
 using System.Globalization;
 using Simulador.Motor;
+using Simulador.Relatorio;
 
 namespace Simulador.Testes;
 
@@ -139,6 +140,27 @@ public class ReformaTestes
         var r = Comparador.Comparar(Casos.Mercadoria() with { Classificacao = "620001" }, new(), Casos.Tabelas);
         Assert.Empty(r.Periodos);
         Assert.StartsWith("Combustíveis", Assert.Single(r.Avisos).Texto);
+    }
+
+    /// <summary>A tela só manda ver "o que falta na lei" quando é a lei que falta, e não o programa.</summary>
+    [Fact]
+    public void Ponto_em_aberto_so_onde_o_valor_ainda_nao_saiu()
+    {
+        foreach (var c in Casos.Tabelas.Classificacoes.Where(c => !c.TemConta))
+        {
+            Assert.Equal(c.MotivoSemConta!.Contains("ainda não saiu") ? "A21" : null, Textos.PontoQueFalta(Casos.Mercadoria() with { Classificacao = c.Codigo }));
+        }
+    }
+
+    /// <summary>A primeira frase é o motivo, em letra grande. A outra vai embaixo.</summary>
+    [Fact]
+    public void Motivo_vem_em_uma_frase()
+    {
+        foreach (var c in Casos.Tabelas.Classificacoes.Where(c => !c.TemConta))
+        {
+            var (motivo, resto) = Textos.FraseEmDuas(Comparador.Comparar(Casos.Mercadoria() with { Classificacao = c.Codigo }, new(), Casos.Tabelas), new());
+            Assert.Equal((c.MotivoSemConta, true, true), ($"{motivo} {resto}", motivo.IndexOf(". ") < 0, resto.EndsWith('.')));
+        }
     }
 
     [Fact]

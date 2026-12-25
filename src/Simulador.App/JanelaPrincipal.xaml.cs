@@ -149,6 +149,27 @@ public partial class JanelaPrincipal : Window
         base.OnPreviewKeyDown(e);
     }
 
+    // Os campos de texto recusam arquivo por conta própria: a janela responde antes deles.
+    protected override void OnPreviewDragOver(DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            (e.Effects, e.Handled) = (DragDropEffects.Copy, true);
+        }
+        base.OnPreviewDragOver(e);
+    }
+
+    protected override void OnPreviewDrop(DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] arquivos)
+        {
+            _vm.Arquivo.Soltar(arquivos);
+            Activate();
+            e.Handled = true;
+        }
+        base.OnPreviewDrop(e);
+    }
+
     // Menu.
     private void Escolher(object quem, RoutedEventArgs e)
     {
@@ -234,7 +255,7 @@ public partial class JanelaPrincipal : Window
         Destino.Acao("Abrir…", "Ctrl+O", () => Saidas.Abrir(this, _vm.Arquivo), "arquivo carregar"),
         Destino.Acao("Salvar", "Ctrl+S", () => Saidas.Salvar(this, _vm.Arquivo), "gravar guardar"),
         Destino.Acao("Salvar como…", "Ctrl+Shift+S", () => Saidas.SalvarComo(this, _vm.Arquivo), "gravar guardar copia"),
-        .. _vm.Venda.Resultado is null ? [] : new[]
+        .. !_vm.Venda.TemConta ? [] : new[]
         {
             Destino.Acao("Relatório em PDF", null, () => Saidas.Pdf(this, _vm), "exportar imprimir"),
             Destino.Acao("Planilha em CSV", null, () => Saidas.Csv(this, _vm), "exportar excel"),
@@ -279,13 +300,21 @@ public partial class JanelaPrincipal : Window
         }
     }
 
+    private void AbrirExemplo(object quem, RoutedEventArgs e)
+    {
+        if (quem is FrameworkElement { DataContext: Exemplo exemplo })
+        {
+            _vm.Arquivo.Abrir(exemplo);
+        }
+    }
+
     private void Salvar(object quem, RoutedEventArgs e) => Saidas.Salvar(this, _vm.Arquivo);
 
     private void SalvarComo(object quem, RoutedEventArgs e) => Saidas.SalvarComo(this, _vm.Arquivo);
 
     private void Exportar(object quem, RoutedEventArgs e)
     {
-        if (_vm.NaVenda)
+        if (_vm.TemOQueExportar)
         {
             Descer(BotaoExportar);
         }

@@ -80,8 +80,10 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
             return [.. Arquivos().Take(3), .. Paginas()];
         }
         var palavras = Palavras(texto);
-        var produtos = texto.Length < 2 ? [] : Produtos(texto).ToList();
-        var outros = new[] { Paginas(), Acoes(), Periodos(), Hipoteses(), Pontos(), Arquivos() }.SelectMany(g => g)
+        // Exemplo só quando a pessoa escreve "exemplo". Quem digita "cerveja" quer o produto, e não trocar de venda.
+        var querExemplo = palavras.Any(p => p.Length > 2 && "exemplos".StartsWith(p, StringComparison.OrdinalIgnoreCase));
+        var produtos = texto.Length < 2 || querExemplo ? [] : Produtos(texto).ToList();
+        var outros = new[] { Paginas(), Acoes(), Periodos(), Hipoteses(), Pontos(), Arquivos(), querExemplo ? Exemplos() : [] }.SelectMany(g => g)
             .Select(d => (Destino: d, Nota: Nota(d, texto, palavras)))
             .Where(d => d.Nota > 0)
             .OrderByDescending(d => d.Nota)
@@ -150,10 +152,13 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
     private IEnumerable<Destino> Arquivos() => janela.Arquivo.Recentes.Caminhos.Select(c => new ArquivoRecente(c)).Select(a =>
         new Destino(a.Nome, "Arquivos", a.Detalhe, () => janela.Arquivo.Abrir(a)));
 
+    private IEnumerable<Destino> Exemplos() => Exemplo.Todos.Select(e =>
+        new Destino(e.Nome, "Exemplos", null, () => janela.Arquivo.Abrir(e)) { Nomes = ["exemplos"] });
+
     private IEnumerable<Destino> Produtos(string texto) => tabelas.Busca.Buscar(texto, Maximo).Select(p =>
         new Destino(p.Nome, "Produtos", FormularioVM.Detalhar(p), () => janela.IrAoProduto(p)));
 
-    // 4: é o nome. 3: o nome começa assim. 2: as palavras estão no nome. 1: estão no detalhe ou em outro nome.
+    // 3: o nome começa assim, ou é um dos outros nomes. 2: as palavras estão no nome. 1: estão no detalhe ou em outro nome.
     private static int Nota(Destino d, string texto, string[] palavras)
     {
         var comparar = CultureInfo.InvariantCulture.CompareInfo;
@@ -162,8 +167,7 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
             var la = Palavras(onde);
             return palavras.All(p => la.Any(l => comparar.IsPrefix(l, p, SemAcento)));
         }
-        return d.Nomes.Prepend(d.Titulo).Any(n => comparar.Compare(n, texto, SemAcento) == 0) ? 4
-            : comparar.IsPrefix(d.Titulo, texto, SemAcento) ? 3
+        return comparar.IsPrefix(d.Titulo, texto, SemAcento) || d.Nomes.Any(n => comparar.Compare(n, texto, SemAcento) == 0) ? 3
             : Tem(d.Titulo) ? 2
             : Tem(string.Join(' ', d.Nomes.Append(d.Detalhe).Prepend(d.Titulo))) ? 1
             : 0;

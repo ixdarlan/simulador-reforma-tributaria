@@ -53,6 +53,13 @@ public sealed partial class SimuladorVM : Observavel
 
     public bool TemConta => Resultado is { Periodos.Count: > 0 };
 
+    public bool SemConta => !TemConta;
+
+    /// <summary>O ponto em aberto que deixa esta venda sem conta. Nulo quando não é a lei que falta.</summary>
+    public string? PontoQueFalta => SemConta ? Textos.PontoQueFalta(Operacao!) : null;
+
+    public bool FaltaNaLei => PontoQueFalta is not null;
+
     /// <summary>A resposta da página, no período escolhido.</summary>
     public string Resposta => SemQuebra(Frase.Principal);
 

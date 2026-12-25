@@ -69,7 +69,8 @@ public partial class IrPara : UserControl
     {
         if (Lista.Items.Count > 0)
         {
-            Lista.SelectedIndex = Math.Clamp(Lista.SelectedIndex + passo, 0, Lista.Items.Count - 1);
+            // Depois da última linha não há outra: a lista ignora o pedido, e o foco fica.
+            Lista.SelectedIndex += passo;
             (Lista.ItemContainerGenerator.ContainerFromIndex(Lista.SelectedIndex) as ListBoxItem)?.Focus();
         }
     }

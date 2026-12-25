@@ -18,7 +18,9 @@ public sealed class ResultadoTestes
 {
     private static string Exemplos([CallerFilePath] string aqui = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(aqui)!, "..", "..", "exemplos"));
 
-    internal static string Ler(string exemplo) => File.ReadAllText(Path.Combine(Exemplos(), exemplo + ".json"));
+    internal static string Caminho(string exemplo) => Path.Combine(Exemplos(), exemplo + ".json");
+
+    internal static string Ler(string exemplo) => File.ReadAllText(Caminho(exemplo));
 
     private static void Abrir(JanelaVM vm, string exemplo, string? periodo = null)
     {

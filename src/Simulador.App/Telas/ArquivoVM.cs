@@ -20,6 +20,7 @@ public sealed record Estado(Caso Caso, Documento Documento);
 public sealed class ArquivoVM : Observavel
 {
     public const string NaoGravou = "Não consegui gravar o arquivo. Veja se ele está aberto em outro programa.";
+    public const string AindaNaoLeSped = "A importação do SPED entra na versão 2.1.";
 
     /// <summary>Uma simulação tem 1 mil letras. Acima disto, o arquivo é outra coisa.</summary>
     private const long MaiorArquivo = 20_000_000;
@@ -115,9 +116,9 @@ public sealed class ArquivoVM : Observavel
         try
         {
             caminho = Path.GetFullPath(caminho);
-            if (new FileInfo(caminho).Length > MaiorArquivo)
+            if (EhSped(caminho) || new FileInfo(caminho).Length > MaiorArquivo)
             {
-                Recado = ArquivoDeCaso.NaoAbriu;
+                Recado = EhSped(caminho) ? AindaNaoLeSped : ArquivoDeCaso.NaoAbriu;
                 return false;
             }
             json = File.ReadAllText(caminho);
@@ -150,6 +151,26 @@ public sealed class ArquivoVM : Observavel
         else
         {
             Abrir(recente.Caminho);
+        }
+    }
+
+    public void Abrir(Exemplo exemplo)
+    {
+        Carregar(exemplo.Ler());
+        Recado = $"Exemplo aberto: {exemplo.Nome}.";
+    }
+
+    /// <summary>O que a pessoa soltou na janela. Entre vários arquivos, o que tem nome de simulação.</summary>
+    public void Soltar(IReadOnlyList<string> caminhos)
+    {
+        var arquivos = caminhos.Where(File.Exists).ToList();
+        if ((arquivos.Find(a => a.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) ?? arquivos.FirstOrDefault()) is not { } escolhido)
+        {
+            Recado = ArquivoDeCaso.NaoAbriu;
+        }
+        else if (Abrir(escolhido) && caminhos.Count > 1)
+        {
+            Recado = $"Abri só {Nome}: cabe uma simulação por vez.";
         }
     }
 
@@ -267,6 +288,14 @@ public sealed class ArquivoVM : Observavel
 
     /// <summary>O programa acaba sem se despedir. O que estava guardado fica.</summary>
     public void Cair() => _recuperacao.Dispose();
+
+    // Todo SPED começa assim. Pode ter gigabytes: basta ler o começo.
+    private static bool EhSped(string caminho)
+    {
+        using var leitor = new StreamReader(caminho);
+        Span<char> comeco = stackalloc char[6];
+        return leitor.ReadBlock(comeco) == comeco.Length && comeco.SequenceEqual("|0000|");
+    }
 
     private void Usar(Caso caso, Documento documento)
     {

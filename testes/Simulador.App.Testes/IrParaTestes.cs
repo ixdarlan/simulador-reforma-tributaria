@@ -36,6 +36,8 @@ public sealed class IrParaTestes
     [InlineData("teto", "Hipóteses: CBS e IBS somados, de 2029 a 2033")]
     [InlineData("tema escuro", "Ações: Tema escuro")]
     [InlineData("nova", "Ações: Nova venda")]
+    [InlineData("como", "Em aberto: Como ficam o Simples, o cashback e o split payment em janeiro e fevereiro de 2027")]
+    [InlineData("entram", "Hipóteses: CBS e IBS na base do ICMS e do ISS")]
     public void Primeiro_achado(string texto, string esperado) => Assert.Equal(esperado, Nomes(Nova(), texto).FirstOrDefault());
 
     [Fact]
@@ -59,7 +61,8 @@ public sealed class IrParaTestes
             Assert.InRange(achados.Count, 0, IrParaVM.Maximo);
             Assert.Equal(achados.OrderBy(d => d.Grupo == "Produtos"), achados);
         }
-        Assert.InRange(vm.IrPara.Buscar("imposto").Count(d => d.Grupo == "Produtos"), 0, 3);
+        // Muitos pontos começam com "Se", e muitos produtos também.
+        Assert.Equal(3, vm.IrPara.Buscar("se").Count(d => d.Grupo == "Produtos"));
     }
 
     [Fact]
@@ -255,7 +258,15 @@ public sealed class IrParaTestes
         Assert.Same(Linha(0), FocusManager.GetFocusedElement(janela));
         Teclar(Linha(0), Key.Up);
         Assert.Same(caixa, FocusManager.GetFocusedElement(janela));
-        Teclar(caixa, Key.Down);
+        for (var i = 0; i < lista.Items.Count + 1; i++)
+        {
+            Teclar(i == 0 ? caixa : Linha(lista.SelectedIndex), Key.Down);
+        }
+        Assert.Same(Linha(lista.Items.Count - 1), FocusManager.GetFocusedElement(janela));
+        while (lista.SelectedIndex > 1)
+        {
+            Teclar(Linha(lista.SelectedIndex), Key.Up);
+        }
         Teclar(Linha(1), Key.Enter);
         Assert.Equal(Pagina.EmAberto, vm.Pagina);
     });

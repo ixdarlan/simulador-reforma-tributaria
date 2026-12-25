@@ -21,7 +21,9 @@ A janela nova. A versão publicada continua a 1.0.2.
 - Teclado: Ctrl+H abre as hipóteses e F6 passa de uma parte da janela para a outra. A lista das teclas está em Sobre, no F1.
 - Desfazer e refazer, com Ctrl+Z e Ctrl+Y, até cem passos. Abrir um arquivo ou começar outra venda também se desfaz.
 - Salvar grava direto no arquivo aberto. O nome dele aparece na janela, com o aviso de alterações não salvas, e fechar pergunta antes de perder alguma coisa.
-- Os dez últimos arquivos ficam em Abrir recente.
+- Os dez últimos arquivos ficam em Abrir recente. Soltar um arquivo na janela também abre.
+- 17 exemplos prontos no menu e em Ir para, com nome de gente: "Cerveja, da fábrica para o mercado".
+- Venda que ainda não tem conta, como a de gasolina, mostra o motivo e o que dá para fazer: escolher outro produto ou ver o que falta na lei.
 - Se o programa fechar sem avisar, ele oferece a venda que não foi salva na próxima vez que abrir.
 - Preferências: tema do Windows, claro ou escuro, e o que o programa pode lembrar. Tudo fica em `%LOCALAPPDATA%\SimuladorReforma`, neste computador, e se apaga com um botão.
 - A janela abre um segundo antes (de 2,3 para 1,4 segundo no computador do autor): a lista da busca é montada depois.

@@ -64,9 +64,10 @@ public partial class EntradaDaVenda : UserControl
 
     private void SaiuDaBusca(object quem, KeyboardFocusChangedEventArgs e)
     {
-        if (!NaBusca(e.NewFocus as DependencyObject))
+        // Quando a página troca, o formulário já saiu da janela, e não há mais venda aqui.
+        if (DataContext is FormularioVM venda && !NaBusca(e.NewFocus as DependencyObject))
         {
-            Venda.BuscaAberta = false;
+            venda.BuscaAberta = false;
         }
     }
 
