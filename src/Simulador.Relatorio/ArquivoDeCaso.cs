@@ -25,26 +25,54 @@ public static class ArquivoDeCaso
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false), new DecimalComoTexto() },
     };
 
+    private const string TipoComparacao = "comparacao";
+
     private sealed record Conteudo(int Formato, Operacao? Operacao, Hipoteses? Hipoteses);
+
+    private sealed record Lado(Operacao? Operacao, Hipoteses? Hipoteses);
+
+    /// <summary>Sem "operacao" na raiz: a versão 1 recusa o arquivo, em vez de abrir só metade dele.</summary>
+    private sealed record Comparacao(int Formato, string? Tipo, Lado? A, Lado? B);
 
     public static string Escrever(Caso caso) => JsonSerializer.Serialize(new Conteudo(Formato, caso.Operacao, caso.Hipoteses), Opcoes) + "\n";
 
+    public static string EscreverComparacao(Caso a, Caso b) =>
+        JsonSerializer.Serialize(new Comparacao(Formato, TipoComparacao, new(a.Operacao, a.Hipoteses), new(b.Operacao, b.Hipoteses)), Opcoes) + "\n";
+
     /// <summary>Nulo quando o arquivo está estragado, é de versão futura ou tem um valor que o programa não aceita.</summary>
-    public static Caso? Ler(string json, ITabelas tabelas)
+    public static Caso? Ler(string json, ITabelas tabelas) =>
+        Tentar(() => JsonSerializer.Deserialize<Conteudo>(json, Opcoes) is { Formato: Formato } c ? Conferir(c.Operacao, c.Hipoteses, tabelas) : null);
+
+    /// <summary>As duas vendas de uma comparação. Nulo quando o arquivo é outra coisa ou uma delas não serve.</summary>
+    public static (Caso A, Caso B)? LerComparacao(string json, ITabelas tabelas)
+    {
+        var c = Tentar(() => JsonSerializer.Deserialize<Comparacao>(json, Opcoes));
+        return c is { Formato: Formato, Tipo: TipoComparacao, A: { } a, B: { } b }
+            && Tentar(() => Conferir(a.Operacao, a.Hipoteses, tabelas)) is { } casoA && Tentar(() => Conferir(b.Operacao, b.Hipoteses, tabelas)) is { } casoB
+                ? (casoA, casoB)
+                : null;
+    }
+
+    private static Caso? Conferir(Operacao? operacao, Hipoteses? hipoteses, ITabelas tabelas)
+    {
+        if (operacao is not { Hoje: not null } op || Validador.Validar(op, hipoteses ?? new()).Count > 0)
+        {
+            return null;
+        }
+        var caso = new Caso(op, hipoteses ?? new());
+        // Estado, classificação ou cenário desconhecido só aparece ao calcular.
+        tabelas.IcmsInterno(op.Origem);
+        tabelas.IcmsInterno(op.Destino);
+        Comparador.Comparar(caso.Operacao, caso.Hipoteses, tabelas);
+        return caso;
+    }
+
+    private static T? Tentar<T>(Func<T?> ler)
+        where T : class
     {
         try
         {
-            var c = JsonSerializer.Deserialize<Conteudo>(json, Opcoes);
-            if (c is not { Formato: Formato, Operacao: { Hoje: not null } op } || Validador.Validar(op, c.Hipoteses ?? new()).Count > 0)
-            {
-                return null;
-            }
-            var caso = new Caso(op, c.Hipoteses ?? new());
-            // Estado, classificação ou cenário desconhecido só aparece ao calcular.
-            tabelas.IcmsInterno(op.Origem);
-            tabelas.IcmsInterno(op.Destino);
-            Comparador.Comparar(caso.Operacao, caso.Hipoteses, tabelas);
-            return caso;
+            return ler();
         }
         catch (Exception e) when (e is JsonException or ArgumentException or KeyNotFoundException or InvalidOperationException or OverflowException or NullReferenceException)
         {

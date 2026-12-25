@@ -133,6 +133,7 @@ public partial class LeitorTestes
         var ditas = Ouvir(() =>
         {
             vm.Venda.Formulario.Valor = "2.000,00";
+            Esperar(0.4);
             vm.Venda.Formulario.Valor = "3.000,00";
             Esperar(1.3);
             vm.Venda.Calcular();

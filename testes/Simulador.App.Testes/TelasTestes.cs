@@ -124,6 +124,19 @@ public sealed class TelasTestes
         Assert.Contains("não compensa só pelas compras", vm.Empate);
     }
 
+    /// <summary>O WPF perde a leitura de um item que foi trocado por outro igual.</summary>
+    [Fact]
+    public void Achado_que_continua_na_lista_e_o_mesmo_objeto()
+    {
+        var f = Nova().Formulario;
+        f.TextoDaBusca = "arro";
+        var antes = f.Achados;
+        f.TextoDaBusca = "arroz";
+        var ficaram = f.Achados.Where(antes.Contains).ToList();
+        Assert.NotEmpty(ficaram);
+        Assert.All(ficaram, p => Assert.Contains(antes, a => ReferenceEquals(a, p)));
+    }
+
     [Fact]
     public void Empate_diz_que_e_pelo_valor_da_nota()
     {
