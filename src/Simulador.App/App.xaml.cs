@@ -26,7 +26,8 @@ public partial class App : Application
             erro.Handled = true;
             MessageBox.Show($"Algo deu errado, mas a simulação continua aberta.\n\n{erro.Exception.Message}", "Simulador da Reforma Tributária", MessageBoxButton.OK, MessageBoxImage.Warning);
         };
-        var vm = new JanelaVM(TabelasEmbutidas.Carregar(), PastaDoPrograma.DoUsuario);
+        var tabelas = TabelasEmbutidas.Carregar();
+        var vm = new JanelaVM(tabelas, PastaDoPrograma.DoUsuario);
         Tema.Seguir(vm.Preferencias);
         var janela = new JanelaPrincipal(vm);
         SessionEnding += (_, _) => janela.FimDeSessao();
@@ -40,5 +41,6 @@ public partial class App : Application
             vm.Arquivo.Abrir(arquivo);
         }
         janela.Show();
+        _ = Task.Run(tabelas.Busca.Preparar);
     }
 }

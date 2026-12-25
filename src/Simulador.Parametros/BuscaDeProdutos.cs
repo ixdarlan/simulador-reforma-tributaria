@@ -74,14 +74,16 @@ public sealed class BuscaDeProdutos
     };
 
     private readonly TabelasEmbutidas _tabelas;
-    private readonly List<Item> _itens = [];
+    private readonly Lazy<List<Item>> _itens;
 
     public BuscaDeProdutos(TabelasEmbutidas tabelas)
     {
         _tabelas = tabelas;
-        Indexar(tabelas.Ncm, servico: false);
-        Indexar(tabelas.Nbs, servico: true);
+        _itens = new(() => [.. Indexar(tabelas.Ncm, servico: false), .. Indexar(tabelas.Nbs, servico: true)]);
     }
+
+    /// <summary>Monta a lista antes de alguém procurar. Leva meio segundo: o programa chama fora da tela, depois de abrir.</summary>
+    public void Preparar() => _ = _itens.Value;
 
     public IReadOnlyList<ProdutoEncontrado> Buscar(string texto, int maximo = 8)
     {
@@ -90,7 +92,7 @@ public sealed class BuscaDeProdutos
         IEnumerable<Item> achados;
         if (ehCodigo)
         {
-            achados = _itens
+            achados = _itens.Value
                 .Where(i => i.NaBusca && i.Codigo.StartsWith(digitos, StringComparison.Ordinal))
                 .OrderBy(i => i.Codigo.Length)
                 .ThenBy(i => i.Codigo, StringComparer.Ordinal);
@@ -104,7 +106,7 @@ public sealed class BuscaDeProdutos
         return [.. achados.Take(maximo).SelectMany(Principais).Take(maximo)];
     }
 
-    private IEnumerable<Item> PorNome(string[] palavras) => _itens
+    private IEnumerable<Item> PorNome(string[] palavras) => _itens.Value
         .Where(i => i.NaBusca)
         .Select(i => (Item: i, Nota: Nota(i, palavras)))
         .Where(x => x.Nota > 0)
@@ -129,7 +131,7 @@ public sealed class BuscaDeProdutos
     /// <summary>O produto de um caso guardado. Nulo se o código não está nas tabelas.</summary>
     public ProdutoEncontrado? PorCodigo(string codigo, string? categoria, string? classificacao = null)
     {
-        var opcoes = _itens.Where(i => i.Codigo == codigo).SelectMany(Principais).ToList();
+        var opcoes = _itens.Value.Where(i => i.Codigo == codigo).SelectMany(Principais).ToList();
         return opcoes.Find(o => o.Seletivo?.Id == categoria && o.Classificacao.Codigo == classificacao)
             ?? opcoes.Find(o => o.Seletivo?.Id == categoria)
             ?? opcoes.FirstOrDefault();
@@ -151,7 +153,7 @@ public sealed class BuscaDeProdutos
 
     // A busca só mostra o código que tem uma resposta: se a regra depende de mais dígitos, quem aparece são os filhos.
     // O grupo fica guardado para abrir um arquivo salvo quando a regra ainda não descia tanto.
-    private void Indexar(IReadOnlyDictionary<string, string> nomes, bool servico)
+    private IEnumerable<Item> Indexar(IReadOnlyDictionary<string, string> nomes, bool servico)
     {
         var ambiguos = _tabelas.PrefixosComRegra(servico).SelectMany(c => Enumerable.Range(1, c.Length - 1).Select(n => c[..n])).ToHashSet();
         foreach (var (codigo, nome) in nomes)
@@ -166,8 +168,11 @@ public sealed class BuscaDeProdutos
             {
                 visivel = $"{pai.TrimEnd('.', ':')}: {char.ToLowerInvariant(nome[0])}{nome[1..]}";
             }
-            _itens.Add(new Item(codigo, visivel.TrimEnd('.', ':'), servico, Palavras(nome), Palavras(string.Join(' ', pais)), !ambiguos.Contains(codigo)));
-            _itens.AddRange(_tabelas.NomesProprios(codigo, servico).Select(p => new Item(codigo, p.Nome, servico, Palavras(p.Nome), [], true, p.Classificacao)));
+            yield return new Item(codigo, visivel.TrimEnd('.', ':'), servico, Palavras(nome), Palavras(string.Join(' ', pais)), !ambiguos.Contains(codigo));
+            foreach (var p in _tabelas.NomesProprios(codigo, servico))
+            {
+                yield return new Item(codigo, p.Nome, servico, Palavras(p.Nome), [], true, p.Classificacao);
+            }
         }
     }
 

@@ -80,7 +80,7 @@ public sealed class FormularioVM : Observavel
     public FormularioVM(TabelasEmbutidas tabelas)
     {
         _tabelas = tabelas;
-        _busca = new BuscaDeProdutos(tabelas);
+        _busca = tabelas.Busca;
         _tributacao = tabelas.Classificacao(RegraGeral);
         SugerirIcms();
     }

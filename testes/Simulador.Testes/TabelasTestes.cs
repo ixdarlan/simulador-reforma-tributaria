@@ -180,7 +180,7 @@ public class ValoresDasTabelas
 
 public class BuscaTestes
 {
-    private static readonly BuscaDeProdutos Busca = new(Casos.Tabelas);
+    private static readonly BuscaDeProdutos Busca = Casos.Tabelas.Busca;
 
     [Fact]
     public void Arroz_traz_a_cesta_basica() =>

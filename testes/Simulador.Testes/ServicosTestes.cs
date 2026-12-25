@@ -254,7 +254,7 @@ public class RegrasDosServicosTestes
 /// <summary>A busca não pode mostrar um grupo que esconde duas regras.</summary>
 public class BuscaDeServicosTestes
 {
-    private static readonly BuscaDeProdutos Busca = new(Casos.Tabelas);
+    private static readonly BuscaDeProdutos Busca = Casos.Tabelas.Busca;
 
     [Fact]
     public void Cada_servico_da_busca_tem_uma_regra_so()

@@ -8,7 +8,7 @@ namespace Simulador.Testes;
 public class ListasDaLeiTestes
 {
     private static readonly JsonSerializerOptions Leitura = new(JsonSerializerDefaults.Web);
-    private static readonly BuscaDeProdutos Busca = new(Casos.Tabelas);
+    private static readonly BuscaDeProdutos Busca = Casos.Tabelas.Busca;
 
     private sealed record Lei(List<Anexo> Anexos, Dictionary<string, string> Diferencas);
 

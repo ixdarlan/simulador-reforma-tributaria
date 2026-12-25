@@ -25,6 +25,7 @@ public sealed class TabelasEmbutidas : ITabelas
 
     private TabelasEmbutidas(LeitorDeTabelas leitor)
     {
+        Busca = new(this);
         _normas = leitor.Ler<ArquivoDeNormas>("normas.json").Normas.ToDictionary(n => n.Id, n => new Fonte(n.Norma, n.Url, n.LidoEm));
         var cenarios = leitor.Ler<ArquivoDeCenarios>("cenarios.json");
         _icms = leitor.Ler<ArquivoDoIcms>("icms.json");
@@ -54,6 +55,10 @@ public sealed class TabelasEmbutidas : ITabelas
     }
 
     public string Versao { get; }
+
+    /// <summary>Uma só para o programa inteiro: a lista dela demora a montar.</summary>
+    public BuscaDeProdutos Busca { get; }
+
     public IReadOnlyList<Cenario> Cenarios { get; }
     public IReadOnlyList<string> Estados => _icms.Estados;
     public IReadOnlyList<ParametroListado> Todos => _todos;
