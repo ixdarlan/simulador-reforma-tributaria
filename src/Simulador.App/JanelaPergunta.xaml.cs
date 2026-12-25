@@ -4,13 +4,12 @@ using Simulador.App.Base;
 namespace Simulador.App;
 
 /// <summary>A única pergunta do programa: salvar antes de fechar. O resto muda na hora e tem Desfazer.</summary>
-public partial class JanelaPergunta : Window
+public partial class JanelaPergunta : JanelaPequena
 {
     public JanelaPergunta(string pergunta)
     {
         InitializeComponent();
         Pergunta.Text = pergunta;
-        SourceInitialized += (_, _) => BarraDeTitulo.Pintar(this, Tema.Atual);
         Loaded += (_, _) => Sim.Focus();
     }
 

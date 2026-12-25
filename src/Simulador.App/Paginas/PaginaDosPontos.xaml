@@ -1,6 +1,7 @@
 <UserControl x:Class="Simulador.App.Paginas.PaginaDosPontos"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base">
     <Border Style="{StaticResource Moldura}">
         <ScrollViewer Style="{StaticResource RolagemNoRespiro}">
             <StackPanel Margin="{StaticResource RespiroDoPainel}">
@@ -12,8 +13,17 @@
                 <ContentControl Content="{Binding Venda}" ContentTemplate="{StaticResource DuvidasDaVenda}" Focusable="False" Margin="{StaticResource Acima8}" />
 
                 <TextBlock Style="{StaticResource Titulo}" Margin="{StaticResource Acima24}" Text="{Binding TituloDosOutros}" AutomationProperties.HeadingLevel="Level2" />
-                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima2}" Text="Não mudam o preço desta venda. Enquanto a lei não resolve, o programa segue a coluna do meio." />
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima2}" Text="Não mudam o preço desta venda. Enquanto a lei não resolve, o programa faz o que está escrito em cada um." />
                 <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Margin="{StaticResource Acima8}" Padding="{StaticResource CabecalhoDaLista}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{StaticResource ColunaDaDuvida}" />
@@ -25,7 +35,18 @@
                         <TextBlock Grid.Column="2" Style="{StaticResource Suave}" Text="Quem decide" />
                     </Grid>
                 </Border>
-                <ItemsControl ItemsSource="{Binding Outros}" ItemTemplate="{StaticResource PontoDaLista}" Focusable="False" AutomationProperties.Name="Pontos que não mexem nesta venda" />
+                <ItemsControl ItemsSource="{Binding Outros}" Focusable="False" AutomationProperties.Name="Pontos que não mexem nesta venda">
+                    <ItemsControl.Style>
+                        <Style TargetType="ItemsControl">
+                            <Setter Property="ItemTemplate" Value="{StaticResource PontoDaLista}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="ItemTemplate" Value="{StaticResource PontoDaListaEmpilhado}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ItemsControl.Style>
+                </ItemsControl>
             </StackPanel>
         </ScrollViewer>
     </Border>

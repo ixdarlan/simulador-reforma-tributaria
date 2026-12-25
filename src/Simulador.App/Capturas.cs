@@ -13,7 +13,7 @@ namespace Simulador.App;
 /// <summary>Passa por todas as telas nos dois temas e guarda uma imagem de cada. As do README saem daqui.</summary>
 internal static class Capturas
 {
-    private sealed record Tela(string Nome, string? Exemplo = null, string? Periodo = null, Pagina Pagina = Pagina.UmaVenda, Aba Aba = Aba.Impostos, Action<JanelaVM, JanelaPrincipal>? Ajustar = null, bool DepoisDeUmaQueda = false);
+    private sealed record Tela(string Nome, string? Exemplo = null, string? Periodo = null, Pagina Pagina = Pagina.UmaVenda, Aba Aba = Aba.Impostos, Action<JanelaVM, JanelaPrincipal>? Ajustar = null, bool DepoisDeUmaQueda = false, int Zoom = Ampliacao.Normal);
 
     private static readonly Tela[] Telas =
     [
@@ -52,6 +52,17 @@ internal static class Capturas
         new("ir-para-nada", "mercadoria", Ajustar: (vm, _) => Procurar(vm, "xyz")),
         new("pontos", "mercadoria", Pagina: Pagina.EmAberto),
         new("tabelas", "mercadoria", Pagina: Pagina.Tabelas),
+        new("zoom-80", "mercadoria", Zoom: 80),
+        new("zoom-110", "mercadoria-para-revenda", Zoom: 110),
+        new("zoom-150", "mercadoria", Zoom: 150),
+        new("zoom-200", "mercadoria", Zoom: 200),
+        new("zoom-200-numeros", "mercadoria", Zoom: 200, Ajustar: (_, janela) => Rolar(janela, 0.5)),
+        new("zoom-200-fim", "mercadoria", Zoom: 200, Ajustar: (_, janela) => Rolar(janela, 1)),
+        new("zoom-200-busca", "mercadoria", Zoom: 200, Ajustar: (vm, _) => vm.Venda.Formulario.TextoDaBusca = "arroz"),
+        new("zoom-200-ir-para", "mercadoria", Zoom: 200, Ajustar: (vm, _) => Procurar(vm, "teto")),
+        new("zoom-200-hipoteses", "mercadoria", Zoom: 200, Ajustar: (vm, _) => vm.Ir(Pagina.Hipoteses)),
+        new("zoom-200-pontos", "mercadoria", Pagina: Pagina.EmAberto, Zoom: 200),
+        new("zoom-200-tabelas", "mercadoria", Pagina: Pagina.Tabelas, Zoom: 200),
     ];
 
     /// <summary>Com um nome, só a tela dele: serve para olhar de novo o que mudou.</summary>
@@ -115,16 +126,24 @@ internal static class Capturas
         ("preferencias", () => new JanelaPreferencias(new JanelaVM(tabelas, new(Path.Combine(Path.GetTempPath(), "SimuladorReforma"))).Arquivo)),
         // Um arquivo no lugar da pasta: o Windows não deixa gravar ali.
         ("preferencias-sem-pasta", () => new JanelaPreferencias(new JanelaVM(tabelas, new(Path.Combine(Environment.SystemDirectory, "notepad.exe"))).Arquivo)),
+        ("zoom-200-sobre", () => Com(200, () => new JanelaSobre(new TabelasVM(tabelas).Data))),
         ("pergunta", () => new JanelaPergunta("Salvar as mudanças em Venda para a Padaria Central.json?")),
     ];
+
+    private static T Com<T>(int zoom, Func<T> abrir)
+    {
+        Ampliacao.Aplicar(zoom);
+        return abrir();
+    }
 
     private static async Task FotografarPequena(Window janela, string arquivo)
     {
         Ampliada(ForaDaTela.Levar(janela), 2).Show();
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        var raiz = (FrameworkElement)janela.Content;
+        var raiz = (FrameworkElement)VisualTreeHelper.GetChild(janela, 0);
         await File.WriteAllBytesAsync(arquivo, Saidas.Png(raiz, raiz.ActualWidth, raiz.ActualHeight, 2));
         janela.Close();
+        Ampliacao.Aplicar(Ampliacao.Normal);
     }
 
     /// <summary>Um menu é uma janela à parte: não sai na foto da principal.</summary>
@@ -164,6 +183,12 @@ internal static class Capturas
 
     private static void AteOFim(JanelaVM vm, JanelaPrincipal janela) => janela.Conteudo.Dentro<ScrollViewer>().First(r => r.Name == "RolagemDoFormulario").ScrollToEnd();
 
+    private static void Rolar(JanelaPrincipal janela, double parte)
+    {
+        var rolagem = janela.Conteudo.Dentro<ScrollViewer>().First(r => r.Name == "Rolagem");
+        rolagem.ScrollToVerticalOffset(rolagem.ScrollableHeight * parte);
+    }
+
     private static void Procurar(JanelaVM vm, string texto)
     {
         vm.IrPara.Aberto = true;
@@ -174,7 +199,7 @@ internal static class Capturas
     private static T Ampliada<T>(T janela, double escala)
         where T : Window
     {
-        TextOptions.SetTextFormattingMode(janela, escala > 1 ? TextFormattingMode.Ideal : TextFormattingMode.Display);
+        TextOptions.SetTextFormattingMode(janela, escala > 1 || Ampliacao.Atual != 1 ? TextFormattingMode.Ideal : TextFormattingMode.Display);
         janela.UseLayoutRounding = true;
         return janela;
     }
@@ -191,6 +216,8 @@ internal static class Capturas
         }
         var janelaVm = new JanelaVM(tabelas, new(lembranca));
         var vm = janelaVm.Venda;
+        janelaVm.Preferencias.Zoom = tela.Zoom;
+        Ampliacao.Aplicar(tela.Zoom);
         if (!janelaVm.Arquivo.Carregar(Exemplo.Ler(tela.Exemplo!)))
         {
             throw new InvalidDataException($"O exemplo {tela.Exemplo} não abriu.");

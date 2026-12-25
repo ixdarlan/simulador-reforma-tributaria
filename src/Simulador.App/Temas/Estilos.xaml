@@ -71,6 +71,10 @@
             <Trigger Property="b:Grade.Estreita" Value="True">
                 <Setter Property="MinHeight" Value="{StaticResource AlturaDaRespostaEstreita}" />
             </Trigger>
+            <!-- A resposta foi para o alto da janela -->
+            <Trigger Property="b:Grade.Empilhada" Value="True">
+                <Setter Property="MinHeight" Value="0" />
+            </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="Resposta" TargetType="TextBlock" BasedOn="{StaticResource Frase}">
@@ -547,11 +551,11 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{TemplateBinding Nome}" Margin="{StaticResource Depois4}" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{TemplateBinding Nome}" b:Explicacao.Termo="{TemplateBinding Nome}" Margin="{StaticResource Depois4}" HorizontalAlignment="Left" VerticalAlignment="Center" />
                         <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
                         <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Problema}" Text="{TemplateBinding Erro}" />
                         <WrapPanel x:Name="nota" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Acima4}">
-                            <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding Nota}" Margin="{StaticResource Depois8}" />
+                            <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding Nota}" b:Explicacao.Termo="{TemplateBinding Nota}" Margin="{StaticResource Depois8}" />
                             <ContentPresenter Content="{TemplateBinding Acao}" TextElement.FontSize="{StaticResource LetraPequena}" />
                         </WrapPanel>
                     </Grid>
@@ -749,12 +753,12 @@
                 <ControlTemplate TargetType="TabControl">
                     <!-- Pelo teclado: as abas, a ação da aba aberta e o que ela mostra -->
                     <DockPanel KeyboardNavigation.TabNavigation="Local">
-                        <DockPanel DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}" LastChildFill="False">
+                        <c:DuasPontas DockPanel.Dock="Top" AlturaDaLinha="{StaticResource AlturaDoCabecalho}">
                             <Border VerticalAlignment="Center" Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="2">
                                 <c:Pilha Orientation="Horizontal" Vao="2" IsItemsHost="True" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" />
                             </Border>
-                            <ContentPresenter DockPanel.Dock="Right" Content="{Binding SelectedItem.(c:Segmento.Acao), RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" KeyboardNavigation.TabIndex="2" />
-                        </DockPanel>
+                            <ContentPresenter Content="{Binding SelectedItem.(c:Segmento.Acao), RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" KeyboardNavigation.TabIndex="2" />
+                        </c:DuasPontas>
                         <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="3" />
                     </DockPanel>
                 </ControlTemplate>
@@ -948,12 +952,34 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Sobre, Preferências e a pergunta de fechar -->
+    <Style TargetType="b:JanelaPequena">
+        <Setter Property="FontFamily" Value="{StaticResource Letra}" />
+        <Setter Property="FontSize" Value="{StaticResource LetraCorpo}" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="{DynamicResource ModoDaLetra}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Language" Value="pt-BR" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="b:JanelaPequena">
+                    <Border Background="{DynamicResource Painel}">
+                        <ScrollViewer b:Ampliacao.Aqui="True" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ContentPresenter />
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="ToolTip">
         <Style.Resources>
             <DataTemplate DataType="{x:Type s:String}">
                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding}" MaxWidth="{StaticResource LarguraDaDica}" />
             </DataTemplate>
         </Style.Resources>
+        <Setter Property="b:Ampliacao.Aqui" Value="True" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="{DynamicResource ModoDaLetra}" />
         <Setter Property="Foreground" Value="{DynamicResource Texto}" />
         <Setter Property="FontFamily" Value="{StaticResource Letra}" />
         <Setter Property="FontSize" Value="{StaticResource LetraCorpo}" />

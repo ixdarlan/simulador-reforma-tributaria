@@ -1,36 +1,74 @@
 <UserControl x:Class="Simulador.App.Paginas.PaginaDaVenda"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
              xmlns:p="clr-namespace:Simulador.App.Paginas">
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <!-- Na frente, para a lista da busca passar por cima do resultado -->
-        <p:EntradaDaVenda DataContext="{Binding Formulario}" Panel.ZIndex="1">
-            <p:EntradaDaVenda.Style>
-                <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
-                    <Style.Triggers>
-                        <!-- As hipóteses abrem no mesmo lugar, na coluna da janela -->
-                        <DataTrigger Binding="{Binding DataContext.Hipoteses.Aberta, RelativeSource={RelativeSource AncestorType=p:PaginaDaVenda}}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </p:EntradaDaVenda.Style>
-        </p:EntradaDaVenda>
-        <p:ResultadoDaVenda Grid.Column="1">
-            <p:ResultadoDaVenda.Style>
-                <Style TargetType="FrameworkElement">
-                    <Setter Property="Margin" Value="{StaticResource Antes12}" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Hipoteses.Aberta}" Value="True">
-                            <Setter Property="Margin" Value="0" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </p:ResultadoDaVenda.Style>
-        </p:ResultadoDaVenda>
-    </Grid>
+    <!-- Lado a lado, cada parte tem a rolagem dela, e esta não faz nada. Empilhada, só esta rola -->
+    <ScrollViewer x:Name="Rolagem" Margin="{StaticResource ForaDaRolagem}" Padding="{StaticResource DentroDaRolagem}" PreviewMouseWheel="Rodou" PreviewKeyDown="Teclou">
+        <ScrollViewer.Style>
+            <Style TargetType="ScrollViewer" BasedOn="{StaticResource RolagemNoRespiro}">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+                <Style.Triggers>
+                    <Trigger Property="b:Grade.Empilhada" Value="True">
+                        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ScrollViewer.Style>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition>
+                    <RowDefinition.Style>
+                        <Style TargetType="RowDefinition">
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="Height" Value="Auto" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </RowDefinition.Style>
+                </RowDefinition>
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <!-- Na frente, para a lista da busca passar por cima do resultado -->
+            <p:EntradaDaVenda x:Name="Entrada" DataContext="{Binding Formulario}" Panel.ZIndex="1">
+                <p:EntradaDaVenda.Style>
+                    <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
+                        <Style.Triggers>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                            </Trigger>
+                            <!-- As hipóteses abrem no mesmo lugar, na coluna da janela -->
+                            <DataTrigger Binding="{Binding DataContext.Hipoteses.Aberta, RelativeSource={RelativeSource AncestorType=p:PaginaDaVenda}}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </p:EntradaDaVenda.Style>
+            </p:EntradaDaVenda>
+            <p:ResultadoDaVenda>
+                <p:ResultadoDaVenda.Style>
+                    <Style TargetType="FrameworkElement">
+                        <Setter Property="Grid.Column" Value="1" />
+                        <Setter Property="Margin" Value="{StaticResource Antes12}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Hipoteses.Aberta}" Value="True">
+                                <Setter Property="Margin" Value="0" />
+                            </DataTrigger>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="Grid.Row" Value="1" />
+                                <Setter Property="Grid.Column" Value="0" />
+                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                                <Setter Property="Margin" Value="{StaticResource Acima12}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </p:ResultadoDaVenda.Style>
+            </p:ResultadoDaVenda>
+        </Grid>
+    </ScrollViewer>
 </UserControl>

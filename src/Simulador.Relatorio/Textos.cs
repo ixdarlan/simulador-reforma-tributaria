@@ -32,6 +32,14 @@ public static class Textos
     /// <summary>"mar–dez/27", embaixo de cada coluna do gráfico.</summary>
     public static string NaRegua(string periodo) => Curto(periodo).Replace("/2027", "/27", StringComparison.Ordinal);
 
+    /// <summary>"mar/27": só o mês em que começa, onde o nome inteiro não cabe.</summary>
+    public static string NaReguaCurto(string periodo) => periodo switch
+    {
+        "2027-01" => "jan/27",
+        "2027-03" => "mar/27",
+        _ => NaRegua(periodo),
+    };
+
     /// <summary>"março de 2027", para o meio de uma frase.</summary>
     public static string NaFrase(string periodo) => periodo switch
     {

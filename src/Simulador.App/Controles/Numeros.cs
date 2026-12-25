@@ -20,6 +20,8 @@ public sealed record NumeroNaTela(Indicador Indicador, int Escolhida)
     /// <summary>"+2,78", ou nada quando não muda.</summary>
     public string Diferenca => Indicador.Diferenca is { } d and not 0 ? FormatoBr.ComSinal(d) : "";
 
+    public string DiferencaAbreviada => Indicador.Diferenca is { } d and not 0 ? FormatoBr.Abreviado(d) is var texto && d > 0 ? "+" + texto : texto : "";
+
     public string Complemento => Diferenca.Length > 0 ? " contra hoje" : "igual a hoje";
 
     /// <summary>Para as barrinhas. Sobra de arredondamento conta como igual: sozinha, viraria a maior barra.</summary>
@@ -42,6 +44,14 @@ public sealed class Numeros : ListBox
     private static readonly DependencyPropertyKey AbreviarChave = DependencyProperty.RegisterReadOnly(nameof(Abreviar), typeof(bool), typeof(Numeros), new(false));
     private static readonly DependencyPropertyKey SemBarrinhasChave = DependencyProperty.RegisterReadOnly(nameof(SemBarrinhas), typeof(bool), typeof(Numeros), new(false));
 
+    private static readonly DependencyPropertyKey ColunasChave = DependencyProperty.RegisterReadOnly(nameof(Colunas), typeof(int), typeof(Numeros), new(1));
+
+    private static readonly DependencyPropertyKey TituloCortadoChave = DependencyProperty.RegisterReadOnly(nameof(TituloCortado), typeof(bool), typeof(Numeros), new(false));
+    private static readonly DependencyPropertyKey AbreviarDiferencaChave = DependencyProperty.RegisterReadOnly(nameof(AbreviarDiferenca), typeof(bool), typeof(Numeros), new(false));
+
+    public static readonly DependencyProperty TituloCortadoProperty = TituloCortadoChave.DependencyProperty;
+    public static readonly DependencyProperty AbreviarDiferencaProperty = AbreviarDiferencaChave.DependencyProperty;
+    public static readonly DependencyProperty ColunasProperty = ColunasChave.DependencyProperty;
     public static readonly DependencyProperty LetraMenorProperty = LetraMenorChave.DependencyProperty;
     public static readonly DependencyProperty AbreviarProperty = AbreviarChave.DependencyProperty;
     public static readonly DependencyProperty SemBarrinhasProperty = SemBarrinhasChave.DependencyProperty;
@@ -62,6 +72,15 @@ public sealed class Numeros : ListBox
     public bool Abreviar => (bool)GetValue(AbreviarProperty);
 
     public bool SemBarrinhas => (bool)GetValue(SemBarrinhasProperty);
+
+    /// <summary>Algum título termina em reticências: a dica traz o inteiro.</summary>
+    public bool TituloCortado => (bool)GetValue(TituloCortadoProperty);
+
+    /// <summary>A diferença também encurta, com a inteira na dica.</summary>
+    public bool AbreviarDiferenca => (bool)GetValue(AbreviarDiferencaProperty);
+
+    /// <summary>Todos em uma linha. Com a página empilhada, quatro que não cabem viram duas linhas de dois.</summary>
+    public int Colunas => (int)GetValue(ColunasProperty);
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
@@ -85,13 +104,26 @@ public sealed class Numeros : ListBox
         {
             const double entreTextoEBarrinhas = 12;
             var opcao = (ListBoxItem)Items[^1];
-            var livre = disponivel.Width / numeros.Count - opcao.Padding.Left - opcao.Padding.Right - opcao.BorderThickness.Left;
+            double Livre(int colunas) => disponivel.Width / colunas - opcao.Padding.Left - opcao.Padding.Right - 1;
+            var livre = Livre(numeros.Count);
             bool Cabe(Func<NumeroNaTela, string> texto, string letra, double alemDele = 0) =>
                 numeros.TrueForAll(n => Tinta.Texto(this, texto(n), (double)FindResource(letra), "Texto", forte: true).Width + alemDele <= livre);
             var estreita = Grade.GetEstreita(this);
+            var colunas = numeros.Count;
+            if (colunas == 4 && Grade.GetEmpilhada(this) && !(Cabe(n => n.Diferenca + n.Complemento, "LetraPequena") && Cabe(n => n.Titulo, "LetraPequena")))
+            {
+                (colunas, livre) = (2, Livre(2));
+            }
+            SetValue(ColunasChave, colunas);
+            for (var i = 0; i < Items.Count; i++)
+            {
+                ((ListBoxItem)Items[i]).BorderThickness = new(i % colunas == 0 ? 0 : 1, i < colunas ? 0 : 1, 0, 0);
+            }
             var menor = estreita || !Cabe(n => n.Valor, "LetraNumero");
             SetValue(LetraMenorChave, menor);
             SetValue(AbreviarChave, menor && !Cabe(n => n.Valor, "LetraMedia"));
+            SetValue(TituloCortadoChave, !Cabe(n => n.Titulo, "LetraPequena"));
+            SetValue(AbreviarDiferencaChave, !Cabe(n => n.Diferenca + n.Complemento, "LetraPequena"));
             SetValue(SemBarrinhasChave, estreita || !Cabe(n => n.Diferenca + n.Complemento, "LetraPequena", entreTextoEBarrinhas + Barrinhas.Largura));
         }
         return base.MeasureOverride(disponivel);
@@ -114,7 +146,7 @@ public sealed class Numeros : ListBox
             Items.Clear();
             foreach (var i in Indicadores)
             {
-                Items.Add(new ListBoxItem { Content = new NumeroNaTela(i, -1), BorderThickness = new(Items.Count == 0 ? 0 : 1, 0, 0, 0) });
+                Items.Add(new ListBoxItem { Content = new NumeroNaTela(i, -1) });
             }
         }
         SelectedIndex = Indicadores.ToList().FindIndex(i => i.Medida == Medida);
@@ -174,7 +206,7 @@ public sealed class Barrinhas : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
-        var escala = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var escala = VisualTreeHelper.GetDpi(this).DpiScaleX * Ampliacao.GetEscala(this);
         double NoPixel(double valor) => Math.Round(valor * escala, MidpointRounding.AwayFromZero) / escala;
         var barras = Desenhar(Diferencas);
         for (var i = 0; i < barras.Count; i++)

@@ -10,7 +10,7 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="8*" />
         </Grid.RowDefinitions>
-        <ContentControl x:Name="Painel" Grid.Row="1" Style="{StaticResource Flutuante}" Width="{StaticResource LarguraDoIrPara}" HorizontalAlignment="Center" VerticalAlignment="Top">
+        <ContentControl x:Name="Painel" Grid.Row="1" Style="{StaticResource Flutuante}" MaxWidth="{StaticResource LarguraDoIrPara}" Margin="{StaticResource Lados12}" VerticalAlignment="Top">
             <StackPanel>
                 <TextBox x:Name="Caixa" Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" c:Campo.Dica="Página, ano, produto, hipótese ou ação" AutomationProperties.Name="Ir para">
                     <c:Campo.Unidade>

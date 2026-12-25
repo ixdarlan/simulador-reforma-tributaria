@@ -110,9 +110,9 @@ public sealed class FormularioVM : Observavel
     public static IReadOnlyList<Opcao<PisCofinsHoje>> OpcoesDePisCofins { get; } =
     [
         new(PisCofinsHoje.Normal, "Normal do regime"),
-        new(PisCofinsHoje.Cumulativo, "Cumulativo", "Mesmo que a empresa esteja no Lucro Real"),
+        new(PisCofinsHoje.Cumulativo, "Cumulativo", "3,65%, sem crédito, mesmo no Lucro Real"),
         new(PisCofinsHoje.Zero, "Alíquota zero"),
-        new(PisCofinsHoje.ZeroComCorte, "Zero com o corte", "A LC 224 cobra 10% da alíquota normal"),
+        new(PisCofinsHoje.ZeroComCorte, "Zero com o corte", "Desde 2026, a lei cobra 10% da alíquota normal"),
         new(PisCofinsHoje.Informado, "Informar", "Digitar as duas alíquotas"),
     ];
 

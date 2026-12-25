@@ -77,6 +77,7 @@ internal static class Palco
         {
             Movimento.Parado = false;
             janela.Close();
+            Ampliacao.Aplicar(Ampliacao.Normal);
         }
     });
 

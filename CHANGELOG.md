@@ -60,6 +60,8 @@ Advogado, contador e as outras profissões da lei têm agora a opção da reduç
 - Barra de título com a cor do tema, rolagem fina e fim do quadrado branco no canto das tabelas, no tema escuro.
 - Produto sem CBS e IBS, como o arroz, não mostra mais o ICMS "em disputa". A disputa é se CBS e IBS entram na base do ICMS. O valor não muda.
 - As regras do visual estão em [`DESIGN.md`](DESIGN.md), com testes de contraste e de medida.
+- Zoom de 80% a 200%, por Ctrl + e Ctrl −, em Preferências ou em "Ir para". Com muito zoom, a entrada vai para cima do resultado, a página rola e a resposta continua no alto.
+- O termo sublinhado com pontos, como "Sobra para você" ou "DIFAL", tem uma explicação de uma frase na dica.
 
 ## 1.0.2 (2026-12-24)
 

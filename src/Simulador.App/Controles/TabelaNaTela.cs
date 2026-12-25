@@ -24,7 +24,7 @@ public sealed class TabelaNaTela : Panel
     /// <summary>Com todos os períodos são dez colunas: letra e vãos menores.</summary>
     private const int Muitas = 6;
 
-    /// <summary>Com poucas colunas, a primeira tem ao menos isto: os números não andam quando o período muda.</summary>
+    /// <summary>Com poucas colunas, a primeira tem ao menos isto: os números não andam quando o período muda. Quando falta lugar, ela cede.</summary>
     private const double PrimeiraColuna = 200;
 
     public static readonly DependencyProperty QuadroProperty = DependencyProperty.Register(
@@ -64,6 +64,10 @@ public sealed class TabelaNaTela : Panel
         {
             caixa.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
             _naturais[coluna] = Math.Max(_naturais[coluna], Math.Ceiling(caixa.DesiredSize.Width));
+        }
+        if (_naturais.Length is > 1 and <= Muitas + 1)
+        {
+            _naturais[0] = Math.Max(_naturais[0], Math.Min(PrimeiraColuna, disponivel.Width - _naturais[1..].Sum()));
         }
         _corte.Measure(disponivel);
         return new(_naturais.Sum(), _celulas.Count == 0 ? 0 : (_celulas[^1].Linha + 1) * Altura);
@@ -160,7 +164,9 @@ public sealed class TabelaNaTela : Panel
         for (var i = 0; i < q.Linhas.Count; i++)
         {
             var linha = q.Linhas[i];
-            Celula(DaLinha(linha.Titulo, linha), i + 1, 0, muitas);
+            var nome = DaLinha(linha.Titulo, linha);
+            Explicacao.SetTermo(nome, linha.Titulo);
+            Celula(nome, i + 1, 0, muitas);
             for (var c = 0; c < linha.Celulas.Count; c++)
             {
                 FrameworkElement celula = DaLinha(linha.Celulas[c], linha);
@@ -251,6 +257,7 @@ public sealed class TabelaNaTela : Panel
             return null;
         }
         var nome = Texto(s.Nome(), "Suave");
+        Explicacao.SetTermo(nome, s.Nome());
         nome.Margin = new(6, 0, 0, 0);
         AutomationProperties.SetName(nome, $"{linha.Titulo}, situação: {s.Nome()}");
         return new() { Orientation = Orientation.Horizontal, Children = { new Marca { Situacao = s, VerticalAlignment = VerticalAlignment.Center }, nome } };
@@ -273,7 +280,6 @@ public sealed class TabelaNaTela : Panel
         var caixa = new Border
         {
             Child = conteudo,
-            MinWidth = primeira && !muitas ? PrimeiraColuna : 0,
             Padding = vao,
             BorderThickness = new(0, linha == _fixa && linha > 0 ? 1 : 0, 0, linha == Quadro!.Linhas.Count ? 0 : 1),
         };

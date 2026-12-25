@@ -74,7 +74,7 @@
     <DataTemplate x:Key="ItemDaMemoria">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="190" />
+                <ColumnDefinition Width="*" MaxWidth="190" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" MinWidth="90" />
                 <ColumnDefinition Width="{StaticResource ColunaDaSituacao}" />
@@ -112,6 +112,22 @@
             <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                 <Setter TargetName="origem" Property="Visibility" Value="Visible" />
             </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Um ponto da lei, com a página empilhada: as três colunas viram três linhas -->
+    <DataTemplate x:Key="PontoDaListaEmpilhado">
+        <Border x:Name="linha" BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="0,6">
+            <StackPanel>
+                <TextBlock x:Name="duvida" Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Duvida}" Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{x:Null}" />
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding EnquantoIsso, StringFormat='O que o programa faz: {0}'}" Margin="{StaticResource Acima2}" />
+                <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Decide, StringFormat='Quem decide: {0}'}" Margin="{StaticResource Acima2}" />
+            </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="duvida" Property="IsFocused" Value="True">
+                <Setter TargetName="linha" Property="Background" Value="{DynamicResource Relevo}" />
+            </Trigger>
         </DataTemplate.Triggers>
     </DataTemplate>
 
@@ -187,13 +203,28 @@
         </Grid>
     </DataTemplate>
 
+    <DataTemplate x:Key="ItemDasTabelasEmpilhado">
+        <StackPanel>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Text="{Binding Valor}" FontWeight="SemiBold" Margin="{StaticResource Antes12}" />
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
+            </DockPanel>
+            <DockPanel>
+                <ContentPresenter DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource SituacaoComNome}" VerticalAlignment="Top" />
+                <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Vigencia}" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Regra}" />
+            <ItemsControl ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" />
+        </StackPanel>
+    </DataTemplate>
+
     <!-- Números que escolhem o gráfico. Com o mouse em cima o fundo é o Relevo a meia força: dado nunca fica sobre Realce -->
     <DataTemplate DataType="{x:Type c:NumeroNaTela}">
         <Grid>
             <StackPanel>
-                <TextBlock Style="{StaticResource Suave}" Text="{Binding Titulo}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="titulo" Style="{StaticResource Suave}" Text="{Binding Titulo}" b:Explicacao.Termo="{Binding Titulo}" HorizontalAlignment="Left" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                 <TextBlock x:Name="valor" Style="{StaticResource Frase}" FontWeight="SemiBold" Text="{Binding Valor}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                <TextBlock Style="{StaticResource Suave}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"><Run Foreground="{DynamicResource Texto}" FontWeight="SemiBold" Text="{Binding Diferenca, Mode=OneWay}" /><Run Text="{Binding Complemento, Mode=OneWay}" /></TextBlock>
+                <TextBlock x:Name="contra" Style="{StaticResource Suave}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"><Run x:Name="diferenca" Foreground="{DynamicResource Texto}" FontWeight="SemiBold" Text="{Binding Diferenca, Mode=OneWay}" /><Run Text="{Binding Complemento, Mode=OneWay}" /></TextBlock>
             </StackPanel>
             <c:Barrinhas x:Name="barrinhas" Diferencas="{Binding Diferencas}" Escolhida="{Binding Escolhida}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
         </Grid>
@@ -205,6 +236,13 @@
             <DataTrigger Binding="{Binding Abreviar, RelativeSource={RelativeSource AncestorType=c:Numeros}}" Value="True">
                 <Setter TargetName="valor" Property="Text" Value="{Binding Abreviado}" />
                 <Setter TargetName="valor" Property="ToolTip" Value="{Binding Valor}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding TituloCortado, RelativeSource={RelativeSource AncestorType=c:Numeros}}" Value="True">
+                <Setter TargetName="titulo" Property="ToolTip" Value="{Binding Titulo}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding AbreviarDiferenca, RelativeSource={RelativeSource AncestorType=c:Numeros}}" Value="True">
+                <Setter TargetName="diferenca" Property="Text" Value="{Binding DiferencaAbreviada, Mode=OneWay}" />
+                <Setter TargetName="contra" Property="ToolTip" Value="{Binding Diferenca}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding SemBarrinhas, RelativeSource={RelativeSource AncestorType=c:Numeros}}" Value="True">
                 <Setter TargetName="barrinhas" Property="Visibility" Value="Collapsed" />
@@ -263,7 +301,7 @@
         <Setter Property="ItemsPanel">
             <Setter.Value>
                 <ItemsPanelTemplate>
-                    <UniformGrid Rows="1" />
+                    <UniformGrid Columns="{Binding Colunas, RelativeSource={RelativeSource AncestorType=c:Numeros}}" />
                 </ItemsPanelTemplate>
             </Setter.Value>
         </Setter>
@@ -295,7 +333,7 @@
     <DataTemplate x:Key="ItemDaLegenda">
         <StackPanel Orientation="Horizontal">
             <c:Amostra Cor="{Binding Cor}" Vazado="{Binding Vazado}" Margin="{StaticResource Depois6}" VerticalAlignment="Center" />
-            <TextBlock Style="{StaticResource Suave}" Text="{Binding Nome}" TextWrapping="NoWrap" VerticalAlignment="Center" />
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding Nome}" b:Explicacao.Termo="{Binding Nome}" TextWrapping="NoWrap" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
     <Style TargetType="c:Regua">
@@ -304,7 +342,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="c:Regua">
                     <DockPanel>
-                        <c:CabecalhoDaRegua DockPanel.Dock="Top" Height="{StaticResource AlturaDoCabecalho}">
+                        <c:CabecalhoDaRegua DockPanel.Dock="Top" MinHeight="{StaticResource AlturaDoCabecalho}">
                             <TextBlock Style="{StaticResource Titulo}" Text="{Binding Indicador.Titulo, RelativeSource={RelativeSource TemplatedParent}, StringFormat='{}{0} em cada período'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding Ponto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding PontoCurto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
@@ -372,6 +410,9 @@
         <Style.Triggers>
             <Trigger Property="b:Grade.Estreita" Value="True">
                 <Setter Property="Width" Value="{StaticResource LarguraDaEntradaEstreita}" />
+            </Trigger>
+            <Trigger Property="b:Grade.Empilhada" Value="True">
+                <Setter Property="Width" Value="Auto" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -542,6 +583,8 @@
     </DataTemplate>
 
     <Style TargetType="ContextMenu">
+        <Setter Property="b:Ampliacao.Aqui" Value="True" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="{DynamicResource ModoDaLetra}" />
         <Setter Property="FontFamily" Value="{StaticResource Letra}" />
         <Setter Property="FontSize" Value="{StaticResource LetraCorpo}" />
         <Setter Property="Template">

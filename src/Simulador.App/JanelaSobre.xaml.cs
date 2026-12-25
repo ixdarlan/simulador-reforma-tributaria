@@ -8,14 +8,13 @@ using Simulador.Relatorio;
 namespace Simulador.App;
 
 /// <summary>O que é o programa, de onde vêm os dados e as teclas. Abre pelo F1.</summary>
-public partial class JanelaSobre : Window
+public partial class JanelaSobre : JanelaPequena
 {
     public JanelaSobre(DateOnly tabelas)
     {
         InitializeComponent();
         Teclado.ItemsSource = Atalho.Todos;
         Versao.Text = $"Versão {SimuladorVM.VersaoDoPrograma}, com as tabelas de {FormatoBr.Data(tabelas)}.";
-        SourceInitialized += (_, _) => BarraDeTitulo.Pintar(this, Tema.Atual);
         Loaded += (_, _) => Fechar.Focus();
     }
 

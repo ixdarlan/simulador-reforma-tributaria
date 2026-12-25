@@ -23,6 +23,8 @@ public sealed class Preferencias : Observavel
     {
         public TemaEscolhido Tema { get; init; }
 
+        public int Zoom { get; init; } = Ampliacao.Normal;
+
         public string? UltimaPasta { get; init; }
 
         public bool GuardarRecentes { get; init; } = true;
@@ -38,6 +40,9 @@ public sealed class Preferencias : Observavel
     public bool TemaClaro { get => Tema == TemaEscolhido.Claro; set => Tema = value ? TemaEscolhido.Claro : Tema; }
 
     public bool TemaEscuro { get => Tema == TemaEscolhido.Escuro; set => Tema = value ? TemaEscolhido.Escuro : Tema; }
+
+    /// <summary>Em porcentagem, no passo mais perto. O arquivo pode ter sido mexido à mão.</summary>
+    public int Zoom { get => Ampliacao.Acertar(_c.Zoom); set => Trocar(c => c with { Zoom = Ampliacao.Acertar(value) }); }
 
     /// <summary>Onde as caixas de abrir e salvar começam.</summary>
     public string? UltimaPasta { get => _c.UltimaPasta; set => Trocar(c => c with { UltimaPasta = c.GuardarRecentes ? value : null }); }

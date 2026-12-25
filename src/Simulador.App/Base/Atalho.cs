@@ -13,6 +13,7 @@ public sealed record Atalho(string Teclas, string Faz)
         new("Ctrl+E", "Exportar"),
         new("Ctrl+Z, Ctrl+Y", "Desfazer, refazer"),
         new("Ctrl+H", "Hipóteses"),
+        new("Ctrl +, Ctrl −, Ctrl 0", "Aumentar, diminuir, voltar a 100%"),
         new("F6, Shift+F6", "Próxima parte da janela, anterior"),
         new("Setas, Home, End", "Trocar o período no gráfico"),
         new("Esc", "Fechar o que abriu por cima"),

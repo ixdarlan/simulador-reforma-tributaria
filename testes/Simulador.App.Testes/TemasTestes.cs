@@ -97,7 +97,7 @@ public sealed partial class TemasTestes
             foreach (var elemento in XDocument.Load(arquivo).Descendants())
             {
                 // O tamanho da janela é dela, e não de um tema.
-                var janela = elemento.Name.LocalName == "Window";
+                var janela = elemento.Name.LocalName is "Window" or "JanelaPequena";
                 var valores = elemento.Attributes().Select(a => (Nome: a.Name.LocalName.Split('.')[^1], a.Value));
                 if (elemento.Name.LocalName == "Setter")
                 {

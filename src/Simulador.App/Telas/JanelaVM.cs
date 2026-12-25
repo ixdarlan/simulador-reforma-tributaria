@@ -76,7 +76,7 @@ public sealed record Transicao(string Titulo, string Valor, string Destino, stri
 /// <summary>A janela inteira, sem saber desenhar: o menu, a página aberta e a largura.</summary>
 public sealed class JanelaVM : Observavel
 {
-    private double _largura = 1280;
+    private double _largura = 1280, _altura = 760;
 
     /// <param name="pasta">Onde lembrar as preferências, os recentes e o que não foi salvo. Sem ela, só enquanto a janela está aberta.</param>
     public JanelaVM(TabelasEmbutidas tabelas, PastaDoPrograma? pasta = null, Func<DateTimeOffset>? relogio = null)
@@ -136,7 +136,7 @@ public sealed class JanelaVM : Observavel
     };
 
     /// <summary>"Uma venda / ", apagado, antes do título.</summary>
-    public string Caminho => NaVenda ? "Uma venda / " : "";
+    public string Caminho => NaVenda && !Empilhada ? "Uma venda / " : "";
 
     public string Titulo => NaVenda ? Textos.NomeDaVenda(Venda.Operacao!) : Menu.First(i => i.Pagina == Pagina).Nome;
 
@@ -145,25 +145,35 @@ public sealed class JanelaVM : Observavel
     public bool TemOQueExportar => NaVenda && Venda.TemConta;
 
     /// <summary>A da janela, dividida pelo zoom.</summary>
-    public double Largura
+    public double Largura { get => _largura; set => Medir(value, Altura); }
+
+    /// <summary>Também dividida pelo zoom.</summary>
+    public double Altura => _altura;
+
+    public void Medir(double largura, double altura)
     {
-        get => _largura;
-        set
+        if (Mudar(ref _largura, largura, nameof(Largura)) | Mudar(ref _altura, altura, nameof(Altura)))
         {
-            if (Mudar(ref _largura, value))
+            Avisar(nameof(Estreita));
+            Avisar(nameof(Larga));
+            Avisar(nameof(Empilhada));
+            Avisar(nameof(RespostaNoAlto));
+            Avisar(nameof(Caminho));
+            if (Larga && Venda.Aba == Aba.Conta)
             {
-                Avisar(nameof(Estreita));
-                Avisar(nameof(Larga));
-                if (Larga && Venda.Aba == Aba.Conta)
-                {
-                    // A conta saiu da aba e foi para a coluna ao lado.
-                    Venda.Aba = Aba.Impostos;
-                }
+                // A conta saiu da aba e foi para a coluna ao lado.
+                Venda.Aba = Aba.Impostos;
             }
         }
     }
 
     public bool Estreita => Largura < 1100;
+
+    /// <summary>Só com zoom: a menor janela tem 1024 × 640. Com menos que isto, os números, as abas ou a tabela não cabem ao lado da entrada.</summary>
+    public bool Empilhada => Largura < 800 || Altura < 560;
+
+    /// <summary>Empilhada, a página rola, e a resposta fica fora da rolagem: quem mexe em um campo vê o que mudou.</summary>
+    public bool RespostaNoAlto => Empilhada && (NaVenda || Venda.Hipoteses.Aberta);
 
     /// <summary>A conta fica sempre à vista, à direita.</summary>
     public bool Larga => Largura >= 1600;
@@ -269,5 +279,6 @@ public sealed class JanelaVM : Observavel
         Avisar(nameof(Caminho));
         Avisar(nameof(Titulo));
         Avisar(nameof(TemOQueExportar));
+        Avisar(nameof(RespostaNoAlto));
     }
 }

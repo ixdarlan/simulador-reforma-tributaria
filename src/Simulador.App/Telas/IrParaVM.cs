@@ -138,6 +138,18 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
                 yield return Destino.Acao(nome, null, () => preferencias.Tema = tema, outros);
             }
         }
+        if (Ampliacao.PodeAumentar(preferencias.Zoom))
+        {
+            yield return Destino.Acao("Aumentar o zoom", "Ctrl +", () => Ampliacao.Aumentar(preferencias), "letra maior ampliar tamanho");
+        }
+        if (Ampliacao.PodeDiminuir(preferencias.Zoom))
+        {
+            yield return Destino.Acao("Diminuir o zoom", "Ctrl −", () => Ampliacao.Diminuir(preferencias), "letra menor reduzir tamanho");
+        }
+        if (preferencias.Zoom != Ampliacao.Normal)
+        {
+            yield return Destino.Acao($"Zoom de {Ampliacao.Normal}%", "Ctrl 0", () => preferencias.Zoom = Ampliacao.Normal, "tamanho normal");
+        }
     }
 
     private IEnumerable<Destino> Periodos() => janela.Venda.Resultado?.Periodos.Select(p =>

@@ -25,6 +25,9 @@ public static partial class FormatoBr
     /// <summary>+2,78 ou −75,85: a diferença contra hoje.</summary>
     public static string ComSinal(decimal valor) => (valor > 0 ? "+" : "") + Numero(valor);
 
+    /// <summary>1.235, para onde os centavos não cabem. De um milhão em diante, já abreviado: 1,2 mi diz o mesmo em menos espaço.</summary>
+    public static string SemCentavosAteUmMilhao(decimal valor) => Math.Abs(valor) < 999_950 ? valor.ToString("#,##0", Br) : Abreviado(valor);
+
     /// <summary>1,2 mi, para onde o número inteiro não cabe.</summary>
     public static string Abreviado(decimal valor) => Math.Abs(valor) switch
     {

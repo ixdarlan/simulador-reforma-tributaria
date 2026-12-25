@@ -15,7 +15,7 @@ namespace Simulador.App.Testes;
 /// <summary>O formulário da venda, na janela de verdade.</summary>
 public sealed class EntradaTestes
 {
-    private static EntradaDaVenda Entrada(JanelaPrincipal janela) => Palco.Dentro<EntradaDaVenda>(janela.Conteudo).Single();
+    internal static EntradaDaVenda Entrada(JanelaPrincipal janela) => Palco.Dentro<EntradaDaVenda>(janela.Conteudo).Single();
 
     private static Campo Linha(JanelaPrincipal janela, string nome) => Palco.Dentro<Campo>(janela.Conteudo).Single(c => c.Nome == nome && c.IsVisible);
 

@@ -11,10 +11,11 @@
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Fundo}"
         FontFamily="{StaticResource Letra}" FontSize="{StaticResource LetraCorpo}"
-        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextFormattingMode="{DynamicResource ModoDaLetra}"
         UseLayoutRounding="True"
         b:Grade.Estreita="{Binding Estreita}"
         b:Grade.Larga="{Binding Larga}"
+        b:Grade.Empilhada="{Binding Empilhada}"
         Language="pt-BR">
     <Window.InputBindings>
         <KeyBinding Gesture="Ctrl+K" Command="{Binding ComandoIrPara, RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -57,6 +58,15 @@
             <EventSetter Event="Click" Handler="AbrirExemplo" />
         </Style>
 
+        <!-- Abrir e Salvar também estão no menu do alto e no teclado: empilhada, a barra é do título -->
+        <Style x:Key="BotaoDoTopo" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <Trigger Property="b:Grade.Empilhada" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <DataTemplate x:Key="LinhaDoMenu">
             <StackPanel>
                 <TextBlock x:Name="grupo" Style="{StaticResource Suave}" Text="{Binding Grupo}" Margin="{StaticResource GrupoDoMenu}" />
@@ -74,113 +84,156 @@
     </Window.Resources>
 
     <Grid x:Name="Raiz" Background="{DynamicResource Fundo}">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+        <Grid b:Ampliacao.Aqui="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <!-- Menu -->
-        <Border x:Name="Lateral" Grid.RowSpan="3">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Width" Value="{StaticResource LarguraDoMenu}" />
-                    <Setter Property="Padding" Value="{StaticResource RespiroDoMenu}" />
-                    <Style.Triggers>
-                        <Trigger Property="b:Grade.Estreita" Value="True">
-                            <Setter Property="Width" Value="{StaticResource LarguraDoMenuEstreito}" />
-                            <Setter Property="Padding" Value="{StaticResource RespiroDoMenuEstreito}" />
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <DockPanel>
-                <Button x:Name="Empresa" DockPanel.Dock="Top" Style="{StaticResource BotaoDaEmpresa}" Content="Venda avulsa" Margin="{StaticResource Abaixo8}" Click="AbrirMenuDaEmpresa" AutomationProperties.Name="Venda avulsa: opções do programa">
-                    <Button.ContextMenu>
-                        <ContextMenu>
-                            <MenuItem Header="Nova venda" InputGestureText="Ctrl+N" Click="Nova" />
-                            <MenuItem Header="Abrir…" InputGestureText="Ctrl+O" Click="Abrir" />
-                            <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
-                            <MenuItem x:Name="Exemplos" Header="Exemplos" ItemsSource="{x:Static t:Exemplo.Todos}" ItemContainerStyle="{StaticResource ItemDeExemplo}" />
-                            <Separator />
-                            <MenuItem Header="Salvar" InputGestureText="Ctrl+S" Click="Salvar" />
-                            <MenuItem Header="Salvar como…" InputGestureText="Ctrl+Shift+S" Click="SalvarComo" />
-                            <Separator />
-                            <MenuItem Header="Preferências" Click="AbrirPreferencias" />
-                            <MenuItem Header="Sobre o programa" InputGestureText="F1" Click="AbrirSobre" />
-                        </ContextMenu>
-                    </Button.ContextMenu>
-                </Button>
-                <Button x:Name="BotaoIrPara" DockPanel.Dock="Top" Style="{StaticResource BotaoDoIrPara}" Content="Ir para" Margin="{StaticResource Abaixo8}" Click="AbrirIrPara" ToolTip="Ir para (Ctrl+K)" AutomationProperties.Name="Ir para" />
-                <ContentControl DockPanel.Dock="Bottom" Content="{Binding Venda.Transicao}" ContentTemplate="{StaticResource CartaoDaTransicao}" Focusable="False" />
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                    <ItemsControl x:Name="Itens" ItemsSource="{Binding Menu}" ItemTemplate="{StaticResource LinhaDoMenu}" Focusable="False" AutomationProperties.Name="Páginas" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" />
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
-
-        <!-- Topo -->
-        <DockPanel x:Name="Topo" Grid.Column="1" Grid.ColumnSpan="2" Height="{StaticResource AlturaDoTopo}" Margin="{StaticResource LadosDoConteudo}">
-            <c:Pilha DockPanel.Dock="Right" Orientation="Horizontal" Vao="{StaticResource Vao8}" VerticalAlignment="Center">
-                <Button x:Name="BotaoDesfazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeDesfazer}" Click="Desfazer" IsEnabled="{Binding Arquivo.PodeDesfazer, Mode=OneWay}" ToolTip="Desfazer (Ctrl+Z)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Desfazer" />
-                <Button x:Name="BotaoRefazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeRefazer}" Click="Refazer" IsEnabled="{Binding Arquivo.PodeRefazer, Mode=OneWay}" ToolTip="Refazer (Ctrl+Y)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Refazer" />
-                <Button Content="Abrir" Click="Abrir" ToolTip="Abrir uma simulação salva (Ctrl+O). Também dá para soltar o arquivo na janela" />
-                <Button Content="Salvar" Click="Salvar" ToolTip="{Binding Arquivo.DicaDeSalvar, Mode=OneWay}" />
-                <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="PDF, planilha, imagem ou área de transferência (Ctrl+E)" Visibility="{Binding TemOQueExportar, Converter={StaticResource Ver}}">
-                    <Button.ContextMenu>
-                        <ContextMenu>
-                            <MenuItem Header="Relatório em PDF" Click="ExportarPdf" />
-                            <MenuItem Header="Planilha em CSV" Click="ExportarCsv" />
-                            <MenuItem Header="Imagem do gráfico" Click="ExportarImagem" />
-                            <MenuItem Header="Copiar a tabela" Click="CopiarTabela" />
-                        </ContextMenu>
-                    </Button.ContextMenu>
-                </Button>
-            </c:Pilha>
-            <!-- Trocar de página leva o foco para cá: o leitor de tela diz onde a pessoa chegou -->
-            <TextBlock x:Name="TituloDaPagina" Style="{StaticResource Corpo}" Margin="{StaticResource Lados8}" VerticalAlignment="Center" TextWrapping="NoWrap" Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{StaticResource Foco}" AutomationProperties.HeadingLevel="Level1"><Run Text="{Binding Caminho, Mode=OneWay}" Foreground="{DynamicResource Apoio}" /><Run Text="{Binding Titulo, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
-            <c:Etiqueta Content="{Binding Tabelas.Rotulo}" PedeAtencao="{Binding Tabelas.Antigas}" Click="AbrirTabelas" ToolTip="Todas as alíquotas, com fonte e data" VerticalAlignment="Center" Margin="{StaticResource Antes6}">
-                <c:Etiqueta.Style>
-                    <Style TargetType="c:Etiqueta" BasedOn="{StaticResource {x:Type c:Etiqueta}}">
-                        <Setter Property="Visibility" Value="{Binding NaVenda, Converter={StaticResource Ver}}" />
+            <!-- Menu -->
+            <Border x:Name="Lateral" Grid.RowSpan="4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Width" Value="{StaticResource LarguraDoMenu}" />
+                        <Setter Property="Padding" Value="{StaticResource RespiroDoMenu}" />
                         <Style.Triggers>
                             <Trigger Property="b:Grade.Estreita" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Setter Property="Width" Value="{StaticResource LarguraDoMenuEstreito}" />
+                                <Setter Property="Padding" Value="{StaticResource RespiroDoMenuEstreito}" />
                             </Trigger>
                         </Style.Triggers>
                     </Style>
-                </c:Etiqueta.Style>
-            </c:Etiqueta>
-            <TextBlock Style="{StaticResource Suave}" Text="{Binding Arquivo.Situacao, Mode=OneWay}" Margin="{StaticResource Antes12}" VerticalAlignment="Center" TextWrapping="NoWrap" />
-            <TextBlock Style="{StaticResource Suave}" Text="{Binding Arquivo.Recado}" ToolTip="{Binding Arquivo.Recado}" Margin="{StaticResource Lados12}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
-        </DockPanel>
+                </Border.Style>
+                <DockPanel>
+                    <Button x:Name="Empresa" DockPanel.Dock="Top" Style="{StaticResource BotaoDaEmpresa}" Content="Venda avulsa" Margin="{StaticResource Abaixo8}" Click="AbrirMenuDaEmpresa" AutomationProperties.Name="Venda avulsa: opções do programa">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Nova venda" InputGestureText="Ctrl+N" Click="Nova" />
+                                <MenuItem Header="Abrir…" InputGestureText="Ctrl+O" Click="Abrir" />
+                                <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
+                                <MenuItem x:Name="Exemplos" Header="Exemplos" ItemsSource="{x:Static t:Exemplo.Todos}" ItemContainerStyle="{StaticResource ItemDeExemplo}" />
+                                <Separator />
+                                <MenuItem Header="Salvar" InputGestureText="Ctrl+S" Click="Salvar" />
+                                <MenuItem Header="Salvar como…" InputGestureText="Ctrl+Shift+S" Click="SalvarComo" />
+                                <Separator />
+                                <MenuItem Header="Preferências" Click="AbrirPreferencias" />
+                                <MenuItem Header="Sobre o programa" InputGestureText="F1" Click="AbrirSobre" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <Button x:Name="BotaoIrPara" DockPanel.Dock="Top" Style="{StaticResource BotaoDoIrPara}" Content="Ir para" Margin="{StaticResource Abaixo8}" Click="AbrirIrPara" ToolTip="Ir para (Ctrl+K)" AutomationProperties.Name="Ir para" />
+                    <ContentControl DockPanel.Dock="Bottom" Content="{Binding Venda.Transicao}" ContentTemplate="{StaticResource CartaoDaTransicao}" Focusable="False" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl x:Name="Itens" ItemsSource="{Binding Menu}" ItemTemplate="{StaticResource LinhaDoMenu}" Focusable="False" AutomationProperties.Name="Páginas" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
 
-        <!-- O que outra janela não chegou a salvar -->
-        <c:Aviso x:Name="Queda" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="{StaticResource RespiroDoAviso}" Titulo="{Binding Arquivo.Queda, Mode=OneWay}" Texto="Recuperar abre essa venda no lugar da atual. Dá para desfazer.">
-            <c:Aviso.Style>
-                <Style TargetType="c:Aviso" BasedOn="{StaticResource {x:Type c:Aviso}}">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Arquivo.Queda, Mode=OneWay}" Value="">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </c:Aviso.Style>
-            <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}">
-                <Button Style="{StaticResource Decisao}" Content="Recuperar" Click="Recuperar" />
-                <Button Content="Descartar" Click="Descartar" />
-            </c:Pilha>
-        </c:Aviso>
+            <!-- Topo -->
+            <DockPanel x:Name="Topo" Grid.Column="1" Grid.ColumnSpan="2" Height="{StaticResource AlturaDoTopo}" Margin="{StaticResource LadosDoConteudo}">
+                <c:Pilha DockPanel.Dock="Right" Orientation="Horizontal" Vao="{StaticResource Vao8}" VerticalAlignment="Center">
+                    <Button x:Name="BotaoDesfazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeDesfazer}" Click="Desfazer" IsEnabled="{Binding Arquivo.PodeDesfazer, Mode=OneWay}" ToolTip="Desfazer (Ctrl+Z)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Desfazer" />
+                    <Button x:Name="BotaoRefazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeRefazer}" Click="Refazer" IsEnabled="{Binding Arquivo.PodeRefazer, Mode=OneWay}" ToolTip="Refazer (Ctrl+Y)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Refazer" />
+                    <Button Style="{StaticResource BotaoDoTopo}" Content="Abrir" Click="Abrir" ToolTip="Abrir uma simulação salva (Ctrl+O). Também dá para soltar o arquivo na janela" />
+                    <Button Style="{StaticResource BotaoDoTopo}" Content="Salvar" Click="Salvar" ToolTip="{Binding Arquivo.DicaDeSalvar, Mode=OneWay}" />
+                    <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="PDF, planilha, imagem ou área de transferência (Ctrl+E)" Visibility="{Binding TemOQueExportar, Converter={StaticResource Ver}}">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Relatório em PDF" Click="ExportarPdf" />
+                                <MenuItem Header="Planilha em CSV" Click="ExportarCsv" />
+                                <MenuItem Header="Imagem do gráfico" Click="ExportarImagem" />
+                                <MenuItem Header="Copiar a tabela" Click="CopiarTabela" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </c:Pilha>
+                <!-- Trocar de página leva o foco para cá: o leitor de tela diz onde a pessoa chegou -->
+                <TextBlock x:Name="TituloDaPagina" Style="{StaticResource Corpo}" Margin="{StaticResource Lados8}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Titulo}" Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{StaticResource Foco}" AutomationProperties.HeadingLevel="Level1"><Run Text="{Binding Caminho, Mode=OneWay}" Foreground="{DynamicResource Apoio}" /><Run Text="{Binding Titulo, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                <c:Etiqueta Content="{Binding Tabelas.Rotulo}" PedeAtencao="{Binding Tabelas.Antigas}" Click="AbrirTabelas" ToolTip="Todas as alíquotas, com fonte e data" VerticalAlignment="Center" Margin="{StaticResource Antes6}">
+                    <c:Etiqueta.Style>
+                        <Style TargetType="c:Etiqueta" BasedOn="{StaticResource {x:Type c:Etiqueta}}">
+                            <Setter Property="Visibility" Value="{Binding NaVenda, Converter={StaticResource Ver}}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Estreita" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </c:Etiqueta.Style>
+                </c:Etiqueta>
+                <TextBlock Style="{StaticResource Suave}" Text="{Binding Arquivo.Situacao, Mode=OneWay}" ToolTip="{Binding Arquivo.Situacao, Mode=OneWay}" Margin="{StaticResource Antes12}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource Suave}" Text="{Binding Arquivo.Recado}" ToolTip="{Binding Arquivo.Recado}" Margin="{StaticResource Lados12}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
 
-        <p:ColunaDasHipoteses x:Name="Hipoteses" Grid.Row="2" Grid.Column="1" Style="{StaticResource ColunaDaEntrada}" DataContext="{Binding Venda.Hipoteses}" Visibility="{Binding Aberta, Converter={StaticResource Ver}}" Margin="{StaticResource RespiroDaColuna}" />
+            <!-- O que outra janela não chegou a salvar -->
+            <c:Aviso x:Name="Queda" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="{StaticResource RespiroDoAviso}" Titulo="{Binding Arquivo.Queda, Mode=OneWay}" Texto="Recuperar abre essa venda no lugar da atual. Dá para desfazer.">
+                <c:Aviso.Style>
+                    <Style TargetType="c:Aviso" BasedOn="{StaticResource {x:Type c:Aviso}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Arquivo.Queda, Mode=OneWay}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </c:Aviso.Style>
+                <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}">
+                    <Button Style="{StaticResource Decisao}" Content="Recuperar" Click="Recuperar" />
+                    <Button Content="Descartar" Click="Descartar" />
+                </c:Pilha>
+            </c:Aviso>
 
-        <ContentControl x:Name="Conteudo" Grid.Row="2" Grid.Column="2" Content="{Binding Conteudo}" Margin="{StaticResource RespiroDoConteudo}" Focusable="False" />
+            <!-- Empilhada, a página rola, e a resposta fica aqui, sempre à vista -->
+            <TextBlock x:Name="RespostaNoAlto" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Venda.Resposta}" Margin="{StaticResource RespiroDoAviso}" HorizontalAlignment="Left" Visibility="{Binding RespostaNoAlto, Converter={StaticResource Ver}}" AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Resposta}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Venda.Desatualizado}" Value="True">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
 
-        <c:IrPara x:Name="IrPara" Grid.RowSpan="3" Grid.ColumnSpan="3" DataContext="{Binding IrPara}" Visibility="{Binding Aberto, Converter={StaticResource Ver}}" />
+            <p:ColunaDasHipoteses x:Name="Hipoteses" Grid.Row="3" Grid.Column="1" DataContext="{Binding Venda.Hipoteses}" Visibility="{Binding Aberta, Converter={StaticResource Ver}}">
+                <p:ColunaDasHipoteses.Style>
+                    <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
+                        <Setter Property="Margin" Value="{StaticResource RespiroDaColuna}" />
+                        <Style.Triggers>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                                <Setter Property="Margin" Value="{StaticResource RespiroDoConteudo}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </p:ColunaDasHipoteses.Style>
+            </p:ColunaDasHipoteses>
+
+            <ContentControl x:Name="Conteudo" Grid.Row="3" Grid.Column="2" Content="{Binding Conteudo}" Margin="{StaticResource RespiroDoConteudo}" Focusable="False">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Style.Triggers>
+                            <!-- Empilhada, as hipóteses ocupam a largura toda -->
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Empilhada}" Value="True" />
+                                    <Condition Binding="{Binding Venda.Hipoteses.Aberta}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+
+            <c:IrPara x:Name="IrPara" Grid.RowSpan="4" Grid.ColumnSpan="3" DataContext="{Binding IrPara}" Visibility="{Binding Aberto, Converter={StaticResource Ver}}" />
+        </Grid>
     </Grid>
 </Window>

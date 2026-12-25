@@ -31,7 +31,7 @@ public sealed class ResultadoTestes
 
     private static ResultadoDaVenda Resultado(JanelaPrincipal janela) => Palco.Dentro<ResultadoDaVenda>(janela.Conteudo).Single();
 
-    private static TabelaNaTela Tabela(JanelaPrincipal janela) => Palco.Dentro<TabelaNaTela>(janela.Conteudo).First(t => t.IsVisible);
+    internal static TabelaNaTela Tabela(JanelaPrincipal janela) => Palco.Dentro<TabelaNaTela>(janela.Conteudo).First(t => t.IsVisible);
 
     private static ScrollViewer Rolagem(DependencyObject de)
     {

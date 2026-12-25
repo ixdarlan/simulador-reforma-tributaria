@@ -47,7 +47,19 @@
 
         <StackPanel Style="{StaticResource LugarDaResposta}">
         <DockPanel>
-            <c:Segmento DockPanel.Dock="Right" VerticalAlignment="Top" Margin="{StaticResource Antes12}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}" AutomationProperties.Name="Quem fica com a diferença de imposto">
+            <c:Segmento VerticalAlignment="Top" Visibility="{Binding TemConta, Converter={StaticResource Ver}}" AutomationProperties.Name="Quem fica com a diferença de imposto">
+                <c:Segmento.Style>
+                    <Style TargetType="c:Segmento" BasedOn="{StaticResource {x:Type c:Segmento}}">
+                        <Setter Property="DockPanel.Dock" Value="Right" />
+                        <Setter Property="Margin" Value="{StaticResource Antes12}" />
+                        <Style.Triggers>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="DockPanel.Dock" Value="Left" />
+                                <Setter Property="Margin" Value="0" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </c:Segmento.Style>
                 <RadioButton Content="Repassar tudo" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que você recebe fica igual. O preço muda." />
                 <RadioButton Content="Segurar o preço" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe muda." />
             </c:Segmento>
@@ -58,6 +70,10 @@
                             <DataTrigger Binding="{Binding Desatualizado}" Value="True">
                                 <Setter Property="Opacity" Value="0.5" />
                             </DataTrigger>
+                            <!-- Ela está no alto da janela -->
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
                         </Style.Triggers>
                     </Style>
                 </TextBlock.Style>
@@ -86,14 +102,29 @@
         <Grid x:Name="Partes" Grid.Row="1" Style="{StaticResource DaConta}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="6*" />
-                <RowDefinition Height="5*">
+                <RowDefinition>
                     <RowDefinition.Style>
                         <Style TargetType="RowDefinition">
+                            <Setter Property="Height" Value="{StaticResource AlturaDoGrafico}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="Height" Value="{StaticResource AlturaDoGraficoEmpilhado}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </RowDefinition.Style>
+                </RowDefinition>
+                <RowDefinition>
+                    <RowDefinition.Style>
+                        <Style TargetType="RowDefinition">
+                            <Setter Property="Height" Value="{StaticResource AlturaDoPainelDasAbas}" />
                             <Setter Property="MinHeight" Value="{StaticResource AlturaDasAbas}" />
                             <Style.Triggers>
                                 <Trigger Property="b:Grade.Estreita" Value="True">
                                     <Setter Property="MinHeight" Value="0" />
+                                </Trigger>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="Height" Value="Auto" />
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -118,7 +149,7 @@
                                 <c:TabelaNaTela Quadro="{Binding Comprador}" Pediu="AbrirConta" />
                                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding FraseDoComprador}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
                                 <StackPanel Visibility="{Binding VendeNoSimples, Converter={StaticResource Ver}}">
-                                    <TextBlock Style="{StaticResource Grupo}" Text="Como o DAS de quem vende se divide" />
+                                    <TextBlock Style="{StaticResource Grupo}">Como o <Run b:Explicacao.Termo="DAS" Text="DAS" /> de quem vende se divide</TextBlock>
                                     <c:TabelaNaTela Quadro="{Binding Das}" Pediu="AbrirConta" />
                                     <TextBlock Style="{StaticResource Corpo}" Text="{Binding Empate}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" />
                                 </StackPanel>
@@ -136,7 +167,18 @@
                                 </Style.Triggers>
                             </Style>
                         </TabItem.Style>
-                        <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemTemplate="{StaticResource ItemDaMemoria}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha" />
+                        <ListBox x:Name="ListaDaMemoria" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha">
+                            <ListBox.Style>
+                                <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                                    <Setter Property="ItemTemplate" Value="{StaticResource ItemDaMemoria}" />
+                                    <Style.Triggers>
+                                        <Trigger Property="b:Grade.Empilhada" Value="True">
+                                            <Setter Property="ItemTemplate" Value="{StaticResource ItemDaMemoriaAoLado}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListBox.Style>
+                        </ListBox>
                     </TabItem>
                     <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding ContagemDeAbertos}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">

@@ -137,9 +137,9 @@
 
         <!-- Os achados flutuam por cima da página. O Canvas não corta o que passa da coluna -->
         <Canvas>
-            <ContentControl x:Name="Flutua" Style="{StaticResource Flutuante}" Width="{StaticResource LarguraDosAchados}" Visibility="{Binding ListaAberta, Converter={StaticResource Ver}}" IsVisibleChanged="Abriu">
+            <ContentControl x:Name="Flutua" Style="{StaticResource Flutuante}" Visibility="{Binding ListaAberta, Converter={StaticResource Ver}}" IsVisibleChanged="Abriu">
                 <Grid>
-                    <ListBox x:Name="Achados" ItemsSource="{Binding Achados}" ItemTemplate="{StaticResource ItemDaBusca}" MaxHeight="{StaticResource AlturaDaLista}" Visibility="{Binding MostrarAchados, Converter={StaticResource Ver}}" AutomationProperties.Name="Resultados da busca" PreviewMouseLeftButtonUp="CliqueNoAchado" KeyDown="TeclaNoAchado" LostKeyboardFocus="SaiuDaBusca" />
+                    <ListBox x:Name="Achados" ItemsSource="{Binding Achados}" ItemTemplate="{StaticResource ItemDaBusca}" Visibility="{Binding MostrarAchados, Converter={StaticResource Ver}}" AutomationProperties.Name="Resultados da busca" PreviewMouseLeftButtonUp="CliqueNoAchado" KeyDown="TeclaNoAchado" LostKeyboardFocus="SaiuDaBusca" />
                     <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource RespiroDaCaixa}" Text="{Binding SemAchado}" Visibility="{Binding NadaEncontrado, Converter={StaticResource Ver}}" AutomationProperties.LiveSetting="Polite" />
                 </Grid>
             </ContentControl>

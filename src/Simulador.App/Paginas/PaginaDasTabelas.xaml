@@ -27,6 +27,9 @@
                 <Border.Style>
                     <Style TargetType="Border">
                         <Style.Triggers>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
                             <DataTrigger Binding="{Binding Parametros.Count}" Value="0">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
@@ -48,7 +51,17 @@
                     <TextBlock Grid.Column="4" Style="{StaticResource Suave}" Text="Regra e norma" />
                 </Grid>
             </Border>
-            <ListBox ItemsSource="{Binding Source={StaticResource PorAssunto}}" ItemTemplate="{StaticResource ItemDasTabelas}" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Alíquotas do programa">
+            <ListBox ItemsSource="{Binding Source={StaticResource PorAssunto}}" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Alíquotas do programa">
+                <ListBox.Style>
+                    <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                        <Setter Property="ItemTemplate" Value="{StaticResource ItemDasTabelas}" />
+                        <Style.Triggers>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="ItemTemplate" Value="{StaticResource ItemDasTabelasEmpilhado}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.Style>
                 <ListBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>

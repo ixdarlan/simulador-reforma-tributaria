@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
+using Simulador.Relatorio;
 
 namespace Simulador.App.Controles;
 
@@ -79,7 +80,8 @@ public sealed class Campo : ContentControl
             {
                 AutomationProperties.SetName(caixa, Nome);
             }
-            AutomationProperties.SetHelpText(caixa, Erro.Length > 0 ? Erro : Nota);
+            string?[] ajuda = Erro.Length > 0 ? [Erro] : [Nota, Termos.De(Nota) ?? Termos.De(Nome)];
+            AutomationProperties.SetHelpText(caixa, string.Join(". ", ajuda.Where(a => a is { Length: > 0 })));
         }
         _nomeDado = Nome;
     }

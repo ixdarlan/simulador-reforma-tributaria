@@ -9,11 +9,11 @@ namespace Simulador.App.Testes;
 
 public sealed class TelasTestes
 {
-    private static readonly TabelasEmbutidas Tabelas = TabelasEmbutidas.Carregar();
+    internal static readonly TabelasEmbutidas Tabelas = TabelasEmbutidas.Carregar();
 
     private static SimuladorVM Nova() => new(Tabelas);
 
-    private static string Raiz([CallerFilePath] string aqui = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(aqui)!, "..", ".."));
+    internal static string Raiz([CallerFilePath] string aqui = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(aqui)!, "..", ".."));
 
     public static TheoryData<string> Exemplos => [.. Directory.GetFiles(Path.Combine(Raiz(), "exemplos"), "*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>()];
 

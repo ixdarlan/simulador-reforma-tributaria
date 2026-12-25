@@ -13,10 +13,16 @@ namespace Simulador.App.Controles;
 public sealed class DesenhoDaRegua : FrameworkElement
 {
     /// <summary>O lugar do valor em cima e do período embaixo. O colchete da projeção só entra quando sobra altura.</summary>
-    private const double Topo = 34, AlturaDoValor = 24, Pe = 28, PeComColchete = 44, AlturaParaOColchete = 180;
+    private const double Topo = 34, AlturaDoValor = 24, Pe = 28, PeComColchete = 44, AlturaParaOColchete = 180, EntreOsValores = 8, DaEtiqueta = 14;
 
     private static readonly DependencyProperty AndamentoProperty = DependencyProperty.Register(
         "Andamento", typeof(double), typeof(DesenhoDaRegua), new FrameworkPropertyMetadata(1d, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>
+    /// Com zoom, o canto do desenho pode cair no meio de um pixel. Esta guia o leva para o pixel inteiro, e tudo anda junto com ele.
+    /// As do WPF são duas, no topo e no pé: os pontos seguiriam a do pé, que não é múltiplo deles.
+    /// </summary>
+    private static readonly GuidelineSet _canto = Congelada(new([0], [0]));
 
     private Indicador? _indicador;
     private string? _escolhido;
@@ -39,9 +45,11 @@ public sealed class DesenhoDaRegua : FrameworkElement
 
     internal IReadOnlyList<string> Valores { get; private set; } = [];
 
+    internal IReadOnlyList<string> Periodos { get; private set; } = [];
+
     internal bool TemColchete => ActualHeight >= AlturaParaOColchete;
 
-    private double Escala => VisualTreeHelper.GetDpi(this).DpiScaleX;
+    private double Escala => VisualTreeHelper.GetDpi(this).DpiScaleX * Ampliacao.GetEscala(this);
 
     /// <summary>Um pixel de verdade.</summary>
     private double Pixel => 1 / Escala;
@@ -69,16 +77,29 @@ public sealed class DesenhoDaRegua : FrameworkElement
         var mesmoTipo = _indicador?.Partes is null == indicador.Partes is null;
         (_indicador, _escolhido) = (indicador, periodo);
         Geometria = indicador.Geometria(Linhas);
-        var valores = indicador.Serie.Select(v => FormatoBr.Numero(v.Valor)).ToList();
-        Valores = valores.TrueForAll(v => Tinta.Texto(this, v, 12, "Texto", forte: true).Width <= LarguraDaColuna - 8)
-            ? valores
-            : [.. indicador.Serie.Select(v => FormatoBr.Abreviado(v.Valor))];
+        Valores = Caber(EntreOsValores, v => v.Valor, FormatoBr.Numero, FormatoBr.SemCentavosAteUmMilhao, FormatoBr.Abreviado);
+        Periodos = Caber(DaEtiqueta, v => v.Periodo, Textos.NaRegua, Textos.NaReguaCurto);
         _antes = mesmoTipo ? _colunas : [];
         _colunas = Geometria is { } g ? [.. g.Colunas.Select((c, i) => Preparar(c, i, g.PontosPorLinha))] : [];
         BeginAnimation(AndamentoProperty, crescendo is { } tempo
             ? new DoubleAnimation(0, 1, tempo) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop }
             : null);
         InvalidateVisual();
+    }
+
+    /// <summary>O primeiro jeito de escrever que cabe em todas as colunas. Se nenhum couber, o último.</summary>
+    private IReadOnlyList<string> Caber<T>(double alemDoTexto, Func<ValorDoPeriodo, T> parte, params Func<T, string>[] jeitos)
+    {
+        IReadOnlyList<string> textos = [];
+        foreach (var jeito in jeitos)
+        {
+            textos = [.. _indicador!.Serie.Select(v => jeito(parte(v)))];
+            if (textos.All(t => Tinta.Texto(this, t, 12, "Texto", forte: true).Width <= LarguraDaColuna - alemDoTexto))
+            {
+                break;
+            }
+        }
+        return textos;
     }
 
     internal void Escolher(string? periodo)
@@ -89,6 +110,15 @@ public sealed class DesenhoDaRegua : FrameworkElement
 
     /// <summary>O fundo da coluna escolhida: da linha do valor até a base, ou só atrás do valor quando há uma frase no lugar dos pontos.</summary>
     internal Rect Acesa(int coluna) => new(NoPixel(coluna * LarguraDaColuna + 5), 0, NoPixel(Math.Max(0, LarguraDaColuna - 10)), Geometria is null ? AlturaDoValor : Chao + 2);
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == Ampliacao.EscalaProperty)
+        {
+            Refazer?.Invoke();
+        }
+    }
 
     protected override void OnDpiChanged(DpiScale antes, DpiScale depois)
     {
@@ -138,6 +168,7 @@ public sealed class DesenhoDaRegua : FrameworkElement
         {
             return;
         }
+        dc.PushGuidelineSet(_canto);
         if (!EhDiferenca)
         {
             Linha(dc, Chao, new(Tinta.Pincel(this, "Borda"), Pixel), 0.55);
@@ -155,6 +186,13 @@ public sealed class DesenhoDaRegua : FrameworkElement
             Rotulos(dc, i, indicador.Serie[i].Periodo);
         }
         Colchete(dc, indicador);
+        dc.Pop();
+    }
+
+    private static GuidelineSet Congelada(GuidelineSet guias)
+    {
+        guias.Freeze();
+        return guias;
     }
 
     /// <summary>A barra pronta, ou no meio do caminho entre a altura de antes e a de agora, contada em linhas inteiras.</summary>
@@ -222,8 +260,8 @@ public sealed class DesenhoDaRegua : FrameworkElement
         var valor = Tinta.Texto(this, Valores[i], 12, acesa ? "Texto" : "Apoio", acesa);
         dc.DrawText(valor, new(meio - valor.Width / 2, 3));
 
-        var nome = Tinta.Texto(this, Textos.NaRegua(periodo), 12, acesa ? "TextoNoAcento" : "Apoio", acesa);
-        var etiqueta = new Rect(NoPixel(meio - nome.Width / 2 - 7), Chao + 5, NoPixel(nome.Width + 14), 20);
+        var nome = Tinta.Texto(this, Periodos[i], 12, acesa ? "TextoNoAcento" : "Apoio", acesa);
+        var etiqueta = new Rect(NoPixel(meio - (nome.Width + DaEtiqueta) / 2), Chao + 5, NoPixel(nome.Width + DaEtiqueta), 20);
         if (acesa)
         {
             dc.DrawRoundedRectangle(Tinta.Pincel(this, "Acento"), null, etiqueta, 6, 6);

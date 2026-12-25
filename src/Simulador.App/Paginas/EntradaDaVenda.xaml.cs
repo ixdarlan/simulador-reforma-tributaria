@@ -11,6 +11,8 @@ namespace Simulador.App.Paginas;
 /// <summary>O formulário da venda.</summary>
 public partial class EntradaDaVenda : UserControl
 {
+    private const double MenorLista = 120;
+
     private Window? _janela;
 
     public EntradaDaVenda()
@@ -55,10 +57,29 @@ public partial class EntradaDaVenda : UserControl
         if (Flutua.IsVisible)
         {
             var canto = Busca.TranslatePoint(new(0, Busca.ActualHeight), this);
-            Canvas.SetLeft(Flutua, canto.X);
+            var pagina = (FrameworkElement)VisualParent;
+            Flutua.Width = Math.Min((double)FindResource("LarguraDosAchados"), pagina.ActualWidth);
+            Canvas.SetLeft(Flutua, Math.Min(canto.X, pagina.ActualWidth - Flutua.Width));
             Canvas.SetTop(Flutua, canto.Y + 4);
+            Achados.MaxHeight = Math.Clamp(AteOFim(), MenorLista, (double)FindResource("AlturaDaLista"));
         }
     }
+
+    // Com zoom, embaixo do campo sobra menos que a altura da lista. O respiro é o da borda dela.
+    private double AteOFim()
+    {
+        const double respiro = 14;
+        for (DependencyObject? acima = this; acima is not null; acima = VisualTreeHelper.GetParent(acima))
+        {
+            if (acima is ScrollViewer rolagem)
+            {
+                return rolagem.Padding.Top + rolagem.ViewportHeight - Busca.TranslatePoint(new(0, Busca.ActualHeight), rolagem).Y - respiro;
+            }
+        }
+        return double.MaxValue;
+    }
+
+    internal bool NaLista(Visual visual) => visual == Flutua || Flutua.IsAncestorOf(visual);
 
     private void VoltouABusca(object quem, KeyboardFocusChangedEventArgs e) => Venda.BuscaAberta = true;
 
@@ -79,7 +100,7 @@ public partial class EntradaDaVenda : UserControl
         }
     }
 
-    private bool NaBusca(DependencyObject? onde) => onde is Visual visual && (visual == Busca || Busca.IsAncestorOf(visual) || visual == Flutua || Flutua.IsAncestorOf(visual));
+    private bool NaBusca(DependencyObject? onde) => onde is Visual visual && (visual == Busca || Busca.IsAncestorOf(visual) || NaLista(visual));
 
     private void TeclaNaBusca(object quem, KeyEventArgs e)
     {

@@ -1,4 +1,9 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib">
+    <!-- O zoom troca estes três. Aqui estão os de 100% -->
+    <ScaleTransform x:Key="Zoom" />
+    <s:Double x:Key="EscalaDoZoom">1</s:Double>
+    <TextFormattingMode x:Key="ModoDaLetra">Display</TextFormattingMode>
+
     <!-- Letra. Cada tamanho anda com a sua linha: 12/16, 13/18, 15/20, 17/23, 20/27 e 28/34. A variante Display entra de 17 para cima -->
     <FontFamily x:Key="Letra">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="LetraGrande">Segoe UI Variable Display, Segoe UI</FontFamily>
@@ -71,6 +76,9 @@
     <Thickness x:Key="RespiroDoConteudo">4,0,12,12</Thickness>
     <Thickness x:Key="RespiroDaColuna">4,0,8,12</Thickness>
     <Thickness x:Key="RespiroDoAviso">4,0,12,12</Thickness>
+    <!-- A rolagem da página corta o que passa dela: sobra 4 para o anel do foco, e a barra anda na margem da janela -->
+    <Thickness x:Key="DentroDaRolagem">4,4,12,12</Thickness>
+    <Thickness x:Key="ForaDaRolagem">-4,-4,-12,-12</Thickness>
     <!-- O que flutua deixa este espaço em volta para a sombra -->
     <Thickness x:Key="LugarDaSombra">16,4,16,32</Thickness>
 
@@ -101,6 +109,10 @@
     <!-- Na lista do Ctrl+K -->
     <s:Double x:Key="ColunaDoGrupo">72</s:Double>
     <s:Double x:Key="LarguraDoDetalhe">260</s:Double>
+    <!-- O gráfico e as abas dividem a altura da janela. Quando a página rola, o gráfico tem altura certa -->
+    <GridLength x:Key="AlturaDoGrafico">6*</GridLength>
+    <GridLength x:Key="AlturaDoGraficoEmpilhado">280</GridLength>
+    <GridLength x:Key="AlturaDoPainelDasAbas">5*</GridLength>
     <GridLength x:Key="ColunaDoNome">88</GridLength>
     <!-- As colunas da página Tabelas: o cabeçalho e as linhas usam as mesmas -->
     <GridLength x:Key="ColunaDoParametro">220</GridLength>

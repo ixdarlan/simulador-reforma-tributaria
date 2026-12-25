@@ -4,8 +4,8 @@ using Simulador.App.Telas;
 
 namespace Simulador.App;
 
-/// <summary>Tema e o que o programa lembra. Tudo vale na hora.</summary>
-public partial class JanelaPreferencias : Window
+/// <summary>Tema, zoom e o que o programa lembra. Tudo vale na hora.</summary>
+public partial class JanelaPreferencias : JanelaPequena
 {
     private readonly ArquivoVM _arquivo;
 
@@ -14,9 +14,6 @@ public partial class JanelaPreferencias : Window
         _arquivo = arquivo;
         InitializeComponent();
         DataContext = arquivo.Preferencias;
-        SourceInitialized += (_, _) => PintarBarraDeTitulo();
-        Tema.Mudou += PintarBarraDeTitulo;
-        Closed += (_, _) => Tema.Mudou -= PintarBarraDeTitulo;
         Loaded += (_, _) => Fechar.Focus();
     }
 
@@ -25,6 +22,4 @@ public partial class JanelaPreferencias : Window
         _arquivo.ApagarTudo();
         Apagado.Text = "Apagado.";
     }
-
-    private void PintarBarraDeTitulo() => BarraDeTitulo.Pintar(this, Tema.Atual);
 }

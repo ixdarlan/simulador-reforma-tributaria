@@ -24,8 +24,8 @@ public partial class JanelaPrincipal : Window
         _vm = vm;
         Perguntar = pergunta =>
         {
-            var janela = new JanelaPergunta(pergunta) { Owner = this };
-            janela.ShowDialog();
+            var janela = new JanelaPergunta(pergunta);
+            Mostrar(janela);
             return janela.Resposta;
         };
         ComandoIrPara = new Comando(_ => AbrirIrPara(this, new()));
@@ -67,10 +67,19 @@ public partial class JanelaPrincipal : Window
         LevarOFoco(vm.IrPara, nameof(IrParaVM.Aberto), () => vm.IrPara.Aberto, () => IrPara.Caixa);
         vm.IrPara.DaJanela = SoDaJanela;
         vm.Chegou += (lugar, qual) => Focar(() => Onde(lugar, qual) ?? TituloDaPagina);
-        SizeChanged += (_, _) => vm.Largura = ActualWidth;
+        Ampliacao.Aplicar(vm.Preferencias.Zoom);
+        Ampliacao.PorTeclas(this, vm.Preferencias);
+        vm.Preferencias.PropertyChanged += MudouPreferencia;
+        SizeChanged += (_, _) => Medir();
         SourceInitialized += (_, _) => PintarBarraDeTitulo();
         Tema.Mudou += PintarBarraDeTitulo;
-        Closed += (_, _) => Tema.Mudou -= PintarBarraDeTitulo;
+        Ampliacao.Mudou += Medir;
+        Closed += (_, _) =>
+        {
+            vm.Preferencias.PropertyChanged -= MudouPreferencia;
+            Tema.Mudou -= PintarBarraDeTitulo;
+            Ampliacao.Mudou -= Medir;
+        };
     }
 
     /// <summary>Pergunta se salva antes de fechar. Quem fotografa ou testa a janela responde sem abrir outra.</summary>
@@ -263,7 +272,7 @@ public partial class JanelaPrincipal : Window
             Destino.Acao("Imagem do gráfico", null, () => Saidas.Imagem(this, _vm), "exportar png figura"),
             Destino.Acao("Copiar a tabela", null, () => Saidas.CopiarTabela(_vm), "exportar excel colar"),
         },
-        Destino.Acao("Preferências", null, () => AbrirPreferencias(this, new()), "opções configurações tema recentes recuperação"),
+        Destino.Acao("Preferências", null, () => AbrirPreferencias(this, new()), "opções configurações tema zoom recentes recuperação"),
         Destino.Acao("Sobre o programa", "F1", () => AbrirSobre(this, new()), "ajuda atalhos teclado versão licença"),
     ];
 
@@ -276,9 +285,16 @@ public partial class JanelaPrincipal : Window
         Descer(Empresa);
     }
 
-    private void AbrirSobre(object quem, RoutedEventArgs e) => new JanelaSobre(_vm.Tabelas.Data) { Owner = this }.ShowDialog();
+    private void AbrirSobre(object quem, RoutedEventArgs e) => Mostrar(new JanelaSobre(_vm.Tabelas.Data));
 
-    private void AbrirPreferencias(object quem, RoutedEventArgs e) => new JanelaPreferencias(_vm.Arquivo) { Owner = this }.ShowDialog();
+    private void AbrirPreferencias(object quem, RoutedEventArgs e) => Mostrar(new JanelaPreferencias(_vm.Arquivo));
+
+    private void Mostrar(JanelaPequena janela)
+    {
+        janela.Owner = this;
+        Ampliacao.PorTeclas(janela, _vm.Preferencias);
+        janela.ShowDialog();
+    }
 
     private void Desfazer(object quem, RoutedEventArgs e) => _vm.Arquivo.Desfazer();
 
@@ -336,6 +352,10 @@ public partial class JanelaPrincipal : Window
         (menu.PlacementTarget, menu.Placement) = (botao, PlacementMode.Bottom);
         menu.IsOpen = true;
     }
+
+    private void MudouPreferencia(object? quem, PropertyChangedEventArgs e) => Ampliacao.Aplicar(_vm.Preferencias.Zoom);
+
+    private void Medir() => _vm.Medir(ActualWidth / Ampliacao.Atual, ActualHeight / Ampliacao.Atual);
 
     private void PintarBarraDeTitulo() => BarraDeTitulo.Pintar(this, Tema.Atual);
 }
