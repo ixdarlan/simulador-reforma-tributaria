@@ -4,7 +4,7 @@
 
 A janela nova. A versão publicada continua a 1.0.2.
 
-**Duas correções de conta.** O arquivo salvo abre como foi salvo: se for um destes casos, escolha o produto de novo. As listas inteiras estão em [legislação](docs/legislacao.md#34-reduções).
+**Três correções de conta.** O arquivo salvo abre como foi salvo: se for um destes casos, escolha o produto de novo. As listas inteiras estão em [legislação](docs/legislacao.md#34-reduções).
 
 **Desconto a mais.** Em alguns códigos, a lei dá o desconto só a uma parte dos produtos, e o programa dava ao código inteiro. Agora vale a regra do resto, e a parte com desconto aparece na busca com nome próprio.
 
@@ -26,6 +26,8 @@ A janela nova. A versão publicada continua a 1.0.2.
 | Parque, agência de turismo, buffet para pessoa física, ISS de 5% | 254,95 | 152,97 |
 | Academia de ginástica, ISS de 5% | 254,95 | 178,46 |
 | Banco, seguro, aposta, ônibus e metrô na cidade | calculava | avisa, sem calcular |
+
+**DIFAL negativo.** Na venda a consumidor de outro estado, um produto com ICMS menor no destino do que na saída (4% na Bahia, vindo de São Paulo a 7%) descontava a diferença do imposto. Agora o DIFAL é zero e valem os 7%.
 
 Advogado, contador e as outras profissões da lei têm agora a opção da redução de 30%. A regra que tem condição diz qual é.
 

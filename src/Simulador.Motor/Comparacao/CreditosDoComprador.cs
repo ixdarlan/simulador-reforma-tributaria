@@ -39,7 +39,9 @@ public static class CreditosDoComprador
         IEnumerable<Tributo> velho = icms == 0 ? [] : [Tributo.Icms];
         if (!sistemaDeHoje)
         {
-            IEnumerable<Tributo> novos = doSimples || t.Classificacao(op.Classificacao).DaCreditoAoComprador
+            // Quem paga CBS e IBS dentro do DAS dá o crédito do que pagou. Por fora, vale a regra do produto.
+            var dentroDoDas = doSimples && !a.Tributos.ContainsKey(Tributo.IbsEstado);
+            IEnumerable<Tributo> novos = dentroDoDas || t.Classificacao(op.Classificacao).DaCreditoAoComprador
                 ? [Tributo.Cbs, Tributo.IbsEstado, Tributo.IbsMunicipio, Tributo.IbsDoDas]
                 : [];
             return Somar(velho.Concat(novos), nenhum, [.. leiDoIcms, t.Norma("lc214.47")]);

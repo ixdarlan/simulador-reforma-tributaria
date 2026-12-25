@@ -41,7 +41,9 @@ public static class FormaFechada
 
     private static decimal IcmsCheio(Operacao op, ITabelas t, decimal fator)
     {
-        var aliquota = op.EntreEstados && !op.TemDifal ? CalculoHoje.Interestadual(op, t) : op.Hoje.Icms + op.Hoje.Fcp;
+        var aliquota = !op.EntreEstados ? op.Hoje.Icms + op.Hoje.Fcp
+            : op.TemDifal ? Math.Max(op.Hoje.Icms, CalculoHoje.Interestadual(op, t)) + op.Hoje.Fcp
+            : CalculoHoje.Interestadual(op, t);
         return Fracao(aliquota) * Fracao(fator) * (1 - Fracao(op.Hoje.ReducaoDaBase));
     }
 }

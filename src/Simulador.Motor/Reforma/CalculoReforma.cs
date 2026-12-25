@@ -148,7 +148,7 @@ public static class CalculoReforma
         var iss = NoAno(op.Hoje.Iss);
         // A dúvida é se CBS e IBS entram nesta base. Sem eles, cada alíquota tem a situação de hoje.
         Situacao Com(Situacao deHoje) => novos == 0 ? MaisFraca(fator.Situacao, deHoje) : Situacao.EmDisputa;
-        var cheia = op.PagaIss ? iss : soInterestadual ? inter : interna + fcp;
+        var cheia = op.PagaIss ? iss : (soInterestadual ? inter : Math.Max(interna, inter)) + fcp;
 
         var fica = 1 - Fracao(reducao);
         var velha = conta.Dinheiro(dentro / (1 - Fracao(cheia) * fica) * fica);
@@ -166,7 +166,7 @@ public static class CalculoReforma
         }
         conta.Cobrar(Tributo.Icms, op.EntreEstados ? "ICMS da origem" : "ICMS", "{0} × {1}", velha,
             op.EntreEstados ? inter : interna, Com(op.EntreEstados ? Situacao.Oficial : MaisFraca(Situacao.Informado, lei.Situacao)), fontes);
-        if (op.TemDifal)
+        if (op.TemDifal && interna >= inter)
         {
             conta.Cobrar(Tributo.Difal, "DIFAL do destino", "{0} × ({2} − {3})", velha, interna - inter, Com(Situacao.Informado),
                 [t.Norma("cv236"), .. fator.Fontes], Porcento("interna do destino", interna), Porcento("interestadual", inter));

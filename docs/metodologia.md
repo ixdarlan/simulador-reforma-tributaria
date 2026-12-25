@@ -41,7 +41,7 @@ flowchart LR
 | 2 | `vIPI = arred2(VO × aIPI)` | RIPI, art. 190; RSF 1/2017 |
 | 3 | `baseICMS = arred2((VO + vIPI se entrar) × (1 − redução da base))` | LC 87, art. 13, § 2º |
 | 4 | `vICMS = arred2(baseICMS × alíquota)` | LC 87 |
-| 5 | `vDIFAL = arred2(baseICMS × (aInterna do destino − aInterestadual))`, só para não contribuinte | Convênio 236/21 |
+| 5 | `vDIFAL = arred2(baseICMS × (aInterna do destino − aInterestadual))`, só para não contribuinte. Nunca negativo | Convênio 236/21 |
 | 6 | `vFCP = arred2(baseICMS × aFCP)` | Lei de cada estado |
 | 7 | `basePC = VO − vICMS − vDIFAL − vFCP` | Tema 69; STJ 1.372 |
 | 8 | `vPIS = arred2(basePC × aPIS)` · `vCofins = arred2(basePC × aCofins)` | Leis 10.637, 10.833, 9.715 e 9.718 |

@@ -1,0 +1,247 @@
+using Simulador.Motor;
+
+namespace Simulador.Testes;
+
+/// <summary>As quatro contas que partem da venda aberta. Os números são os do plano.</summary>
+public class FerramentasTestes
+{
+    private static readonly Hipoteses H = new();
+    private static readonly ITabelas T = Casos.Tabelas;
+
+    private static decimal[] Precos(decimal sobra, Operacao op) =>
+        [.. PrecoParaSobrar.Calcular(sobra, op, H, T).Where(p => p.Periodo is not ("2026" or "2027-01" or "2028")).Select(p => p.PrecoFinal)];
+
+    [Fact]
+    public void Preco_para_sobrar_em_mercadoria() =>
+        Assert.Equal([1075.06m, 1078.05m, 1060.43m, 1055.61m, 1050.98m, 1046.55m, 1023.28m], Precos(800, Casos.Mercadoria()));
+
+    [Fact]
+    public void Preco_para_sobrar_em_servico() =>
+        Assert.Equal([1094.69m, 1163.16m, 1163.14m, 1176.56m, 1189.84m, 1202.99m, 1279.10m], Precos(1000, Casos.Servico()));
+
+    [Fact]
+    public void Preco_para_sobrar_no_Simples() =>
+        Assert.Equal([1023.60m, 1023.60m, 1023.61m, 1023.60m, 1023.61m, 1023.60m, 1023.60m], Precos(950, Casos.DoSimples(AnexoSimples.I, 600_000, 50_000)));
+
+    [Fact]
+    public void Fabricante_ve_o_preco_da_mercadoria_e_o_preco_com_IPI()
+    {
+        var venda = Casos.Mercadoria() with { Papel = PapelDoVendedor.Fabrica, Hoje = new() { Icms = 18, Ipi = 10 } };
+        var hoje = PrecoParaSobrar.Calcular(800, venda, H, T)[0];
+        Assert.Equal((1099.19m, 1209.11m), (hoje.Valor, hoje.PrecoFinal));
+    }
+
+    [Fact]
+    public void O_frete_sai_do_valor_e_fica_no_preco()
+    {
+        var semFrete = PrecoParaSobrar.Calcular(800, Casos.Mercadoria(), H, T);
+        var comFrete = PrecoParaSobrar.Calcular(800, Casos.Mercadoria() with { Frete = 100, Desconto = 20 }, H, T);
+        Assert.Equal(semFrete.Select(p => p.PrecoFinal), comFrete.Select(p => p.PrecoFinal));
+        Assert.All(semFrete.Zip(comFrete), p => Assert.Equal(p.First.Valor - 80, p.Second.Valor));
+    }
+
+    [Fact]
+    public void No_periodo_de_teste_o_preco_e_o_de_hoje()
+    {
+        var precos = PrecoParaSobrar.Calcular(800, Casos.Mercadoria(), H, T);
+        Assert.Equal(["hoje", "2026", "2027-01"], precos.Where(p => p.PrecoFinal == 1075.06m).Select(p => p.Periodo));
+    }
+
+    [Fact]
+    public void Imposto_que_come_o_preco_inteiro_nao_tem_preco_para_sobrar() =>
+        Assert.Empty(PrecoParaSobrar.Calcular(800, Casos.Mercadoria() with { Papel = PapelDoVendedor.Fabrica, Hoje = new() { Icms = 40, Ipi = 300 } }, H, T));
+
+    [Fact]
+    public void Menor_preco_em_que_sobra_o_pedido()
+    {
+        var acaso = new Random(20261225);
+        string[] estados = ["SP", "RJ", "BA", "AM"];
+        for (var i = 0; i < 500; i++)
+        {
+            var simples = i % 5 == 0;
+            var servico = i % 3 == 0;
+            var venda = (simples ? Casos.DoSimples((AnexoSimples)acaso.Next(5), acaso.Next(1, 3_600_000), 1) : servico ? Casos.Servico() : Casos.Mercadoria()) with
+            {
+                Destino = estados[acaso.Next(4)],
+                Papel = (PapelDoVendedor)acaso.Next(3),
+                Hoje = new() { Icms = acaso.Next(0, 26), Fcp = acaso.Next(3), Iss = acaso.Next(2, 6), Ipi = acaso.Next(0, 3) * 5, ReducaoDaBase = acaso.Next(0, 3) * 10 },
+            };
+            var sobra = acaso.Next(1, 500_000) / 100m;
+            foreach (var preco in PrecoParaSobrar.Calcular(sobra, venda, H, T))
+            {
+                Assert.True(preco.Sobra >= sobra, $"{i}, {preco.Periodo}: pediu {sobra} e sobram {preco.Sobra}");
+                var menos = Sobra(preco, venda, -0.01m);
+                Assert.True(menos < sobra, $"{i}, {preco.Periodo}: um centavo a menos ainda deixa {menos} de {sobra}");
+            }
+        }
+    }
+
+    private static decimal Sobra(PrecoDoPeriodo preco, Operacao venda, decimal mais)
+    {
+        if (preco.Periodo is "hoje" or "2026" or "2027-01")
+        {
+            return CalculoHoje.Calcular(venda with { Valor = preco.Valor + mais }, H, T).PrecoLiquido;
+        }
+        var periodo = Casos.Periodo(preco.Periodo);
+        return venda.Vendedor == RegimeVendedor.SimplesNacional
+            ? CalculoReforma.CalcularComPrecoFinal(preco.PrecoFinal + mais, venda, periodo, H, T).PrecoLiquido
+            // Fora do Simples nem todo preço existe: o anterior é o de um centavo a menos de sobra.
+            : CalculoReforma.Calcular(preco.Sobra - 0.01m, venda, periodo, H, T) is var anterior && anterior.PrecoFinal < preco.PrecoFinal ? anterior.PrecoLiquido : preco.Sobra;
+    }
+
+    private static readonly Operacao Compra = Casos.Mercadoria() with { Comprador = TipoComprador.LucroReal, CompradorRevende = true };
+    private static readonly DadosDoSimples Pequena = new(AnexoSimples.I, 600_000, 50_000);
+
+    private static IReadOnlyList<CustoDaProposta> Comparar(params Proposta[] propostas) => CompararFornecedores.Calcular(Compra, propostas, H, T);
+
+    [Fact]
+    public void Custo_de_cada_fornecedor_depois_do_credito()
+    {
+        var custos = Comparar(new("A", RegimeVendedor.LucroReal, 10_000, 18), new("B", RegimeVendedor.SimplesNacional, 9_000, 18, Pequena));
+        decimal[] De(string nome) => [.. custos.Where(c => c.Proposta.Nome == nome && c.Periodo is not ("2026" or "2027-01" or "2028")).Select(c => c.Custo)];
+        Assert.Equal([7441.50m, 7420.81m, 7544.12m, 7578.57m, 7611.91m, 7644.19m, 7818.00m], De("A"));
+        Assert.Equal([7950.72m, 8682.92m, 8682.92m, 8682.92m, 8682.93m, 8682.92m, 8682.92m], De("B"));
+        Assert.Equal(7691.80m, custos.Single(c => c is { Periodo: "2027-03", Proposta.Nome: "B" }).PrecoQueEmpata);
+        Assert.Equal(10_000m, custos.Single(c => c is { Periodo: "2027-03", Proposta.Nome: "A" }).PrecoQueEmpata);
+    }
+
+    [Theory]
+    [InlineData("2027-03", false, 352.30, 9647.70, 7691.79)]
+    [InlineData("2027-03", true, 1168.21, 8831.79, 8402.39)]
+    [InlineData("2033", true, 2182.00, 7818.00, 10000)]
+    public void Simples_por_fora_da_mais_credito(string periodo, bool porFora, decimal credito, decimal custo, decimal empate)
+    {
+        var simples = Comparar(new("A", RegimeVendedor.LucroReal, 10_000, 18), new("B", RegimeVendedor.SimplesNacional, 10_000, 18, Pequena, porFora))
+            .Single(c => c.Periodo == periodo && c.Proposta.Nome == "B");
+        Assert.Equal((credito, custo, empate), (simples.Credito, simples.Custo, simples.PrecoQueEmpata));
+    }
+
+    [Fact]
+    public void Por_fora_so_existe_quando_a_CBS_comeca()
+    {
+        var custos = Comparar(new("dentro", RegimeVendedor.SimplesNacional, 10_000, 18, Pequena), new("fora", RegimeVendedor.SimplesNacional, 10_000, 18, Pequena, true));
+        foreach (var periodo in new[] { "hoje", "2026", "2027-01" })
+        {
+            Assert.Single(custos.Where(c => c.Periodo == periodo).Select(c => c.Custo).Distinct());
+        }
+    }
+
+    [Fact]
+    public void Por_fora_o_produto_que_nao_da_credito_continua_sem_dar()
+    {
+        var hotel = Compra with { Tipo = TipoOperacao.Servico, Classificacao = "200048" };
+        var custos = CompararFornecedores.Calcular(hotel, [new("A", RegimeVendedor.SimplesNacional, 1000, 0, Pequena with { Anexo = AnexoSimples.III }, true), new("B", RegimeVendedor.LucroReal, 1000, 0)], H, T);
+        Assert.All(custos.Where(c => c.Periodo == "2033"), c => Assert.Equal(0, c.Credito));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void De_duas_a_quatro_propostas(int quantas) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Comparar([.. Enumerable.Range(1, quantas).Select(i => new Proposta($"{i}", RegimeVendedor.LucroReal, 100, 18))]));
+
+    [Theory]
+    [InlineData("2027-03", 557.22, 4636.69, 1741.92, 962.73, 573.13, 104.7)]
+    [InlineData("2029", 677.65, 4879.27, 1693.96, 858.07, 440.13, 100.5)]
+    [InlineData("2030", 798.08, 5622.16, 1879.81, 898.38, 407.67, 98.3)]
+    [InlineData("2031", 918.52, 6344.76, 2041.98, 913.89, 349.85, 96.2)]
+    [InlineData("2032", 1038.95, 7048.07, 2181.68, 905.86, 267.95, 94.2)]
+    [InlineData("2033", 1761.54, 10910.01, 2602.46, 420.46, -670.55, 83.9)]
+    public void Simples_dentro_e_fora_do_DAS(string periodo, decimal noDas, decimal debito, decimal com30, decimal com40, decimal com45, decimal empate)
+    {
+        DentroEFora Com(decimal compras) => SimplesForaDoDas.Calcular(Pequena, [new(compras, 18)], H, T).Single(d => d.Periodo == periodo);
+        var d = Com(40_000);
+        Assert.Equal((noDas, debito, empate), (d.NoDas, d.Debito, decimal.Round(d.EmpateNaNota, 1)));
+        Assert.Equal((com30, com40, com45), (Com(30_000).Diferenca, d.Diferenca, Com(45_000).Diferenca));
+        Assert.Equal(debito - noDas, d.CreditoDosClientes);
+        Assert.Equal(d.Debito - d.Credito, d.PorFora);
+    }
+
+    [Fact]
+    public void Credito_a_mais_dos_clientes() => Assert.Equal(4079.47m, SimplesForaDoDas.Calcular(Pequena, [new(40_000, 18)], H, T)[0].CreditoDosClientes);
+
+    [Theory]
+    [InlineData(AnexoSimples.I, 600_000)]
+    [InlineData(AnexoSimples.II, 1_500_000)]
+    [InlineData(AnexoSimples.III, 3_600_000)]
+    [InlineData(AnexoSimples.V, 90_000)]
+    public void No_empate_a_diferenca_e_zero(AnexoSimples anexo, decimal receita)
+    {
+        var dados = new DadosDoSimples(anexo, receita, 50_000);
+        foreach (var periodo in SimplesForaDoDas.Calcular(dados, [new(3_000, 18), new(1_000, 7)], H, T))
+        {
+            var fator = periodo.EmpateNaNota / 100 * 50_000 / 4_000;
+            var noEmpate = SimplesForaDoDas.Calcular(dados, [new(decimal.Round(3_000 * fator, 2), 18), new(decimal.Round(1_000 * fator, 2), 7)], H, T);
+            Assert.InRange(noEmpate.Single(p => p.Periodo == periodo.Periodo).Diferenca, -0.02m, 0.02m);
+        }
+        var umaTaxa = SimplesForaDoDas.Calcular(dados, [new(0, 18)], H, T)[0];
+        Assert.Equal(SimplesNacional.ComprasNaNotaParaEmpatar(dados, Casos.Periodo(umaTaxa.Periodo), H, T, 18), umaTaxa.EmpateNaNota, 10);
+    }
+
+    [Fact]
+    public void Acima_do_sublimite_nao_ha_conta() => Assert.Empty(SimplesForaDoDas.Calcular(Pequena with { Receita12Meses = 3_600_000.01m }, [], H, T));
+
+    [Fact]
+    public void Diferenca_entre_duas_vendas()
+    {
+        var a = Casos.Mercadoria();
+        var linhas = CompararVendas.Calcular(a, a with { Vendedor = RegimeVendedor.LucroPresumido }, H, H, T).ToDictionary(d => d.Periodo);
+        (string, decimal, decimal, decimal, decimal)[] esperado =
+        [
+            ("hoje", 255.85m, 209.93m, -45.92m, 0), ("2027-03", 258.63m, 274.61m, 15.98m, 61.90m),
+            ("2029", 242.25m, 257.20m, 14.95m, 60.87m), ("2033", 207.70m, 220.52m, 12.82m, 58.74m),
+        ];
+        Assert.All(esperado, e => Assert.Equal(e, (e.Item1, linhas[e.Item1].A.TotalTributos, linhas[e.Item1].B.TotalTributos, linhas[e.Item1].Impostos, linhas[e.Item1].Preco)));
+        Assert.All(linhas.Values, d => Assert.Equal(d.Preco - d.Impostos, d.Sobra));
+    }
+
+    [Fact]
+    public void Iguais_nao_tem_diferenca() =>
+        Assert.All(CompararVendas.Calcular(Casos.Servico(), Casos.Servico(), H, H, T), d => Assert.Equal((0m, 0m, 0m), (d.Impostos, d.Preco, d.Sobra)));
+
+    [Fact]
+    public void O_inicio_da_cobranca_e_o_de_A_nos_dois_lados()
+    {
+        var a = Casos.Mercadoria();
+        var linhas = CompararVendas.Calcular(a, a, H with { InicioDaCobranca = Hipoteses.Janeiro }, H, T);
+        Assert.All(linhas, d => Assert.Equal((d.Periodo, d.Periodo, 0m), (d.A.Periodo, d.B.Periodo, d.Impostos)));
+        Assert.Contains(linhas, d => d.Periodo == "2027");
+    }
+
+    [Fact]
+    public void Venda_sem_conta_na_reforma_so_tem_hoje()
+    {
+        var semConta = T.ClassificacoesDoProduto("27111910")[0].Codigo;
+        var gas = Casos.Mercadoria() with { Produto = "27111910", Classificacao = semConta };
+        Assert.Equal("hoje", Assert.Single(PrecoParaSobrar.Calcular(100, gas, H, T)).Periodo);
+        Assert.Equal("hoje", Assert.Single(CompararVendas.Calcular(Casos.Mercadoria(), gas, H, H, T)).Periodo);
+        Assert.All(CompararFornecedores.Calcular(gas, [new("A", RegimeVendedor.LucroReal, 10, 18), new("B", RegimeVendedor.LucroReal, 12, 18)], H, T), c => Assert.Equal("hoje", c.Periodo));
+    }
+
+    [Fact]
+    public void Todo_numero_das_ferramentas_tem_conta()
+    {
+        void Tem(IReadOnlyList<LinhaDeMemoria> memoria, string id, decimal valor) => Assert.Equal(valor, memoria.Single(l => l.Id == id).Valor);
+        foreach (var p in PrecoParaSobrar.Calcular(800, Casos.Mercadoria(), H, T))
+        {
+            Tem(p.Conta.Memoria, "precoFinal", p.PrecoFinal);
+            Tem(p.Conta.Memoria, "precoLiquido", p.Sobra);
+        }
+        foreach (var c in Comparar(new("A", RegimeVendedor.LucroReal, 10_000, 18), new("B", RegimeVendedor.SimplesNacional, 9_000, 18, Pequena, true)))
+        {
+            Tem(c.Memoria, "creditos", c.Credito);
+            Tem(c.Memoria, "custo", c.Custo);
+            Tem(c.Memoria, "empate", c.PrecoQueEmpata);
+        }
+        foreach (var d in SimplesForaDoDas.Calcular(Pequena, [new(40_000, 18)], H, T))
+        {
+            Tem(d.Memoria, "noDas", d.NoDas);
+            Tem(d.Memoria, "debito", d.Debito);
+            Tem(d.Memoria, "credito", d.Credito);
+            Tem(d.Memoria, "porFora", d.PorFora);
+            Tem(d.Memoria, "diferenca", d.Diferenca);
+            Tem(d.Memoria, "empate", decimal.Round(d.EmpateNaNota, 1));
+            Tem(d.Memoria, "creditoDosClientes", d.CreditoDosClientes);
+        }
+    }
+}

@@ -146,7 +146,8 @@ public static class CalculoHoje
         {
             var inter = Interestadual(op, t);
             conta.Cobrar(Tributo.Icms, "ICMS da origem", "{0} × {1}", baseIcms, inter, Situacao.Oficial, [t.Norma("rsf22")]);
-            if (op.TemDifal)
+            // Alíquota menor no destino: a origem já cobrou tudo, e o destino não devolve.
+            if (op.TemDifal && op.Hoje.Icms >= inter)
             {
                 conta.Cobrar(Tributo.Difal, "DIFAL do destino", "{0} × ({2} − {3})", baseIcms, op.Hoje.Icms - inter,
                     Situacao.Informado, [t.Norma("cv236")], Porcento("interna do destino", op.Hoje.Icms), Porcento("interestadual", inter));

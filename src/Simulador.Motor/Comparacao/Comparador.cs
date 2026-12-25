@@ -28,7 +28,7 @@ public static class Comparador
             : CalculoReforma.Calcular(hoje.PrecoLiquido, op, p, h, t))];
     }
 
-    private static string? MotivoSemConta(Operacao op, Hipoteses h, ITabelas t)
+    internal static string? MotivoSemConta(Operacao op, Hipoteses h, ITabelas t)
     {
         var classe = t.Classificacao(op.Classificacao);
         if (!classe.TemConta)

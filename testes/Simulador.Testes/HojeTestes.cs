@@ -32,6 +32,18 @@ public class ArredondamentoTestes
 
 public class HojeTestes
 {
+    /// <summary>De SP para a BA vão 7%. Produto com 4% lá dentro paga os 7%, e não devolve a diferença.</summary>
+    [Fact]
+    public void Aliquota_do_destino_menor_que_a_da_origem_nao_vira_DIFAL_negativo()
+    {
+        var op = Casos.ParaBahia() with { Valor = 1000, Hoje = new() { Icms = 4 } };
+        var r = Comparador.Comparar(op, new(), Casos.Tabelas);
+        Assert.Equal((70m, 0m), (r.Hoje.Valor(Tributo.Icms), r.Hoje.Valor(Tributo.Difal)));
+        Assert.DoesNotContain(r.Hoje.Memoria, l => l.Id == "difal");
+        var de2032 = r.Periodos.Single(a => a.Periodo == "2032");
+        Assert.Equal((0m, 4.2m), (de2032.Valor(Tributo.Difal), decimal.Round(de2032.Valor(Tributo.Icms) / de2032.PrecoFinal * 100, 2)));
+    }
+
     // icms, difal, fcp, iss, ipi, pis, cofins, líquido, final
     private static void Conferir(Operacao op, Hipoteses h, params decimal[] esperado)
     {
