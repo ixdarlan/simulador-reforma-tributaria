@@ -1,7 +1,7 @@
 namespace Simulador.Sped;
 
 /// <summary>Uma venda ou compra de um código, na média do mês. <see cref="DoSimples"/> só vale na compra.</summary>
-internal sealed record ProdutoDoMes(string Ncm, string Nome, decimal Valor, PisCofinsDoProduto PisCofins = PisCofinsDoProduto.Normal, decimal Pis = 0, decimal Cofins = 0, bool DoSimples = false);
+internal sealed record ProdutoDoMes(string Ncm, string Nome, decimal Valor, PisCofinsDoProduto PisCofins = PisCofinsDoProduto.Normal, decimal Pis = 0, decimal Cofins = 0, bool DoSimples = false, string Motivo = "");
 
 /// <summary>As EFD somadas e divididas pelos meses que vieram: filiais do mesmo mês contam um mês só.</summary>
 internal sealed class DetalheDasEfd
@@ -23,8 +23,8 @@ internal sealed class DetalheDasEfd
         var vendas = _contribuicoes.SelectMany(e => e.Vendas).ToList();
         Produtos =
         [
-            .. vendas.Where(v => !v.TemSt).GroupBy(v => (v.Ncm, v.PisCofins, v.Pis, v.Cofins))
-                .Select(g => new ProdutoDoMes(g.Key.Ncm, g.MaxBy(v => v.Valor)!.Nome, g.Sum(v => v.Valor) / _mesesDeContribuicoes, g.Key.PisCofins, g.Key.Pis, g.Key.Cofins)).OrderByDescending(p => p.Valor),
+            .. vendas.Where(v => !v.TemSt).GroupBy(v => (v.Ncm, v.PisCofins, v.Pis, v.Cofins, v.Motivo))
+                .Select(g => new ProdutoDoMes(g.Key.Ncm, g.MaxBy(v => v.Valor)!.Nome, g.Sum(v => v.Valor) / _mesesDeContribuicoes, g.Key.PisCofins, g.Key.Pis, g.Key.Cofins, Motivo: g.Key.Motivo)).OrderByDescending(p => p.Valor),
         ];
         VendasComSt = PelasContribuicoes ? vendas.Where(v => v.TemSt).Sum(v => v.Valor) / _mesesDeContribuicoes : DoIcms(e => e.VendasComSt);
         VendasSemProduto = PelasContribuicoes ? DasContribuicoes(e => e.VendaSemProduto) : DoIcms(e => e.Vendas);

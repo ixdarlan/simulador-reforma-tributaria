@@ -363,12 +363,19 @@ public static class RascunhoDaEmpresa
             foreach (var p in maiores)
             {
                 // O mesmo código com dois PIS e Cofins: cada um é uma linha.
-                var id = $"efd:v:{p.Ncm}{(repetidos.Contains(p.Ncm) ? $":{p.PisCofins}{(p.PisCofins == PisCofinsDoProduto.Informado ? FormatoBr.Aliquota(p.Pis) : "")}".ToLowerInvariant() : "")}";
+                var id = $"efd:v:{p.Ncm}{(repetidos.Contains(p.Ncm) ? $":{p.PisCofins}{(p.PisCofins == PisCofinsDoProduto.Informado ? FormatoBr.Aliquota(p.Pis) : "")}".ToLowerInvariant() : "")}{(repetidos.Contains(p.Ncm) && p.Motivo.Length > 0 ? $":{p.Motivo}" : "")}";
                 var hoje = modelo.Hoje with
                 {
                     PisCofins = p.PisCofins switch { PisCofinsDoProduto.Zero => PisCofinsHoje.Zero, PisCofinsDoProduto.Informado => PisCofinsHoje.Informado, _ => PisCofinsHoje.Normal },
                     PisInformado = p.Pis,
                     CofinsInformado = p.Cofins,
+                    RegraDoPisCofins = p.Motivo switch
+                    {
+                        "" => "declarado",
+                        "05" => "declarado.05",
+                        "08" => "operacao",
+                        _ => $"operacao.{p.Motivo}",
+                    },
                 };
                 foreach (var g in Partir(id, NomeDo(p), p.Valor * escala, ComProduto(modelo with { Hoje = hoje }, p.Ncm), origem, deOnde, r.GetValueOrDefault(ParaEmpresas)))
                 {

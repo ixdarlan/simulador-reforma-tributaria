@@ -29,6 +29,10 @@ public static class Comparador
             : CalculoReforma.Calcular(hoje.PrecoLiquido, op, p, h, t))];
     }
 
+    /// <summary>O que o PIS e a Cofins desta venda têm de diferente do que a EFD declarou. Vazio quando nada.</summary>
+    public static IReadOnlyList<Aviso> AvisosDaEfd(Operacao op, Hipoteses h, ITabelas t) =>
+        [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), t).Where(a => a.Codigo == "pis-cofins-efd")];
+
     /// <summary>Nulo quando a venda pode ser calculada.</summary>
     public static string? MotivoSemConta(Operacao op, Hipoteses h, ITabelas t)
     {

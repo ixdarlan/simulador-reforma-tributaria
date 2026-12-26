@@ -16,7 +16,7 @@ public static class LeitorDaEfdContribuicoes
         "F100", "F500", "F510", "F550", "F560", "M200", "M600", .. NaoLidos,
     ];
 
-    private readonly record struct Chave(string Ncm, bool TemSt, PisCofinsDoProduto PisCofins);
+    private readonly record struct Chave(string Ncm, bool TemSt, PisCofinsDoProduto PisCofins, string Motivo);
 
     private sealed class Soma
     {
@@ -54,13 +54,28 @@ public static class LeitorDaEfdContribuicoes
             {
                 return;
             }
-            var tipo = cst switch { "02" => PisCofinsDoProduto.Informado, "04" or "05" or "06" or "07" or "08" or "09" => PisCofinsDoProduto.Zero, _ => PisCofinsDoProduto.Normal };
+            // CST 05 é substituição tributária: com imposto no item, a venda não é zero.
+            var tipo = cst switch
+            {
+                "02" => PisCofinsDoProduto.Informado,
+                "05" when pis > 0 || cofins > 0 => PisCofinsDoProduto.Informado,
+                "04" or "05" or "06" or "07" or "08" or "09" => PisCofinsDoProduto.Zero,
+                _ => PisCofinsDoProduto.Normal,
+            };
+            // O que a regra do produto não pode trocar, ou precisa perguntar, fica separado.
+            var motivo = cst switch
+            {
+                "04" or "06" when cfop is "5109" or "5110" or "6109" or "6110" => "zonaFranca",
+                "05" or "07" => cst,
+                "08" or "09" => "08",
+                _ => "",
+            };
             // Alíquota em reais por unidade não tem base em reais: não dá para virar porcentagem.
             if (tipo == PisCofinsDoProduto.Informado && ((pis > 0 && baseDoPis == 0) || (cofins > 0 && baseDaCofins == 0)))
             {
                 (tipo, porUnidade) = (PisCofinsDoProduto.Normal, true);
             }
-            var soma = Em(vendas, new(ncm, Movimentos.TemSt(cfop, cstDoIcms), tipo));
+            var soma = Em(vendas, new(ncm, Movimentos.TemSt(cfop, cstDoIcms), tipo, motivo));
             soma.Valor += valor;
             soma.Pis += pis;
             soma.Cofins += cofins;
@@ -221,7 +236,7 @@ public static class LeitorDaEfdContribuicoes
                 var maior = soma.PorItem.MaxBy(i => i.Value).Key;
                 // Sobre a base do arquivo, que já vem sem o ICMS, como a conta a aplica.
                 decimal Aliquota(decimal imposto, decimal sobre) => chave.PisCofins == PisCofinsDoProduto.Informado && sobre > 0 ? decimal.Round(imposto / sobre * 100, 4) : 0;
-                lidas.Add(new(chave.Ncm, itens.TryGetValue(maior, out var i) ? i.Nome : "", soma.Valor * fica, chave.TemSt, chave.PisCofins, Aliquota(soma.Pis, soma.BaseDoPis), Aliquota(soma.Cofins, soma.BaseDaCofins)));
+                lidas.Add(new(chave.Ncm, itens.TryGetValue(maior, out var i) ? i.Nome : "", soma.Valor * fica, chave.TemSt, chave.PisCofins, Aliquota(soma.Pis, soma.BaseDoPis), Aliquota(soma.Cofins, soma.BaseDaCofins), chave.Motivo));
             }
         }
         return [.. lidas.OrderByDescending(v => v.Valor)];

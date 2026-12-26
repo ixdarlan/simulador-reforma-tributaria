@@ -25,6 +25,10 @@ public static class CalculoDaEmpresa
             else
             {
                 comConta.Add(g);
+                if (g.Area == Area.Vendas)
+                {
+                    avisos.AddRange(Comparador.AvisosDaEfd(g.Operacao, h, t).Select(a => a with { Texto = $"{g.Nome}: {a.Texto}" }));
+                }
             }
         }
 
@@ -72,7 +76,11 @@ public static class CalculoDaEmpresa
     {
         if (g.Area is Area.Vendas or Area.ContratosDeVenda)
         {
-            return g with { Operacao = g.Operacao with { Vendedor = e.Regime, Simples = e.Simples, Creditos = null } };
+            // Venda importada da EFD antes de o arquivo dizer de onde vinha o PIS e a Cofins. Só na conta: nada é gravado.
+            var hoje = g.Operacao.Hoje.RegraDoPisCofins is null && g.Id.StartsWith("efd:v:", StringComparison.Ordinal)
+                ? g.Operacao.Hoje with { RegraDoPisCofins = "declarado.antigo" }
+                : g.Operacao.Hoje;
+            return g with { Operacao = g.Operacao with { Vendedor = e.Regime, Simples = e.Simples, Creditos = null, Hoje = hoje } };
         }
         var porFora = e is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true };
         var comprador = e.Regime switch

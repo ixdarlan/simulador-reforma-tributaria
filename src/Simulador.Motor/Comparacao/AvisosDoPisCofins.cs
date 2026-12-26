@@ -43,6 +43,11 @@ internal static class AvisosDoPisCofins
         }
         if (usado.Regra is null)
         {
+            // Antes da 2.6.0, a alíquota do CST 02 era calculada errada, e o arquivo não guarda a base para refazer.
+            if (op.Hoje.RegraDoPisCofins == "declarado.antigo" && op.Hoje.PisCofins == PisCofinsHoje.Informado)
+            {
+                return "A alíquota de PIS e Cofins deste produto veio de uma EFD importada em versão anterior, que a calculava errada. Importe a EFD de novo.";
+            }
             return op.Hoje.PisCofins == PisCofinsHoje.Normal ? null
                 : "O PIS e a Cofins vêm da EFD: as tabelas do programa não têm regra para este produto. Confira com o contador.";
         }

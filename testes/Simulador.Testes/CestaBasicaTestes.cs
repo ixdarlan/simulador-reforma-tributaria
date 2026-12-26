@@ -1,4 +1,5 @@
 using System.Globalization;
+using Simulador.Empresa;
 using Simulador.Motor;
 
 namespace Simulador.Testes;
@@ -185,6 +186,50 @@ public class CestaBasicaTestes
         var hoje = Comparador.Comparar(op, H, Casos.Tabelas).Custos[0];
 
         Assert.Equal(daCredito, hoje.PorTributo.ContainsKey(Tributo.Pis));
+    }
+
+    private static DadosDaEmpresa Empresa(string id, PisCofinsHoje salvo, string nome = "Papel") => new()
+    {
+        Nome = "Loja",
+        Uf = "SP",
+        Regime = RegimeVendedor.LucroReal,
+        Grupos = [new(id, nome, Area.Vendas, Venda("48181000", hoje: new() { Icms = 18, PisCofins = salvo }))],
+    };
+
+    [Theory]
+    [InlineData("efd:v:48181000", "Papel", "7.58")]
+    [InlineData("efd:v:48181000", "Nome trocado", "7.58")]
+    [InlineData("meu", "Papel", "0")]
+    public void Empresa_salva_antes_da_regra_sabe_o_que_veio_da_EFD(string id, string nome, string esperado)
+    {
+        var e = Empresa(id, PisCofinsHoje.Zero, nome);
+
+        var venda = CalculoDaEmpresa.DaEmpresa(e.Grupos[0], e).Operacao;
+
+        Assert.Equal(D(esperado), PisECofins(venda));
+    }
+
+    [Fact]
+    public void Na_empresa_o_aviso_da_EFD_diz_o_produto()
+    {
+        var e = Empresa("efd:v:48181000", PisCofinsHoje.Normal);
+
+        var resultado = CalculoDaEmpresa.Calcular(e, H, Casos.Tabelas);
+
+        var aviso = Assert.Single(resultado.Avisos, a => a.Codigo == "pis-cofins-efd");
+        Assert.StartsWith("Papel: ", aviso.Texto);
+        Assert.Contains("imposto pago a mais", aviso.Texto);
+    }
+
+    [Fact]
+    public void Aliquota_propria_salva_por_versao_anterior_pede_para_importar_de_novo()
+    {
+        var e = Empresa("efd:v:39241000", PisCofinsHoje.Informado);
+        e = e with { Grupos = [e.Grupos[0] with { Operacao = Venda("39241000", hoje: new() { Icms = 18, PisCofins = PisCofinsHoje.Informado, PisInformado = 2, CofinsInformado = 9 }) }] };
+
+        var aviso = Assert.Single(CalculoDaEmpresa.Calcular(e, H, Casos.Tabelas).Avisos, a => a.Codigo == "pis-cofins-efd");
+
+        Assert.Contains("Importe a EFD de novo", aviso.Texto);
     }
 
     /// <summary>A tabela de hoje contra o Anexo I, pela base oficial: nele não há corte; fora dele, há.</summary>

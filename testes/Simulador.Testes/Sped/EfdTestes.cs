@@ -142,6 +142,28 @@ public class EfdTestes
         Assert.Contains(e.Avisos, a => a.Codigo == "efd-aliquota-por-unidade");
     }
 
+    private static string Vendido(string item, string ncm, string cst, string cfop, string bases = "||||||", string cofins = "||||||") =>
+        $"|C180|55|01112026|30112026|{item}|{ncm}||1000,00|\r\n|C181|{cst}|{cfop}|1000,00|0,00|{bases}\r\n|C185|{cst}|{cfop}|1000,00|0,00|{cofins}\r\n";
+
+    [Fact]
+    public void Venda_da_EFD_guarda_de_onde_veio_o_PIS_e_a_Cofins()
+    {
+        var r = Montar(new ArquivosLidos().Com(Contribuicoes(G with
+        {
+            Mais = Vendido("X1", "10019900", "09", "5102") + Vendido("X2", "33030010", "06", "6102") + Vendido("X3", "33030010", "06", "6109")
+                + Vendido("X4", "10063021", "07", "5102") + Vendido("X5", "40111000", "05", "5102", "1000,00|1,6500|||16,50||", "1000,00|7,6000|||76,00||"),
+        })));
+        IEnumerable<Grupo> De(string ncm) => r.Empresa.Grupos.Where(g => g.Operacao.Produto == ncm);
+        string? Marca(string ncm) => De(ncm).Single().Operacao.Hoje.RegraDoPisCofins;
+
+        Assert.Equal(("efd:v:10019900", "operacao"), (De("10019900").Single().Id, Marca("10019900")));
+        Assert.Equal("operacao.07", Marca("10063021"));
+        Assert.Equal(["declarado", "operacao.zonaFranca"], De("33030010").Select(g => g.Operacao.Hoje.RegraDoPisCofins).Order());
+        Assert.Equal(2, De("33030010").Select(g => g.Id).Distinct().Count());
+        var pneu = De("40111000").Single().Operacao.Hoje;
+        Assert.Equal(("declarado.05", PisCofinsHoje.Informado, 1.65m, 7.6m), (pneu.RegraDoPisCofins, pneu.PisCofins, pneu.PisInformado, pneu.CofinsInformado));
+    }
+
     [Fact]
     public void Servicos_despesas_e_receitas_fora_das_notas()
     {
