@@ -176,22 +176,29 @@ public sealed class EmpresaVM : Observavel
 
     public string NotaDoEstoque => TemInventario ? "É a soma da lista em Estoque e máquinas" : "";
 
-    public static IReadOnlyList<Opcao<DateOnly>> MesesDoPedido { get; } =
-        [.. new[] { "janeiro", "fevereiro", "março", "abril", "maio", "junho" }.Select((nome, i) => new Opcao<DateOnly>(new(2027, i + 1, 1), $"{nome} de 2027"))];
+    private static readonly string[] MesesDoPrazo = ["janeiro", "fevereiro", "março", "abril", "maio", "junho"];
+
+    // Uma lista para cada início da cobrança: a primeira opção diz qual mês ela segue.
+    private static readonly Opcao<int>[] PedidoComJaneiro = OpcoesDoPedido("janeiro"), PedidoComMarco = OpcoesDoPedido("março");
+
+    private static Opcao<int>[] OpcoesDoPedido(string primeiro) =>
+        [new(0, $"Primeiro mês de cobrança ({primeiro} de 2027)"), .. MesesDoPrazo.Select((nome, i) => new Opcao<int>(i + 1, $"{nome} de 2027"))];
+
+    public IReadOnlyList<Opcao<int>> MesesDoPedido => EstoqueDeAbertura.PedidoPadrao(Hipoteses.Atual).Month == 1 ? PedidoComJaneiro : PedidoComMarco;
 
     /// <summary>Só o Lucro Presumido pede o crédito do estoque.</summary>
     public bool PedeCreditoDoEstoque => Regime == RegimeVendedor.LucroPresumido;
 
-    /// <summary>O mês à vista: o escolhido ou, sem escolha, o primeiro de cobrança.</summary>
-    public DateOnly? ApropriacaoDoEstoque
+    /// <summary>O mês do pedido em 2027. Zero é o automático: acompanha o início da cobrança, e nada vai ao arquivo.</summary>
+    public int? MesDoPedido
     {
-        get => _apropriacao ?? EstoqueDeAbertura.PedidoPadrao(Hipoteses.Atual);
+        get => _apropriacao?.Month ?? 0;
         set
         {
-            // A lista, ao sair da tela, devolve nulo. E o mês que já está à vista não é uma escolha.
-            if (value is not null && value != ApropriacaoDoEstoque)
+            // A lista, ao sair da tela, devolve nulo.
+            if (value is { } mes)
             {
-                Escolher(ref _apropriacao, value);
+                Escolher(ref _apropriacao, mes == 0 ? null : new DateOnly(2027, mes, 1));
             }
         }
     }
@@ -235,7 +242,7 @@ public sealed class EmpresaVM : Observavel
         [nameof(Receita12Meses)] = "Receita em 12 meses",
         [nameof(Repasse)] = "Fornecedores repassam",
         [nameof(Estoque)] = "Estoque",
-        [nameof(ApropriacaoDoEstoque)] = "Mês do pedido",
+        [nameof(MesDoPedido)] = "Mês do pedido",
         [nameof(DiasParaReceber)] = "Clientes pagam em",
         [nameof(OutrasDespesas)] = "Outras despesas",
     };
@@ -478,7 +485,7 @@ public sealed class EmpresaVM : Observavel
         var outras = Ler(nameof(OutrasDespesas), MaiorValor, grande);
         if (_apropriacao is { } pedido && !EstoqueDeAbertura.NoPrazo(pedido))
         {
-            _erros[nameof(ApropriacaoDoEstoque)] = EstoqueDeAbertura.ForaDoPrazo;
+            _erros[nameof(MesDoPedido)] = EstoqueDeAbertura.ForaDoPrazo;
         }
         // Todas guardam o que está certo, mesmo que uma delas tenha erro.
         var guardou = Listas.Select(l => l.Guardar(Hipoteses.Atual)).ToList();

@@ -86,6 +86,21 @@ public class EstoqueDeAberturaTestes
         Assert.Equal((0m, 725.00m), (uso.Cbs.ARecolher, uso.Cbs.SaldoCredor));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-100)]
+    public void Sem_debito_de_CBS_nada_e_abatido_e_o_nao_abatido_nao_passa_da_parcela(int debito)
+    {
+        // Arrange
+        var cbs = new ImpostoDoMes(debito, 500m, Situacao.Oficial);
+
+        // Act
+        var uso = EstoqueDeAbertura.Usar(925.00m, cbs);
+
+        // Assert
+        Assert.Equal((0m, 925m, (decimal)debito), (uso.Abatido, uso.NaoAbatido, uso.Cbs.Debito));
+    }
+
     [Fact]
     public void Parcela_maior_que_o_debito_nao_e_abatida_por_inteiro()
     {
@@ -104,7 +119,7 @@ public class EstoqueDeAberturaTestes
         Assert.Contains(contas.Resultado.Avisos, a => a.Codigo == "estoque-nao-abatido");
         Assert.Contains(p.Tabela.Linhas, l => l.Titulo == "Não abatido neste mês");
         Assert.StartsWith($"{Relatorio.FormatoBr.Reais(925m - debito)} não abatido neste mês", p.Limite);
-        Assert.Contains("não abatido neste mês", Texto(PaginasDaEmpresa.VisaoGeral(contas, "2027-03"), "Estoque"));
+        Assert.Equal($"9 das 12 parcelas caem em 2027; {Relatorio.FormatoBr.Reais(925m - debito)} não abatido neste mês", Texto(PaginasDaEmpresa.VisaoGeral(contas, "2027-03"), "Estoque"));
         // Nada passa para o mês seguinte: a parcela de 2028 é a mesma.
         Assert.Equal(925m, contas.Mes("2028").Valor("estoque.parcela"));
     }

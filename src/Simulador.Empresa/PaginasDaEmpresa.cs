@@ -341,14 +341,11 @@ public static partial class PaginasDaEmpresa
     /// <summary>Cada período é um mês típico: quem lê precisa saber que não são doze no ano.</summary>
     private static string PorQueDoEstoque(ContasDaEmpresa c, MesDaEmpresa m)
     {
-        var naoAbatido = m.Valor("estoque.naoAbatido");
-        if (naoAbatido > 0)
-        {
-            return $"{Reais(naoAbatido)} não abatido neste mês";
-        }
         var ano = c.Periodo(m.Periodo)!.Inicio.Year;
         var quantas = EstoqueDeAbertura.PorAno(EstoqueDeAbertura.Pedido(c.Empresa, c.Hipoteses)).FirstOrDefault(a => a.Ano == ano).Parcelas;
-        return $"{quantas} das {EstoqueDeAbertura.Parcelas} parcelas {(quantas == 1 ? "cai" : "caem")} em {ano}";
+        var noAno = $"{quantas} das {EstoqueDeAbertura.Parcelas} parcelas {(quantas == 1 ? "cai" : "caem")} em {ano}";
+        var naoAbatido = m.Valor("estoque.naoAbatido");
+        return naoAbatido > 0 ? $"{noAno}; {Reais(naoAbatido)} não abatido neste mês" : noAno;
     }
 
     private static string PorQueDoFiscal(ContasDaEmpresa c, MesDaEmpresa m)

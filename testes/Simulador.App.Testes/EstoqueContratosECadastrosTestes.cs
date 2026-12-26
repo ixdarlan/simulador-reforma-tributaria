@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using Simulador.App.Base;
 using Simulador.App.Controles;
 using Simulador.App.Paginas;
 using Simulador.App.Telas;
@@ -87,17 +88,19 @@ public sealed class EstoqueContratosECadastrosTestes
         // Arrange
         NaLoja(vm, Pagina.Estoque);
         ComboBox Lista() => Palco.Dentro<EntradaDoEstoque>(janela.Conteudo).Single().MesDoPedido;
-        Assert.Equal(("Mês do pedido do crédito do estoque", 6), (AutomationProperties.GetName(Lista()), Lista().Items.Count));
-        Assert.Equal(new DateOnly(2027, 3, 1), Lista().SelectedValue);
+        string Mostrado() => ((Opcao<int>)Lista().SelectedItem).Nome;
+        bool Gravado() => vm.Empresa.ParaSalvar().Contains("apropriacaoDoEstoque", StringComparison.Ordinal);
+        Assert.Equal(("Mês do pedido do crédito do estoque", 7), (AutomationProperties.GetName(Lista()), Lista().Items.Count));
+        Assert.Equal((0, "Primeiro mês de cobrança (março de 2027)", false), ((int)Lista().SelectedValue, Mostrado(), Gravado()));
         vm.Empresa.Hipoteses.EmJaneiro = true;
         EmDia(vm);
-        Assert.Equal((new DateOnly(2027, 1, 1), false), ((DateOnly)Lista().SelectedValue, vm.Empresa.ParaSalvar().Contains("apropriacaoDoEstoque", StringComparison.Ordinal)));
+        Assert.Equal((0, "Primeiro mês de cobrança (janeiro de 2027)", false), ((int)Lista().SelectedValue, Mostrado(), Gravado()));
         vm.Empresa.Hipoteses.EmMarco = true;
         EmDia(vm);
         var antes = vm.Empresa.ParaSalvar();
 
         // Act
-        Lista().SelectedValue = new DateOnly(2027, 6, 1);
+        Lista().SelectedValue = 6;
         EmDia(vm);
 
         // Assert
@@ -106,11 +109,62 @@ public sealed class EstoqueContratosECadastrosTestes
         vm.Desfazer();
         Palco.Assentar();
         Assert.Equal(antes, vm.Empresa.ParaSalvar());
-        Assert.Equal(new DateOnly(2027, 3, 1), Lista().SelectedValue);
-        // Fora da faixa, a tela diz o motivo e a conta anterior fica.
-        vm.Empresa.ApropriacaoDoEstoque = new DateOnly(2027, 7, 1);
+        Assert.Equal(0, (int)Lista().SelectedValue);
+    });
+
+    /// <summary>O mês que o automático já mostra também é uma escolha: não acompanha a hipótese depois.</summary>
+    [Fact]
+    public void Marco_escolhido_fica_quando_a_cobranca_muda_e_da_para_voltar_ao_automatico() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        NaLoja(vm, Pagina.Estoque);
+        ComboBox Lista() => Palco.Dentro<EntradaDoEstoque>(janela.Conteudo).Single().MesDoPedido;
+        Lista().SelectedValue = 3;
         EmDia(vm);
-        Assert.Equal("O crédito precisa ser pedido entre janeiro e junho de 2027", vm.Empresa.Erros[nameof(EmpresaVM.ApropriacaoDoEstoque)]);
+
+        // Act
+        vm.Empresa.Hipoteses.EmJaneiro = true;
+        EmDia(vm);
+        var comEscolha = (Valor: (int)Lista().SelectedValue, Arquivo: vm.Empresa.ParaSalvar());
+        Lista().SelectedValue = 0;
+        EmDia(vm);
+
+        // Assert
+        Assert.Equal(3, comEscolha.Valor);
+        Assert.Contains("\"apropriacaoDoEstoque\": \"2027-03-01\"", comEscolha.Arquivo);
+        Assert.Equal(0, (int)Lista().SelectedValue);
+        Assert.DoesNotContain("apropriacaoDoEstoque", vm.Empresa.ParaSalvar());
+    });
+
+    [Fact]
+    public void Mes_fora_do_prazo_diz_o_motivo() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        NaLoja(vm, Pagina.Estoque);
+
+        // Act
+        vm.Empresa.MesDoPedido = 7;
+        EmDia(vm);
+
+        // Assert
+        Assert.Equal("O crédito precisa ser pedido entre janeiro e junho de 2027", vm.Empresa.Erros[nameof(EmpresaVM.MesDoPedido)]);
+    });
+
+    [Fact]
+    public void Atualizar_por_arquivo_mantem_o_mes_do_pedido() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        NaLoja(vm, Pagina.Estoque);
+        vm.Empresa.MesDoPedido = 5;
+        EmDia(vm);
+        var doArquivo = vm.Empresa.Dados! with { ApropriacaoDoEstoque = null };
+
+        // Act
+        vm.Empresa.Importar(doArquivo, atualizar: true, faltam: 0);
+        Palco.Assentar();
+
+        // Assert
+        Assert.Equal((new DateOnly(2027, 5, 1), 5), (vm.Empresa.Dados!.ApropriacaoDoEstoque, vm.Empresa.MesDoPedido));
     });
 
     [Fact]

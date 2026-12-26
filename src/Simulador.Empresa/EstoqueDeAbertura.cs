@@ -56,7 +56,7 @@ public static class EstoqueDeAbertura
     /// <summary>A parcela vem antes dos créditos das compras (LC 214, art. 382): o limite é o débito das vendas, e não o que se recolhe.</summary>
     public static UsoDaParcela Usar(decimal parcela, ImpostoDoMes cbs)
     {
-        var abatido = Math.Min(parcela, cbs.Debito);
+        var abatido = Math.Max(0, Math.Min(parcela, cbs.Debito));
         return new(abatido, parcela - abatido, cbs with { Debito = cbs.Debito - abatido });
     }
 
