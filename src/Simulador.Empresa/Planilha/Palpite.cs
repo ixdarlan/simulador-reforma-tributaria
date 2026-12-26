@@ -12,8 +12,8 @@ public enum Campo { Nome, Codigo, Valor, Aliquota, Tipo, Inicio, Fim }
 /// <summary>Que coluna é o quê, pelos títulos ou, sem eles, pelo que está escrito embaixo.</summary>
 /// <param name="Titulo">Onde estão os títulos, entre as linhas lidas. −1 sem títulos.</param>
 /// <param name="Avisos">O que foi escolhido entre duas possibilidades.</param>
-/// <param name="Impede">Por que não dá para escolher. Vazio quando dá.</param>
-public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int> Colunas, IReadOnlyList<string> Avisos, string Impede = "")
+/// <param name="Duvida">Por que não dá para escolher a coluna do valor. Vazio quando dá.</param>
+public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int> Colunas, IReadOnlyList<string> Avisos, string Duvida = "")
 {
     private const string ComAcento = "áàâãéêíóôõúüç", SemEle = "aaaaeeiooouuc";
     private const int LinhasDeTitulo = 20;
@@ -34,17 +34,18 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
     /// <summary>O que o título diz da coluna. Quantidade não é um campo, mas ajuda a saber se o valor é o de uma unidade.</summary>
     private readonly record struct Leitura(Campo? Campo, int Pontos, bool Quantidade = false, bool DeUmaUnidade = false);
 
+    /// <summary>Para quem cola, o que copiar da próxima vez.</summary>
+    public string Impede => Duvida.Length == 0 ? "" : $"{Duvida} {(Titulo < 0 ? "Copie também a linha dos títulos." : "Copie também a coluna do valor total.")}";
+
     public static Palpite De(IReadOnlyList<LinhaDaPlanilha> linhas, OndeColar onde)
     {
-        for (var i = 0; i < Math.Min(linhas.Count, LinhasDeTitulo); i++)
-        {
-            if (EhTitulo(linhas[i], i == 0, onde))
-            {
-                return PelosTitulos(linhas, i, onde);
-            }
-        }
-        return PeloConteudo(linhas, onde);
+        var titulo = linhas.Take(LinhasDeTitulo).ToList().FindIndex(l => EhTitulo(l, onde));
+        // Uma coluna conhecida só basta na primeira linha, e sozinha na célula: "Valor" e "Loja Centro".
+        return Com(linhas, titulo < 0 && linhas.Count > 0 && EhTituloDeUmaColuna(linhas[0], onde) ? 0 : titulo, onde);
     }
+
+    /// <summary>Com os títulos na linha que a pessoa disse. −1 sem títulos.</summary>
+    public static Palpite Com(IReadOnlyList<LinhaDaPlanilha> linhas, int titulo, OndeColar onde) => titulo < 0 ? PeloConteudo(linhas, onde) : PelosTitulos(linhas, titulo, onde);
 
     internal static bool PareceTitulo(IReadOnlyList<string> celulas) => celulas.Count(c => Ler(c, OndeColar.Vendas).Campo is not null) >= 2;
 
@@ -58,18 +59,13 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
 
     internal static bool PareceCodigo(string celula) => ComPontos().IsMatch(celula) || Corrido().IsMatch(celula);
 
-    private static bool EhTitulo(LinhaDaPlanilha linha, bool primeira, OndeColar onde)
-    {
-        var cheias = linha.Celulas.Where(c => c.Length > 0).ToList();
-        if (cheias.Any(c => FormatoBr.Ler(c) is not null || PareceCodigo(c)))
-        {
-            return false;
-        }
-        var campos = cheias.Select(c => Ler(c, onde)).Where(l => l.Campo is not null || l.Quantidade).ToList();
-        return campos.Select(l => l.Campo).Distinct().Count() >= 2
-            // Uma coluna conhecida só basta na primeira linha, e sozinha na célula: "Valor" e "Loja Centro".
-            || (primeira && campos.Count == 1 && cheias.Exists(c => Palavras(c).Length == 1 && Ler(c, onde).Campo is not null));
-    }
+    private static bool EhTitulo(LinhaDaPlanilha linha, OndeColar onde) =>
+        SoTexto(linha) && linha.Celulas.Select(c => Ler(c, onde)).Where(l => l.Campo is not null || l.Quantidade).Select(l => l.Campo).Distinct().Count() >= 2;
+
+    private static bool EhTituloDeUmaColuna(LinhaDaPlanilha linha, OndeColar onde) =>
+        SoTexto(linha) && linha.Celulas.Where(c => Ler(c, onde) is { Campo: not null } or { Quantidade: true }).ToList() is [var uma] && Palavras(uma).Length == 1 && Ler(uma, onde).Campo is not null;
+
+    private static bool SoTexto(LinhaDaPlanilha linha) => !linha.Celulas.Any(c => FormatoBr.Ler(c) is not null || PareceCodigo(c));
 
     private static Leitura Ler(string titulo, OndeColar onde)
     {
@@ -201,7 +197,7 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
             var temQuantidade = lidas.Exists(l => l.Leitura.Quantidade);
             if (temQuantidade && (leitura.DeUmaUnidade || leitura.Pontos == 2))
             {
-                return new(titulo, achadas, avisos, $"\"{nome}\" parece o valor de uma unidade. Copie também a coluna do valor total.");
+                return new(titulo, achadas, avisos, $"\"{nome}\" parece o valor de uma unidade.");
             }
             if (leitura.DeUmaUnidade)
             {
@@ -259,7 +255,7 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
         {
             achadas[Campo.Nome] = nomes[0];
         }
-        return new(-1, achadas, [], numericas.Count > 1 && !cadastro ? "Há mais de uma coluna de números, e não sei qual é o valor. Copie também a linha dos títulos." : "");
+        return new(-1, achadas, [], numericas.Count > 1 && !cadastro ? "Há mais de uma coluna de números, e não sei qual é o valor." : "");
     }
 
     [GeneratedRegex(@"[^a-z0-9%$]+")]

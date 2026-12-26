@@ -5,6 +5,9 @@ namespace Simulador.Empresa.Planilha;
 /// <param name="Numero">A linha do que foi copiado ou do arquivo, a partir de 1.</param>
 public sealed record LinhaDaPlanilha(int Numero, IReadOnlyList<string> Celulas)
 {
+    /// <summary>Escondida no Excel, à mão ou por um filtro.</summary>
+    public bool Oculta { get; init; }
+
     public string Na(int coluna) => coluna >= 0 && coluna < Celulas.Count ? Celulas[coluna] : "";
 
     public bool Vazia => Celulas.All(c => c.Length == 0);
@@ -17,14 +20,16 @@ public static class TextoEmLinhas
     private const int MaiorCelula = 32_767;
 
     /// <summary>As linhas vazias ficam de fora, mas contam no número das outras.</summary>
-    public static IReadOnlyList<LinhaDaPlanilha> Ler(string texto)
+    public static IReadOnlyList<LinhaDaPlanilha> Ler(string texto) => Ler(texto, Separador(texto), int.MaxValue, default);
+
+    internal static IReadOnlyList<LinhaDaPlanilha> Ler(string texto, char separador, int maximo, CancellationToken cancelar)
     {
-        var separador = Separador(texto);
         List<LinhaDaPlanilha> linhas = [];
         List<string> celulas = [];
         var numero = 1;
-        for (var i = 0; i <= texto.Length;)
+        for (var i = 0; i <= texto.Length && numero <= maximo;)
         {
+            cancelar.ThrowIfCancellationRequested();
             var (celula, fim) = Celula(texto, i, separador);
             celulas.Add(Limpar(celula));
             if (fim >= texto.Length || texto[fim] == '\n')
