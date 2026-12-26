@@ -1,0 +1,56 @@
+using System.Text.Json;
+using Simulador.Motor;
+using Simulador.Relatorio;
+
+namespace Simulador.Empresa;
+
+/// <summary>Uma empresa guardada em arquivo.</summary>
+public sealed record EmpresaSalva(DadosDaEmpresa Empresa, Hipoteses Hipoteses);
+
+public static class ArquivoDaEmpresa
+{
+    public const int Formato = 1;
+    private const string TipoEmpresa = "empresa";
+    private const decimal MaiorValor = 999_999_999_999m;
+
+    /// <summary>Sem "operacao" na raiz: as versões que só conhecem a venda recusam o arquivo.</summary>
+    private sealed record Conteudo(int Formato, string? Tipo, DadosDaEmpresa? Empresa, Hipoteses? Hipoteses);
+
+    public static string Escrever(EmpresaSalva salva, bool semNomes = false) =>
+        JsonSerializer.Serialize(new Conteudo(Formato, TipoEmpresa, semNomes ? SemNomes(salva.Empresa) : salva.Empresa, salva.Hipoteses), ArquivoDeCaso.Opcoes) + "\n";
+
+    /// <summary>Nulo quando o arquivo é outra coisa, está estragado, é de versão futura ou tem um valor que o programa não aceita.</summary>
+    public static EmpresaSalva? Ler(string json, ITabelas t) => ArquivoDeCaso.Tentar(() =>
+        JsonSerializer.Deserialize<Conteudo>(json, ArquivoDeCaso.Opcoes) is { Formato: Formato, Tipo: TipoEmpresa, Empresa: { } e } c && Serve(e, c.Hipoteses ?? new(), t)
+            ? new EmpresaSalva(e, c.Hipoteses ?? new())
+            : null);
+
+    /// <summary>Para mandar a alguém: os números ficam, quem é a empresa e de quem ela compra, não.</summary>
+    private static DadosDaEmpresa SemNomes(DadosDaEmpresa e) =>
+        e with { Nome = "Empresa", Grupos = [.. e.Grupos.Select(g => g with { Fornecedor = null, DeOnde = null })] };
+
+    private static bool Serve(DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        if (string.IsNullOrWhiteSpace(e.Nome) || e.Grupos is null || e.Grupos.Any(g => g?.Operacao?.Hoje is null || string.IsNullOrEmpty(g.Id) || g.Nome is null)
+            || e.Grupos.Select(g => g.Id).Distinct().Count() != e.Grupos.Count
+            || (e.Regime == RegimeVendedor.SimplesNacional) != (e.Simples is not null)
+            || e.RepasseDosFornecedores is < 0 or > 100 || e.OutrasDespesas is < 0 or > MaiorValor || e.Estoque is < 0 or > MaiorValor
+            || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650)
+        {
+            return false;
+        }
+        t.IcmsInterno(e.Uf);
+        foreach (var op in e.Grupos.Select(g => CalculoDaEmpresa.DaEmpresa(g, e).Operacao))
+        {
+            t.IcmsInterno(op.Origem);
+            t.IcmsInterno(op.Destino);
+            if (op.ValorDaOperacao != 0 && Validador.Validar(op, h).Count > 0)
+            {
+                return false;
+            }
+        }
+        // Classificação ou cenário desconhecido só aparece ao calcular.
+        CalculoDaEmpresa.Calcular(e, h, t);
+        return true;
+    }
+}

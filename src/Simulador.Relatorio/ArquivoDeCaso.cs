@@ -14,7 +14,8 @@ public static class ArquivoDeCaso
     public const int Formato = 1;
     public const string NaoAbriu = "Não consegui abrir este arquivo. A simulação atual foi mantida.";
 
-    private static readonly JsonSerializerOptions Opcoes = new(JsonSerializerDefaults.Web)
+    /// <summary>O jeito de todos os arquivos do programa: número como texto, nomes em português, sem campo vazio.</summary>
+    public static JsonSerializerOptions Opcoes { get; } = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
         NewLine = "\n",
@@ -59,7 +60,8 @@ public static class ArquivoDeCaso
         {
             return null;
         }
-        var caso = new Caso(op, hipoteses ?? new());
+        // Crédito corrigido à mão é da conta da empresa: em uma venda, ninguém o veria na tela.
+        var caso = new Caso(op with { Creditos = null }, hipoteses ?? new());
         // Estado, classificação ou cenário desconhecido só aparece ao calcular.
         tabelas.IcmsInterno(op.Origem);
         tabelas.IcmsInterno(op.Destino);
@@ -67,7 +69,8 @@ public static class ArquivoDeCaso
         return caso;
     }
 
-    private static T? Tentar<T>(Func<T?> ler)
+    /// <summary>Nulo no lugar de qualquer erro que um arquivo estragado causa.</summary>
+    public static T? Tentar<T>(Func<T?> ler)
         where T : class
     {
         try

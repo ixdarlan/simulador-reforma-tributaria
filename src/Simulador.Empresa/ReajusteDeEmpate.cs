@@ -1,0 +1,70 @@
+using Simulador.Motor;
+
+namespace Simulador.Empresa;
+
+/// <param name="Vendas">As vendas do mês que deixam a sobra igual à de hoje.</param>
+/// <param name="Porcentagem">Contra as vendas de hoje, com duas casas.</param>
+public sealed record ReajusteDeEmpate(string Periodo, decimal Vendas, decimal Porcentagem);
+
+public static class Reajuste
+{
+    /// <summary>Um reajuste só para a empresa inteira. Vazio sem venda, ou quando não há hoje venda sem impostos de onde partir.</summary>
+    public static IReadOnlyList<ReajusteDeEmpate> Empate(DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        h = h with { Preco = HipoteseDePreco.RepassarTudo };
+        var r = CalculoDaEmpresa.Calcular(e, h, t);
+        var idsDasVendas = e.Grupos.Where(g => g.Area == Area.Vendas).Select(g => g.Id).ToHashSet();
+        var vendas = r.Grupos.Where(g => idsDasVendas.Contains(g.Grupo)).ToLookup(g => g.Periodo);
+        if (vendas[CalculoHoje.Id].Sum(g => g.Fica) <= 0)
+        {
+            return [];
+        }
+        // O imposto é proporcional ao preço: multiplicar todas as vendas pelo mesmo tanto multiplica o que fica delas.
+        return [.. r.Periodos.Select(m =>
+        {
+            var fica = m.Sobra + m.CustoDepoisDoCredito;
+            var fator = (r.Hoje.Sobra + m.CustoDepoisDoCredito) / fica;
+            var total = Arredondamento.Dinheiro(m.Vendas * fator, h.Arredondamento);
+            return new ReajusteDeEmpate(m.Periodo, total, decimal.Round((total / r.Hoje.Vendas - 1) * 100, 2));
+        })];
+    }
+
+    /// <summary>
+    /// O preço de um produto que deixa sobrar dele o mesmo que hoje, com o custo novo. O mesmo nome liga a venda à compra.
+    /// Nulo quando o produto não está nas duas listas.
+    /// </summary>
+    public static IReadOnlyList<PrecoDoPeriodo>? PrecoQueMantemASobra(DadosDaEmpresa e, string grupo, Hipoteses h, ITabelas t)
+    {
+        var venda = e.Grupos.SingleOrDefault(g => g.Id == grupo && g.Area == Area.Vendas);
+        if (venda is null)
+        {
+            return null;
+        }
+        Grupo[] compras = [.. e.Grupos.Where(g => g.Area == Area.Compras && MesmoProduto(g, venda))];
+        if (compras.Length == 0)
+        {
+            return null;
+        }
+        h = h with { Preco = HipoteseDePreco.RepassarTudo };
+        var r = CalculoDaEmpresa.Calcular(e with { Grupos = [venda, .. compras] }, h, t);
+        if (r.ForaDaConta.Count > 0)
+        {
+            return null;
+        }
+        var fica = r.Grupos.Where(g => g.Grupo == venda.Id).ToDictionary(g => g.Periodo, g => g.Fica);
+        var custo = r.Grupos.Where(g => g.Grupo != venda.Id).ToLookup(g => g.Periodo, g => g.Fica);
+        var sobraDeHoje = fica[CalculoHoje.Id] - custo[CalculoHoje.Id].Sum();
+        var operacao = venda.Operacao with { Vendedor = e.Regime, Simples = e.Simples };
+        List<PrecoDoPeriodo> precos = [];
+        foreach (var p in t.Periodos(h.InicioDaCobranca))
+        {
+            var alvo = sobraDeHoje + custo[p.Id].Sum();
+            var conta = CalculoReforma.Calcular(alvo, operacao, p, h, t);
+            precos.Add(new(conta.PrecoFinal - (operacao.ValorDaOperacao - operacao.Valor), conta));
+        }
+        return precos;
+    }
+
+    private static bool MesmoProduto(Grupo a, Grupo b) =>
+        a.Id == b.Id || string.Equals(a.Nome.Trim(), b.Nome.Trim(), StringComparison.CurrentCultureIgnoreCase);
+}

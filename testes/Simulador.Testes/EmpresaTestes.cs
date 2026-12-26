@@ -271,3 +271,182 @@ public class EmpresaTestes
         Assert.Equal(3594.98m, CalculoDaEmpresa.Calcular(varios, H, T).Hoje.ARecolher);
     }
 }
+
+public class RepasseEEmpateTestes
+{
+    private static readonly TabelasEmbutidas T = Casos.Tabelas;
+    private static readonly Hipoteses H = new();
+    private static readonly string[] Cobrados = ["2027-03", "2029", "2030", "2031", "2032", "2033"];
+
+    private static void Iguais(decimal esperado, decimal achado, decimal folga = 0.01m) => Assert.InRange(achado, esperado - folga, esperado + folga);
+
+    private static MesDaEmpresa Mes(DadosDaEmpresa e, string periodo) => CalculoDaEmpresa.Calcular(e, H, T).Periodos.Single(p => p.Periodo == periodo);
+
+    [Theory]
+    [InlineData(100, 27675.56, 27743.54, 28302.20)]
+    [InlineData(50, 27882.44, 27564.67, 27464.31)]
+    [InlineData(0, 28089.30, 27385.79, 26626.42)]
+    public void E4_repasse_dos_fornecedores(decimal repasse, decimal em2027, decimal em2029, decimal em2033)
+    {
+        var loja = Loja.Presumido with { RepasseDosFornecedores = repasse };
+        Iguais(em2027, Mes(loja, "2027-03").Sobra, 0.03m);
+        Iguais(em2029, Mes(loja, "2029").Sobra, 0.03m);
+        Iguais(em2033, Mes(loja, "2033").Sobra, 0.03m);
+        Assert.Equal(22807, Mes(loja, "2027-01").Sobra);
+    }
+
+    [Fact]
+    public void E4_sem_repasse_o_preco_de_compra_e_o_de_hoje() =>
+        Assert.All(CalculoDaEmpresa.Calcular(Loja.Presumido with { RepasseDosFornecedores = 0 }, H, T).Periodos, m => Assert.Equal(67_000, m.Compras));
+
+    [Fact]
+    public void E5_reajuste_de_empate()
+    {
+        var empate = Reajuste.Empate(Loja.Presumido, H, T).Where(x => Cobrados.Contains(x.Periodo)).ToList();
+        Assert.All(empate.Zip([99906.07m, 98183.14m, 97656.29m, 97148.18m, 96657.66m, 94028.95m]), x => Iguais(x.Second, x.First.Vendas, 0.04m));
+        Assert.Equal([-0.09m, -1.82m, -2.34m, -2.85m, -3.34m, -5.97m], empate.Select(x => x.Porcentagem));
+        Assert.Equal(0, Reajuste.Empate(Loja.Presumido, H, T)[0].Porcentagem);
+    }
+
+    [Fact]
+    public void O_empate_da_loja_no_Simples() => Assert.Equal(0.32m, Reajuste.Empate(Loja.NoSimples, H, T).Single(x => x.Periodo == "2027-03").Porcentagem);
+
+    [Fact]
+    public void Segurar_ou_repassar_nao_muda_o_empate() =>
+        Assert.Equal(Reajuste.Empate(Loja.Presumido, H, T), Reajuste.Empate(Loja.Presumido, H with { Preco = HipoteseDePreco.SegurarPreco }, T));
+
+    [Fact]
+    public void Empresa_sem_venda_nao_tem_empate() => Assert.Empty(Reajuste.Empate(Loja.Presumido with { Grupos = [Loja.Mercadoria(100)] }, H, T));
+
+    [Fact]
+    public void Prova_6_no_empate_a_sobra_volta_a_de_hoje()
+    {
+        Grupo[] vendas = [Loja.Venda(40_000, "a"), Loja.Venda(35_000, "b"), Loja.Venda(25_000, "c")];
+        var loja = Loja.Presumido with { Grupos = [.. vendas, Loja.Mercadoria(60_000), Loja.Servicos(5_000)] };
+        var hoje = CalculoDaEmpresa.Calcular(loja, H, T).Hoje;
+        foreach (var x in Reajuste.Empate(loja, H, T).Where(x => Cobrados.Contains(x.Periodo)))
+        {
+            // A mesma loja vendendo pelo preço do empate, com a conta feita de trás para a frente.
+            var segurando = CalculoDaEmpresa.Calcular(loja, H with { Preco = HipoteseDePreco.SegurarPreco }, T).Periodos.Single(m => m.Periodo == x.Periodo);
+            var fica = segurando.Sobra + segurando.CustoDepoisDoCredito;
+            Iguais(hoje.Sobra, fica * x.Vendas / segurando.Vendas - segurando.CustoDepoisDoCredito, 0.05m);
+        }
+    }
+
+    // Os cinco produtos de AE 6.2: venda, compra, preço de 2027 e de 2033.
+    [Theory]
+    [InlineData("Potes de plástico", 18000, 10500, 18090.78, 17171.72)]
+    [InlineData("Panelas de alumínio", 15000, 9200, 15029.67, 14266.10)]
+    [InlineData("Travessas de inox", 12000, 7100, 12050.30, 11438.12)]
+    [InlineData("Copos de vidro", 10500, 6300, 10535.07, 9999.85)]
+    [InlineData("Toalhas de cozinha", 4500, 2800, 4504.82, 4275.95)]
+    public void E9_preco_para_sobrar_o_mesmo_por_produto(string nome, decimal venda, decimal compra, decimal em2027, decimal em2033)
+    {
+        var loja = Loja.Presumido with { Grupos = [Loja.Venda(venda, "v") with { Nome = nome }, Loja.Mercadoria(compra, "c") with { Nome = nome.ToUpperInvariant() }, Loja.Energia(2_000)] };
+        var precos = Reajuste.PrecoQueMantemASobra(loja, "v", H, T)!;
+        Iguais(em2027, precos.Single(p => p.Periodo == "2027-03").PrecoFinal);
+        Iguais(em2033, precos.Single(p => p.Periodo == "2033").PrecoFinal);
+        Iguais(venda, precos[0].PrecoFinal);
+    }
+
+    [Fact]
+    public void Produto_sem_compra_nao_tem_preco_para_sobrar_o_mesmo()
+    {
+        Assert.Null(Reajuste.PrecoQueMantemASobra(Loja.Presumido, "vendas", H, T));
+        Assert.Null(Reajuste.PrecoQueMantemASobra(Loja.Presumido, "mercadorias", H, T));
+    }
+
+    [Fact]
+    public void E10_parte_das_compras_no_Simples()
+    {
+        var loja = Loja.Presumido with { Grupos = [Loja.Mercadoria(48_000), Loja.Mercadoria(12_000, "do Simples", RegimeVendedor.SimplesNacional)] };
+        Iguais(51070.96m, CalculoDaEmpresa.Calcular(loja, H, T).Hoje.CustoDepoisDoCredito);
+        Iguais(47296.42m, Mes(loja, "2027-03").CustoDepoisDoCredito);
+    }
+
+    [Fact]
+    public void E8_doze_produtos()
+    {
+        decimal[] vendas = [18000, 15000, 12000, 10500, 9000, 8000, 7000, 6000, 5000, 4500, 3000, 2000];
+        var loja = Loja.Presumido with { Grupos = [.. vendas.Select((v, i) => Loja.Venda(v, $"v{i}"))] };
+        Iguais(106466.77m, Mes(loja, "2027-03").Vendas, 0.12m);
+    }
+}
+
+public class ArquivoDaEmpresaTestes
+{
+    private static readonly TabelasEmbutidas T = Casos.Tabelas;
+
+    private static readonly EmpresaSalva Salva = new(
+        Loja.Presumido with
+        {
+            Nome = "Loja da Esquina",
+            RepasseDosFornecedores = 50,
+            OutrasDespesas = 19_470,
+            DiasParaReceber = 30,
+            Grupos = [Loja.Venda(100_000), Loja.Mercadoria(60_000) with { Fornecedor = "Fulano Ltda.", DeOnde = "EFD, C170", Origem = OrigemDoDado.Lido }, Loja.Energia(2_000)],
+        },
+        new Hipoteses { Cenario = "teto" });
+
+    [Fact]
+    public void Ida_e_volta()
+    {
+        var json = ArquivoDaEmpresa.Escrever(Salva);
+        var lida = ArquivoDaEmpresa.Ler(json, T)!;
+        Assert.Equal(json, ArquivoDaEmpresa.Escrever(lida));
+        Assert.Equal(Salva.Empresa.Grupos, lida.Empresa.Grupos);
+        Assert.Equal(Salva.Hipoteses, lida.Hipoteses);
+        Assert.Contains("\"tipo\": \"empresa\"", json);
+    }
+
+    [Fact]
+    public void Empresa_no_Simples_ida_e_volta() => Assert.Equal(Loja.NoSimples.Simples, ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(Loja.NoSimples, new())), T)!.Empresa.Simples);
+
+    [Theory]
+    [InlineData("\"formato\": 1", "\"formato\": 2")]
+    [InlineData("\"tipo\": \"empresa\"", "\"tipo\": \"outra\"")]
+    [InlineData("\"uf\": \"SP\"", "\"uf\": \"XX\"")]
+    [InlineData("\"repasseDosFornecedores\": \"50\"", "\"repasseDosFornecedores\": \"101\"")]
+    [InlineData("\"valor\": \"60000\"", "\"valor\": \"-1\"")]
+    [InlineData("\"valor\": \"60000\"", "\"valor\": 60000")]
+    [InlineData("\"id\": \"energia\"", "\"id\": \"vendas\"")]
+    [InlineData("\"regime\": \"lucroPresumido\"", "\"regime\": \"simplesNacional\"")]
+    [InlineData("\"cenario\": \"teto\"", "\"cenario\": \"nenhum\"")]
+    [InlineData("\"grupos\": [", "\"grupos\": [ null,")]
+    [InlineData("{", "")]
+    public void Arquivo_que_nao_serve_e_recusado(string de, string para)
+    {
+        var json = ArquivoDaEmpresa.Escrever(Salva);
+        var i = json.IndexOf(de, StringComparison.Ordinal);
+        Assert.True(i >= 0, de);
+        Assert.Null(ArquivoDaEmpresa.Ler(json[..i] + para + json[(i + de.Length)..], T));
+    }
+
+    [Fact]
+    public void Salvar_sem_nomes_tira_empresa_e_fornecedor_e_nao_muda_a_conta()
+    {
+        var json = ArquivoDaEmpresa.Escrever(Salva, semNomes: true);
+        Assert.DoesNotContain("Esquina", json);
+        Assert.DoesNotContain("Fulano", json);
+        var antes = CalculoDaEmpresa.Calcular(Salva.Empresa, Salva.Hipoteses, T);
+        var depois = CalculoDaEmpresa.Calcular(ArquivoDaEmpresa.Ler(json, T)!.Empresa, Salva.Hipoteses, T);
+        Assert.Equal(antes.Periodos.Select(p => p.Sobra), depois.Periodos.Select(p => p.Sobra));
+    }
+
+    [Fact]
+    public void Um_tipo_de_arquivo_nao_abre_como_outro()
+    {
+        var empresa = ArquivoDaEmpresa.Escrever(Salva);
+        var venda = Relatorio.ArquivoDeCaso.Escrever(new(Casos.Mercadoria(), new()));
+        Assert.Null(Relatorio.ArquivoDeCaso.Ler(empresa, T));
+        Assert.Null(Relatorio.ArquivoDeCaso.LerComparacao(empresa, T));
+        Assert.Null(ArquivoDaEmpresa.Ler(venda, T));
+    }
+
+    [Fact]
+    public void Credito_a_mao_nao_entra_no_arquivo_de_venda()
+    {
+        var com = Relatorio.ArquivoDeCaso.Escrever(new(Casos.Mercadoria() with { Creditos = new(false, false, false) }, new()));
+        Assert.Null(Relatorio.ArquivoDeCaso.Ler(com, T)!.Operacao.Creditos);
+    }
+}

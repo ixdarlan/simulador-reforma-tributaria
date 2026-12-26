@@ -60,7 +60,7 @@ public static class CalculoDaEmpresa
     private readonly record struct Parcela(Imposto Imposto, decimal Valor, Situacao Situacao);
 
     /// <summary>O regime é o da empresa em todas as vendas e em todas as compras, diga a operação o que disser.</summary>
-    private static Grupo DaEmpresa(Grupo g, DadosDaEmpresa e)
+    internal static Grupo DaEmpresa(Grupo g, DadosDaEmpresa e)
     {
         if (g.Area == Area.Vendas)
         {
