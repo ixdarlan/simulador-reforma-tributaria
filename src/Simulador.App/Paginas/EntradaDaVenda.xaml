@@ -25,7 +25,7 @@
                     <c:Campo Nome="Tributação">
                         <ComboBox x:Name="Tributacao" ItemsSource="{Binding Tributacoes}" SelectedItem="{Binding Tributacao}" ItemTemplate="{StaticResource ItemDeTributacao}" ToolTip="{Binding Tributacao.Descricao}" AutomationProperties.Name="Tributação na reforma" />
                     </c:Campo>
-                    <c:Campo Nome="Você é" Visibility="{Binding Mercadoria, Converter={StaticResource Ver}}">
+                    <c:Campo Nome="{Binding NomeDoPapel}" Visibility="{Binding Mercadoria, Converter={StaticResource Ver}}">
                         <ComboBox ItemsSource="{x:Static t:FormularioVM.Papeis}" SelectedValue="{Binding Papel}" SelectedValuePath="Valor" />
                     </c:Campo>
 
@@ -51,22 +51,22 @@
                         </c:Campo>
                     </StackPanel>
 
-                    <TextBlock Style="{StaticResource Trecho}" Text="Quem vende e quem compra" />
-                    <c:Campo Nome="Vende">
+                    <TextBlock Style="{StaticResource Trecho}" Text="{Binding TituloDosLados}" />
+                    <c:Campo Nome="Vende" Visibility="{Binding PedeQuemVende, Converter={StaticResource Ver}}">
                         <ComboBox ItemsSource="{x:Static t:FormularioVM.Vendedores}" SelectedValue="{Binding Vendedor}" SelectedValuePath="Valor" AutomationProperties.Name="Regime de quem vende" />
                     </c:Campo>
-                    <StackPanel Visibility="{Binding NoSimples, Converter={StaticResource Ver}}">
+                    <StackPanel Visibility="{Binding VerODas, Converter={StaticResource Ver}}">
                         <c:Campo Nome="Anexo">
                             <ComboBox ItemsSource="{Binding Anexos}" SelectedValue="{Binding Anexo}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Anexo do Simples" />
                         </c:Campo>
                         <c:Campo Nome="Receita em 12 meses" Erro="{Binding Erros[Receita12Meses]}">
                             <TextBox Style="{StaticResource Numero}" Text="{Binding Receita12Meses, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita dos últimos 12 meses em reais" />
                         </c:Campo>
-                        <c:Campo Nome="Receita do mês" Erro="{Binding Erros[ReceitaDoMes]}">
+                        <c:Campo Nome="Receita do mês" Erro="{Binding Erros[ReceitaDoMes]}" Visibility="{Binding PedeAReceitaDoMes, Converter={StaticResource Ver}}">
                             <TextBox Style="{StaticResource Numero}" Text="{Binding ReceitaDoMes, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita do mês em reais" />
                         </c:Campo>
                     </StackPanel>
-                    <c:Campo Nome="Compra">
+                    <c:Campo Nome="Compra" Visibility="{Binding PedeQuemCompra, Converter={StaticResource Ver}}">
                         <ComboBox ItemsSource="{x:Static t:FormularioVM.Compradores}" SelectedValue="{Binding Comprador}" SelectedValuePath="Valor" AutomationProperties.Name="Quem compra" />
                     </c:Campo>
                     <c:Campo Nome="Para" Visibility="{Binding VerUsoDaCompra, Converter={StaticResource Ver}}">

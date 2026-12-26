@@ -10,6 +10,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using Simulador.App.Controles;
 using Simulador.App.Telas;
+using Simulador.Empresa;
 using Simulador.Relatorio;
 
 namespace Simulador.App;
@@ -29,14 +30,23 @@ internal static class Saidas
     }
 
     /// <summary>O que está na tela: em Comparar, as duas vendas. Falso quando não salvou.</summary>
-    public static bool Salvar(Window dona, JanelaVM vm) => vm.Pagina == Pagina.Comparar ? SalvarComparacao(dona, vm) : SalvarVenda(dona, vm.Arquivo);
+    public static bool Salvar(Window dona, JanelaVM vm) => vm.NaEmpresa ? SalvarEmpresa(dona, vm) : vm.Pagina == Pagina.Comparar ? SalvarComparacao(dona, vm) : SalvarVenda(dona, vm.Arquivo);
 
-    public static bool SalvarComo(Window dona, JanelaVM vm) => vm.Pagina == Pagina.Comparar ? ComparacaoComo(dona, vm) : VendaComo(dona, vm.Arquivo);
+    public static bool SalvarComo(Window dona, JanelaVM vm) => vm.NaEmpresa ? EmpresaComo(dona, vm) : vm.Pagina == Pagina.Comparar ? ComparacaoComo(dona, vm) : VendaComo(dona, vm.Arquivo);
 
     /// <summary>Grava no arquivo aberto. Se ainda não houver um, pergunta onde.</summary>
     public static bool SalvarVenda(Window dona, ArquivoVM arquivo) => arquivo.Caminho is null ? VendaComo(dona, arquivo) : arquivo.Salvar();
 
     public static bool SalvarComparacao(Window dona, JanelaVM vm) => vm.Comparar.Caminho is null ? ComparacaoComo(dona, vm) : vm.Arquivo.Salvar(vm.Comparar);
+
+    public static bool SalvarEmpresa(Window dona, JanelaVM vm) => vm.Empresa.Caminho is null ? EmpresaComo(dona, vm) : vm.Arquivo.Salvar(vm.Empresa);
+
+    private static bool EmpresaComo(Window dona, JanelaVM vm) =>
+        Onde(dona, vm.Arquivo, vm.Empresa.NomeDoArquivo.Length > 0 ? vm.Empresa.NomeDoArquivo : "empresa.json") is { } caminho && vm.Arquivo.Salvar(vm.Empresa, caminho);
+
+    /// <summary>Os vencimentos de 2027. O programa grava o arquivo, e quem o abre é a agenda da pessoa.</summary>
+    public static void Agenda(Window dona, JanelaVM vm) =>
+        Exportar(dona, vm, "vencimentos-2027.ics", "Agenda (*.ics)|*.ics", () => Encoding.UTF8.GetBytes(Calendario.ParaAgenda(vm.Empresa.Contas!.Tabelas, DateTimeOffset.Now)));
 
     private static bool VendaComo(Window dona, ArquivoVM arquivo) =>
         Onde(dona, arquivo, arquivo.Nome.Length > 0 ? arquivo.Nome : "simulacao.json") is { } caminho && arquivo.Salvar(caminho);
@@ -64,6 +74,12 @@ internal static class Saidas
             Pagina.Preco => "preco-para-sobrar.csv",
             Pagina.Fornecedores => "fornecedores.csv",
             Pagina.Simples => "simples.csv",
+            Pagina.VisaoGeral => "visao-geral.csv",
+            Pagina.Vendas => "vendas.csv",
+            Pagina.Compras => "compras-e-despesas.csv",
+            Pagina.Fiscal => "fiscal.csv",
+            Pagina.Caixa => "caixa.csv",
+            Pagina.Resultado => "resultado.csv",
             _ => "simulacao.csv",
         }, "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes((vm.Ferramenta?.Csv() ?? Exportacao.Csv(vm.Venda.Resultado!)).TrimStart('\uFEFF'))]);
 

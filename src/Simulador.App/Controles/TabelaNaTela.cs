@@ -164,6 +164,10 @@ public sealed class TabelaNaTela : Panel
         {
             Celula(Texto("Situação", "Suave"), 0, q.Colunas.Count + 1, muitas, aEsquerda: true);
         }
+        else if (q.TituloDoTexto.Length > 0)
+        {
+            Celula(Texto(q.TituloDoTexto, "Suave"), 0, q.Colunas.Count + 1, muitas, aEsquerda: true);
+        }
         for (var i = 0; i < q.Linhas.Count; i++)
         {
             var linha = q.Linhas[i];
@@ -183,6 +187,12 @@ public sealed class TabelaNaTela : Panel
             if (q.ComSituacao)
             {
                 Celula(DaSituacao(linha), i + 1, q.Colunas.Count + 1, muitas, aEsquerda: true);
+            }
+            else if (q.TituloDoTexto.Length > 0)
+            {
+                var texto = Texto(linha.Texto, "Suave");
+                AutomationProperties.SetName(texto, linha.Texto.Length > 0 ? $"{linha.Titulo}, {q.TituloDoTexto}: {linha.Texto}" : "");
+                Celula(texto, i + 1, q.Colunas.Count + 1, muitas, aEsquerda: true);
             }
         }
         SetZIndex(_corte, 4);

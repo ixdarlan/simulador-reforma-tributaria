@@ -107,16 +107,18 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
 
     private IEnumerable<Destino> Acoes()
     {
-        var (arquivo, preferencias, hipoteses) = (janela.Arquivo, janela.Preferencias, janela.Venda.Hipoteses);
+        var (arquivo, preferencias, hipoteses) = (janela.Arquivo, janela.Preferencias, janela.NaEmpresa ? janela.Empresa.Hipoteses : janela.Venda.Hipoteses);
         var daPagina = janela.Hipoteses;
         yield return Destino.Acao("Nova venda", "Ctrl+N", arquivo.Nova, "começar limpar");
+        yield return Destino.Acao("Nova empresa", null, janela.NovaEmpresa, "começar loja");
+        yield return Destino.Acao("Empresa de exemplo", null, () => arquivo.Abrir(Exemplo.Loja), "loja demonstração");
         if (janela.PodeDesfazer)
         {
-            yield return Destino.Acao("Desfazer", "Ctrl+Z", arquivo.Desfazer, "voltar");
+            yield return Destino.Acao("Desfazer", "Ctrl+Z", janela.Desfazer, "voltar");
         }
         if (janela.PodeRefazer)
         {
-            yield return Destino.Acao("Refazer", "Ctrl+Y", arquivo.Refazer);
+            yield return Destino.Acao("Refazer", "Ctrl+Y", janela.Refazer);
         }
         yield return hipoteses.RepassarTudo
             ? Destino.Acao("Segurar o preço", null, () => hipoteses.SegurarPreco = true, "manter margem")

@@ -1,0 +1,339 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using Simulador.App.Base;
+using Simulador.App.Controles;
+using Simulador.App.Paginas;
+using Simulador.App.Telas;
+using Simulador.Empresa;
+using Simulador.Motor;
+
+namespace Simulador.App.Testes;
+
+/// <summary>A empresa inteira na janela de verdade: preencher, conferir, salvar e desfazer.</summary>
+public sealed class EmpresaNaTelaTestes
+{
+    private static readonly Pagina[] Areas = [Pagina.VisaoGeral, Pagina.Vendas, Pagina.Compras, Pagina.Fiscal, Pagina.Caixa, Pagina.Resultado];
+
+    public static TheoryData<Pagina> Todas => [.. Areas];
+
+    private static AreaVM Ir(JanelaVM vm, Pagina pagina)
+    {
+        vm.IrAPagina(pagina);
+        Palco.Assentar();
+        return (AreaVM)vm.Ferramenta!;
+    }
+
+    private static AreaVM ComALoja(JanelaVM vm, Pagina pagina)
+    {
+        vm.Arquivo.Abrir(Exemplo.Loja);
+        return Ir(vm, pagina);
+    }
+
+    private static ResultadoDaFerramenta Resultado(JanelaPrincipal janela) => Palco.Dentro<ResultadoDaFerramenta>(janela.Conteudo).Single();
+
+    private static void Clicar(ButtonBase botao)
+    {
+        botao.RaiseEvent(new(ButtonBase.ClickEvent));
+        Palco.Assentar();
+    }
+
+    private static PastaDoPrograma Pasta(out string caminho)
+    {
+        caminho = Directory.CreateTempSubdirectory("simulador-").FullName;
+        return new(Path.Combine(caminho, "programa"));
+    }
+
+    /// <summary>Os números do plano, na loja que vai dentro do programa.</summary>
+    [Fact]
+    public void Loja_de_exemplo_chega_aos_numeros_do_plano() => Palco.Abrir(1280, (vm, _) =>
+    {
+        ComALoja(vm, Pagina.VisaoGeral);
+        var (c, e) = (vm.Empresa.Contas!, vm.Empresa.Dados!);
+        Assert.Equal((100_000m, 60_000m), (e.Grupos.Where(g => g.Area == Area.Vendas).Sum(g => g.Operacao.ValorDaOperacao), e.Grupos.Where(g => g.Area == Area.Compras).Sum(g => g.Operacao.ValorDaOperacao)));
+        Assert.Equal((12, 12), (e.Grupos.Count(g => g.Area == Area.Vendas), e.Grupos.Count(g => g.Area == Area.Compras)));
+        Assert.Empty(c.Resultado.ForaDaConta);
+        Assert.Equal((Pagina.VisaoGeral, "Loja da Esquina", false), (vm.Pagina, vm.Aberto, vm.Empresa.TemMudancas));
+    });
+
+    [Theory]
+    [MemberData(nameof(Todas))]
+    public void Sem_empresa_a_pagina_convida(Pagina pagina) => Palco.Abrir(1280, (vm, janela) =>
+    {
+        Ir(vm, pagina);
+        var resultado = Resultado(janela);
+        Assert.Equal("Nenhuma empresa aberta.", resultado.Resposta.Text);
+        Assert.Equal((true, false, false), (resultado.Comeco.IsVisible, resultado.Convite.IsVisible, resultado.Partes.IsVisible));
+        Assert.DoesNotContain(Palco.Dentro<UserControl>(janela.Conteudo), p => p is EntradaDaEmpresa or EntradaDosGrupos && p.IsVisible);
+        Clicar(Palco.Dentro<Button>(resultado.Comeco).Single(b => (string)b.Content == "Ver a de exemplo"));
+        Assert.Equal((pagina, true, false), (vm.Pagina, resultado.Partes.IsVisible, resultado.Comeco.IsVisible));
+    });
+
+    [Theory]
+    [MemberData(nameof(Todas))]
+    public void Area_mostra_a_conta_e_nao_mexe_na_venda(Pagina pagina) => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var antes = vm.Venda.ParaSalvar();
+        var area = ComALoja(vm, pagina);
+        var salva = vm.Empresa.ParaSalvar();
+        var resultado = Resultado(janela);
+        Assert.Equal((area.Resposta, true), (resultado.Resposta.Text, resultado.Partes.IsVisible));
+        Assert.InRange(area.Numeros.Count, 2, 4);
+        Assert.True(resultado.OsNumeros.IsVisible);
+        foreach (var outra in Areas)
+        {
+            Ir(vm, outra);
+        }
+        // Montar e desmontar os formulários não pode mudar a empresa.
+        Assert.Equal((salva, false), (vm.Empresa.ParaSalvar(), vm.Empresa.TemMudancas));
+        vm.IrAPagina(Pagina.UmaVenda);
+        Assert.Equal((antes, false), (vm.Venda.ParaSalvar(), vm.Arquivo.TemMudancas));
+    });
+
+    [Theory]
+    [MemberData(nameof(Todas))]
+    public void Numero_da_tabela_abre_a_conta_e_o_Esc_volta(Pagina pagina) => Palco.Abrir(1600, (vm, janela) =>
+    {
+        var area = ComALoja(vm, pagina);
+        var tabela = Palco.Dentro<TabelaNaTela>(Resultado(janela)).Single();
+        var numeros = Palco.Dentro<Button>(tabela).ToList();
+        Assert.NotEmpty(numeros);
+        foreach (var numero in new[] { numeros[0], numeros[^1] })
+        {
+            area.Aba = AbaDaFerramenta.Tabela;
+            Palco.Assentar();
+            numero.Focus();
+            Clicar(numero);
+            Assert.Equal(AbaDaFerramenta.Conta, area.Aba);
+            var linha = Assert.IsType<ListBoxItem>(FocusManager.GetFocusedElement(janela));
+            Assert.Equal(area.LinhaDaConta, ((LinhaNaTela)linha.DataContext).Id);
+            Palco.Teclar(linha, Key.Escape);
+            Palco.Assentar();
+            Assert.Equal(AbaDaFerramenta.Tabela, area.Aba);
+            // A tabela pode ter sido refeita; o foco volta a ela.
+            numero.Focus();
+        }
+    });
+
+    [Fact]
+    public void Digitar_uma_empresa_do_zero() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        Ir(vm, Pagina.Fiscal);
+        Clicar(Palco.Dentro<Button>(Resultado(janela).Comeco).Single(b => (string)b.Content == "Digitar uma empresa"));
+        Assert.Equal((Pagina.VisaoGeral, "Falta dizer o que a empresa vende."), (vm.Pagina, Resultado(janela).Resposta.Text));
+        Clicar(Resultado(janela).Convite);
+        Assert.Equal((Pagina.Vendas, 1), (vm.Pagina, vm.Empresa.Vendas.Itens.Count));
+        var entrada = Palco.Dentro<EntradaDosGrupos>(janela.Conteudo).Single();
+        Assert.Same(entrada.CampoNome, FocusManager.GetFocusedElement(janela));
+        entrada.CampoNome.Text = "Potes";
+        entrada.Formulario.CampoValor.Text = "18.000,00";
+        vm.Ferramenta!.EmDia();
+        Palco.Assentar();
+        var grupo = Assert.Single(vm.Empresa.Dados!.Grupos);
+        Assert.Equal(("Potes", 18_000m, Area.Vendas), (grupo.Nome, grupo.Operacao.ValorDaOperacao, grupo.Area));
+        Assert.Equal("Potes, 18.000,00 por mês", AutomationProperties.GetName((ListBoxItem)entrada.Lista.ItemContainerGenerator.ContainerFromIndex(0)));
+        Assert.True(Resultado(janela).Partes.IsVisible);
+        Assert.Equal((true, "Alterações não salvas"), (vm.PodeDesfazer, vm.Situacao));
+    });
+
+    [Fact]
+    public void Compra_guarda_o_que_nao_esta_no_formulario() => Palco.Abrir(1280, (vm, _) =>
+    {
+        ComALoja(vm, Pagina.Compras);
+        var compras = vm.Empresa.Compras;
+        compras.Escolhido = compras.Itens.Single(i => i.Nome == "Energia");
+        Assert.Equal((CreditoDoGrupo.SemIcms, Area.Despesas), (compras.Credito, compras.Tipo));
+        compras.Formulario.Valor = "3.000,00";
+        vm.Empresa.EmDia();
+        var energia = vm.Empresa.Dados!.Grupos.Single(g => g.Nome == "Energia");
+        Assert.Equal((3000m, false), (energia.Operacao.ValorDaOperacao, energia.Operacao.Creditos!.Icms));
+        compras.Credito = CreditoDoGrupo.PelaRegra;
+        vm.Empresa.EmDia();
+        Assert.Null(vm.Empresa.Dados!.Grupos.Single(g => g.Nome == "Energia").Operacao.Creditos);
+    });
+
+    [Fact]
+    public void Trocar_de_item_leva_o_que_foi_digitado_e_nao_mexe_no_outro() => Palco.Abrir(1280, (vm, _) =>
+    {
+        ComALoja(vm, Pagina.Vendas);
+        var vendas = vm.Empresa.Vendas;
+        vendas.Escolhido = vendas.Itens[1];
+        var segundo = vendas.Itens[1].Grupo;
+        vendas.Escolhido = vendas.Itens[0];
+        vendas.Formulario.Valor = "20.000,00";
+        vendas.Escolhido = vendas.Itens[1];
+        vm.Empresa.EmDia();
+        Assert.Equal((20_000m, segundo), (vendas.Itens[0].Grupo.Operacao.ValorDaOperacao, vendas.Itens[1].Grupo));
+        // Um número que não deu para entender não vale, nem trava o resto.
+        vendas.Formulario.Valor = "mil";
+        Assert.False(vm.Empresa.EmDia());
+        vendas.Escolhido = vendas.Itens[2];
+        Assert.True(vm.Empresa.EmDia());
+        Assert.Equal(segundo, vendas.Itens[1].Grupo);
+    });
+
+    [Fact]
+    public void Campo_errado_deixa_a_conta_anterior_e_diz_qual_e() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var area = ComALoja(vm, Pagina.VisaoGeral);
+        var antes = vm.Empresa.Dados;
+        vm.Empresa.Repasse = "120";
+        area.EmDia();
+        Palco.Assentar();
+        Assert.Equal((antes, true, "Vai de 0% a 100%."), (vm.Empresa.Dados, area.Desatualizado, vm.Empresa.Erros["Repasse"]));
+        vm.Empresa.Repasse = "50";
+        area.EmDia();
+        Assert.Equal((50m, false), (vm.Empresa.Dados!.RepasseDosFornecedores, area.Desatualizado));
+    });
+
+    [Fact]
+    public void Desfazer_volta_a_empresa_e_nao_a_venda() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        ComALoja(vm, Pagina.Vendas);
+        var antes = vm.Empresa.Dados;
+        Clicar(Palco.Dentro<Button>(janela.Conteudo).Single(b => b.Content is "Tirar"));
+        vm.Ferramenta!.EmDia();
+        Assert.Equal(11, vm.Empresa.Dados!.Grupos.Count(g => g.Area == Area.Vendas));
+        vm.Desfazer();
+        Palco.Assentar();
+        Assert.Equal((antes, 12), (vm.Empresa.Dados, vm.Empresa.Vendas.Itens.Count));
+        vm.Refazer();
+        Assert.Equal(11, vm.Empresa.Vendas.Itens.Count);
+        vm.Desfazer();
+        vm.Desfazer();
+        Assert.Equal((false, "Nenhuma empresa aberta.", "Venda avulsa"), (vm.Empresa.Aberta, vm.Ferramenta.Resposta, vm.Aberto));
+    });
+
+    [Fact]
+    public void Mudar_o_estado_e_o_regime_leva_os_produtos() => Palco.Abrir(1280, (vm, _) =>
+    {
+        ComALoja(vm, Pagina.VisaoGeral);
+        vm.Empresa.Uf = "RJ";
+        vm.Empresa.Regime = RegimeVendedor.SimplesNacional;
+        Assert.True(vm.Empresa.EmDia());
+        var e = vm.Empresa.Dados!;
+        Assert.Equal(("RJ", RegimeVendedor.SimplesNacional, 600_000m), (e.Uf, e.Regime, e.Simples!.Receita12Meses));
+        Assert.All(e.Grupos.Where(g => g.Area == Area.Vendas), g => Assert.Equal(("RJ", "RJ"), (g.Operacao.Origem, g.Operacao.Destino)));
+        vm.Empresa.Regime = RegimeVendedor.LucroReal;
+        Assert.True(vm.Empresa.EmDia());
+        Assert.Null(vm.Empresa.Dados!.Simples);
+    });
+
+    [Fact]
+    public void Colar_do_Excel_poe_as_linhas_e_diz_o_que_nao_achou() => Palco.Abrir(1280, (vm, _) =>
+    {
+        vm.NovaEmpresa();
+        Ir(vm, Pagina.Vendas);
+        var recado = vm.Empresa.Vendas.Colar("Produto\tNCM\tValor\tICMS\r\nPotes\t39241000\t18.000,00\t12\r\nEstranho\t99999999\t500,00\t\r\n");
+        vm.Empresa.EmDia();
+        Assert.Equal("2 linhas coladas. Não achei o código 99999999: ficou com a tributação integral.", recado);
+        var grupos = vm.Empresa.Dados!.Grupos;
+        Assert.Equal([("Potes", 18_000m, 12m), ("Estranho", 500m, 18m)], grupos.Select(g => (g.Nome, g.Operacao.ValorDaOperacao, g.Operacao.Hoje.Icms)));
+        Assert.Equal("39241000", grupos[0].Operacao.Produto);
+        Assert.StartsWith("Copie as linhas no Excel antes", vm.Empresa.Vendas.Colar(""), StringComparison.Ordinal);
+        Assert.Equal(2, vm.Empresa.Vendas.Itens.Count);
+    });
+
+    [Fact]
+    public void Abrir_como_venda_e_desfazivel() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        ComALoja(vm, Pagina.Vendas);
+        var antes = vm.Venda.ParaSalvar();
+        Clicar(Palco.Dentro<Button>(janela.Conteudo).Single(b => b.Content is "Abrir como venda"));
+        Assert.Equal((Pagina.UmaVenda, 18_000m, "39241000"), (vm.Pagina, vm.Venda.Caso.Operacao.ValorDaOperacao, vm.Venda.Caso.Operacao.Produto));
+        Assert.Equal("Aberto como venda: Potes de plástico.", vm.Arquivo.Recado);
+        vm.Desfazer();
+        Assert.Equal(antes, vm.Venda.ParaSalvar());
+        Assert.True(vm.Empresa.Aberta);
+    });
+
+    [Fact]
+    public void Salvar_e_abrir_a_empresa_pelo_mesmo_Abrir()
+    {
+        var pasta = Pasta(out var raiz);
+        Palco.Abrir(1280, (vm, _) =>
+        {
+            ComALoja(vm, Pagina.Resultado);
+            vm.Empresa.Estoque = "90.000,00";
+            var caminho = Path.Combine(raiz, "minha loja.json");
+            Assert.True(vm.Arquivo.Salvar(vm.Empresa, caminho));
+            Assert.Equal((false, "", "minha loja.json - Simulador da Reforma Tributária"), (vm.Empresa.TemMudancas, vm.Situacao, vm.TituloDaJanela));
+            vm.IrAPagina(Pagina.UmaVenda);
+            vm.Arquivo.Abrir(caminho);
+            Assert.Equal((Pagina.VisaoGeral, 90_000m, caminho), (vm.Pagina, vm.Empresa.Dados!.Estoque, vm.Empresa.Caminho));
+            // Arquivo estragado não tira o que está na tela.
+            File.WriteAllText(caminho, File.ReadAllText(caminho).Replace("\"empresa\": {", "\"empresa\": {{", StringComparison.Ordinal));
+            var antes = vm.Empresa.Dados;
+            vm.Arquivo.Abrir(caminho);
+            Assert.Equal((antes, false), (vm.Empresa.Dados, vm.Arquivo.Recado.StartsWith("Exemplo", StringComparison.Ordinal)));
+            Assert.NotEmpty(vm.Arquivo.Recado);
+        }, pasta);
+        Directory.Delete(raiz, recursive: true);
+    }
+
+    [Fact]
+    public void Queda_do_programa_devolve_a_empresa()
+    {
+        var pasta = Pasta(out var raiz);
+        Palco.Rodar(() =>
+        {
+            var tabelas = Simulador.Parametros.TabelasEmbutidas.Carregar();
+            var primeira = new JanelaVM(tabelas, pasta);
+            primeira.Arquivo.Abrir(Exemplo.Loja);
+            primeira.Empresa.Estoque = "77.000,00";
+            primeira.Arquivo.Proteger();
+            primeira.Arquivo.Cair();
+            var segunda = new JanelaVM(tabelas, pasta);
+            Assert.StartsWith("O programa fechou sem salvar a empresa Loja da Esquina", segunda.Arquivo.Queda, StringComparison.Ordinal);
+            var venda = segunda.Venda.ParaSalvar();
+            segunda.Arquivo.Recuperar();
+            Assert.Equal((77_000m, true, Pagina.VisaoGeral, venda), (segunda.Empresa.Dados!.Estoque, segunda.Empresa.TemMudancas, segunda.Pagina, segunda.Venda.ParaSalvar()));
+            segunda.Arquivo.Cair();
+        });
+        Directory.Delete(raiz, recursive: true);
+    }
+
+    [Fact]
+    public void Periodo_que_so_a_empresa_tem_nao_vai_para_a_venda() => Palco.Abrir(1280, (vm, _) =>
+    {
+        var area = ComALoja(vm, Pagina.Fiscal);
+        area.Periodo = "2031";
+        Assert.Equal("2031", vm.Venda.Periodo);
+        vm.Empresa.Hipoteses.Atual = vm.Empresa.Hipoteses.Atual with { InicioDaCobranca = new(2027, 1, 1) };
+        area.EmDia();
+        area.Periodo = "2027";
+        Assert.Equal(("2027", "2031"), (area.Periodo, vm.Venda.Periodo));
+    });
+
+    [Fact]
+    public void Csv_leva_todas_as_linhas_e_o_aviso() => Palco.Abrir(1280, (vm, _) =>
+    {
+        foreach (var pagina in Areas)
+        {
+            var linhas = ComALoja(vm, pagina).Csv().Split("\r\n");
+            Assert.Contains(PaginasDaEmpresa.Estimativa, linhas);
+            var colunas = linhas[0].Split(';').Length;
+            Assert.All(linhas.TakeWhile(l => l.Length > 0), l => Assert.Equal(colunas, l.Split(';').Length));
+        }
+        Assert.Equal(1 + 12, ComALoja(vm, Pagina.Vendas).Csv().Split("\r\n").TakeWhile(l => l.Length > 0).Count(l => !l.StartsWith("Total", StringComparison.Ordinal)));
+    });
+
+    [Theory]
+    [InlineData(1024)]
+    [InlineData(1280)]
+    public void Nada_passa_da_janela(double largura) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        foreach (var pagina in Areas)
+        {
+            ComALoja(vm, pagina);
+            foreach (var parte in Palco.Dentro<Border>(janela.Conteudo).Where(b => b.IsVisible && b.Name.StartsWith("Painel", StringComparison.Ordinal)))
+            {
+                Assert.True(Palco.Onde(parte, janela).Right <= largura, $"{pagina}: {parte.Name}");
+            }
+            Assert.All(Palco.Dentro<Control>(janela.Conteudo).Where(c => c is TextBox or ComboBox or ListBox && c.IsVisible), c => Assert.NotEmpty(AutomationProperties.GetName(c)));
+        }
+    });
+}

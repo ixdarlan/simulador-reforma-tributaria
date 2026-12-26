@@ -92,6 +92,8 @@
     <s:Double x:Key="AlturaDaRespostaEstreita">70</s:Double>
     <s:Double x:Key="AlturaDoCabecalho">40</s:Double>
     <s:Double x:Key="AlturaDaLista">300</s:Double>
+    <!-- Cinco linhas dos produtos da empresa -->
+    <s:Double x:Key="AlturaDosGrupos">152</s:Double>
     <s:Double x:Key="AlturaDeDuasLinhas">36</s:Double>
     <s:Double x:Key="LarguraDoMenu">216</s:Double>
     <s:Double x:Key="LarguraDoMenuEstreito">52</s:Double>

@@ -1,0 +1,548 @@
+{
+  "formato": 1,
+  "tipo": "empresa",
+  "empresa": {
+    "nome": "Loja da Esquina",
+    "regime": "lucroPresumido",
+    "uf": "SP",
+    "grupos": [
+      {
+        "id": "v1",
+        "nome": "Potes de plástico",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 18000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "39241000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v2",
+        "nome": "Panelas de alumínio",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 15000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "76151000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v3",
+        "nome": "Travessas de inox",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 12000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "73239300",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v4",
+        "nome": "Copos de vidro",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 10500,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "70133700",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v5",
+        "nome": "Garrafas térmicas",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 9000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "96170010",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v6",
+        "nome": "Pratos de porcelana",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 8000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "69120000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v7",
+        "nome": "Talheres",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 7000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "82159910",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v8",
+        "nome": "Tábuas de madeira",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 6000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "44191900",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v9",
+        "nome": "Vassouras e escovas",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 5000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "96039000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v10",
+        "nome": "Toalhas de cozinha",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 4500,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "63026000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v11",
+        "nome": "Potes de vidro",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 3000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "70109090",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "v12",
+        "nome": "Panos de limpeza",
+        "area": "vendas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 2000,
+          "vendedor": "lucroPresumido",
+          "papel": "revende",
+          "comprador": "consumidorFinal",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "63079010",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c1",
+        "nome": "Potes de plástico",
+        "area": "compras",
+        "fornecedor": "Plásticos Horizonte",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 10500,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "39241000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c2",
+        "nome": "Panelas de alumínio",
+        "area": "compras",
+        "fornecedor": "Metais Serra Azul",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 9200,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "76151000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c3",
+        "nome": "Travessas de inox",
+        "area": "compras",
+        "fornecedor": "Metais Serra Azul",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 7100,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "73239300",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c4",
+        "nome": "Copos de vidro",
+        "area": "compras",
+        "fornecedor": "Vidros Lagoa",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 6300,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "70133700",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c5",
+        "nome": "Garrafas térmicas",
+        "area": "compras",
+        "fornecedor": "Importadora Vento Norte",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 5500,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "96170010",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c6",
+        "nome": "Pratos de porcelana",
+        "area": "compras",
+        "fornecedor": "Cerâmica Boa Mesa",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 4800,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "69120000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c7",
+        "nome": "Talheres",
+        "area": "compras",
+        "fornecedor": "Metais Serra Azul",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 4200,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "82159910",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c8",
+        "nome": "Tábuas de madeira",
+        "area": "compras",
+        "fornecedor": "Madeiras do Vale",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 3500,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "44191900",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c9",
+        "nome": "Vassouras e escovas",
+        "area": "compras",
+        "fornecedor": "Plásticos Horizonte",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 2900,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "96039000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c10",
+        "nome": "Toalhas de cozinha",
+        "area": "compras",
+        "fornecedor": "Tecidos Aurora",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 2800,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "63026000",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c11",
+        "nome": "Potes de vidro",
+        "area": "compras",
+        "fornecedor": "Vidros Lagoa",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 1900,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "70109090",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "c12",
+        "nome": "Panos de limpeza",
+        "area": "compras",
+        "fornecedor": "Tecidos Aurora",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 1300,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "produto": "63079010",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          }
+        }
+      },
+      {
+        "id": "d1",
+        "nome": "Contador, limpeza e sistema",
+        "area": "despesas",
+        "operacao": {
+          "tipo": "servico",
+          "valor": 5000,
+          "vendedor": "lucroPresumido",
+          "comprador": "lucroPresumido",
+          "compradorRevende": false,
+          "origem": "SP",
+          "destino": "SP",
+          "classificacao": "000001",
+          "hoje": {
+            "iss": 5
+          }
+        }
+      },
+      {
+        "id": "d2",
+        "nome": "Energia",
+        "area": "despesas",
+        "operacao": {
+          "tipo": "mercadoria",
+          "valor": 2000,
+          "vendedor": "lucroReal",
+          "papel": "revende",
+          "comprador": "lucroPresumido",
+          "compradorRevende": true,
+          "origem": "SP",
+          "destino": "SP",
+          "classificacao": "000001",
+          "hoje": {
+            "icms": 18
+          },
+          "creditos": {
+            "icms": false
+          }
+        }
+      }
+    ],
+    "estoque": 120000,
+    "outrasDespesas": 15000,
+    "diasParaReceber": 30,
+    "repasseDosFornecedores": 100
+  },
+  "hipoteses": {}
+}

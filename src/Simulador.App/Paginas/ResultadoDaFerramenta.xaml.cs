@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Simulador.App.Base;
 using Simulador.App.Controles;
 using Simulador.App.Telas;
 
@@ -19,7 +20,37 @@ public partial class ResultadoDaFerramenta : UserControl
 
     private JanelaVM Janela => (JanelaVM)Window.GetWindow(this)!.DataContext;
 
-    private void Agir(object quem, RoutedEventArgs e) => Janela.Agir();
+    private void Agir(object quem, RoutedEventArgs e)
+    {
+        if (Ferramenta is FiscalVM)
+        {
+            // Pergunta onde gravar.
+            Saidas.Agenda(Window.GetWindow(this)!, Janela);
+        }
+        else
+        {
+            Janela.Agir();
+        }
+    }
+
+    private void NovaEmpresa(object quem, RoutedEventArgs e) => Janela.NovaEmpresa();
+
+    private void AbrirExemplo(object quem, RoutedEventArgs e) => Janela.Arquivo.Abrir(Exemplo.Loja);
+
+    private void AbrirArquivo(object quem, RoutedEventArgs e) => Saidas.Abrir(Window.GetWindow(this)!, Janela.Arquivo);
+
+    private void Comecar(object quem, RoutedEventArgs e)
+    {
+        var grupos = ((AreaVM)Ferramenta).Grupos;
+        if (grupos is null)
+        {
+            grupos = Janela.Empresa.Vendas;
+            Janela.IrAPagina(Pagina.Vendas);
+        }
+        grupos.Adicionar();
+        var janela = (JanelaPrincipal)Window.GetWindow(this)!;
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => janela.Conteudo.Dentro<EntradaDosGrupos>().FirstOrDefault()?.IrAoNome());
+    }
 
     private void AbrirConta(object? quem, ContaPedida conta)
     {

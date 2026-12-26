@@ -50,6 +50,7 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     private string? _linhaDaConta;
     private bool _pendente, _contaDeHoje;
     private Caso? _origem;
+    private Medida _medida;
 
     /// <summary>A janela espera a pessoa parar de digitar e chama <see cref="EmDia"/>.</summary>
     public event Action? PrecisaCalcular;
@@ -84,6 +85,14 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     /// <summary>O número ao lado do nome da aba.</summary>
     public string ContagemDeMudancas => TemMudancas ? $"{Mudancas.Count}" : "";
 
+    /// <summary>Uma área sem empresa aberta: no lugar da entrada e da conta, o convite.</summary>
+    public virtual bool SemEmpresa => false;
+
+    /// <summary>O botão de quem ainda não tem o que calcular. Vazio quando já tem.</summary>
+    public virtual string Convite => "";
+
+    public bool TemConvite => Convite.Length > 0;
+
     /// <summary>Tem tabela, nem que seja só a de hoje.</summary>
     public bool TemConta => Tabela is not null;
 
@@ -94,6 +103,28 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     public Quadro? Tabela { get; private set; }
 
     public Indicador? Indicador { get; private set; }
+
+    /// <summary>Os números do alto. Só as páginas da empresa têm: nas outras, a resposta já é o número.</summary>
+    public IReadOnlyList<Indicador> Numeros { get; private set; } = [];
+
+    public bool TemNumeros => Numeros.Count > 0;
+
+    /// <summary>Qual dos números está no gráfico.</summary>
+    public Medida Medida
+    {
+        get => _medida;
+        set
+        {
+            if (value != _medida && Numeros.Any(n => n.Medida == value))
+            {
+                _medida = value;
+                Montar();
+            }
+        }
+    }
+
+    /// <summary>O nome da aba da tabela.</summary>
+    public virtual string NomeDaTabela => "Por período";
 
     /// <summary>A frase no lugar do gráfico quando nada muda.</summary>
     public string MensagemDoGrafico { get; private set; } = "";
@@ -222,7 +253,7 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     }
 
     /// <summary>Mostra a conta de um número, na primeira linha dele.</summary>
-    public void AbrirConta(ContaPedida conta)
+    public virtual void AbrirConta(ContaPedida conta)
     {
         var hoje = conta.Periodo == CalculoHoje.Id;
         Periodo = hoje ? Periodo : conta.Periodo;
@@ -240,7 +271,7 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     }
 
     /// <summary>Como a planilha da venda: uma linha por valor.</summary>
-    public string Csv()
+    public virtual string Csv()
     {
         var q = Tabela!;
         var situacoes = q.Linhas.First(l => l.Titulo == Situacoes).Celulas;
@@ -260,10 +291,11 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
 
     public string TabelaParaColar()
     {
-        var texto = new StringBuilder("\t").AppendJoin('\t', Tabela!.Colunas).Append("\r\n");
+        var comTexto = Tabela!.TituloDoTexto.Length > 0;
+        var texto = new StringBuilder("\t").AppendJoin('\t', Tabela.Colunas).Append(comTexto ? "\t" + Tabela.TituloDoTexto : "").Append("\r\n");
         foreach (var l in Tabela.Linhas)
         {
-            texto.Append(ParaCelula(l.Titulo)).Append('\t').AppendJoin('\t', l.Celulas).Append("\r\n");
+            texto.Append(ParaCelula(l.Titulo)).Append('\t').AppendJoin('\t', l.Celulas).Append(comTexto ? "\t" + ParaCelula(l.Texto) : "").Append("\r\n");
         }
         return texto.ToString();
     }
@@ -306,9 +338,9 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
 
     // O nome da proposta é a pessoa que digita: ponto e vírgula ou tabulação mudariam a planilha de coluna,
     // e um "=" no começo viraria fórmula no Excel.
-    private static string ParaCelula(string titulo) => titulo.Replace(';', ',').Replace('\t', ' ').TrimStart('=', '+', '-', '@', ' ');
+    protected static string ParaCelula(string titulo) => titulo.Replace(';', ',').Replace('\t', ' ').TrimStart('=', '+', '-', '@', ' ');
 
-    private void AcertarAsDonas()
+    protected void AcertarAsDonas()
     {
         var novas = DonasDaConta;
         if (!novas.Select(n => n.Id).SequenceEqual(Donas.Select(d => d.Id)))
@@ -343,6 +375,13 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
         if (!Desatualizado)
         {
             var m = Mostrar();
+            Numeros = m.Numeros ?? [];
+            if (TemNumeros)
+            {
+                _medida = (Numeros.FirstOrDefault(n => n.Medida == _medida) ?? Numeros[0]).Medida;
+                var escolhido = Numeros.First(n => n.Medida == _medida);
+                m = m with { Indicador = escolhido, MensagemDoGrafico = $"{escolhido.Titulo}: {FormatoBr.Reais(escolhido.Hoje)} em todos os períodos." };
+            }
             (Resposta, _complemento, Tabela, Indicador, MensagemDoGrafico) = (Textos.SemQuebra(m.Resposta), Textos.SemQuebra(m.Complemento), m.Tabela, m.Indicador, m.MensagemDoGrafico);
         }
         TrocarAConta("");
@@ -359,5 +398,5 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     }
 
     /// <summary>O que uma ferramenta mostra de uma conta. Sem tabela, só as frases.</summary>
-    protected sealed record Mostrado(string Resposta, string Complemento, Quadro? Tabela = null, Indicador? Indicador = null, string MensagemDoGrafico = "");
+    protected sealed record Mostrado(string Resposta, string Complemento, Quadro? Tabela = null, Indicador? Indicador = null, string MensagemDoGrafico = "", IReadOnlyList<Indicador>? Numeros = null);
 }

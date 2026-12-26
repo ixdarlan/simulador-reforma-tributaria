@@ -1,0 +1,51 @@
+<UserControl x:Class="Simulador.App.Paginas.EntradaDosGrupos"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:p="clr-namespace:Simulador.App.Paginas"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Style="{StaticResource Moldura}">
+            <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
+                <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="{Binding Titulo}" />
+                <ListBox x:Name="Lista" ItemsSource="{Binding Itens}" SelectedItem="{Binding Escolhido}" MaxHeight="{StaticResource AlturaDosGrupos}" ItemContainerStyle="{StaticResource LinhaDaConta}" VirtualizingPanel.VirtualizationMode="Recycling" PreviewKeyDown="TeclaNaLista" AutomationProperties.Name="{Binding NomeDaLista}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Valor}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" />
+                                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" ToolTip="{Binding Nome}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima8}">
+                    <Button x:Name="BotaoAdicionar" Content="Adicionar" Click="Adicionar" />
+                    <Button Content="Colar do Excel" Click="Colar" ToolTip="Copie no Excel as colunas de nome, código, valor e alíquota, em qualquer ordem" />
+                </c:Pilha>
+                <StackPanel Margin="{StaticResource Acima8}" Visibility="{Binding TemEscolhido, Converter={StaticResource Ver}}">
+                    <c:Campo Nome="Nome">
+                        <TextBox x:Name="CampoNome" MaxLength="80" c:Campo.Dica="Como você chama" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" ToolTip="Com o mesmo nome em Vendas e em Compras, o programa mostra o preço que deixa sobrar o mesmo" AutomationProperties.Name="Nome do item escolhido" />
+                    </c:Campo>
+                    <StackPanel Visibility="{Binding SaoCompras, Converter={StaticResource Ver}}">
+                        <c:Campo Nome="É">
+                            <ComboBox ItemsSource="{x:Static t:GruposVM.Tipos}" SelectedValue="{Binding Tipo}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Mercadoria ou despesa" />
+                        </c:Campo>
+                        <c:Campo Nome="Crédito">
+                            <ComboBox ItemsSource="{Binding Creditos}" SelectedValue="{Binding Credito}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Crédito que esta compra dá" />
+                        </c:Campo>
+                    </StackPanel>
+                    <DockPanel Margin="{StaticResource Acima4}">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Ligacao}" Content="Tirar" Click="Tirar" AutomationProperties.Name="Tirar o item escolhido" />
+                        <Button Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="Abrir como venda" Click="AbrirComoVenda" ToolTip="Abre este item em Uma venda, com a conta detalhada" />
+                    </DockPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <p:EntradaDaVenda x:Name="Formulario" Grid.Row="1" Margin="{StaticResource Acima12}" DataContext="{Binding Formulario}" Visibility="{Binding DataContext.TemEscolhido, RelativeSource={RelativeSource AncestorType=p:EntradaDosGrupos}, Converter={StaticResource Ver}}" />
+    </Grid>
+</UserControl>

@@ -93,27 +93,34 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "simulador.empresa": {
+        "type": "Project",
+        "dependencies": {
+          "Simulador.Relatorio": "[2.1.0, )"
+        }
+      },
       "simulador.motor": {
         "type": "Project"
       },
       "simulador.parametros": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[1.0.0, )"
+          "Simulador.Motor": "[2.1.0, )"
         }
       },
       "simulador.relatorio": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[1.0.0, )"
+          "Simulador.Motor": "[2.1.0, )"
         }
       },
       "SimuladorReforma": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[1.0.0, )",
-          "Simulador.Parametros": "[1.0.0, )",
-          "Simulador.Relatorio": "[1.0.0, )"
+          "Simulador.Empresa": "[2.1.0, )",
+          "Simulador.Motor": "[2.1.0, )",
+          "Simulador.Parametros": "[2.1.0, )",
+          "Simulador.Relatorio": "[2.1.0, )"
         }
       }
     }

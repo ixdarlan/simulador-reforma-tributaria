@@ -23,6 +23,9 @@ public sealed class ErrosDoFormulario(Dictionary<string, string> erros)
     };
 }
 
+/// <summary>De quem o formulário pergunta.</summary>
+public enum Lados { Ambos, QuemVende, QuemCompra }
+
 /// <summary>A venda, como a pessoa a digita.</summary>
 public sealed class FormularioVM : Observavel
 {
@@ -50,6 +53,8 @@ public sealed class FormularioVM : Observavel
         ["Cofins"] = "Cofins",
     };
 
+    /// <summary>O imposto que o Simples esconde continua no formulário: a empresa pode mudar de regime, e ele volta à conta.</summary>
+    private readonly bool _guardaTudo;
     private readonly TabelasEmbutidas _tabelas;
     private readonly BuscaDeProdutos _busca;
     private readonly Dictionary<string, string> _textos = new()
@@ -87,8 +92,10 @@ public sealed class FormularioVM : Observavel
 
     /// <param name="nomeDoValor">Como o primeiro campo se chama na tela. Em Preço para sobrar, ele é o que sobra.</param>
     /// <param name="titulo">O que vem no alto do formulário.</param>
-    public FormularioVM(TabelasEmbutidas tabelas, string nomeDoValor = "Valor", string titulo = "O que você vende")
+    /// <param name="pede">Na empresa, um dos lados é ela mesma, e não se pergunta de novo.</param>
+    public FormularioVM(TabelasEmbutidas tabelas, string nomeDoValor = "Valor", string titulo = "O que você vende", Lados pede = Lados.Ambos)
     {
+        (Pede, _guardaTudo) = (pede, pede == Lados.QuemCompra);
         (NomeDoValor, Titulo) = (nomeDoValor, titulo);
         _tabelas = tabelas;
         _busca = tabelas.Busca;
@@ -253,6 +260,22 @@ public sealed class FormularioVM : Observavel
     public bool NoSimples => Vendedor == RegimeVendedor.SimplesNacional;
 
     public bool ForaDoSimples => !NoSimples;
+
+    public Lados Pede { get; }
+
+    public bool PedeQuemVende => Pede != Lados.QuemCompra;
+
+    /// <summary>O anexo e a receita de quem vende. Na empresa, estão na Visão geral.</summary>
+    public bool VerODas => NoSimples && PedeQuemVende;
+
+    public bool PedeQuemCompra => Pede != Lados.QuemVende;
+
+    /// <summary>A do mês só muda a conta de quem vende aqui.</summary>
+    public bool PedeAReceitaDoMes => Pede == Lados.Ambos;
+
+    public string TituloDosLados => Pede switch { Lados.QuemVende => "De quem a empresa compra", Lados.QuemCompra => "Para quem a empresa vende", _ => "Quem vende e quem compra" };
+
+    public string NomeDoPapel => Pede == Lados.QuemVende ? "Ele é" : "Você é";
 
     public bool VerImpostoDoServico => Servico && ForaDoSimples;
 
@@ -465,7 +488,7 @@ public sealed class FormularioVM : Observavel
         var op = new Operacao
         {
             Tipo = Servico ? TipoOperacao.Servico : TipoOperacao.Mercadoria,
-            SemIss = VerImpostoDoServico ? _semIss : null,
+            SemIss = Servico && Completo ? _semIss : null,
             Valor = Ler("Valor"),
             Frete = Ler("Frete"),
             Seguro = Ler("Seguro"),
@@ -483,15 +506,15 @@ public sealed class FormularioVM : Observavel
             CategoriaDoSeletivo = Produto?.Seletivo?.Id,
             Hoje = new TributosDeHoje
             {
-                Icms = Ler("Icms", VerIcms),
+                Icms = Ler("Icms", TemIcms),
                 IcmsInterestadual = _icmsInterestadual,
-                Fcp = Ler("Fcp", VerIcms),
-                ReducaoDaBase = Ler("ReducaoDaBase", VerIcms),
-                Ipi = Ler("Ipi", VerIpi),
-                Iss = Ler("Iss", VerIss),
-                PisCofins = ForaDoSimples ? PisCofins : PisCofinsHoje.Normal,
-                PisInformado = Ler("Pis", VerPisCofins),
-                CofinsInformado = Ler("Cofins", VerPisCofins),
+                Fcp = Ler("Fcp", TemIcms),
+                ReducaoDaBase = Ler("ReducaoDaBase", TemIcms),
+                Ipi = Ler("Ipi", Mercadoria && Completo && Papel != PapelDoVendedor.Revende),
+                Iss = Ler("Iss", Servico && Completo && PagaIss),
+                PisCofins = Completo ? PisCofins : PisCofinsHoje.Normal,
+                PisInformado = Ler("Pis", Completo && PisCofins == PisCofinsHoje.Informado),
+                CofinsInformado = Ler("Cofins", Completo && PisCofins == PisCofinsHoje.Informado),
             },
             Simples = NoSimples ? new DadosDoSimples(Anexo, Ler("Receita12Meses"), Ler("ReceitaDoMes")) : null,
         };
@@ -522,7 +545,7 @@ public sealed class FormularioVM : Observavel
         }
         _tributacao = _tabelas.Classificacao(op.Classificacao);
         _produto = op.Produto is { } codigo ? _busca.PorCodigo(codigo, op.CategoriaDoSeletivo, op.Classificacao) : null;
-        if (op.Simples is null)
+        if (op.Simples is null || _guardaTudo)
         {
             _semIss = op.SemIss;
         }
@@ -532,7 +555,7 @@ public sealed class FormularioVM : Observavel
             SeguirARegra();
         }
         SugerirIcms();
-        if (VerIcms)
+        if (TemIcms)
         {
             _icmsInformado = (op.Hoje.Icms, op.Hoje.Fcp) != IcmsSugerido();
             (_textos["Icms"], _textos["Fcp"]) = (FormatoBr.Aliquota(op.Hoje.Icms), N(op.Hoje.Fcp));
@@ -547,6 +570,11 @@ public sealed class FormularioVM : Observavel
         _achados = [];
         AvisarTudo();
     }
+
+    /// <summary>Os impostos de hoje entram na venda, mesmo que o Simples os esconda.</summary>
+    private bool Completo => ForaDoSimples || _guardaTudo;
+
+    private bool TemIcms => Completo && (Mercadoria || PagaIcms);
 
     // Um botão de opção avisa também quando se apaga. Só interessa o que acendeu.
     private void MudarTipo(bool acendeu, bool servico)

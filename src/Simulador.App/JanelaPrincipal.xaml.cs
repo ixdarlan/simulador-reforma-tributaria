@@ -60,11 +60,13 @@ public partial class JanelaPrincipal : Window
             _protecao.Stop();
             vm.Arquivo.Proteger();
         };
-        vm.Venda.Calculou += _ =>
+        void GuardarDaquiAPouco()
         {
             _protecao.Stop();
             _protecao.Start();
-        };
+        }
+        vm.Venda.Calculou += _ => GuardarDaquiAPouco();
+        vm.Empresa.Calculou += GuardarDaquiAPouco;
         var resposta = new Anuncio(this, () => vm.Desatualizado ? vm.Complemento : vm.Resposta);
         FormularioVM Formulario() => vm.Ferramenta?.Formulario ?? vm.Venda.Formulario;
         var busca = new Anuncio(this, () => Formulario().BuscaEmVoz);
@@ -83,7 +85,7 @@ public partial class JanelaPrincipal : Window
                 Leitor.Dizer(this, vm.Arquivo.Recado);
             }
         };
-        foreach (var hipoteses in new[] { vm.Venda.Hipoteses, vm.Comparar.Hipoteses })
+        foreach (var hipoteses in new[] { vm.Venda.Hipoteses, vm.Comparar.Hipoteses, vm.Empresa.Hipoteses })
         {
             LevarOFoco(hipoteses, nameof(HipotesesVM.Aberta), () => hipoteses.Aberta, () => Hipoteses.Voltar);
         }
@@ -143,12 +145,14 @@ public partial class JanelaPrincipal : Window
         base.OnClosing(e);
         _vm.Venda.EmDia();
         _vm.Comparar.EmDia();
+        _vm.Empresa.EmDia();
         if (e.Cancel || _semPerguntar)
         {
             return;
         }
         e.Cancel = (_vm.Arquivo.TemMudancas && Desistiu(_vm.Arquivo.Nome, "Salvar esta venda antes de fechar?", () => Saidas.SalvarVenda(this, _vm.Arquivo)))
-            || (_vm.Comparar.FaltaSalvar && Desistiu(Path.GetFileName(_vm.Comparar.Caminho) ?? "", "Salvar a comparação antes de fechar?", () => Saidas.SalvarComparacao(this, _vm)));
+            || (_vm.Comparar.FaltaSalvar && Desistiu(Path.GetFileName(_vm.Comparar.Caminho) ?? "", "Salvar a comparação antes de fechar?", () => Saidas.SalvarComparacao(this, _vm)))
+            || (_vm.Empresa.TemMudancas && Desistiu(_vm.Empresa.NomeDoArquivo, "Salvar esta empresa antes de fechar?", () => Saidas.SalvarEmpresa(this, _vm)));
     }
 
     // Cancelou, ou disse que sim e não salvou.
@@ -337,9 +341,9 @@ public partial class JanelaPrincipal : Window
         janela.ShowDialog();
     }
 
-    private void Desfazer(object quem, RoutedEventArgs e) => _vm.Arquivo.Desfazer();
+    private void Desfazer(object quem, RoutedEventArgs e) => _vm.Desfazer();
 
-    private void Refazer(object quem, RoutedEventArgs e) => _vm.Arquivo.Refazer();
+    private void Refazer(object quem, RoutedEventArgs e) => _vm.Refazer();
 
     private void Recuperar(object quem, RoutedEventArgs e) => _vm.Arquivo.Recuperar();
 
@@ -347,6 +351,10 @@ public partial class JanelaPrincipal : Window
 
     // Arquivo.
     private void Nova(object quem, RoutedEventArgs e) => _vm.Arquivo.Nova();
+
+    private void NovaEmpresa(object quem, RoutedEventArgs e) => _vm.NovaEmpresa();
+
+    private void AbrirEmpresaDeExemplo(object quem, RoutedEventArgs e) => _vm.Arquivo.Abrir(Exemplo.Loja);
 
     private void Abrir(object quem, RoutedEventArgs e) => Saidas.Abrir(this, _vm.Arquivo);
 

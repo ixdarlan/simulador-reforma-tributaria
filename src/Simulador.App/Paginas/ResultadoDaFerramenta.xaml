@@ -5,6 +5,14 @@
              xmlns:c="clr-namespace:Simulador.App.Controles"
              xmlns:t="clr-namespace:Simulador.App.Telas">
     <UserControl.Resources>
+        <Style TargetType="c:Numeros" BasedOn="{StaticResource {x:Type c:Numeros}}">
+            <Setter Property="Margin" Value="{StaticResource Acima12}" />
+            <Style.Triggers>
+                <Trigger Property="b:Grade.Estreita" Value="True">
+                    <Setter Property="Margin" Value="{StaticResource Acima8}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <StackPanel x:Key="AcaoDaConta" Orientation="Horizontal">
             <c:Segmento ItemsSource="{Binding Donas}" Visibility="{Binding TemDonas, Converter={StaticResource Ver}}" AutomationProperties.Name="De quem é a conta">
                 <c:Segmento.ItemContainerStyle>
@@ -49,14 +57,39 @@
                         </Style>
                     </Button.Style>
                 </Button>
+                <c:Segmento x:Name="Preco" VerticalAlignment="Top" Visibility="{Binding TemNumeros, Converter={StaticResource Ver}}" AutomationProperties.Name="Quem fica com a diferença de imposto">
+                    <c:Segmento.Style>
+                        <Style TargetType="c:Segmento" BasedOn="{StaticResource {x:Type c:Segmento}}">
+                            <Setter Property="DockPanel.Dock" Value="Right" />
+                            <Setter Property="Margin" Value="{StaticResource Antes12}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="DockPanel.Dock" Value="Left" />
+                                    <Setter Property="Margin" Value="0" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </c:Segmento.Style>
+                    <RadioButton Content="Repassar tudo" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que a empresa recebe fica igual. O preço muda." />
+                    <RadioButton Content="Segurar o preço" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que a empresa recebe muda." />
+                </c:Segmento>
                 <TextBlock x:Name="Resposta" Style="{StaticResource RespostaDaConta}" />
             </DockPanel>
             <TextBlock x:Name="Complemento" Style="{StaticResource ComplementoDaConta}" />
             <TextBlock Style="{StaticResource Suave}" Text="{Binding Limite}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}" />
         </StackPanel>
 
+        <!-- Sem empresa aberta, ou sem o que calcular: aqui, o que dá para fazer -->
+        <c:Pilha x:Name="Comeco" Grid.Row="1" Orientation="Horizontal" Vao="{StaticResource Vao8}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{StaticResource Acima12}" Visibility="{Binding SemEmpresa, Converter={StaticResource Ver}}">
+            <Button Style="{StaticResource Decisao}" Content="Digitar uma empresa" Click="NovaEmpresa" />
+            <Button Content="Ver a de exemplo" Click="AbrirExemplo" />
+            <Button Content="Abrir um arquivo" Click="AbrirArquivo" />
+        </c:Pilha>
+        <Button x:Name="Convite" Grid.Row="1" Style="{StaticResource Decisao}" Content="{Binding Convite}" Click="Comecar" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{StaticResource Acima12}" Visibility="{Binding TemConvite, Converter={StaticResource Ver}}" />
+
         <Grid x:Name="Partes" Grid.Row="1" Style="{StaticResource DaConta}">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition>
                     <RowDefinition.Style>
                         <Style TargetType="RowDefinition">
@@ -89,12 +122,13 @@
                     </RowDefinition.Style>
                 </RowDefinition>
             </Grid.RowDefinitions>
-            <Border x:Name="PainelDoGrafico" Style="{StaticResource PainelDaPagina}" Visibility="{Binding TemGrafico, Converter={StaticResource Ver}}">
+            <c:Numeros x:Name="OsNumeros" Indicadores="{Binding Numeros}" Medida="{Binding Medida}" Periodo="{Binding Periodo}" Visibility="{Binding TemNumeros, Converter={StaticResource Ver}}" />
+            <Border x:Name="PainelDoGrafico" Grid.Row="1" Style="{StaticResource PainelDaPagina}" Visibility="{Binding TemGrafico, Converter={StaticResource Ver}}">
                 <c:Regua x:Name="Grafico" Indicador="{Binding Indicador}" Mensagem="{Binding MensagemDoGrafico}" Periodo="{Binding Periodo}" />
             </Border>
-            <Border x:Name="PainelDasAbas" Grid.Row="1" Style="{StaticResource PainelDaPagina}">
+            <Border x:Name="PainelDasAbas" Grid.Row="2" Style="{StaticResource PainelDaPagina}">
                 <c:Abas Style="{StaticResource {x:Type TabControl}}" SelectedValuePath="Tag" SelectedValue="{Binding Aba}" AutomationProperties.Name="Detalhes do resultado">
-                    <TabItem Header="Por período" Tag="{x:Static t:AbaDaFerramenta.Tabela}">
+                    <TabItem Header="{Binding NomeDaTabela}" Tag="{x:Static t:AbaDaFerramenta.Tabela}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
                             <c:TabelaNaTela Quadro="{Binding Tabela}" Pediu="AbrirConta" />
                         </ScrollViewer>

@@ -52,6 +52,24 @@
                     <DataTemplate DataType="{x:Type t:SimplesVM}">
                         <p:EntradaDoSimples />
                     </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:VisaoGeralVM}">
+                        <p:EntradaDaEmpresa DataContext="{Binding Empresa}" />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:VendasVM}">
+                        <p:EntradaDosGrupos DataContext="{Binding Grupos}" />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:ComprasVM}">
+                        <p:EntradaDosGrupos DataContext="{Binding Grupos}" />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:FiscalVM}">
+                        <p:EntradaDaEmpresa DataContext="{Binding Empresa}" />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:CaixaVM}">
+                        <p:EntradaDaEmpresa DataContext="{Binding Empresa}" />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:ResultadoVM}">
+                        <p:EntradaDaEmpresa DataContext="{Binding Empresa}" />
+                    </DataTemplate>
                 </ContentControl.Resources>
                 <ContentControl.Style>
                     <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
@@ -62,6 +80,10 @@
                             <!-- Na frente só com a lista da busca aberta: o Tab e o leitor de tela seguem esta ordem, e a entrada vem primeiro -->
                             <DataTrigger Binding="{Binding Formulario.ListaAberta, FallbackValue=False}" Value="True">
                                 <Setter Property="Panel.ZIndex" Value="1" />
+                            </DataTrigger>
+                            <!-- Sem empresa, não há o que preencher: o convite está ao lado -->
+                            <DataTrigger Binding="{Binding SemEmpresa, FallbackValue=False}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                             <!-- As hipóteses abrem no mesmo lugar, na coluna da janela -->
                             <DataTrigger Binding="{Binding Hipoteses.Aberta}" Value="True">
@@ -87,6 +109,24 @@
                         <p:ResultadoDaFerramenta />
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type t:SimplesVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:VisaoGeralVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:VendasVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:ComprasVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:FiscalVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:CaixaVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:ResultadoVM}">
                         <p:ResultadoDaFerramenta />
                     </DataTemplate>
                 </ContentControl.Resources>

@@ -22,6 +22,12 @@ public sealed record LinhaDoQuadro(string Titulo, IReadOnlyList<string> Celulas,
 
     /// <summary>De quem são esses números, quando a tabela tem mais de uma conta.</summary>
     public string Dona { get; init; } = "";
+
+    /// <summary>A conta de cada número, quando eles não são todos da mesma. Nula no que não abre nada.</summary>
+    public IReadOnlyList<ContaPedida?> Contas { get; init; } = [];
+
+    /// <summary>O que se lê na coluna de texto.</summary>
+    public string Texto { get; init; } = "";
 }
 
 /// <summary>Uma tabela pronta para a tela: tudo já é texto.</summary>
@@ -35,10 +41,17 @@ public sealed record Quadro(IReadOnlyList<string> Colunas, IReadOnlyList<LinhaDo
     /// <summary>O período de cada coluna. A da diferença não tem o dela.</summary>
     public IReadOnlyList<string> Periodos { get; init; } = [];
 
+    /// <summary>O nome da última coluna, quando ela é de texto. Vazio quando não há.</summary>
+    public string TituloDoTexto { get; init; } = "";
+
     /// <summary>A conta do número que está ali. Nulo quando não há número.</summary>
     public ContaPedida? Conta(int linha, int coluna)
     {
         var l = Linhas[linha];
+        if (l.Contas.Count > 0)
+        {
+            return l.Contas[coluna];
+        }
         bool TemNumero(int c) => l.Celulas[c] is not ("" or Nada);
         if (l.IdsDaMemoria.Count == 0 || !TemNumero(coluna))
         {

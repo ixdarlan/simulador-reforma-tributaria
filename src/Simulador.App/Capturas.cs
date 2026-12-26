@@ -69,6 +69,21 @@ internal static class Capturas
             f.Aba = AbaDaFerramenta.Mudancas;
         })),
         new("comparar-hipoteses", "mercadoria", Pagina: Pagina.Comparar, Ajustar: (vm, _) => vm.Ir(Pagina.Hipoteses)),
+        new("empresa", "empresa/loja", Pagina: Pagina.VisaoGeral),
+        new("empresa-vendas", "empresa/loja", Pagina: Pagina.Vendas),
+        new("empresa-compras", "empresa/loja", Pagina: Pagina.Compras),
+        new("empresa-fiscal", "empresa/loja", Pagina: Pagina.Fiscal),
+        new("empresa-caixa", "empresa/loja", Pagina: Pagina.Caixa),
+        new("empresa-resultado", "empresa/loja", Pagina: Pagina.Resultado),
+        new("empresa-conta", "empresa/loja", Pagina: Pagina.Resultado, Ajustar: (vm, _) =>
+        {
+            vm.Ferramenta!.AbrirConta(vm.Ferramenta.Tabela!.Linhas.SelectMany(l => l.Contas).First(c => c is not null)!);
+            vm.Ferramenta.Aba = AbaDaFerramenta.Conta;
+        }),
+        new("empresa-erro", "empresa/loja", Pagina: Pagina.VisaoGeral, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => ((AreaVM)f).Empresa.Repasse = "120")),
+        new("empresa-vazia", "mercadoria", Pagina: Pagina.VisaoGeral),
+        new("empresa-nova", "mercadoria", Pagina: Pagina.Vendas, Ajustar: (vm, _) => vm.Empresa.Nova()),
+        new("zoom-200-empresa", "empresa/loja", Pagina: Pagina.Vendas, Zoom: 200),
         new("zoom-80", "mercadoria", Zoom: 80),
         new("zoom-110", "mercadoria-para-revenda", Zoom: 110),
         new("zoom-150", "mercadoria", Zoom: 150),

@@ -1,0 +1,52 @@
+<UserControl x:Class="Simulador.App.Paginas.EntradaDaEmpresa"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:p="clr-namespace:Simulador.App.Paginas"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Border Style="{StaticResource Moldura}">
+        <ScrollViewer x:Name="RolagemDoFormulario" Style="{StaticResource RolagemNoRespiro}">
+            <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
+                <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="A empresa" />
+                <c:Campo Nome="Nome" Erro="{Binding Erros[Nome]}">
+                    <TextBox x:Name="CampoNome" MaxLength="80" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nome da empresa" />
+                </c:Campo>
+                <c:Campo Nome="Regime">
+                    <ComboBox ItemsSource="{x:Static t:FormularioVM.Vendedores}" SelectedValue="{Binding Regime}" SelectedValuePath="Valor" AutomationProperties.Name="Regime da empresa" />
+                </c:Campo>
+                <StackPanel Visibility="{Binding NoSimples, Converter={StaticResource Ver}}">
+                    <c:Campo Nome="Anexo">
+                        <ComboBox ItemsSource="{x:Static t:PropostaVM.Anexos}" SelectedValue="{Binding Anexo}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Anexo do Simples" />
+                    </c:Campo>
+                    <c:Campo Nome="Receita em 12 meses" Erro="{Binding Erros[Receita12Meses]}">
+                        <TextBox Style="{StaticResource Numero}" Text="{Binding Receita12Meses, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita dos últimos 12 meses em reais" />
+                    </c:Campo>
+                    <c:Campo>
+                        <CheckBox Content="Paga CBS e IBS por fora do DAS" IsChecked="{Binding PorForaDoDas}" Margin="0" AutomationProperties.Name="Paga CBS e IBS por fora do DAS" />
+                    </c:Campo>
+                </StackPanel>
+                <c:Campo Nome="Estado">
+                    <ComboBox ItemsSource="{Binding Estados}" SelectedItem="{Binding Uf}" AutomationProperties.Name="Estado da empresa" />
+                </c:Campo>
+
+                <TextBlock Style="{StaticResource Trecho}" Text="Fornecedores" />
+                <c:Campo Nome="Repassam" Erro="{Binding Erros[Repasse]}" Nota="Do que muda no imposto deles, quanto chega ao preço de compra">
+                    <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" c:Campo.Dica="0,00" Text="{Binding Repasse, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Quanto os fornecedores repassam da mudança de imposto, em porcentagem" />
+                </c:Campo>
+
+                <TextBlock Style="{StaticResource Trecho}" Text="O mês da empresa" />
+                <c:Campo Nome="Clientes pagam em" Erro="{Binding Erros[DiasParaReceber]}">
+                    <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="dias" c:Campo.Dica="0" Text="{Binding DiasParaReceber, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Prazo que os clientes têm para pagar, em dias" />
+                </c:Campo>
+                <c:Campo Nome="Estoque" Erro="{Binding Erros[Estoque]}">
+                    <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" ToolTip="Mercadoria guardada, pelo custo. Ela dá um crédito de abertura" AutomationProperties.Name="Estoque em reais" />
+                </c:Campo>
+                <c:Campo Nome="Outras despesas" Erro="{Binding Erros[OutrasDespesas]}" Nota="Folha, juros e o mais que não dá crédito">
+                    <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding OutrasDespesas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Outras despesas do mês em reais" />
+                </c:Campo>
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima12}" Text="Os produtos ficam em Vendas. O que a empresa compra, em Compras e despesas." />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

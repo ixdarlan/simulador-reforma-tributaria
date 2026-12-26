@@ -1,5 +1,6 @@
 using System.IO;
 using Simulador.App.Base;
+using Simulador.Empresa;
 using Simulador.Motor;
 using Simulador.Parametros;
 using Simulador.Relatorio;
@@ -7,7 +8,7 @@ using Simulador.Relatorio;
 namespace Simulador.App.Telas;
 
 /// <summary>As páginas do programa. Cada uma entra aqui junto com a tela dela.</summary>
-public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas }
+public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas, VisaoGeral, Vendas, Compras, Fiscal, Caixa, Resultado }
 
 /// <summary>A parte da página que recebe o foco do teclado quando a pessoa vai direto a alguma coisa.</summary>
 public enum Lugar { Titulo, Produto, Regua, Conta, Hipotese, Ponto }
@@ -89,15 +90,23 @@ public sealed class JanelaVM : Observavel
         pasta ??= new();
         Preferencias = new(pasta);
         Venda = new(tabelas);
-        Arquivo = new(Venda, tabelas, pasta, Preferencias, relogio ?? (() => DateTimeOffset.Now));
+        relogio ??= () => DateTimeOffset.Now;
+        Empresa = new(tabelas, relogio);
+        Arquivo = new(Venda, Empresa, tabelas, pasta, Preferencias, relogio);
         Pontos = new(Venda);
         Tabelas = new(tabelas);
         Menu =
         [
             new(Pagina.UmaVenda, "Uma venda", "IconeEtiqueta"),
             new(Pagina.Comparar, "Comparar", "IconeComparar"),
+            new(Pagina.VisaoGeral, "Visão geral", "IconePainel", "Empresa"),
+            new(Pagina.Vendas, "Vendas", "IconeSacola"),
+            new(Pagina.Compras, "Compras e despesas", "IconeCaixa"),
+            new(Pagina.Fiscal, "Fiscal", "IconeBanco"),
+            new(Pagina.Caixa, "Caixa", "IconeCarteira"),
+            new(Pagina.Resultado, "Resultado", "IconeBarras"),
             new(Pagina.Preco, "Preço para sobrar", "IconeAlvo", "Ferramentas"),
-            new(Pagina.Fornecedores, "Fornecedores", "IconeCaixa"),
+            new(Pagina.Fornecedores, "Fornecedores", "IconeLista"),
             new(Pagina.Simples, "Simples", "IconeBifurca"),
             new(Pagina.EmAberto, "Em aberto", "IconeLosango", "Regras"),
             new(Pagina.Hipoteses, "Hipóteses", "IconeAjustes"),
@@ -110,6 +119,12 @@ public sealed class JanelaVM : Observavel
             [Pagina.Preco] = new PrecoParaSobrarVM(Venda, tabelas),
             [Pagina.Fornecedores] = new FornecedoresVM(Venda, tabelas),
             [Pagina.Simples] = new SimplesVM(Venda, tabelas),
+            [Pagina.VisaoGeral] = new VisaoGeralVM(Venda, tabelas, Empresa),
+            [Pagina.Vendas] = new VendasVM(Venda, tabelas, Empresa),
+            [Pagina.Compras] = new ComprasVM(Venda, tabelas, Empresa),
+            [Pagina.Fiscal] = new FiscalVM(Venda, tabelas, Empresa),
+            [Pagina.Caixa] = new CaixaVM(Venda, tabelas, Empresa),
+            [Pagina.Resultado] = new ResultadoVM(Venda, tabelas, Empresa),
         };
         IrPara = new(this, tabelas);
         // Quem abre um arquivo quer ver a venda dele.
@@ -125,7 +140,17 @@ public sealed class JanelaVM : Observavel
             Comparar.Abrir(b, caminho);
             IrAPagina(Pagina.Comparar);
         };
+        Arquivo.AbriuEmpresa += () =>
+        {
+            // Quem está em uma área continua nela.
+            if (Ferramenta is not AreaVM)
+            {
+                IrAPagina(Pagina.VisaoGeral);
+            }
+        };
         Arquivo.PropertyChanged += (_, _) => AcompanharOArquivo();
+        Empresa.PropertyChanged += (_, _) => AcompanharOArquivo();
+        Empresa.Calculou += () => (Ferramenta as AreaVM)?.Atualizar();
         Venda.PropertyChanged += (_, _) => Acompanhar();
         // A ferramenta parte da venda e usa as hipóteses dela.
         Venda.Calculou += _ => EntrarNaFerramenta();
@@ -136,7 +161,8 @@ public sealed class JanelaVM : Observavel
                 if (ferramenta == Ferramenta)
                 {
                     Acompanhar();
-                    if (!_entrando && ferramenta.Periodos.Count > 0)
+                    // A empresa tem as hipóteses dela: com outro início da cobrança, o período pode não existir na venda.
+                    if (!_entrando && ferramenta.Periodos.Count > 0 && tabelas.Periodos(Venda.Hipoteses.Atual.InicioDaCobranca).Any(p => p.Id == ferramenta.Periodo))
                     {
                         // Quem escolheu 2033 aqui continua em 2033 na venda.
                         Venda.Periodo = ferramenta.Periodo;
@@ -145,7 +171,7 @@ public sealed class JanelaVM : Observavel
             };
             ferramenta.Calculou += () => Arquivo.Recado = "";
         }
-        foreach (var hipoteses in new[] { Venda.Hipoteses, Comparar.Hipoteses })
+        foreach (var hipoteses in new[] { Venda.Hipoteses, Comparar.Hipoteses, Empresa.Hipoteses })
         {
             hipoteses.PropertyChanged += (_, _) => Acompanhar();
         }
@@ -165,6 +191,16 @@ public sealed class JanelaVM : Observavel
 
     public CompararVM Comparar { get; }
 
+    public EmpresaVM Empresa { get; }
+
+    /// <summary>Uma área, com empresa aberta: Salvar, Desfazer e o título são os dela.</summary>
+    public bool NaEmpresa => Ferramenta is AreaVM && Empresa.Aberta;
+
+    /// <summary>O que está escrito no alto do menu.</summary>
+    public string Aberto => Empresa.Dados?.Nome ?? "Venda avulsa";
+
+    public string TituloDaJanela => NaEmpresa && Empresa.NomeDoArquivo.Length > 0 ? $"{Empresa.NomeDoArquivo} - Simulador da Reforma Tributária" : Arquivo.TituloDaJanela;
+
     public IEnumerable<FerramentaVM> Ferramentas => _ferramentas.Values;
 
     /// <summary>A da página aberta. Nula nas outras páginas.</summary>
@@ -183,13 +219,14 @@ public sealed class JanelaVM : Observavel
     public bool Desatualizado => Ferramenta?.Desatualizado ?? Venda.Desatualizado;
 
     /// <summary>O Desfazer é da venda: em uma ferramenta, ele mexeria no que não está na tela.</summary>
-    public bool PodeDesfazer => !NaFerramenta && Arquivo.PodeDesfazer;
+    public bool PodeDesfazer => Ferramenta is AreaVM ? Empresa.PodeDesfazer : !NaFerramenta && Arquivo.PodeDesfazer;
 
-    public bool PodeRefazer => !NaFerramenta && Arquivo.PodeRefazer;
+    public bool PodeRefazer => Ferramenta is AreaVM ? Empresa.PodeRefazer : !NaFerramenta && Arquivo.PodeRefazer;
 
-    public string Situacao => Pagina != Pagina.Comparar ? Arquivo.Situacao : Comparar.FaltaSalvar ? "Alterações não salvas" : "";
+    public string Situacao => NaEmpresa ? (Empresa.TemMudancas ? "Alterações não salvas" : "")
+        : Pagina != Pagina.Comparar ? Arquivo.Situacao : Comparar.FaltaSalvar ? "Alterações não salvas" : "";
 
-    public string DicaDeSalvar => Pagina != Pagina.Comparar ? Arquivo.DicaDeSalvar
+    public string DicaDeSalvar => NaEmpresa ? (Empresa.NomeDoArquivo.Length > 0 ? $"Salvar em {Empresa.NomeDoArquivo} (Ctrl+S)" : "Salvar esta empresa (Ctrl+S)") : Pagina != Pagina.Comparar ? Arquivo.DicaDeSalvar
         : Comparar.Caminho is { } caminho ? $"Salvar em {Path.GetFileName(caminho)} (Ctrl+S)" : "Salvar as duas vendas (Ctrl+S)";
 
     public PontosVM Pontos { get; }
@@ -209,7 +246,7 @@ public sealed class JanelaVM : Observavel
     };
 
     /// <summary>"Uma venda / ", apagado, antes do título.</summary>
-    public string Caminho => NaVenda && !Empilhada ? "Uma venda / " : "";
+    public string Caminho => Empilhada ? "" : NaVenda ? "Uma venda / " : NaEmpresa ? $"{Empresa.Dados!.Nome} / " : "";
 
     public string Titulo => NaVenda ? Textos.NomeDaVenda(Venda.Operacao!) : Menu.First(i => i.Pagina == Pagina).Nome;
 
@@ -347,6 +384,46 @@ public sealed class JanelaVM : Observavel
         ferramenta.Agir();
     }
 
+    public void Desfazer()
+    {
+        if (Ferramenta is AreaVM)
+        {
+            Empresa.Desfazer();
+        }
+        else
+        {
+            Arquivo.Desfazer();
+        }
+    }
+
+    public void Refazer()
+    {
+        if (Ferramenta is AreaVM)
+        {
+            Empresa.Refazer();
+        }
+        else
+        {
+            Arquivo.Refazer();
+        }
+    }
+
+    /// <summary>Uma empresa em branco, na página em que se dá o nome dela.</summary>
+    public void NovaEmpresa()
+    {
+        Empresa.Nova();
+        IrAPagina(Pagina.VisaoGeral);
+    }
+
+    /// <summary>O produto ou a compra escolhida vira a venda avulsa, com as hipóteses da empresa. Dá para desfazer.</summary>
+    public void AbrirComoVenda(GrupoVM grupo)
+    {
+        Empresa.EmDia();
+        var op = CalculoDaEmpresa.DaEmpresa(grupo.Grupo, Empresa.Dados!).Operacao with { Creditos = null };
+        Arquivo.Carregar(ArquivoDeCaso.Escrever(new(op, Empresa.Hipoteses.Atual)));
+        Arquivo.Recado = $"Aberto como venda: {grupo.Nome}.";
+    }
+
     /// <summary>Leva ao campo do produto, para a pessoa escolher outro.</summary>
     public void IrAoCampoDoProduto()
     {
@@ -384,6 +461,9 @@ public sealed class JanelaVM : Observavel
 
     private void AcompanharOArquivo()
     {
+        Avisar(nameof(Aberto));
+        Avisar(nameof(TituloDaJanela));
+        Avisar(nameof(Caminho));
         Avisar(nameof(Situacao));
         Avisar(nameof(DicaDeSalvar));
         Avisar(nameof(PodeDesfazer));

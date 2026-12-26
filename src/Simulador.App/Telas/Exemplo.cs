@@ -26,6 +26,8 @@ public sealed record Exemplo(string Arquivo, string Nome)
         new("frete-entre-estados", "Frete, de São Paulo para a Bahia"),
     ];
 
+    public static Exemplo Loja { get; } = new("empresa/loja", "Loja de utilidades, no Lucro Presumido");
+
     /// <summary>A venda, no mesmo texto de um arquivo salvo.</summary>
     public string Ler() => Ler(Arquivo);
 

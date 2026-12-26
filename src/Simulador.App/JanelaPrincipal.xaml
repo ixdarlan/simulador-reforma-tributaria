@@ -5,7 +5,7 @@
         xmlns:c="clr-namespace:Simulador.App.Controles"
         xmlns:p="clr-namespace:Simulador.App.Paginas"
         xmlns:t="clr-namespace:Simulador.App.Telas"
-        Title="{Binding Arquivo.TituloDaJanela, Mode=OneWay}"
+        Title="{Binding TituloDaJanela, Mode=OneWay}"
         AllowDrop="True"
         Width="1280" Height="760" MinWidth="1024" MinHeight="640"
         WindowStartupLocation="CenterScreen"
@@ -44,6 +44,24 @@
             <p:PaginaDaConta />
         </DataTemplate>
         <DataTemplate DataType="{x:Type t:SimplesVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:VisaoGeralVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:VendasVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:ComprasVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:FiscalVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:CaixaVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:ResultadoVM}">
             <p:PaginaDaConta />
         </DataTemplate>
         <DataTemplate DataType="{x:Type t:PontosVM}">
@@ -124,13 +142,15 @@
                     </Style>
                 </Border.Style>
                 <DockPanel>
-                    <Button x:Name="Empresa" DockPanel.Dock="Top" Style="{StaticResource BotaoDaEmpresa}" Content="Venda avulsa" Margin="{StaticResource Abaixo8}" Click="AbrirMenuDaEmpresa" AutomationProperties.Name="Venda avulsa: opções do programa">
+                    <Button x:Name="Empresa" DockPanel.Dock="Top" Style="{StaticResource BotaoDaEmpresa}" Content="{Binding Aberto, Mode=OneWay}" Margin="{StaticResource Abaixo8}" Click="AbrirMenuDaEmpresa" AutomationProperties.Name="{Binding Aberto, Mode=OneWay, StringFormat='{}{0}: opções do programa'}">
                         <Button.ContextMenu>
                             <ContextMenu AutomationProperties.Name="Opções do programa">
                                 <MenuItem Header="Nova venda" InputGestureText="Ctrl+N" Click="Nova" />
+                                <MenuItem Header="Nova empresa" Click="NovaEmpresa" />
                                 <MenuItem Header="Abrir…" InputGestureText="Ctrl+O" Click="Abrir" />
                                 <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
                                 <MenuItem x:Name="Exemplos" Header="Exemplos" ItemsSource="{x:Static t:Exemplo.Todos}" ItemContainerStyle="{StaticResource ItemDeExemplo}" />
+                                <MenuItem Header="Empresa de exemplo" Click="AbrirEmpresaDeExemplo" />
                                 <Separator />
                                 <MenuItem Header="Salvar" InputGestureText="Ctrl+S" Click="Salvar" />
                                 <MenuItem Header="Salvar como…" InputGestureText="Ctrl+Shift+S" Click="SalvarComo" />
@@ -185,7 +205,7 @@
             </DockPanel>
 
             <!-- O que outra janela não chegou a salvar -->
-            <c:Aviso x:Name="Queda" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="{StaticResource RespiroDoAviso}" Titulo="{Binding Arquivo.Queda, Mode=OneWay}" Texto="Recuperar abre essa venda no lugar da atual. Dá para desfazer.">
+            <c:Aviso x:Name="Queda" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="{StaticResource RespiroDoAviso}" Titulo="{Binding Arquivo.Queda, Mode=OneWay}" Texto="Recuperar abre no lugar do que está na tela. Dá para desfazer.">
                 <c:Aviso.Style>
                     <Style TargetType="c:Aviso" BasedOn="{StaticResource {x:Type c:Aviso}}">
                         <Style.Triggers>
