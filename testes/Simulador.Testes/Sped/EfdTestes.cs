@@ -56,6 +56,16 @@ public class EfdTestes
     {
         var notas = (G with { Escrita = "2" }).Contribuicoes().Split("\r\n").Where(l => l.StartsWith("|C100|", StringComparison.Ordinal) || l.StartsWith("|C170|", StringComparison.Ordinal));
         Assert.Equal(100_000m, Contribuicoes(G with { Mais = string.Join("\r\n", notas) }).VendaTotal);
+        var consolidado = G.Contribuicoes().Split("\r\n").Where(l => l.StartsWith("|C18", StringComparison.Ordinal));
+        Assert.Equal(100_000m, Contribuicoes(G with { Escrita = "2", Mais = string.Join("\r\n", consolidado) }).VendaTotal);
+    }
+
+    [Fact]
+    public void Total_declarado_junto_com_os_produtos_nao_soma()
+    {
+        var total = G with { SoTotal = true };
+        var f550 = total.Contribuicoes().Split("\r\n").Single(l => l.StartsWith("|F550|", StringComparison.Ordinal));
+        Assert.Equal(100_000m, Contribuicoes(G with { Mais = f550 }).VendaTotal);
     }
 
     [Fact]
@@ -129,6 +139,43 @@ public class EfdTestes
         // 55.400 a 18% e 4.600 a 2,41%.
         Assert.Equal(18_000m - 9_972m - 110.86m, e.ARecolher);
     }
+
+    [Fact]
+    public void Frete_cancelado_nao_conta()
+    {
+        static string D100(string situacao, string valor) => $"|D100|0|1|F1|57|{situacao}|1||9||01112026|01112026|0||{valor}|0,00|1|{valor}|{valor}|12,00||||||";
+        Assert.Equal(300m, Icms(G with { Mais = D100("00", "300,00") + "\r\n" + D100("02", "900,00") }).Frete);
+    }
+
+    /// <summary>Saldo credor que passa para o mês seguinte é imposto negativo deste mês.</summary>
+    [Fact]
+    public void Saldo_credor_diminui_o_ICMS_a_recolher()
+    {
+        var antes = Icms(G).ARecolher;
+        Assert.Equal(antes - 250m, Icms(G with { Mais = "|E110|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|250,00|0,00|" }).ARecolher);
+    }
+
+    [Fact]
+    public void De_dois_inventarios_vale_o_ultimo()
+    {
+        var inventario = Icms(G with { Inventario = new(2024, 12, 31), Mais = "|H005|31122025|500,00|01|\r\n|H010|P01|UN|1,000|500,00|500,00|0||||" }).Inventario!;
+        Assert.Equal((new DateOnly(2025, 12, 31), 500m), (inventario.Data, inventario.Valor));
+    }
+
+    [Fact]
+    public void Compra_devolvida_diminui_as_compras()
+    {
+        const string Devolucao = "|C100|1|0|F1|55|00|1|9||01112026|01112026|800,00|0|0,00|0,00|800,00|9|||||||||||||\r\n|C190|000|5202|18,00|800,00|800,00|144,00||||||";
+        Assert.Equal(59_200m, Soma(Montar(new ArquivosLidos().Com(Contribuicoes(G)).Com(Icms(G with { Mais = Devolucao }))), Area.Compras));
+    }
+
+    [Theory]
+    [InlineData("1403", "000", true)]
+    [InlineData("1102", "060", true)]
+    [InlineData("1102", "010", true)]
+    [InlineData("1102", "000", false)]
+    [InlineData("1102", "", false)]
+    public void Substituicao_aparece_no_CFOP_ou_no_CST(string cfop, string cst, bool tem) => Assert.Equal(tem, Movimentos.TemSt(cfop, cst));
 
     [Fact]
     public void Cancelada_transferencia_e_st_nao_viram_venda_nem_compra()
@@ -347,7 +394,14 @@ public class EfdTestes
         {
             Assert.Equal(Preco(inteira, $"efd:v:{ncm}"), Preco(dividida, $"efd:v:{ncm}") + Preco(dividida, $"efd:v:{ncm}:e"), 1);
         }
-        var pagina = PaginasDaEmpresa.Vendas(new(dividida, h, Casos.Tabelas), "2027-03");
+        // De uma vez, a página acha o mesmo que de um em um.
+        var contas = new ContasDaEmpresa(dividida, h, Casos.Tabelas);
+        var deUmaVez = contas.PrecosQueMantemASobra("2027-03");
+        foreach (var id in new[] { "efd:v:39241000", "efd:v:39241000:e", "efd:v:63026000:e" })
+        {
+            Assert.Equal(Reajuste.PrecoQueMantemASobra(dividida, id, h, Casos.Tabelas)!.Single(p => p.Periodo == "2027-03").PrecoFinal, deUmaVez[id]);
+        }
+        var pagina = PaginasDaEmpresa.Vendas(contas, "2027-03");
         Assert.DoesNotContain("precisa ter o mesmo nome", pagina.Resposta + pagina.Complemento);
     }
 
