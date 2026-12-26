@@ -49,10 +49,19 @@ public partial class JanelaPrincipal : Window
         // Dentro de um campo com texto por desfazer, o próprio campo atende antes.
         CommandBindings.Add(new(ApplicationCommands.Undo, Desfazer, (_, e) => e.CanExecute = vm.PodeDesfazer));
         CommandBindings.Add(new(ApplicationCommands.Redo, Refazer, (_, e) => e.CanExecute = vm.PodeRefazer));
-        _espera.Tick += (_, _) =>
+        _espera.Tick += async (_, _) =>
         {
             _espera.Stop();
             vm.Venda.EmDia();
+            if (vm.Ferramenta is AreaVM)
+            {
+                // A conta da empresa é feita fora da linha da janela. Quem voltou a digitar fica com a da pausa seguinte.
+                await vm.Empresa.Adiantar();
+                if (_espera.IsEnabled)
+                {
+                    return;
+                }
+            }
             vm.Ferramenta?.EmDia();
         };
         vm.Venda.PrecisaCalcular += Esperar;
@@ -225,7 +234,17 @@ public partial class JanelaPrincipal : Window
         {
             Activate();
             // Uma pergunta aberta aqui dentro travaria a pasta de onde o arquivo veio.
-            Dispatcher.BeginInvoke(() => _vm.Arquivo.Soltar(arquivos));
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (arquivos is [var um] && um.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && File.Exists(um))
+                {
+                    _ = _vm.Arquivo.AbrirSemTravar(um);
+                }
+                else
+                {
+                    _vm.Arquivo.Soltar(arquivos);
+                }
+            });
             e.Handled = true;
         }
         base.OnPreviewDrop(e);
@@ -460,7 +479,7 @@ public partial class JanelaPrincipal : Window
     {
         if (quem is FrameworkElement { DataContext: ArquivoRecente recente })
         {
-            _vm.Arquivo.Abrir(recente);
+            _ = _vm.Arquivo.AbrirSemTravar(recente);
         }
     }
 
