@@ -122,6 +122,7 @@
                 <StackPanel Visibility="{Binding Conferindo, Converter={StaticResource Ver}}">
                     <TextBlock x:Name="Resposta" Style="{StaticResource Frase}" Text="{Binding Resposta, Mode=OneWay}" />
                     <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima4}" Text="{Binding Complemento, Mode=OneWay}" />
+                    <TextBlock x:Name="Alertas" Style="{StaticResource Corpo}" Margin="{StaticResource Acima8}" Text="{Binding Alertas, Mode=OneWay}" Visibility="{Binding TemAlertas, Converter={StaticResource Ver}}" />
                     <c:Segmento x:Name="Filtro" Margin="{StaticResource Acima12}" AutomationProperties.Name="Que linhas mostrar">
                         <RadioButton Content="Todas" c:Segmento.Contagem="{Binding QuantasTodas, Mode=OneWay}" IsChecked="{Binding Todas}" />
                         <RadioButton Content="Vão entrar" c:Segmento.Contagem="{Binding QuantasEntram, Mode=OneWay}" IsChecked="{Binding SoAsQueEntram}" />

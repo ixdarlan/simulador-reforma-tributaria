@@ -26,7 +26,7 @@ public class ColagemTestes
     {
         var (linhas, problemas) = Colagem.Ler("Potes\t18000\n\n\t\nCopos\t10500,5");
         Assert.Equal([new("Potes", null, 18_000m, null), new("Copos", null, 10_500.50m, null)], linhas);
-        Assert.Empty(problemas);
+        Assert.Equal([Colagem.SemColunaDeCodigo], problemas);
     }
 
     [Fact]
@@ -49,10 +49,12 @@ public class ColagemTestes
         Assert.Equal((null, null), (linhas[1].Codigo, linhas[1].Aliquota));
         Assert.Equal(
         [
+            "R$ 5,00 de devolução não foram descontados.",
             "A linha 7 é um total, e ficou de fora.",
+            "Linha 2: sem código: entra com a tributação integral.",
             "Linha 3: não entendi o valor \"mil\".",
             "Linha 4: está sem valor.",
-            "Linha 5: o valor precisa ser maior que zero.",
+            "Linha 5: o valor é negativo: o programa não desconta devolução.",
             "Linha 6: não usei a alíquota \"99\".",
             "Linha 6: não entendi o código \"123\". O NCM tem 8 números, e a NBS, 9.",
             "Linha 8: o valor precisa ser maior que zero.",
@@ -93,32 +95,32 @@ public class ColagemTestes
     [InlineData("Item | Produto | NCM | Valor\n1 | Arroz | 1006.30.21 | 1.000,00", "Arroz;10063021;1.000,00;")]
     [InlineData("Produto | NCM | Qtd | Valor unitário | Valor total\nArroz | 1006.30.21 | 100 | 5,00 | 500,00", "Arroz;10063021;500,00;")]
     [InlineData("Produto | NCM | Preço\nArroz | 1006.30.21 | 500,00", "Arroz;10063021;500,00;")]
-    [InlineData("Produto | Compra em | Custo\nArroz | 01/02/2026 | 500,00", "Arroz;;500,00;")]
-    [InlineData("Produto | Valor do ICMS | Valor\nArroz | 70,00 | 1.000,00", "Arroz;;1.000,00;")]
-    [InlineData("Produto | Vlr. Total\nArroz | 100,00", "Arroz;;100,00;")]
-    [InlineData("Produto | Venda (un) | Venda (R$)\nArroz | 10 | 100,00", "Arroz;;100,00;")]
-    [InlineData("Produto | % do total | Faturamento\nArroz | 60% | 100,00", "Arroz;;100,00;")]
+    [InlineData("Produto | Compra em | Custo\nArroz | 01/02/2026 | 500,00", "Arroz;;500,00;" + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Produto | Valor do ICMS | Valor\nArroz | 70,00 | 1.000,00", "Arroz;;1.000,00;" + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Produto | Vlr. Total\nArroz | 100,00", "Arroz;;100,00;" + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Produto | Venda (un) | Venda (R$)\nArroz | 10 | 100,00", "Arroz;;100,00;" + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Produto | % do total | Faturamento\nArroz | 60% | 100,00", "Arroz;;100,00;" + "\n" + Colagem.SemColunaDeCodigo)]
     [InlineData("Produto | Código de barras | NCM | Valor\nArroz | 7891234567895 | 1006.30.21 | 100,00", "Arroz;10063021;100,00;")]
-    [InlineData("Produto | CST | NCM | Valor | ICMS\nArroz | 060 | 1006.30.21 | 100,00 | 18", "Arroz;10063021;100,00;18,00")]
+    [InlineData("Produto | CST | NCM | Valor | ICMS\nArroz | 000 | 1006.30.21 | 100,00 | 18", "Arroz;10063021;100,00;18,00")]
     [InlineData("Relatório de vendas |  | \nLoja Centro\nProduto | NCM | Valor\nArroz | 1006.30.21 | 100,00", "Arroz;10063021;100,00;")]
-    [InlineData("Produto | Valor\n\"Arroz\nbranco\" | 100,00\nPanela | 50,00", "Arroz branco;;100,00;\nPanela;;50,00;")]
-    [InlineData("Produto | Valor\nTV 32\" | 100,00\n\"Kit \"\"A\"\"\" | 5,00", "TV 32\";;100,00;\nKit \"A\";;5,00;")]
+    [InlineData("Produto | Valor\n\"Arroz\nbranco\" | 100,00\nPanela | 50,00", "Arroz branco;;100,00;\nPanela;;50,00;" + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Produto | Valor\nTV 32\" | 100,00\n\"Kit \"\"A\"\"\" | 5,00", "TV 32\";;100,00;\nKit \"A\";;5,00;" + "\n" + Colagem.SemColunaDeCodigo)]
     [InlineData("Produto,NCM,Valor\nArroz,1006.30.21,1000.00", "Arroz;10063021;1.000,00;")]
     [InlineData("Produto | NCM | Valor\nArroz | 10063021.0 | 10,00", "Arroz;10063021;10,00;")]
     public void Planilhas_de_loja(string texto, string esperado) => Assert.Equal(esperado, Em(OndeColar.Vendas, texto));
 
     [Theory]
-    [InlineData("Produto | Valor | Alíquota\nArroz | 100,00 | 0,18\nPão | 50,00 | 0", "Arroz;;100,00;18,00\nPão;;50,00;0,00\nLi as alíquotas como fração: 0,18 é 18%.")]
-    [InlineData("Produto | Valor\nArroz | 100,00\nPanela | 200,00\nSubtotal | 300,00\nTotal: | 300,00\nTotal do mês | 300,00", "Arroz;;100,00;\nPanela;;200,00;\nAs linhas 4, 5 e 6 são totais, e ficaram de fora.")]
+    [InlineData("Produto | Valor | Alíquota\nArroz | 100,00 | 0,18\nPão | 50,00 | 0", "Arroz;;100,00;18,00\nPão;;50,00;0,00\nLi as alíquotas como fração: 0,18 é 18%.\n" + Colagem.SemColunaDeCodigo + "\nLinha 3: alíquota zero. Se for substituição tributária, o programa não calcula.")]
+    [InlineData("Produto | Valor\nArroz | 100,00\nPanela | 200,00\nSubtotal | 300,00\nTotal: | 300,00\nTotal do mês | 300,00", "Arroz;;100,00;\nPanela;;200,00;\nAs linhas 4, 5 e 6 são totais, e ficaram de fora." + "\n" + Colagem.SemColunaDeCodigo)]
     [InlineData("Código | Produto | Valor\n1006.30.21 | Arroz | 100,00\nTotal |  | 100,00", "Arroz;10063021;100,00;\nA linha 3 é um total, e ficou de fora.")]
-    [InlineData("Produto | Valor\nArroz | 100,00\nPanela | 200,00\n | 300,00", "Arroz;;100,00;\nPanela;;200,00;\nA linha 4 é um total, e ficou de fora.")]
-    [InlineData("Produto | Valor\nTotal Flex óleo | 100,00\nSomas de madeira | 20,00", "Total Flex óleo;;100,00;\nSomas de madeira;;20,00;")]
-    [InlineData("Produto | Valor\nTotal Flex do mês | 100,00\nTotal do mês | 100,00", "Total Flex do mês;;100,00;\nA linha 3 é um total, e ficou de fora.")]
-    [InlineData("Código | Descrição | Valor\n101 | Arroz | 100,00", "Arroz;;100,00;\nNão usei a coluna \"Código\": não parece NCM nem NBS.")]
+    [InlineData("Produto | Valor\nArroz | 100,00\nPanela | 200,00\n | 300,00", "Arroz;;100,00;\nPanela;;200,00;\nA linha 4 é um total, e ficou de fora." + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Produto | Valor\nTotal Flex óleo | 100,00\nSomas de madeira | 20,00", "Total Flex óleo;;100,00;\nSomas de madeira;;20,00;" + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Produto | Valor\nTotal Flex do mês | 100,00\nTotal do mês | 100,00", "Total Flex do mês;;100,00;\nA linha 3 é um total, e ficou de fora." + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Código | Descrição | Valor\n101 | Arroz | 100,00", "Arroz;;100,00;\nNão usei a coluna \"Código\": não parece NCM nem NBS." + "\n" + Colagem.SemColunaDeCodigo)]
     [InlineData("Produto | Qtd | Valor unitário\nArroz | 100 | 5,00", "\"Valor unitário\" parece o valor de uma unidade. Copie também a coluna do valor total.")]
     [InlineData("Produto | Qtd | Preço\nArroz | 100 | 5,00", "\"Preço\" parece o valor de uma unidade. Copie também a coluna do valor total.")]
-    [InlineData("Produto | Qtd | Valor\nArroz | 100 | 500,00", "Arroz;;500,00;\nUsei \"Valor\" como o total da linha, e não o de uma unidade.")]
-    [InlineData("Produto | Custo | Venda\nArroz | 70,00 | 100,00", "Arroz;;70,00;\nHá \"Custo\" e \"Venda\". Usei \"Custo\".")]
+    [InlineData("Produto | Qtd | Valor\nArroz | 100 | 500,00", "Arroz;;500,00;\nUsei \"Valor\" como o total da linha, e não o de uma unidade." + "\n" + Colagem.SemColunaDeCodigo)]
+    [InlineData("Produto | Custo | Venda\nArroz | 70,00 | 100,00", "Arroz;;70,00;\nHá \"Custo\" e \"Venda\". Usei \"Custo\"." + "\n" + Colagem.SemColunaDeCodigo)]
     [InlineData("Arroz | 12 | 1.000,00\nPanela | 30 | 900,00", "Há mais de uma coluna de números, e não sei qual é o valor. Copie também a linha dos títulos.")]
     public void O_que_foi_escolhido_ou_ficou_de_fora_e_dito(string texto, string esperado) => Assert.Equal(esperado, Em(OndeColar.Vendas, texto));
 
@@ -135,7 +137,7 @@ public class ColagemTestes
     {
         var (linhas, avisos) = Colagem.Ler("Conta\tValor\nSalários\t10.000,00\nINSS e FGTS\t3.000,00\nEnergia elétrica\t800,00\nTecido\t5.000,00\nTotal\t18.800,00", OndeColar.Compras);
         Assert.Equal([("Energia elétrica", true), ("Tecido", false)], linhas.Select(l => (l.Nome, l.Despesa)));
-        Assert.Equal(["Ficou de fora o que não dá crédito, R$ 13.000,00: Salários, INSS e FGTS. Some em Outras despesas, na Visão geral.", "A linha 6 é um total, e ficou de fora."], avisos);
+        Assert.Equal(["Ficou de fora o que não dá crédito, R$ 13.000,00: Salários, INSS e FGTS. Some em Outras despesas, na Visão geral.", "A linha 6 é um total, e ficou de fora.", Colagem.SemColunaDeCodigo], avisos);
         // Nas vendas, a palavra pode ser o nome do produto.
         Assert.Equal(2, Colagem.Ler("Produto\tValor\nFolha A4\t10,00\nTecido\t5,00").Linhas.Count);
     }

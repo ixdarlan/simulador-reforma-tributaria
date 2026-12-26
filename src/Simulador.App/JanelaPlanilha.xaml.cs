@@ -55,7 +55,7 @@ public partial class JanelaPlanilha : JanelaPequena
         Rolagem.ScrollToHome();
         if (_vm.TemErro || _vm.Conferindo)
         {
-            Leitor.Dizer(this, _vm.TemErro ? _vm.Erro : $"{_vm.Resposta} {_vm.Falta}".Trim());
+            Leitor.Dizer(this, _vm.TemErro ? _vm.Erro : string.Join(' ', new[] { _vm.Resposta, _vm.Alertas, _vm.Falta }.Where(t => t.Length > 0)));
         }
     });
 

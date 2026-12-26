@@ -17,6 +17,9 @@ public sealed record LinhaColada(string Nome, string? Codigo, decimal Valor, dec
 /// <summary>Lê o que a pessoa copiou de uma planilha. O que fica de fora, ou foi escolhido entre duas possibilidades, é dito.</summary>
 public static class Colagem
 {
+    /// <summary>Vendas e compras sem NCM nem NBS: um aviso para a planilha toda. Sozinho, não pede a janela.</summary>
+    public const string SemColunaDeCodigo = "Sem coluna de NCM ou NBS: o que entra fica com a tributação integral.";
+
     /// <summary>O total deixa a pessoa conferir com o da planilha.</summary>
     public static string Recado(int linhas, decimal total) => $"{(linhas == 1 ? "1 linha" : $"{linhas} linhas")}, {FormatoBr.Reais(total)}.";
 
@@ -37,14 +40,24 @@ public static class Colagem
         {
             return ([], ["Não achei a coluna do valor. Copie do Excel ao menos o nome e o valor de cada linha."]);
         }
-        return palpite.Impede.Length > 0 ? ([], [palpite.Impede]) : Resumir(palpite, Conferidor.Conferir(linhas, palpite, onde));
+        return palpite.Impede.Length > 0 ? ([], [palpite.Impede]) : Resumir(palpite, onde, Conferidor.Conferir(linhas, palpite, onde));
     }
 
-    private static (IReadOnlyList<LinhaColada> Linhas, IReadOnlyList<string> Problemas) Resumir(Palpite palpite, IReadOnlyList<LinhaConferida> linhas) =>
-        ([.. linhas.Where(l => l.Entra).Select(l => l.Linha!)], [.. palpite.Avisos, .. Resumidos(linhas), .. linhas.SelectMany(l => l.Problemas.Select(p => $"Linha {l.Numero}: {p}"))]);
+    private static (IReadOnlyList<LinhaColada> Linhas, IReadOnlyList<string> Problemas) Resumir(Palpite palpite, OndeColar onde, IReadOnlyList<LinhaConferida> linhas)
+    {
+        IReadOnlyList<LinhaColada> entram = [.. linhas.Where(l => l.Entra).Select(l => l.Linha!)];
+        var semColuna = onde is OndeColar.Vendas or OndeColar.Compras && !palpite.Colunas.ContainsKey(Campo.Codigo) && entram.Any(l => !l.Despesa);
+        // A substituição vai somada no aviso geral: uma linha para cada uma esconderia os outros.
+        var porLinha = linhas.Where(l => l.Situacao != SituacaoDaLinha.SubstituicaoTributaria).SelectMany(l => l.Problemas.Select(p => $"Linha {l.Numero}: {p}"));
+        return (entram, [.. palpite.Avisos, .. Resumidos(linhas), .. semColuna ? [SemColunaDeCodigo] : Array.Empty<string>(), .. porLinha]);
+    }
 
     private static IEnumerable<string> Resumidos(IReadOnlyList<LinhaConferida> linhas)
     {
+        foreach (var aviso in Conferidor.DoQueFicouDeFora(linhas.Where(l => !l.Entra)))
+        {
+            yield return aviso;
+        }
         var fora = linhas.Where(l => l.Situacao == SituacaoDaLinha.Fora).ToList();
         if (fora.Count > 0)
         {

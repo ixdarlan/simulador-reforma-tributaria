@@ -7,7 +7,7 @@ namespace Simulador.Empresa.Planilha;
 public enum OndeColar { Vendas, Compras, Estoque, Bens, Contratos, Cadastros }
 
 /// <summary>O que uma coluna pode ser.</summary>
-public enum Campo { Nome, Codigo, Valor, Aliquota, Tipo, Inicio, Fim }
+public enum Campo { Nome, Codigo, Valor, Aliquota, Tipo, Inicio, Fim, Cst }
 
 /// <summary>Que coluna é o quê, pelos títulos ou, sem eles, pelo que está escrito embaixo.</summary>
 /// <param name="Titulo">Onde estão os títulos, entre as linhas lidas. −1 sem títulos.</param>
@@ -92,6 +92,11 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
         {
             return new(Campo.Codigo, 3);
         }
+        // Só o CST do ICMS diz se há substituição: "CST PIS" e "CST IPI" não servem.
+        if (onde is OndeColar.Vendas or OndeColar.Compras && Tem("cst", "csosn") && p.All(x => x is "cst" or "csosn" or "icms" or "cod" or "codigo" or "do" or "da" or "de"))
+        {
+            return new(Campo.Cst, 3);
+        }
         if (Tem(Impostos))
         {
             // "Valor do ICMS" é dinheiro, e não alíquota. No estoque, só PIS e Cofins dizem se há crédito.
@@ -173,6 +178,10 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
                         candidatas.Clear();
                     }
                     break;
+                case Campo.Cst when candidatas.Exists(c => Da(c.Coluna).Any()):
+                    // Quem está no Simples deixa a coluna de CST vazia e preenche a de CSOSN.
+                    candidatas.RemoveAll(c => !Da(c.Coluna).Any());
+                    break;
                 default:
                     break;
             }
@@ -181,7 +190,7 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
                 continue;
             }
             achadas[campo] = candidatas[0].Coluna;
-            if (campo is Campo.Valor or Campo.Aliquota && candidatas.Count > 1 && candidatas[1].Leitura.Pontos == candidatas[0].Leitura.Pontos)
+            if (campo is Campo.Valor or Campo.Aliquota or Campo.Cst && candidatas.Count > 1 && candidatas[1].Leitura.Pontos == candidatas[0].Leitura.Pontos)
             {
                 avisos.Add($"Há \"{candidatas[0].Titulo}\" e \"{candidatas[1].Titulo}\". Usei \"{candidatas[0].Titulo}\".");
             }

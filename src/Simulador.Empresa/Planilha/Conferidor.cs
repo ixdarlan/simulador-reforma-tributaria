@@ -4,7 +4,7 @@ using Simulador.Relatorio;
 namespace Simulador.Empresa.Planilha;
 
 /// <summary>Aviso entra na conta. As outras ficam de fora, mas à vista.</summary>
-public enum SituacaoDaLinha { Certa, Aviso, Problema, Total, Fora, Oculta }
+public enum SituacaoDaLinha { Certa, Aviso, Problema, Total, Fora, SubstituicaoTributaria, Oculta }
 
 /// <param name="Codigo">Como está na planilha.</param>
 /// <param name="Valor">Como está na planilha.</param>
@@ -12,6 +12,9 @@ public enum SituacaoDaLinha { Certa, Aviso, Problema, Total, Fora, Oculta }
 public sealed record LinhaConferida(int Numero, string Nome, string Codigo, string Valor, SituacaoDaLinha Situacao, IReadOnlyList<string> Problemas, LinhaColada? Linha)
 {
     public bool Entra => Situacao is SituacaoDaLinha.Certa or SituacaoDaLinha.Aviso;
+
+    /// <summary>Quanto a linha tira do total e o programa não desconta.</summary>
+    public decimal Devolvido { get; init; }
 
     /// <summary>A alíquota estava como 0,18.</summary>
     internal bool EraFracao { get; init; }
@@ -48,36 +51,61 @@ public static partial class Conferidor
             return [.. dados.Select(l => DoCadastro(l, Na(l, Campo.Nome), Na(l, Campo.Codigo), escolhas)).OfType<LinhaConferida>()];
         }
         var fracao = escolhas.Fracao ?? PareceFracao(linhas, palpite);
+        // Numa coluna com 0,18 e 12, não dá para saber o que é o 0,18. No estoque, 0,65% de PIS é comum.
+        var duvidaNaFracao = escolhas.Fracao is null && !fracao && onde != OndeColar.Estoque;
+        var vendaOuCompra = onde is OndeColar.Vendas or OndeColar.Compras;
+        var (temNome, temCodigo) = (palpite.Colunas.ContainsKey(Campo.Nome), palpite.Colunas.ContainsKey(Campo.Codigo));
         var tudoDespesa = palpite.Titulo >= 0 && Palpite.Palavras(Na(linhas[palpite.Titulo], Campo.Nome)).FirstOrDefault()?.StartsWith("despesa", StringComparison.Ordinal) == true;
         List<LinhaConferida> conferidas = [];
         // Para reconhecer o total: a soma de tudo, e a do que veio depois do último subtotal.
-        var (soma, desdeOTotal) = (0m, 0m);
+        Somas soma = default, desdeOTotal = default;
         foreach (var linha in dados)
         {
             List<string> problemas = [];
             var (nome, codigo, escrito) = (Na(linha, Campo.Nome), Na(linha, Campo.Codigo), Na(linha, Campo.Valor));
             var valor = FormatoBr.Ler(escrito);
             var oculta = linha.Oculta && !escolhas.ComOcultas;
-            var total = EhTotal(linha, palpite.Colunas.ContainsKey(Campo.Nome) && nome.Length == 0, Codigo(codigo, _ => { }), valor, soma, desdeOTotal);
+            var total = EhTotal(linha, temNome && nome.Length == 0, Codigo(codigo, _ => { }), valor, soma, desdeOTotal);
             LinhaConferida Conferida(SituacaoDaLinha situacao, LinhaColada? lida) => new(linha.Numero, nome, codigo, escrito, situacao, problemas, lida);
+            // A soma vai pelo que está escondido no Excel, e não pela escolha de incluir: o total da planilha não muda com ela.
+            void Acumular(decimal quanto)
+            {
+                soma = soma.Mais(quanto, linha.Oculta);
+                desdeOTotal = desdeOTotal.Mais(quanto, linha.Oculta);
+            }
             if (valor is not { } v || v is <= 0 or > MaiorValor)
             {
                 if (!total && !oculta)
                 {
                     problemas.Add(PorQueNao(escrito, valor));
                 }
-                conferidas.Add(Conferida(total ? SituacaoDaLinha.Total : oculta ? SituacaoDaLinha.Oculta : SituacaoDaLinha.Problema, null));
-                desdeOTotal = total ? 0 : desdeOTotal;
+                var devolvido = valor is < 0 and >= -MaiorValor ? decimal.Round(-valor.Value, 2, MidpointRounding.ToEven) : 0;
+                conferidas.Add(Conferida(total ? SituacaoDaLinha.Total : oculta ? SituacaoDaLinha.Oculta : SituacaoDaLinha.Problema, null) with { Devolvido = total || oculta ? 0 : devolvido });
+                if (total)
+                {
+                    desdeOTotal = default;
+                }
+                else
+                {
+                    Acumular(-devolvido);
+                }
                 continue;
             }
             v = decimal.Round(v, 2, MidpointRounding.ToEven);
             var palavras = Palpite.Palavras(nome);
             var daAliquota = Na(linha, Campo.Aliquota);
             var comSinal = daAliquota.Contains('%', StringComparison.Ordinal);
-            var aliquota = FormatoBr.Ler(daAliquota) * (fracao && !comSinal ? 100 : 1);
+            var escrita = FormatoBr.Ler(daAliquota);
+            var aliquota = escrita * (fracao && !comSinal ? 100 : 1);
             if (aliquota is < 0 or > MaiorAliquota || (aliquota is null && daAliquota.Length > 0))
             {
                 problemas.Add($"não usei a alíquota \"{daAliquota}\".");
+                aliquota = null;
+            }
+            else if (duvidaNaFracao && !comSinal && escrita is > 0 and < 1)
+            {
+                var comoEsta = FormatoBr.Porcento(escrita.Value);
+                problemas.Add($"não sei se {comoEsta.TrimEnd('%')} é {FormatoBr.Porcento(escrita.Value * 100)} ou {comoEsta}: ficou a alíquota do estado.");
                 aliquota = null;
             }
             var lida = new LinhaColada(nome, Codigo(codigo, problemas.Add), v, aliquota)
@@ -85,25 +113,71 @@ public static partial class Conferidor
                 Despesa = onde == OndeColar.Compras && EhDespesa(Na(linha, Campo.Tipo), palavras, tudoDespesa, escolhas.Compras),
                 Vigencia = onde == OndeColar.Contratos ? LerVigencia(Na(linha, Campo.Inicio), Na(linha, Campo.Fim), problemas.Add) : null,
             };
+            if (total)
+            {
+                desdeOTotal = default;
+            }
+            else
+            {
+                Acumular(v);
+            }
             if (total || oculta)
             {
                 problemas.Clear();
-                desdeOTotal = total ? 0 : desdeOTotal;
                 conferidas.Add(Conferida(total ? SituacaoDaLinha.Total : SituacaoDaLinha.Oculta, lida));
                 continue;
             }
-            soma += v;
-            desdeOTotal += v;
             if (onde == OndeColar.Compras && (palavras.Any(ForaDasCompras.Contains) || palavras is ["pro", "labore", ..]))
             {
                 problemas.Clear();
                 conferidas.Add(Conferida(SituacaoDaLinha.Fora, lida with { Despesa = true }));
                 continue;
             }
+            var cst = string.Concat(Na(linha, Campo.Cst).TakeWhile(char.IsAsciiDigit));
+            if (EhSt(cst))
+            {
+                problemas.Clear();
+                problemas.Add("o programa ainda não faz a conta da substituição tributária.");
+                conferidas.Add(Conferida(SituacaoDaLinha.SubstituicaoTributaria, lida));
+                continue;
+            }
+            if (temNome && nome.Length == 0 && codigo.Length == 0)
+            {
+                problemas.Add("está sem nome nem código. Confira se não é um total.");
+            }
+            if (vendaOuCompra && temCodigo && codigo.Length == 0 && !lida.Despesa)
+            {
+                problemas.Add("sem código: entra com a tributação integral.");
+            }
+            // Com NBS é serviço, e a alíquota é a de ISS.
+            if (vendaOuCompra && aliquota == 0 && cst.Length == 0 && lida.Codigo?.Length != Nbs)
+            {
+                problemas.Add("alíquota zero. Se for substituição tributária, o programa não calcula.");
+            }
             conferidas.Add(Conferida(problemas.Count > 0 ? SituacaoDaLinha.Aviso : SituacaoDaLinha.Certa, lida) with { EraFracao = fracao && !comSinal && aliquota is > 0 });
         }
         return conferidas;
     }
+
+    /// <summary>O que ficou de fora e a pessoa precisa saber em reais. A colagem e a janela dizem o mesmo.</summary>
+    public static IEnumerable<string> DoQueFicouDeFora(IEnumerable<LinhaConferida> deFora)
+    {
+        var linhas = deFora.ToList();
+        var devolvido = linhas.Sum(l => l.Devolvido);
+        if (devolvido > 0)
+        {
+            yield return $"{FormatoBr.Reais(devolvido)} de devolução não foram descontados.";
+        }
+        var substituicao = linhas.Where(l => l.Situacao == SituacaoDaLinha.SubstituicaoTributaria).Sum(l => l.Linha!.Valor);
+        if (substituicao > 0)
+        {
+            yield return $"Ficou de fora o que tem substituição tributária, {FormatoBr.Reais(substituicao)}. O programa ainda não faz essa conta.";
+        }
+    }
+
+    // CST do ICMS, com ou sem a origem na frente: a mesma lista do SPED (Movimento.TemSt).
+    // 201, 202, 203 e 500 são CSOSN, o código de quem está no Simples (Ajuste SINIEF 3/2010).
+    private static bool EhSt(string cst) => cst is "201" or "202" or "203" or "500" || (cst.Length is 2 or 3 && cst[^2..] is "10" or "30" or "60" or "70");
 
     /// <summary>O Excel guarda 18% como 0,18, e é assim que a coluna sai quando ninguém pôs o formato.</summary>
     public static bool PareceFracao(IReadOnlyList<LinhaDaPlanilha> linhas, Palpite palpite) =>
@@ -133,7 +207,8 @@ public static partial class Conferidor
     }
 
     private static string PorQueNao(string escrito, decimal? valor) =>
-        valor is <= 0 ? "o valor precisa ser maior que zero."
+        valor is < 0 ? "o valor é negativo: o programa não desconta devolução."
+        : valor is 0 ? "o valor precisa ser maior que zero."
         : valor is not null ? "o valor passa de R$ 999.999.999,99."
         : escrito.Length == 0 ? "está sem valor."
         : escrito == ArquivoDePlanilha.FormulaSemValor ? "a fórmula não tem resultado guardado. Abra no Excel e salve."
@@ -152,14 +227,33 @@ public static partial class Conferidor
         return new(linha.Numero, nome, escrito, "", situacao, situacao == SituacaoDaLinha.Aviso ? problemas : [], new(nome, codigo ?? (escrito.Length > 0 ? escrito : null), 0, null));
     }
 
+    /// <summary>O que já passou: o que está à vista e o que está escondido no Excel, e as devoluções de cada um, sem o sinal.</summary>
+    private readonly record struct Somas(decimal AVista, decimal Escondido, decimal Devolvido, decimal DevolvidoEscondido)
+    {
+        public Somas Mais(decimal valor, bool escondida) => (valor < 0, escondida) switch
+        {
+            (false, false) => this with { AVista = AVista + valor },
+            (false, true) => this with { Escondido = Escondido + valor },
+            (true, false) => this with { Devolvido = Devolvido - valor },
+            _ => this with { DevolvidoEscondido = DevolvidoEscondido - valor },
+        };
+
+        // O total da planilha pode contar ou não as escondidas, e descontar ou não as devoluções.
+        public bool Fecha(decimal valor)
+        {
+            decimal[] possiveis = [AVista, AVista - Devolvido, AVista + Escondido, AVista + Escondido - Devolvido - DevolvidoEscondido];
+            return possiveis.Any(soma => soma > 0 && Math.Abs(valor - soma) <= Centavos);
+        }
+    }
+
     /// <summary>Diz total, ou não tem nome nem código e o valor é a soma do que veio antes.</summary>
-    private static bool EhTotal(LinhaDaPlanilha linha, bool faltaNome, string? codigo, decimal? valor, decimal soma, decimal desdeOTotal)
+    private static bool EhTotal(LinhaDaPlanilha linha, bool faltaNome, string? codigo, decimal? valor, Somas soma, Somas desdeOTotal)
     {
         if (codigo is not null)
         {
             return false;
         }
-        var fecha = valor is > 0 && soma > 0 && (Math.Abs(valor.Value - soma) <= Centavos || Math.Abs(valor.Value - desdeOTotal) <= Centavos);
+        var fecha = valor is > 0 && (soma.Fecha(valor.Value) || desdeOTotal.Fecha(valor.Value));
         return SoTotal(linha) || (fecha && (faltaNome || linha.Celulas.Any(ComecaComTotal)));
     }
 
