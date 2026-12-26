@@ -477,7 +477,7 @@ public sealed class GruposVM : Observavel
     {
         var (de, ate) = (Datas.LerMes(Inicio), Datas.LerMes(Fim));
         ErroDasDatas = Datas.AnoForaDoLimite(Inicio) || Datas.AnoForaDoLimite(Fim) ? $"Use um ano de {Datas.PrimeiroAno} a {Datas.UltimoAno}."
-            : de is null || ate is null ? "Escreva o mês e o ano, como 03/2027." : ate < de ? "O fim vem depois do começo." : "";
+            : de is null || ate is null ? "Escreva o mês e o ano, como 03/2027." : ate < de ? "O fim precisa ser igual ou posterior ao começo. Corrija o mês final." : "";
         Avisar(nameof(ErroDasDatas));
         return ErroDasDatas.Length > 0 ? null : antes with { Inicio = de!.Value, Fim = ate!.Value.AddMonths(1).AddDays(-1) };
     }
