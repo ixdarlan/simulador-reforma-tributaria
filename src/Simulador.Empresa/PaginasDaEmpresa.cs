@@ -368,15 +368,19 @@ public static partial class PaginasDaEmpresa
     }
 
     /// <summary>O que a conta da empresa avisa, na ordem em que a página diz.</summary>
-    public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false)
+    /// <param name="vaiParaFora">No PDF que pode ir ao cliente ou fornecedor: sem o que a empresa compra e vende, e sem o nome de outros itens.</param>
+    public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false, bool vaiParaFora = false)
     {
         var fora = c.Resultado.ForaDaConta;
         List<string> avisos = [];
-        if (fora.Count > 0)
+        if (fora.Count > 0 && !vaiParaFora)
         {
             avisos.Add($"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês{ParteFora(c.Empresa, fora)}.");
         }
-        ComSt(c.Empresa, avisos);
+        if (!vaiParaFora)
+        {
+            ComSt(c.Empresa, avisos);
+        }
         void Levar(string codigo, string antes = "")
         {
             if (c.Resultado.Avisos.FirstOrDefault(a => a.Codigo == codigo) is { } aviso)
