@@ -250,7 +250,7 @@ public sealed class FerramentasTestes
         Assert.Equal(["Quem vende: Lucro Real em A, Lucro Presumido em B"], f.Mudancas.Select(m => m.ToString()));
         Assert.Equal("Hoje B paga R$ 45,92 a menos que A. Em março de 2027 passa a pagar R$ 15,98 a mais.", Limpo(f.Resposta));
         Assert.Equal(["−45,92", "+15,98", "+12,82"], [Linha(f, "B menos A")[0], Linha(f, "B menos A")[3], Linha(f, "B menos A")[^1]]);
-        Assert.Equal(["0,00", "+61,90"], [Linha(f, "Preço de B menos o de A")[0], Linha(f, "Preço de B menos o de A")[3]]);
+        Assert.Equal(["0,00", "+61,90"], [Linha(f, "Preço, B menos A")[0], Linha(f, "Preço, B menos A")[3]]);
     }
 
     [Fact]

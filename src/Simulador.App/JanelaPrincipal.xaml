@@ -30,9 +30,21 @@
         <KeyBinding Gesture="Shift+F6" Command="{Binding ComandoParteAnterior, RelativeSource={RelativeSource AncestorType=Window}}" />
     </Window.InputBindings>
     <Window.Resources>
-        <!-- O desenho de cada página -->
+        <!-- O desenho de cada página. Cada ferramenta tem o seu, mesmo igual: com um só, o WPF trocaria os dados embaixo dos campos -->
         <DataTemplate DataType="{x:Type t:SimuladorVM}">
-            <p:PaginaDaVenda />
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:CompararVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:PrecoParaSobrarVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:FornecedoresVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:SimplesVM}">
+            <p:PaginaDaConta />
         </DataTemplate>
         <DataTemplate DataType="{x:Type t:PontosVM}">
             <p:PaginaDosPontos />
@@ -139,16 +151,16 @@
             <!-- Topo -->
             <DockPanel x:Name="Topo" Grid.Column="1" Grid.ColumnSpan="2" Height="{StaticResource AlturaDoTopo}" Margin="{StaticResource LadosDoConteudo}">
                 <c:Pilha DockPanel.Dock="Right" Orientation="Horizontal" Vao="{StaticResource Vao8}" VerticalAlignment="Center">
-                    <Button x:Name="BotaoDesfazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeDesfazer}" Click="Desfazer" IsEnabled="{Binding Arquivo.PodeDesfazer, Mode=OneWay}" ToolTip="Desfazer (Ctrl+Z)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Desfazer" />
-                    <Button x:Name="BotaoRefazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeRefazer}" Click="Refazer" IsEnabled="{Binding Arquivo.PodeRefazer, Mode=OneWay}" ToolTip="Refazer (Ctrl+Y)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Refazer" />
+                    <Button x:Name="BotaoDesfazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeDesfazer}" Click="Desfazer" IsEnabled="{Binding PodeDesfazer, Mode=OneWay}" ToolTip="Desfazer (Ctrl+Z)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Desfazer" />
+                    <Button x:Name="BotaoRefazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeRefazer}" Click="Refazer" IsEnabled="{Binding PodeRefazer, Mode=OneWay}" ToolTip="Refazer (Ctrl+Y)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Refazer" />
                     <Button Style="{StaticResource BotaoDoTopo}" Content="Abrir" Click="Abrir" ToolTip="Abrir uma simulação salva (Ctrl+O). Também dá para soltar o arquivo na janela" />
-                    <Button Style="{StaticResource BotaoDoTopo}" Content="Salvar" Click="Salvar" ToolTip="{Binding Arquivo.DicaDeSalvar, Mode=OneWay}" />
-                    <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="PDF, planilha, imagem ou área de transferência (Ctrl+E)" Visibility="{Binding TemOQueExportar, Converter={StaticResource Ver}}">
+                    <Button Style="{StaticResource BotaoDoTopo}" Content="Salvar" Click="Salvar" ToolTip="{Binding DicaDeSalvar, Mode=OneWay}" />
+                    <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="Planilha, imagem ou área de transferência. Em Uma venda, também PDF (Ctrl+E)" Visibility="{Binding TemOQueExportar, Converter={StaticResource Ver}}">
                         <Button.ContextMenu>
                             <ContextMenu AutomationProperties.Name="Exportar">
-                                <MenuItem Header="Relatório em PDF" Click="ExportarPdf" />
+                                <MenuItem Header="Relatório em PDF" Click="ExportarPdf" Visibility="{Binding NaVenda, Converter={StaticResource Ver}}" />
                                 <MenuItem Header="Planilha em CSV" Click="ExportarCsv" />
-                                <MenuItem Header="Imagem do gráfico" Click="ExportarImagem" />
+                                <MenuItem Header="Imagem do gráfico" Click="ExportarImagem" Visibility="{Binding TemGrafico, Converter={StaticResource Ver}}" />
                                 <MenuItem Header="Copiar a tabela" Click="CopiarTabela" />
                             </ContextMenu>
                         </Button.ContextMenu>
@@ -168,7 +180,7 @@
                         </Style>
                     </c:Etiqueta.Style>
                 </c:Etiqueta>
-                <TextBlock Style="{StaticResource Suave}" Text="{Binding Arquivo.Situacao, Mode=OneWay}" ToolTip="{Binding Arquivo.Situacao, Mode=OneWay}" Margin="{StaticResource Antes12}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource Suave}" Text="{Binding Situacao, Mode=OneWay}" ToolTip="{Binding Situacao, Mode=OneWay}" Margin="{StaticResource Antes12}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                 <TextBlock Style="{StaticResource Suave}" Text="{Binding Arquivo.Recado}" ToolTip="{Binding Arquivo.Recado}" Margin="{StaticResource Lados12}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
             </DockPanel>
 
@@ -190,11 +202,11 @@
             </c:Aviso>
 
             <!-- Empilhada, a página rola, e a resposta fica aqui, sempre à vista -->
-            <TextBlock x:Name="RespostaNoAlto" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Venda.Resposta}" Margin="{StaticResource RespiroDoAviso}" HorizontalAlignment="Left" Visibility="{Binding RespostaNoAlto, Converter={StaticResource Ver}}" AutomationProperties.LiveSetting="Polite">
+            <TextBlock x:Name="RespostaNoAlto" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Resposta, Mode=OneWay}" Margin="{StaticResource RespiroDoAviso}" HorizontalAlignment="Left" Visibility="{Binding RespostaNoAlto, Converter={StaticResource Ver}}" AutomationProperties.LiveSetting="Polite">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Resposta}">
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding Venda.Desatualizado}" Value="True">
+                            <DataTrigger Binding="{Binding Desatualizado}" Value="True">
                                 <Setter Property="Opacity" Value="0.5" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -202,7 +214,7 @@
                 </TextBlock.Style>
             </TextBlock>
 
-            <p:ColunaDasHipoteses x:Name="Hipoteses" Grid.Row="3" Grid.Column="1" DataContext="{Binding Venda.Hipoteses}" Visibility="{Binding Aberta, Converter={StaticResource Ver}}">
+            <p:ColunaDasHipoteses x:Name="Hipoteses" Grid.Row="3" Grid.Column="1" DataContext="{Binding Hipoteses}" Visibility="{Binding Aberta, Converter={StaticResource Ver}}">
                 <p:ColunaDasHipoteses.Style>
                     <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
                         <Setter Property="Margin" Value="{StaticResource RespiroDaColuna}" />
@@ -224,7 +236,7 @@
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding Empilhada}" Value="True" />
-                                    <Condition Binding="{Binding Venda.Hipoteses.Aberta}" Value="True" />
+                                    <Condition Binding="{Binding Hipoteses.Aberta}" Value="True" />
                                 </MultiDataTrigger.Conditions>
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </MultiDataTrigger>

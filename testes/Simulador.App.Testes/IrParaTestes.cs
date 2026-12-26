@@ -86,7 +86,8 @@ public sealed class IrParaTestes
             Assert.True(vm.Arquivo.Abrir(caminho));
         }
         Assert.Equal(
-            ["Arquivos: D.json", "Arquivos: C.json", "Arquivos: B.json", "Páginas: Uma venda", "Páginas: Em aberto", "Páginas: Hipóteses", "Páginas: Tabelas"],
+            ["Arquivos: D.json", "Arquivos: C.json", "Arquivos: B.json", "Páginas: Uma venda", "Páginas: Comparar", "Páginas: Preço para sobrar",
+                "Páginas: Fornecedores", "Páginas: Simples", "Páginas: Em aberto", "Páginas: Hipóteses", "Páginas: Tabelas"],
             Nomes(vm, " "));
         // O arquivo abre de qualquer página, e a venda dele aparece.
         vm.Ir(Pagina.Tabelas);
@@ -278,7 +279,7 @@ public sealed class IrParaTestes
             Teclar(Linha(lista.SelectedIndex), Key.Up);
         }
         Teclar(Linha(1), Key.Enter);
-        Assert.Equal(Pagina.EmAberto, vm.Pagina);
+        Assert.Equal(Pagina.Comparar, vm.Pagina);
     });
 
     /// <summary>Clicar fora só fecha: o botão que está atrás não é apertado sem querer.</summary>

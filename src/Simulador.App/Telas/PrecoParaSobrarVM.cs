@@ -22,7 +22,7 @@ public sealed class PrecoParaSobrarVM : FerramentaVM
 
     public override string Limite => "É o que sobra depois dos impostos da venda, e não o lucro: o custo do produto e as despesas ainda saem daqui.";
 
-    public override string Acao => _precos.Count > 0 ? "Abrir como venda" : "";
+    public override string Acao => _precos.Count > 0 && !Desatualizado ? "Abrir como venda" : "";
 
     public override string DicaDaAcao => "Leva o preço de hoje para Uma venda, repassando a diferença de imposto";
 

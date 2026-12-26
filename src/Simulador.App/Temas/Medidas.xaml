@@ -98,6 +98,7 @@
     <s:Double x:Key="LarguraDaEntrada">292</s:Double>
     <s:Double x:Key="LarguraDaEntradaEstreita">264</s:Double>
     <s:Double x:Key="LarguraDosAchados">440</s:Double>
+    <s:Double x:Key="LarguraDoNomeCurto">96</s:Double>
     <s:Double x:Key="LarguraDaResposta">560</s:Double>
     <s:Double x:Key="LarguraDoIrPara">560</s:Double>
     <s:Double x:Key="LarguraDaConta">320</s:Double>

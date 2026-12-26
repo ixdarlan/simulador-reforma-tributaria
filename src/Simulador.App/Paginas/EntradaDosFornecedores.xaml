@@ -1,0 +1,56 @@
+<UserControl x:Class="Simulador.App.Paginas.EntradaDosFornecedores"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Border Style="{StaticResource Moldura}">
+        <ScrollViewer x:Name="RolagemDoFormulario" Style="{StaticResource RolagemNoRespiro}">
+            <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
+                <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="O que você compra" />
+                <TextBlock Style="{StaticResource Suave}" Text="{Binding OQueSeCompra}" Margin="{StaticResource Abaixo4}" />
+                <c:Campo Nome="Seu regime">
+                    <ComboBox ItemsSource="{x:Static t:FornecedoresVM.Compradores}" SelectedValue="{Binding Comprador}" SelectedValuePath="Valor" />
+                </c:Campo>
+                <c:Campo Nome="Para">
+                    <ComboBox ItemsSource="{x:Static t:FormularioVM.UsosDaCompra}" SelectedValue="{Binding Revende}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Para que você compra" />
+                </c:Campo>
+                <ItemsControl x:Name="Lista" ItemsSource="{Binding Propostas}" Focusable="False" AutomationProperties.Name="Propostas">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="{StaticResource Abaixo4}" Style="{StaticResource Ligacao}" Content="Tirar" Click="Tirar" Visibility="{Binding PodeTirar, Converter={StaticResource Ver}}" AutomationProperties.Name="{Binding Titulo, StringFormat='Tirar: {0}'}" />
+                                    <TextBlock Style="{StaticResource Trecho}" Text="{Binding Titulo}" />
+                                </DockPanel>
+                                <c:Campo Nome="Nome">
+                                    <TextBox MaxLength="40" c:Campo.Dica="{Binding Letra}" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: nome'}" />
+                                </c:Campo>
+                                <c:Campo Nome="Regime">
+                                    <ComboBox ItemsSource="{x:Static t:FormularioVM.Vendedores}" SelectedValue="{Binding Regime}" SelectedValuePath="Valor" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: regime'}" />
+                                </c:Campo>
+                                <c:Campo Nome="Preço na nota" Erro="{Binding Erros[Valor]}">
+                                    <TextBox Style="{StaticResource Numero}" Text="{Binding Preco, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: preço na nota em reais'}" />
+                                </c:Campo>
+                                <c:Campo Nome="ICMS" Erro="{Binding Erros[Icms]}" Visibility="{Binding VerIcms, Converter={StaticResource Ver}}">
+                                    <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" Text="{Binding Icms, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: ICMS em porcentagem'}" />
+                                </c:Campo>
+                                <StackPanel Visibility="{Binding NoSimples, Converter={StaticResource Ver}}">
+                                    <c:Campo Nome="Anexo">
+                                        <ComboBox ItemsSource="{x:Static t:PropostaVM.Anexos}" SelectedValue="{Binding Anexo}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: anexo do Simples'}" />
+                                    </c:Campo>
+                                    <c:Campo Nome="Receita em 12 meses" Erro="{Binding Erros[Receita12Meses]}">
+                                        <TextBox Style="{StaticResource Numero}" Text="{Binding Receita12Meses, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: receita dos últimos 12 meses em reais'}" />
+                                    </c:Campo>
+                                    <c:Campo>
+                                        <CheckBox Content="Paga CBS e IBS por fora do DAS" IsChecked="{Binding PorFora}" Margin="0" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: paga CBS e IBS por fora do DAS'}" />
+                                    </c:Campo>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="BotaoAdicionar" Content="Adicionar proposta" Click="Adicionar" HorizontalAlignment="Left" Margin="{StaticResource Acima12}" Visibility="{Binding PodeAdicionar, Converter={StaticResource Ver}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

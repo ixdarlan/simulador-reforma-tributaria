@@ -117,7 +117,7 @@ public sealed class ZoomTestes
         vm.IrPara.Texto = "2027";
         Conferir("ir para");
         vm.IrPara.Aberto = false;
-        foreach (var pagina in new[] { Pagina.EmAberto, Pagina.Tabelas, Pagina.Hipoteses })
+        foreach (var pagina in new[] { Pagina.Comparar, Pagina.Preco, Pagina.Fornecedores, Pagina.Simples, Pagina.EmAberto, Pagina.Tabelas, Pagina.Hipoteses })
         {
             vm.Ir(pagina);
             Conferir($"{pagina}");
@@ -147,7 +147,7 @@ public sealed class ZoomTestes
     {
         vm.Venda.Formulario.TextoDaBusca = "arroz";
         Palco.Assentar();
-        var (lista, rolagem) = (EntradaTestes.Entrada(janela).Achados, janela.Conteudo.Dentro<PaginaDaVenda>().Single().Rolagem);
+        var (lista, rolagem) = (EntradaTestes.Entrada(janela).Achados, janela.Conteudo.Dentro<PaginaDaConta>().Single().Rolagem);
         var fim = lista.TranslatePoint(new(0, lista.ActualHeight), rolagem).Y;
         Assert.InRange(rolagem.Padding.Top + rolagem.ViewportHeight - fim, 0, 20);
     });
@@ -192,7 +192,7 @@ public sealed class ZoomTestes
         Assert.Equal(entrada.ActualWidth, resultado.ActualWidth, 1);
         var resposta = Assert.Single(Palco.Dentro<TextBlock>(janela.Raiz), t => t.IsVisible && ResultadoTestes.Escrito(t) == vm.Venda.Resposta);
         var antes = Palco.Onde(resposta, janela);
-        var pagina = Palco.Dentro<PaginaDaVenda>(janela.Conteudo).Single().Rolagem;
+        var pagina = Palco.Dentro<PaginaDaConta>(janela.Conteudo).Single().Rolagem;
         Assert.True(pagina.ScrollableHeight > 0);
         Assert.True(antes.Bottom <= Palco.Onde(pagina, janela).Top);
         pagina.ScrollToEnd();
@@ -208,7 +208,7 @@ public sealed class ZoomTestes
     [Fact]
     public void Lado_a_lado_quem_rola_e_cada_parte() => Com(1024, 100, (_, janela) =>
     {
-        var pagina = Palco.Dentro<PaginaDaVenda>(janela.Conteudo).Single().Rolagem;
+        var pagina = Palco.Dentro<PaginaDaConta>(janela.Conteudo).Single().Rolagem;
         Assert.Equal((0.0, ScrollBarVisibility.Disabled), (pagina.ScrollableHeight, pagina.VerticalScrollBarVisibility));
         Assert.False(janela.RespostaNoAlto.IsVisible);
         Assert.True(Palco.Dentro<ResultadoDaVenda>(janela.Conteudo).Single().Resposta.IsVisible);
@@ -220,7 +220,7 @@ public sealed class ZoomTestes
         vm.Arquivo.Abrir(ResultadoTestes.Caminho("mercadoria"));
         Palco.Assentar();
         var entrada = Palco.Dentro<EntradaDaVenda>(janela.Conteudo).Single();
-        var pagina = Palco.Dentro<PaginaDaVenda>(janela.Conteudo).Single().Rolagem;
+        var pagina = Palco.Dentro<PaginaDaConta>(janela.Conteudo).Single().Rolagem;
         double Rolou(Action fazer)
         {
             var antes = pagina.VerticalOffset;
@@ -248,7 +248,7 @@ public sealed class ZoomTestes
     [Fact]
     public void Empilhada_as_hipoteses_ocupam_a_largura_toda() => Com(1024, 200, (vm, janela) =>
     {
-        foreach (var pagina in new[] { Pagina.UmaVenda, Pagina.EmAberto })
+        foreach (var pagina in new[] { Pagina.UmaVenda, Pagina.Comparar, Pagina.EmAberto })
         {
             vm.Ir(pagina);
             vm.Ir(Pagina.Hipoteses);
@@ -257,7 +257,7 @@ public sealed class ZoomTestes
             Assert.InRange(Palco.Onde(janela.Hipoteses, janela).Width, 850, 940);
             vm.Ir(Pagina.Hipoteses);
             Palco.Assentar();
-            Assert.Equal((false, true, pagina == Pagina.UmaVenda), (janela.Hipoteses.IsVisible, janela.Conteudo.IsVisible, janela.RespostaNoAlto.IsVisible));
+            Assert.Equal((false, true, pagina != Pagina.EmAberto), (janela.Hipoteses.IsVisible, janela.Conteudo.IsVisible, janela.RespostaNoAlto.IsVisible));
         }
     });
 

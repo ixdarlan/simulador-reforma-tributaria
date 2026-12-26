@@ -1,0 +1,37 @@
+<UserControl x:Class="Simulador.App.Paginas.EntradaDoSimples"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Border Style="{StaticResource Moldura}">
+        <ScrollViewer x:Name="RolagemDoFormulario" Style="{StaticResource RolagemNoRespiro}">
+            <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
+                <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="Sua empresa no Simples" />
+                <c:Campo Nome="Anexo">
+                    <ComboBox ItemsSource="{x:Static t:PropostaVM.Anexos}" SelectedValue="{Binding Anexo}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Anexo do Simples" />
+                </c:Campo>
+                <c:Campo Nome="Receita em 12 meses" Erro="{Binding Erros[Receita12Meses]}">
+                    <TextBox Style="{StaticResource Numero}" Text="{Binding Receita12Meses, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita dos últimos 12 meses em reais" />
+                </c:Campo>
+                <c:Campo Nome="Receita do mês" Erro="{Binding Erros[ReceitaDoMes]}">
+                    <TextBox Style="{StaticResource Numero}" Text="{Binding ReceitaDoMes, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita do mês em reais" />
+                </c:Campo>
+
+                <TextBlock Style="{StaticResource Trecho}" Text="O que você compra" />
+                <c:Campo Nome="Compras do mês" Erro="{Binding Erros[Compras]}">
+                    <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Compras, UpdateSourceTrigger=PropertyChanged}" ToolTip="Só as compras que dão crédito. O que vem de quem está no Simples dá menos" AutomationProperties.Name="Compras do mês em reais, pelo valor da nota" />
+                </c:Campo>
+                <c:Campo Nome="ICMS delas" Erro="{Binding Erros[Icms]}">
+                    <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" c:Campo.Dica="0,00" Text="{Binding Icms, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ICMS das compras em porcentagem" />
+                </c:Campo>
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima4}" Text="Use o total das notas, com os impostos dentro. Deixe de fora o que não dá crédito." />
+
+                <TextBlock Style="{StaticResource Trecho}" Text="Quem compra de você" />
+                <c:Campo Nome="Vendas para empresas" Erro="{Binding Erros[ParteParaEmpresas]}">
+                    <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" Text="{Binding ParteParaEmpresas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Vendas para empresas que tomam crédito, em porcentagem da receita" />
+                </c:Campo>
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima4}" Text="Conte só as empresas que tomam crédito: as do Lucro Real e do Lucro Presumido." />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

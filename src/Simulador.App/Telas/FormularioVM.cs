@@ -86,9 +86,10 @@ public sealed class FormularioVM : Observavel
     private (string? Produto, IReadOnlyList<Classificacao> Lista)? _tributacoes;
 
     /// <param name="nomeDoValor">Como o primeiro campo se chama na tela. Em Preço para sobrar, ele é o que sobra.</param>
-    public FormularioVM(TabelasEmbutidas tabelas, string nomeDoValor = "Valor")
+    /// <param name="titulo">O que vem no alto do formulário.</param>
+    public FormularioVM(TabelasEmbutidas tabelas, string nomeDoValor = "Valor", string titulo = "O que você vende")
     {
-        NomeDoValor = nomeDoValor;
+        (NomeDoValor, Titulo) = (nomeDoValor, titulo);
         _tabelas = tabelas;
         _busca = tabelas.Busca;
         _tributacao = tabelas.Classificacao(RegraGeral);
@@ -403,6 +404,9 @@ public sealed class FormularioVM : Observavel
     }
 
     public string NomeDoValor { get; }
+
+    /// <summary>Em Comparar, diz que os campos são os de B.</summary>
+    public string Titulo { get; }
 
     /// <summary>Os campos errados, com o nome que está na tela.</summary>
     public IReadOnlyList<string> CamposErrados => [.. Erros.Campos.Select(c => c == NomesDosCampos["Valor"] ? NomeDoValor : c)];

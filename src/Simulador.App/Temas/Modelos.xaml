@@ -409,6 +409,53 @@
     </DataTemplate>
 
     <!-- A coluna da esquerda da página: a entrada ou, no lugar dela, as hipóteses -->
+    <!-- O resultado da venda e o das ferramentas. Sem conta, some. Com campo errado, fica apagado: é a conta de antes -->
+    <Style x:Key="DaConta" TargetType="FrameworkElement">
+        <Setter Property="Visibility" Value="{Binding TemConta, Converter={StaticResource Ver}}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Desatualizado}" Value="True">
+                <Setter Property="Opacity" Value="0.5" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="RespostaDaConta" TargetType="TextBlock" BasedOn="{StaticResource Resposta}">
+        <Setter Property="Text" Value="{Binding Resposta}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Desatualizado}" Value="True">
+                <Setter Property="Opacity" Value="0.5" />
+            </DataTrigger>
+            <!-- Ela está no alto da janela -->
+            <Trigger Property="b:Grade.Empilhada" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="ComplementoDaConta" TargetType="TextBlock" BasedOn="{StaticResource Corpo}">
+        <Setter Property="Text" Value="{Binding Complemento}" />
+        <Setter Property="MaxWidth" Value="{StaticResource LarguraDeLeitura}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="{StaticResource Acima4}" />
+        <Setter Property="Foreground" Value="{DynamicResource Apoio}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Desatualizado}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="ListaDaConta" TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+        <Setter Property="ItemTemplate" Value="{StaticResource ItemDaMemoria}" />
+        <Style.Triggers>
+            <Trigger Property="b:Grade.Empilhada" Value="True">
+                <Setter Property="ItemTemplate" Value="{StaticResource ItemDaMemoriaAoLado}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="LinhaDaConta" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+        <Setter Property="AutomationProperties.Name" Value="{Binding Leitura}" />
+    </Style>
+
     <Style x:Key="ColunaDaEntrada" TargetType="FrameworkElement">
         <Setter Property="Width" Value="{StaticResource LarguraDaEntrada}" />
         <Style.Triggers>

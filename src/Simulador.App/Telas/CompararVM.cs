@@ -16,7 +16,7 @@ public sealed class CompararVM : FerramentaVM
     public CompararVM(SimuladorVM venda, TabelasEmbutidas tabelas)
         : base(venda, tabelas, new HipotesesVM { EscolheOInicio = false })
     {
-        _formulario = new(tabelas);
+        _formulario = new(tabelas, titulo: "O que você vende em B");
         _formulario.Mudou += _ => Esperar();
         Hipoteses.Mudou += _ => Esperar();
     }
@@ -30,6 +30,9 @@ public sealed class CompararVM : FerramentaVM
     public override string Acao => TemMudancas ? "Igualar a A" : "";
 
     public override string DicaDaAcao => "Desfaz as mudanças de B";
+
+    /// <summary>O arquivo da comparação. Nulo enquanto ela não foi salva.</summary>
+    public string? Caminho { get; private set; }
 
     /// <summary>B tem mudança que não está em arquivo nenhum.</summary>
     public bool FaltaSalvar => TemMudancas && _salvo != (_a, _b);
@@ -50,15 +53,19 @@ public sealed class CompararVM : FerramentaVM
     /// <summary>As duas vendas, para salvar.</summary>
     public string ParaSalvar() => ArquivoDeCaso.EscreverComparacao(_a, _b);
 
-    public void Salvou() => _salvo = (_a, _b);
+    public void Salvou(string caminho)
+    {
+        (_salvo, Caminho) = ((_a, _b), caminho);
+        Avisar(nameof(FaltaSalvar));
+    }
 
     /// <summary>Uma comparação guardada. A venda aberta já é a A dela.</summary>
-    public void Abrir(Caso b)
+    public void Abrir(Caso b, string caminho)
     {
         JaPartiuDe(Venda.Caso);
         Carregar(b);
         Calcular();
-        Salvou();
+        Salvou(caminho);
     }
 
     protected override void Partir(Caso venda, Caso? antes)
@@ -120,7 +127,7 @@ public sealed class CompararVM : FerramentaVM
             Linha("B menos A", l => FormatoBr.ComSinal(l.Impostos), "B", "total", true),
             Linha("Preço final em A", l => FormatoBr.Numero(l.A.PrecoFinal), "A", "precoFinal"),
             Linha("Preço final em B", l => FormatoBr.Numero(l.B.PrecoFinal), "B", "precoFinal"),
-            Linha("Preço de B menos o de A", l => FormatoBr.ComSinal(l.Preco), "B", "precoFinal", true),
+            Linha("Preço, B menos A", l => FormatoBr.ComSinal(l.Preco), "B", "precoFinal", true),
             Linha("Sobra em A", l => FormatoBr.Numero(l.A.PrecoLiquido), "A", "precoLiquido"),
             Linha("Sobra em B", l => FormatoBr.Numero(l.B.PrecoLiquido), "B", "precoLiquido"),
         ];

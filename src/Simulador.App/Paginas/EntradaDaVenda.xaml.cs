@@ -57,12 +57,27 @@ public partial class EntradaDaVenda : UserControl
         if (Flutua.IsVisible)
         {
             var canto = Busca.TranslatePoint(new(0, Busca.ActualHeight), this);
-            var pagina = (FrameworkElement)VisualParent;
+            var pagina = AoRedor();
             Flutua.Width = Math.Min((double)FindResource("LarguraDosAchados"), pagina.ActualWidth);
             Canvas.SetLeft(Flutua, Math.Min(canto.X, pagina.ActualWidth - Flutua.Width));
             Canvas.SetTop(Flutua, canto.Y + 4);
             Achados.MaxHeight = Math.Clamp(AteOFim(), MenorLista, (double)FindResource("AlturaDaLista"));
         }
+    }
+
+    // A lista pode passar da coluna, mas não da página.
+    private FrameworkElement AoRedor()
+    {
+        DependencyObject acima = this;
+        while (VisualTreeHelper.GetParent(acima) is { } outro)
+        {
+            acima = outro;
+            if (acima is Grid { Name: "Partes" } partes)
+            {
+                return partes;
+            }
+        }
+        return this;
     }
 
     // Com zoom, embaixo do campo sobra menos que a altura da lista. O respiro é o da borda dela.

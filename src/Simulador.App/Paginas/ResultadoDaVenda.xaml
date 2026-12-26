@@ -5,15 +5,6 @@
              xmlns:c="clr-namespace:Simulador.App.Controles"
              xmlns:t="clr-namespace:Simulador.App.Telas">
     <UserControl.Resources>
-        <!-- Sem conta, some. Com campo errado, fica apagado: é a conta de antes -->
-        <Style x:Key="DaConta" TargetType="FrameworkElement">
-            <Setter Property="Visibility" Value="{Binding TemConta, Converter={StaticResource Ver}}" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Desatualizado}" Value="True">
-                    <Setter Property="Opacity" Value="0.5" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
         <Style TargetType="c:Numeros" BasedOn="{StaticResource {x:Type c:Numeros}}">
             <Setter Property="Margin" Value="{StaticResource Acima12}" />
             <Style.Triggers>
@@ -31,9 +22,6 @@
             </c:Segmento>
             <Button Style="{StaticResource Ligacao}" Content="Copiar" Click="CopiarConta" AutomationProperties.Name="Copiar a conta" />
         </StackPanel>
-        <Style x:Key="LinhaDaConta" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-            <Setter Property="AutomationProperties.Name" Value="{Binding Leitura}" />
-        </Style>
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -63,34 +51,9 @@
                 <RadioButton Content="Repassar tudo" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que você recebe fica igual. O preço muda." />
                 <RadioButton Content="Segurar o preço" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe muda." />
             </c:Segmento>
-            <TextBlock x:Name="Resposta" Text="{Binding Resposta}" HorizontalAlignment="Left" AutomationProperties.LiveSetting="Polite">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource Resposta}">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Desatualizado}" Value="True">
-                                <Setter Property="Opacity" Value="0.5" />
-                            </DataTrigger>
-                            <!-- Ela está no alto da janela -->
-                            <Trigger Property="b:Grade.Empilhada" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
+            <TextBlock x:Name="Resposta" Style="{StaticResource RespostaDaConta}" />
         </DockPanel>
-        <TextBlock x:Name="Complemento" Text="{Binding Complemento}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock" BasedOn="{StaticResource Corpo}">
-                    <Setter Property="Foreground" Value="{DynamicResource Apoio}" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Desatualizado}" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource Texto}" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+        <TextBlock x:Name="Complemento" Style="{StaticResource ComplementoDaConta}" />
         </StackPanel>
 
         <!-- Venda sem conta: o motivo está em cima, e aqui, o que dá para fazer -->
@@ -167,18 +130,7 @@
                                 </Style.Triggers>
                             </Style>
                         </TabItem.Style>
-                        <ListBox x:Name="ListaDaMemoria" PreviewKeyDown="TeclaNaConta" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha">
-                            <ListBox.Style>
-                                <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
-                                    <Setter Property="ItemTemplate" Value="{StaticResource ItemDaMemoria}" />
-                                    <Style.Triggers>
-                                        <Trigger Property="b:Grade.Empilhada" Value="True">
-                                            <Setter Property="ItemTemplate" Value="{StaticResource ItemDaMemoriaAoLado}" />
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ListBox.Style>
-                        </ListBox>
+                        <ListBox x:Name="ListaDaMemoria" PreviewKeyDown="TeclaNaConta" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" Style="{StaticResource ListaDaConta}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha" />
                     </TabItem>
                     <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding ContagemDeAbertos}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" AutomationProperties.Name="Pontos em aberto desta venda">

@@ -1,0 +1,129 @@
+<UserControl x:Class="Simulador.App.Paginas.ResultadoDaFerramenta"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <UserControl.Resources>
+        <StackPanel x:Key="AcaoDaConta" Orientation="Horizontal">
+            <c:Segmento ItemsSource="{Binding Donas}" Visibility="{Binding TemDonas, Converter={StaticResource Ver}}" AutomationProperties.Name="De quem é a conta">
+                <c:Segmento.ItemContainerStyle>
+                    <Style TargetType="RadioButton" BasedOn="{StaticResource OpcaoDoSegmento}">
+                        <Setter Property="IsChecked" Value="{Binding Marcada, Mode=TwoWay}" />
+                        <Setter Property="ToolTip" Value="{Binding Nome}" />
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Nome}" />
+                    </Style>
+                </c:Segmento.ItemContainerStyle>
+                <c:Segmento.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Nome}" MaxWidth="{StaticResource LarguraDoNomeCurto}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </c:Segmento.ItemTemplate>
+            </c:Segmento>
+            <c:Segmento Margin="{StaticResource Antes12}" Visibility="{Binding EscolheQuando, Converter={StaticResource Ver}}" AutomationProperties.Name="De quando é a conta">
+                <RadioButton Content="Hoje" IsChecked="{Binding ContaDeHoje}" />
+                <RadioButton Content="{Binding NomeDoPeriodo}" IsChecked="{Binding ContaDoPeriodo}" />
+            </c:Segmento>
+            <Button Style="{StaticResource Ligacao}" Margin="{StaticResource Antes12}" Content="Copiar" Click="CopiarConta" AutomationProperties.Name="Copiar a conta" />
+        </StackPanel>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Style="{StaticResource LugarDaResposta}">
+            <DockPanel>
+                <Button x:Name="Acao" VerticalAlignment="Top" Content="{Binding Acao}" ToolTip="{Binding DicaDaAcao}" Click="Agir" Visibility="{Binding TemAcao, Converter={StaticResource Ver}}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="DockPanel.Dock" Value="Right" />
+                            <Setter Property="Margin" Value="{StaticResource Antes12}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="DockPanel.Dock" Value="Left" />
+                                    <Setter Property="Margin" Value="0" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <TextBlock x:Name="Resposta" Style="{StaticResource RespostaDaConta}" />
+            </DockPanel>
+            <TextBlock x:Name="Complemento" Style="{StaticResource ComplementoDaConta}" />
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding Limite}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}" />
+        </StackPanel>
+
+        <Grid x:Name="Partes" Grid.Row="1" Style="{StaticResource DaConta}">
+            <Grid.RowDefinitions>
+                <RowDefinition>
+                    <RowDefinition.Style>
+                        <Style TargetType="RowDefinition">
+                            <Setter Property="Height" Value="{StaticResource AlturaDoGrafico}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="Height" Value="{StaticResource AlturaDoGraficoEmpilhado}" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding TemGrafico}" Value="False">
+                                    <Setter Property="Height" Value="Auto" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </RowDefinition.Style>
+                </RowDefinition>
+                <RowDefinition>
+                    <RowDefinition.Style>
+                        <Style TargetType="RowDefinition">
+                            <Setter Property="Height" Value="{StaticResource AlturaDoPainelDasAbas}" />
+                            <Setter Property="MinHeight" Value="{StaticResource AlturaDasAbas}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Estreita" Value="True">
+                                    <Setter Property="MinHeight" Value="0" />
+                                </Trigger>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="Height" Value="Auto" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </RowDefinition.Style>
+                </RowDefinition>
+            </Grid.RowDefinitions>
+            <Border x:Name="PainelDoGrafico" Style="{StaticResource PainelDaPagina}" Visibility="{Binding TemGrafico, Converter={StaticResource Ver}}">
+                <c:Regua x:Name="Grafico" Indicador="{Binding Indicador}" Mensagem="{Binding MensagemDoGrafico}" Periodo="{Binding Periodo}" />
+            </Border>
+            <Border x:Name="PainelDasAbas" Grid.Row="1" Style="{StaticResource PainelDaPagina}">
+                <c:Abas Style="{StaticResource {x:Type TabControl}}" SelectedValuePath="Tag" SelectedValue="{Binding Aba}" AutomationProperties.Name="Detalhes do resultado">
+                    <TabItem Header="Por período" Tag="{x:Static t:AbaDaFerramenta.Tabela}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+                            <c:TabelaNaTela Quadro="{Binding Tabela}" Pediu="AbrirConta" />
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="O que muda" Tag="{x:Static t:AbaDaFerramenta.Mudancas}" c:Segmento.Contagem="{Binding ContagemDeMudancas}" Visibility="{Binding TemMudancas, Converter={StaticResource Ver}}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl x:Name="ListaDasMudancas" ItemsSource="{Binding Mudancas}" Focusable="False" Margin="{StaticResource RespiroDaAba}" AutomationProperties.Name="O que é diferente em B">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="{StaticResource EntreCampos}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="{StaticResource ColunaDoParametro}" />
+                                                <ColumnDefinition />
+                                                <ColumnDefinition />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Campo}" Margin="{StaticResource Depois8}" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Margin="{StaticResource Depois8}"><Run Text="A: " Foreground="{DynamicResource Apoio}" /><Run Text="{Binding EmA, Mode=OneWay}" /></TextBlock>
+                                            <TextBlock Grid.Column="2" Style="{StaticResource Corpo}"><Run Text="B: " Foreground="{DynamicResource Apoio}" /><Run Text="{Binding EmB, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="A conta" Tag="{x:Static t:AbaDaFerramenta.Conta}" c:Segmento.Acao="{StaticResource AcaoDaConta}">
+                        <ListBox x:Name="ListaDaMemoria" PreviewKeyDown="TeclaNaConta" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" Style="{StaticResource ListaDaConta}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha" />
+                    </TabItem>
+                </c:Abas>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

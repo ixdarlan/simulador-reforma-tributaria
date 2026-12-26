@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -41,18 +42,19 @@ public partial class JanelaPrincipal : Window
         InitializeComponent();
         DataContext = vm;
         // Dentro de um campo com texto por desfazer, o próprio campo atende antes.
-        CommandBindings.Add(new(ApplicationCommands.Undo, Desfazer, (_, e) => e.CanExecute = vm.Arquivo.PodeDesfazer));
-        CommandBindings.Add(new(ApplicationCommands.Redo, Refazer, (_, e) => e.CanExecute = vm.Arquivo.PodeRefazer));
+        CommandBindings.Add(new(ApplicationCommands.Undo, Desfazer, (_, e) => e.CanExecute = vm.PodeDesfazer));
+        CommandBindings.Add(new(ApplicationCommands.Redo, Refazer, (_, e) => e.CanExecute = vm.PodeRefazer));
         _espera.Tick += (_, _) =>
         {
             _espera.Stop();
             vm.Venda.EmDia();
+            vm.Ferramenta?.EmDia();
         };
-        vm.Venda.PrecisaCalcular += () =>
+        vm.Venda.PrecisaCalcular += Esperar;
+        foreach (var ferramenta in vm.Ferramentas)
         {
-            _espera.Stop();
-            _espera.Start();
-        };
+            ferramenta.PrecisaCalcular += Esperar;
+        }
         _protecao.Tick += (_, _) =>
         {
             _protecao.Stop();
@@ -63,10 +65,17 @@ public partial class JanelaPrincipal : Window
             _protecao.Stop();
             _protecao.Start();
         };
-        var resposta = new Anuncio(this, () => vm.Venda.Desatualizado ? vm.Venda.Complemento : vm.Venda.Resposta);
-        vm.Venda.PropertyChanged += (_, _) => resposta.Mexeu();
-        var busca = new Anuncio(this, () => vm.Venda.Formulario.BuscaEmVoz);
-        vm.Venda.Formulario.PropertyChanged += (_, _) => busca.Mexeu();
+        var resposta = new Anuncio(this, () => vm.Desatualizado ? vm.Complemento : vm.Resposta);
+        FormularioVM Formulario() => vm.Ferramenta?.Formulario ?? vm.Venda.Formulario;
+        var busca = new Anuncio(this, () => Formulario().BuscaEmVoz);
+        foreach (var conta in vm.Ferramentas.Prepend<Observavel>(vm.Venda))
+        {
+            conta.PropertyChanged += (_, _) => resposta.Mexeu();
+        }
+        foreach (var formulario in vm.Ferramentas.Select(f => f.Formulario).OfType<FormularioVM>().Prepend(vm.Venda.Formulario))
+        {
+            formulario.PropertyChanged += (_, _) => busca.Mexeu();
+        }
         vm.Arquivo.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ArquivoVM.Recado) && vm.Arquivo.Recado.Length > 0)
@@ -74,7 +83,10 @@ public partial class JanelaPrincipal : Window
                 Leitor.Dizer(this, vm.Arquivo.Recado);
             }
         };
-        LevarOFoco(vm.Venda.Hipoteses, nameof(HipotesesVM.Aberta), () => vm.Venda.Hipoteses.Aberta, () => Hipoteses.Voltar);
+        foreach (var hipoteses in new[] { vm.Venda.Hipoteses, vm.Comparar.Hipoteses })
+        {
+            LevarOFoco(hipoteses, nameof(HipotesesVM.Aberta), () => hipoteses.Aberta, () => Hipoteses.Voltar);
+        }
         LevarOFoco(vm.IrPara, nameof(IrParaVM.Aberto), () => vm.IrPara.Aberto, () => IrPara.Caixa);
         vm.IrPara.DaJanela = SoDaJanela;
         vm.Chegou += (lugar, qual) => Focar(() => Onde(lugar, qual) ?? TituloDaPagina);
@@ -130,18 +142,22 @@ public partial class JanelaPrincipal : Window
     {
         base.OnClosing(e);
         _vm.Venda.EmDia();
-        if (e.Cancel || _semPerguntar || !_vm.Arquivo.TemMudancas)
+        _vm.Comparar.EmDia();
+        if (e.Cancel || _semPerguntar)
         {
             return;
         }
-        var pergunta = _vm.Arquivo.Nome is { Length: > 0 } nome ? $"Salvar as mudanças em {nome}?" : "Salvar esta venda antes de fechar?";
-        e.Cancel = Perguntar(pergunta) switch
-        {
-            true => !Saidas.Salvar(this, _vm.Arquivo),
-            false => false,
-            null => true,
-        };
+        e.Cancel = (_vm.Arquivo.TemMudancas && Desistiu(_vm.Arquivo.Nome, "Salvar esta venda antes de fechar?", () => Saidas.SalvarVenda(this, _vm.Arquivo)))
+            || (_vm.Comparar.FaltaSalvar && Desistiu(Path.GetFileName(_vm.Comparar.Caminho) ?? "", "Salvar a comparação antes de fechar?", () => Saidas.SalvarComparacao(this, _vm)));
     }
+
+    // Cancelou, ou disse que sim e não salvou.
+    private bool Desistiu(string nome, string semNome, Func<bool> salvar) => Perguntar(nome.Length > 0 ? $"Salvar as mudanças em {nome}?" : semNome) switch
+    {
+        true => !salvar(),
+        false => false,
+        null => true,
+    };
 
     protected override void OnClosed(EventArgs e)
     {
@@ -156,7 +172,7 @@ public partial class JanelaPrincipal : Window
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && (_vm.IrPara.Aberto || _vm.Venda.Hipoteses.Aberta))
+        if (e.Key == Key.Escape && (_vm.IrPara.Aberto || _vm.Hipoteses.Aberta))
         {
             if (_vm.IrPara.Aberto)
             {
@@ -258,7 +274,7 @@ public partial class JanelaPrincipal : Window
         FrameworkElement?[] todas =
         [
             Lateral, Topo, Hipoteses,
-            .. _vm.NaVenda ? [Conteudo.Dentro<EntradaDaVenda>().FirstOrDefault(), Conteudo.Dentro<ResultadoDaVenda>().FirstOrDefault()] : new FrameworkElement?[] { Conteudo },
+            .. Conteudo.Dentro<PaginaDaConta>().FirstOrDefault() is { } pagina ? [pagina.Entrada, pagina.Resultado] : new FrameworkElement?[] { Conteudo },
         ];
         var partes = todas.OfType<FrameworkElement>().Where(p => p.IsVisible).ToList();
         var foco = FocusManager.GetFocusedElement(this) as DependencyObject;
@@ -276,18 +292,30 @@ public partial class JanelaPrincipal : Window
     private IEnumerable<Destino> SoDaJanela() =>
     [
         Destino.Acao("Abrir…", "Ctrl+O", () => Saidas.Abrir(this, _vm.Arquivo), "arquivo carregar"),
-        Destino.Acao("Salvar", "Ctrl+S", () => Saidas.Salvar(this, _vm.Arquivo), "gravar guardar"),
-        Destino.Acao("Salvar como…", "Ctrl+Shift+S", () => Saidas.SalvarComo(this, _vm.Arquivo), "gravar guardar copia"),
-        .. !_vm.Venda.TemConta ? [] : new[]
-        {
-            Destino.Acao("Relatório em PDF", null, () => Saidas.Pdf(this, _vm), "exportar imprimir"),
-            Destino.Acao("Planilha em CSV", null, () => Saidas.Csv(this, _vm), "exportar excel"),
-            Destino.Acao("Imagem do gráfico", null, () => Saidas.Imagem(this, _vm), "exportar png figura"),
-            Destino.Acao("Copiar a tabela", null, () => Saidas.CopiarTabela(_vm), "exportar excel colar"),
-        },
+        Destino.Acao("Salvar", "Ctrl+S", () => Saidas.Salvar(this, _vm), "gravar guardar"),
+        Destino.Acao("Salvar como…", "Ctrl+Shift+S", () => Saidas.SalvarComo(this, _vm), "gravar guardar copia"),
+        .. DaConta(),
         Destino.Acao("Preferências", null, () => AbrirPreferencias(this, new()), "opções configurações tema zoom recentes recuperação"),
         Destino.Acao("Sobre o programa", "F1", () => AbrirSobre(this, new()), "ajuda atalhos teclado versão licença"),
     ];
+
+    // Nas páginas sem conta, o que sai é a venda aberta.
+    private IEnumerable<Destino> DaConta()
+    {
+        if (_vm.Ferramenta is null && _vm.Venda.TemConta)
+        {
+            yield return Destino.Acao("Relatório em PDF", null, () => Saidas.Pdf(this, _vm), "exportar imprimir");
+        }
+        if (_vm.Ferramenta?.TemConta ?? _vm.Venda.TemConta)
+        {
+            yield return Destino.Acao("Planilha em CSV", null, () => Saidas.Csv(this, _vm), "exportar excel");
+            if (_vm.TemGrafico)
+            {
+                yield return Destino.Acao("Imagem do gráfico", null, () => Saidas.Imagem(this, _vm), "exportar png figura");
+            }
+            yield return Destino.Acao("Copiar a tabela", null, () => Saidas.CopiarTabela(_vm), "exportar excel colar");
+        }
+    }
 
     private void AbrirMenuDaEmpresa(object quem, RoutedEventArgs e)
     {
@@ -338,9 +366,9 @@ public partial class JanelaPrincipal : Window
         }
     }
 
-    private void Salvar(object quem, RoutedEventArgs e) => Saidas.Salvar(this, _vm.Arquivo);
+    private void Salvar(object quem, RoutedEventArgs e) => Saidas.Salvar(this, _vm);
 
-    private void SalvarComo(object quem, RoutedEventArgs e) => Saidas.SalvarComo(this, _vm.Arquivo);
+    private void SalvarComo(object quem, RoutedEventArgs e) => Saidas.SalvarComo(this, _vm);
 
     private void Exportar(object quem, RoutedEventArgs e)
     {
@@ -367,6 +395,12 @@ public partial class JanelaPrincipal : Window
     }
 
     private void MudouPreferencia(object? quem, PropertyChangedEventArgs e) => Ampliacao.Aplicar(_vm.Preferencias.Zoom);
+
+    private void Esperar()
+    {
+        _espera.Stop();
+        _espera.Start();
+    }
 
     private void Medir() => _vm.Medir(ActualWidth / Ampliacao.Atual, ActualHeight / Ampliacao.Atual);
 

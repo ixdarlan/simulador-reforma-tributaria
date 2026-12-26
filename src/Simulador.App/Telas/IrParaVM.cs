@@ -108,21 +108,22 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
     private IEnumerable<Destino> Acoes()
     {
         var (arquivo, preferencias, hipoteses) = (janela.Arquivo, janela.Preferencias, janela.Venda.Hipoteses);
+        var daPagina = janela.Hipoteses;
         yield return Destino.Acao("Nova venda", "Ctrl+N", arquivo.Nova, "começar limpar");
-        if (arquivo.PodeDesfazer)
+        if (janela.PodeDesfazer)
         {
             yield return Destino.Acao("Desfazer", "Ctrl+Z", arquivo.Desfazer, "voltar");
         }
-        if (arquivo.PodeRefazer)
+        if (janela.PodeRefazer)
         {
             yield return Destino.Acao("Refazer", "Ctrl+Y", arquivo.Refazer);
         }
         yield return hipoteses.RepassarTudo
             ? Destino.Acao("Segurar o preço", null, () => hipoteses.SegurarPreco = true, "manter margem")
             : Destino.Acao("Repassar tudo", null, () => hipoteses.RepassarTudo = true, "preço margem");
-        if (hipoteses.TemMudanca)
+        if (daPagina.TemMudanca)
         {
-            yield return Destino.Acao("Voltar as hipóteses ao padrão", null, hipoteses.VoltarAoPadrao);
+            yield return Destino.Acao("Voltar as hipóteses ao padrão", null, daPagina.VoltarAoPadrao);
         }
         foreach (var destino in DaJanela())
         {
@@ -155,7 +156,7 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
     private IEnumerable<Destino> Periodos() => janela.Venda.Resultado?.Periodos.Select(p =>
         new Destino(Textos.Maiusculo(Textos.Longo(p.Periodo)), "Períodos", null, () => janela.IrAoPeriodo(p.Periodo))) ?? [];
 
-    private IEnumerable<Destino> Hipoteses() => janela.Venda.Hipoteses.Escolhas.Select(e =>
+    private IEnumerable<Destino> Hipoteses() => janela.Hipoteses.Escolhas.Select(e =>
         new Destino(e.Nome, "Hipóteses", e.Atual, () => janela.IrAHipotese(e.Nome)) { Nomes = e.Opcoes });
 
     private IEnumerable<Destino> Pontos() => PontoDaLei.Todos.Select(p =>

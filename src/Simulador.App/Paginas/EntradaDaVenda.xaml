@@ -7,8 +7,8 @@
         <Border Style="{StaticResource Moldura}">
             <ScrollViewer x:Name="RolagemDoFormulario" Style="{StaticResource RolagemNoRespiro}" ScrollChanged="Rolou">
                 <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
-                    <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="O que você vende" />
-                    <c:Segmento HorizontalAlignment="Stretch" Margin="{StaticResource Abaixo4}" AutomationProperties.Name="O que você vende">
+                    <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="{Binding Titulo}" />
+                    <c:Segmento HorizontalAlignment="Stretch" Margin="{StaticResource Abaixo4}" AutomationProperties.Name="{Binding Titulo}">
                         <RadioButton Content="Mercadoria" IsChecked="{Binding Mercadoria}" AutomationProperties.Name="Mercadoria" />
                         <RadioButton Content="Serviço" IsChecked="{Binding Servico}" AutomationProperties.Name="Serviço" />
                     </c:Segmento>
@@ -30,8 +30,8 @@
                     </c:Campo>
 
                     <TextBlock Style="{StaticResource Trecho}" Text="Valor" />
-                    <c:Campo Nome="Valor" Erro="{Binding Erros[Valor]}">
-                        <TextBox x:Name="CampoValor" Style="{StaticResource Numero}" Text="{Binding Valor, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Valor em reais" />
+                    <c:Campo Nome="{Binding NomeDoValor}" Erro="{Binding Erros[Valor]}">
+                        <TextBox x:Name="CampoValor" Style="{StaticResource Numero}" Text="{Binding Valor, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding NomeDoValor, StringFormat='{}{0} em reais'}" />
                     </c:Campo>
                     <c:Campo Nome="Frete e outros">
                         <Button Style="{StaticResource Ligacao}" HorizontalAlignment="Right" Content="{Binding AcaoDosDetalhes}" Click="AbrirDetalhes" ToolTip="Frete, seguro, outras despesas e desconto" AutomationProperties.Name="{Binding AcaoDosDetalhes, StringFormat='{}{0} frete, seguro, outras despesas e desconto'}" />

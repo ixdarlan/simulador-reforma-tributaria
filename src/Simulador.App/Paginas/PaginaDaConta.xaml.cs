@@ -6,10 +6,10 @@ using Simulador.App.Base;
 
 namespace Simulador.App.Paginas;
 
-/// <summary>Uma venda: o que ela é à esquerda, o que muda à direita. Com muito zoom, um embaixo do outro.</summary>
-public partial class PaginaDaVenda : UserControl
+/// <summary>A venda e as ferramentas: o que se informa à esquerda, a resposta à direita. Com muito zoom, uma parte embaixo da outra.</summary>
+public partial class PaginaDaConta : UserControl
 {
-    public PaginaDaVenda() => InitializeComponent();
+    public PaginaDaConta() => InitializeComponent();
 
     // Toda rolagem engole a roda do mouse, mesmo a que não tem para onde ir: a da página atende antes.
     private void Rodou(object quem, MouseWheelEventArgs e)
@@ -45,6 +45,6 @@ public partial class PaginaDaVenda : UserControl
         {
             onde = trecho.Parent;
         }
-        return Grade.GetEmpilhada(this) && onde is Visual visual && Rolagem.IsAncestorOf(visual) && !Entrada.NaLista(visual);
+        return Grade.GetEmpilhada(this) && onde is Visual visual && Rolagem.IsAncestorOf(visual) && !Entrada.Dentro<EntradaDaVenda>().Any(e => e.NaLista(visual));
     }
 }

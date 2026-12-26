@@ -42,7 +42,7 @@ public partial class LeitorTestes
         vm.IrPara.Texto = "2027";
         Conferir("ir para");
         vm.IrPara.Aberto = false;
-        foreach (var pagina in new[] { Pagina.EmAberto, Pagina.Tabelas, Pagina.Hipoteses })
+        foreach (var pagina in new[] { Pagina.Comparar, Pagina.Preco, Pagina.Fornecedores, Pagina.Simples, Pagina.EmAberto, Pagina.Tabelas, Pagina.Hipoteses })
         {
             vm.Ir(pagina);
             Conferir(pagina.ToString());

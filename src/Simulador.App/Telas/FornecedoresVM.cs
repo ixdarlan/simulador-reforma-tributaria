@@ -14,6 +14,9 @@ public sealed class PropostaVM(Action mudou) : Observavel
     private AnexoSimples _anexo;
     private bool _porFora, _podeTirar;
 
+    /// <summary>É o que o leitor de tela diz da linha da lista.</summary>
+    public override string ToString() => Titulo;
+
     public static IReadOnlyList<Opcao<AnexoSimples>> Anexos { get; } =
     [
         new(AnexoSimples.I, "I, comércio"), new(AnexoSimples.II, "II, indústria"), new(AnexoSimples.III, "III, serviços"),
@@ -239,7 +242,7 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
         [
             .. _rotulos.Select(r => Linha($"Custo da {r.Value}", r.Key, c => c.Custo, "custo", true)),
             .. _rotulos.Select(r => Linha($"Crédito da {r.Value}", r.Key, c => c.Credito, "creditos")),
-            .. _rotulos.Select(r => Linha($"A {r.Value} empata por", r.Key, c => c.PrecoQueEmpata, "empate")),
+            .. _rotulos.Select(r => Linha($"{r.Value} empata por", r.Key, c => c.PrecoQueEmpata, "empate")),
         ];
 
         // O gráfico é de duas: a marcada contra a A. Com a A marcada, a B contra ela.

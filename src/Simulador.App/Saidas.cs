@@ -28,13 +28,26 @@ internal static class Saidas
         }
     }
 
-    /// <summary>Grava no arquivo aberto. Se ainda não houver um, pergunta onde. Falso quando não salvou.</summary>
-    public static bool Salvar(Window dona, ArquivoVM arquivo) => arquivo.Caminho is null ? SalvarComo(dona, arquivo) : arquivo.Salvar();
+    /// <summary>O que está na tela: em Comparar, as duas vendas. Falso quando não salvou.</summary>
+    public static bool Salvar(Window dona, JanelaVM vm) => vm.Pagina == Pagina.Comparar ? SalvarComparacao(dona, vm) : SalvarVenda(dona, vm.Arquivo);
 
-    public static bool SalvarComo(Window dona, ArquivoVM arquivo)
+    public static bool SalvarComo(Window dona, JanelaVM vm) => vm.Pagina == Pagina.Comparar ? ComparacaoComo(dona, vm) : VendaComo(dona, vm.Arquivo);
+
+    /// <summary>Grava no arquivo aberto. Se ainda não houver um, pergunta onde.</summary>
+    public static bool SalvarVenda(Window dona, ArquivoVM arquivo) => arquivo.Caminho is null ? VendaComo(dona, arquivo) : arquivo.Salvar();
+
+    public static bool SalvarComparacao(Window dona, JanelaVM vm) => vm.Comparar.Caminho is null ? ComparacaoComo(dona, vm) : vm.Arquivo.Salvar(vm.Comparar);
+
+    private static bool VendaComo(Window dona, ArquivoVM arquivo) =>
+        Onde(dona, arquivo, arquivo.Nome.Length > 0 ? arquivo.Nome : "simulacao.json") is { } caminho && arquivo.Salvar(caminho);
+
+    private static bool ComparacaoComo(Window dona, JanelaVM vm) =>
+        Onde(dona, vm.Arquivo, Path.GetFileName(vm.Comparar.Caminho) ?? "comparacao.json") is { } caminho && vm.Arquivo.Salvar(vm.Comparar, caminho);
+
+    private static string? Onde(Window dona, ArquivoVM arquivo, string nome)
     {
-        var caixa = new SaveFileDialog { FileName = arquivo.Nome.Length > 0 ? arquivo.Nome : "simulacao.json", Filter = FiltroDeCaso, InitialDirectory = PastaInicial(arquivo) };
-        return caixa.ShowDialog(dona) == true && arquivo.Salvar(caixa.FileName);
+        var caixa = new SaveFileDialog { FileName = nome, Filter = FiltroDeCaso, InitialDirectory = PastaInicial(arquivo) };
+        return caixa.ShowDialog(dona) == true ? caixa.FileName : null;
     }
 
     public static void Pdf(Window dona, JanelaVM vm) => Exportar(dona, vm, "simulacao.pdf", "PDF (*.pdf)|*.pdf", () =>
@@ -45,29 +58,39 @@ internal static class Saidas
 
     // O CSV leva a marca de UTF-8: sem ela o Excel erra os acentos.
     public static void Csv(Window dona, JanelaVM vm) =>
-        Exportar(dona, vm, "simulacao.csv", "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(Exportacao.Csv(vm.Venda.Resultado!).TrimStart('\uFEFF'))]);
+        Exportar(dona, vm, vm.Pagina switch
+        {
+            Pagina.Comparar => "comparacao.csv",
+            Pagina.Preco => "preco-para-sobrar.csv",
+            Pagina.Fornecedores => "fornecedores.csv",
+            Pagina.Simples => "simples.csv",
+            _ => "simulacao.csv",
+        }, "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes((vm.Ferramenta?.Csv() ?? Exportacao.Csv(vm.Venda.Resultado!)).TrimStart('\uFEFF'))]);
 
-    public static void Imagem(Window dona, JanelaVM vm) => Exportar(dona, vm, "grafico.png", "Imagem (*.png)|*.png", () => Grafico(vm.Venda, 2));
+    public static void Imagem(Window dona, JanelaVM vm) => Exportar(dona, vm, "grafico.png", "Imagem (*.png)|*.png", () => Grafico(vm, 2));
 
-    public static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Venda.TabelaParaColar, "Tabela copiada.");
+    public static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Ferramenta is { } f ? f.TabelaParaColar : vm.Venda.TabelaParaColar, "Tabela copiada.");
 
-    public static void CopiarConta(JanelaVM vm) => Copiar(vm, vm.Venda.ContaParaColar, "Conta copiada.");
+    public static void CopiarConta(JanelaVM vm) => Copiar(vm, vm.Ferramenta is { } f ? f.ContaParaColar : vm.Venda.ContaParaColar, "Conta copiada.");
 
     /// <summary>A resposta e a régua em uma imagem do mesmo tamanho para todo mundo, qualquer que seja a janela.</summary>
-    internal static byte[] Grafico(SimuladorVM venda, double escala)
+    internal static byte[] Grafico(JanelaVM vm, double escala)
     {
+        var (venda, ferramenta) = (vm.Venda, vm.Ferramenta);
         static TextBlock Escrever(string texto, string estilo)
         {
             var bloco = new TextBlock { Text = texto, Margin = new(0, 0, 0, 4) };
             bloco.SetResourceReference(FrameworkElement.StyleProperty, estilo);
             return bloco;
         }
-        var regua = new Regua { Indicador = venda.Indicador, Mensagem = venda.MensagemDoGrafico, Periodo = venda.Periodo, Height = 320 };
+        var regua = ferramenta is null
+            ? new Regua { Indicador = venda.Indicador, Mensagem = venda.MensagemDoGrafico, Periodo = venda.Periodo, Height = 320 }
+            : new Regua { Indicador = ferramenta.Indicador, Mensagem = ferramenta.MensagemDoGrafico, Periodo = ferramenta.Periodo, Height = 320 };
         var folha = new Border
         {
             Width = 960,
             Padding = new(24),
-            Child = new StackPanel { Children = { Escrever(venda.Resposta, "Frase"), Escrever(venda.ComplementoDaConta, "Suave"), regua } },
+            Child = new StackPanel { Children = { Escrever(vm.Resposta, "Frase"), Escrever(ferramenta?.Complemento ?? venda.ComplementoDaConta, "Suave"), regua } },
         };
         folha.SetResourceReference(Border.BackgroundProperty, "Painel");
         folha.SetResourceReference(TextElement.FontFamilyProperty, "Letra");
@@ -140,10 +163,12 @@ internal static class Saidas
     private static bool TemOQueExportar(JanelaVM vm)
     {
         vm.Venda.EmDia();
-        if (!vm.Venda.TemConta)
+        vm.Ferramenta?.EmDia();
+        var tem = vm.Ferramenta?.TemConta ?? vm.Venda.TemConta;
+        if (!tem)
         {
-            vm.Arquivo.Recado = "Esta venda não tem conta para exportar.";
+            vm.Arquivo.Recado = vm.NaFerramenta ? "Não há conta para exportar." : "Esta venda não tem conta para exportar.";
         }
-        return vm.Venda.TemConta;
+        return tem;
     }
 }

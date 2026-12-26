@@ -78,7 +78,8 @@ public sealed class Campo : ContentControl
             var nome = AutomationProperties.GetName(caixa);
             if ((nome.Length == 0 || nome == _nomeDado) && !BindingOperations.IsDataBound(caixa, AutomationProperties.NameProperty))
             {
-                AutomationProperties.SetName(caixa, Nome);
+                // Dentro de um modelo, o nome dele chega depois deste, e um valor local ganharia dele.
+                caixa.SetCurrentValue(AutomationProperties.NameProperty, Nome);
             }
             string?[] ajuda = Erro.Length > 0 ? [Erro] : [Nota, Termos.De(Nota) ?? Termos.De(Nome)];
             AutomationProperties.SetHelpText(caixa, string.Join(". ", ajuda.Where(a => a is { Length: > 0 })));

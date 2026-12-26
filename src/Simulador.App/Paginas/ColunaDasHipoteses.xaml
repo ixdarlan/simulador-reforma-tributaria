@@ -6,14 +6,14 @@
         <ScrollViewer Style="{StaticResource RolagemNoRespiro}">
             <StackPanel x:Name="Perguntas" Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
                 <DockPanel>
-                    <Button x:Name="Voltar" DockPanel.Dock="Right" Content="Voltar" Click="Fechar" AutomationProperties.Name="Voltar para a venda" />
-                    <TextBlock Style="{StaticResource Titulo}" Text="Hipóteses" VerticalAlignment="Center" />
+                    <Button x:Name="Voltar" DockPanel.Dock="Right" Content="Voltar" Click="Fechar" AutomationProperties.Name="Voltar para a conta" />
+                    <TextBlock Style="{StaticResource Titulo}" Text="{Binding Titulo}" VerticalAlignment="Center" />
                 </DockPanel>
                 <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima4}" Text="O que a lei ainda não decidiu. A conta muda na hora." />
 
-                <TextBlock Style="{StaticResource Trecho}" Text="Início da cobrança" />
-                <RadioButton Content="Março de 2027, como no acordo do STF" GroupName="inicio" IsChecked="{Binding EmMarco}" />
-                <RadioButton Content="Janeiro de 2027, como na lei" GroupName="inicio" IsChecked="{Binding EmJaneiro}" />
+                <TextBlock Style="{StaticResource Trecho}" Text="Início da cobrança" Visibility="{Binding EscolheOInicio, Converter={StaticResource Ver}}" />
+                <RadioButton Content="Março de 2027, como no acordo do STF" GroupName="inicio" IsChecked="{Binding EmMarco}" Visibility="{Binding EscolheOInicio, Converter={StaticResource Ver}}" />
+                <RadioButton Content="Janeiro de 2027, como na lei" GroupName="inicio" IsChecked="{Binding EmJaneiro}" Visibility="{Binding EscolheOInicio, Converter={StaticResource Ver}}" />
 
                 <TextBlock Style="{StaticResource Trecho}" Text="CBS e IBS somados, de 2029 a 2033" />
                 <RadioButton Content="26,5%, o teto que a lei persegue" GroupName="cenario" IsChecked="{Binding Teto}" />

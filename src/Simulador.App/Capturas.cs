@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Simulador.App.Base;
 using Simulador.App.Telas;
+using Simulador.Motor;
 using Simulador.Parametros;
 
 namespace Simulador.App;
@@ -52,6 +53,22 @@ internal static class Capturas
         new("ir-para-nada", "mercadoria", Ajustar: (vm, _) => Procurar(vm, "xyz")),
         new("pontos", "mercadoria", Pagina: Pagina.EmAberto),
         new("tabelas", "mercadoria", Pagina: Pagina.Tabelas),
+        new("preco", "mercadoria", Pagina: Pagina.Preco),
+        new("preco-erro", "mercadoria", Pagina: Pagina.Preco, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => f.Formulario!.Valor = "mil")),
+        new("preco-conta", "cerveja-de-fabrica", Pagina: Pagina.Preco, Ajustar: (vm, _) => AbrirAConta(vm, "precoFinal")),
+        new("fornecedores", "mercadoria", Pagina: Pagina.Fornecedores, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => ((FornecedoresVM)f).Propostas[1].Preco = "900,00")),
+        new("fornecedores-quatro", "mercadoria", Pagina: Pagina.Fornecedores, Ajustar: QuatroPropostas),
+        new("so-simples", "simples-comercio", Pagina: Pagina.Simples, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => ((SimplesVM)f).Compras = "40.000,00")),
+        new("so-simples-sem-conta", "simples-comercio", Pagina: Pagina.Simples, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => ((SimplesVM)f).Receita12Meses = "4.000.000,00")),
+        new("comparar", "mercadoria", Pagina: Pagina.Comparar),
+        new("comparar-regime", "mercadoria", Pagina: Pagina.Comparar, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => f.Formulario!.Vendedor = RegimeVendedor.LucroPresumido)),
+        new("comparar-mudancas", "mercadoria", Pagina: Pagina.Comparar, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f =>
+        {
+            (f.Formulario!.Vendedor, f.Formulario.Valor, f.Hipoteses.Teto) = (RegimeVendedor.LucroPresumido, "900,00", true);
+            f.Calcular();
+            f.Aba = AbaDaFerramenta.Mudancas;
+        })),
+        new("comparar-hipoteses", "mercadoria", Pagina: Pagina.Comparar, Ajustar: (vm, _) => vm.Ir(Pagina.Hipoteses)),
         new("zoom-80", "mercadoria", Zoom: 80),
         new("zoom-110", "mercadoria-para-revenda", Zoom: 110),
         new("zoom-150", "mercadoria", Zoom: 150),
@@ -62,6 +79,8 @@ internal static class Capturas
         new("zoom-200-ir-para", "mercadoria", Zoom: 200, Ajustar: (vm, _) => Procurar(vm, "teto")),
         new("zoom-200-hipoteses", "mercadoria", Zoom: 200, Ajustar: (vm, _) => vm.Ir(Pagina.Hipoteses)),
         new("zoom-200-pontos", "mercadoria", Pagina: Pagina.EmAberto, Zoom: 200),
+        new("zoom-200-comparar", "mercadoria", Pagina: Pagina.Comparar, Zoom: 200, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => f.Formulario!.Vendedor = RegimeVendedor.LucroPresumido)),
+        new("zoom-200-fornecedores", "mercadoria", Pagina: Pagina.Fornecedores, Zoom: 200),
         new("zoom-200-tabelas", "mercadoria", Pagina: Pagina.Tabelas, Zoom: 200),
     ];
 
@@ -181,6 +200,29 @@ internal static class Capturas
         await File.WriteAllBytesAsync(arquivo, Saidas.Png(inteiro, inteiro.ActualWidth, inteiro.ActualHeight, 2));
     }
 
+    private static void Digitar(FerramentaVM ferramenta, Action<FerramentaVM> oQue)
+    {
+        oQue(ferramenta);
+        ferramenta.EmDia();
+    }
+
+    private static void AbrirAConta(JanelaVM vm, string linha)
+    {
+        vm.Ferramenta!.AbrirConta(new("2027-03", [linha]));
+        vm.Ferramenta.Aba = AbaDaFerramenta.Conta;
+    }
+
+    private static void QuatroPropostas(JanelaVM vm, JanelaPrincipal janela)
+    {
+        var compra = (FornecedoresVM)vm.Ferramenta!;
+        compra.Adicionar();
+        compra.Adicionar();
+        (compra.Propostas[2].Nome, compra.Propostas[3].Nome) = ("Distribuidora Sul", "Atacado Central de Alimentos");
+        compra.EmDia();
+        compra.Aba = AbaDaFerramenta.Conta;
+        AteOFim(vm, janela);
+    }
+
     private static void AteOFim(JanelaVM vm, JanelaPrincipal janela) => janela.Conteudo.Dentro<ScrollViewer>().First(r => r.Name == "RolagemDoFormulario").ScrollToEnd();
 
     private static void Rolar(JanelaPrincipal janela, double parte)
@@ -239,7 +281,7 @@ internal static class Capturas
         await File.WriteAllBytesAsync(arquivo, Saidas.Png(janela.Raiz, janela.Raiz.ActualWidth, janela.Raiz.ActualHeight, escala));
         if (tela.Nome == "mercadoria" && escala == 2)
         {
-            await File.WriteAllBytesAsync(arquivo.Replace("mercadoria", "grafico-exportado"), Saidas.Grafico(vm, 2));
+            await File.WriteAllBytesAsync(arquivo.Replace("mercadoria", "grafico-exportado"), Saidas.Grafico(janelaVm, 2));
         }
         janela.Close();
         if (lembranca is not null)

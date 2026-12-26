@@ -28,6 +28,8 @@ public sealed class HipotesesVM : Observavel
     /// <summary>Falso em B, na página Comparar: os períodos das duas vendas precisam ser os mesmos.</summary>
     public bool EscolheOInicio { get; init; } = true;
 
+    public string Titulo => EscolheOInicio ? "Hipóteses" : "Hipóteses de B";
+
     /// <summary>A coluna está na tela, ao lado da conta.</summary>
     public bool Aberta { get => _aberta; set => Mudar(ref _aberta, value); }
 
@@ -74,7 +76,7 @@ public sealed class HipotesesVM : Observavel
     /// <summary>As perguntas da coluna, com os mesmos nomes de lá.</summary>
     public IReadOnlyList<Escolha> Escolhas =>
     [
-        Pergunta("Início da cobrança", ("Março de 2027, como no acordo do STF", EmMarco), ("Janeiro de 2027, como na lei", EmJaneiro)),
+        .. EscolheOInicio ? [Pergunta("Início da cobrança", ("Março de 2027, como no acordo do STF", EmMarco), ("Janeiro de 2027, como na lei", EmJaneiro))] : Array.Empty<Escolha>(),
         Pergunta("CBS e IBS somados, de 2029 a 2033", ("26,5%, o teto que a lei persegue", Teto), ("27,91%, a estimativa do Comitê Gestor", Cgibs), ("29,2%, com a CBS de 2027 mantida", Mantida), ("Outra", Outra)),
         Pergunta("CBS e IBS na base do ICMS e do ISS", ("Entram", NovosDentro), ("Ficam fora", NovosFora)),
         Pergunta("ISS na base do PIS e da Cofins", ("Dentro", IssDentro), ("Fora", IssFora)),

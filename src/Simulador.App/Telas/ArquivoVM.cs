@@ -109,6 +109,9 @@ public sealed class ArquivoVM : Observavel
     /// <summary>A venda da tela é outra: um arquivo aberto, uma nova ou a recuperada.</summary>
     public event Action? Trocou;
 
+    /// <summary>O arquivo tinha duas vendas. A primeira já é a da tela, e esta é a outra.</summary>
+    public event Action<Caso, string>? AbriuComparacao;
+
     public bool Abrir(string caminho)
     {
         var nome = Path.GetFileName(caminho);
@@ -170,23 +173,29 @@ public sealed class ArquivoVM : Observavel
         }
         else if (Abrir(escolhido) && caminhos.Count > 1)
         {
-            Recado = $"Abri só {Nome}: cabe uma simulação por vez.";
+            Recado = $"Abri só {Path.GetFileName(escolhido)}: cabe uma simulação por vez.";
         }
     }
 
     /// <summary>Falso quando o texto não é uma simulação que o programa entenda: a da tela continua.</summary>
     public bool Carregar(string json, string? caminho = null)
     {
-        if (ArquivoDeCaso.Ler(json, _tabelas) is not { } caso)
+        var comparacao = caminho is null ? null : ArquivoDeCaso.LerComparacao(json, _tabelas);
+        if ((comparacao?.A ?? ArquivoDeCaso.Ler(json, _tabelas)) is not { } caso)
         {
             Recado = ArquivoDeCaso.NaoAbriu;
             return false;
         }
         _venda.EmDia();
-        Usar(caso, new(caminho));
+        // O arquivo é da comparação, e não da venda A: salvar a venda não pode escrever por cima dele.
+        Usar(caso, new(comparacao is null ? caminho : null));
         _documento.Salvo = _venda.Caso;
         AvisarTudo();
         Trocou?.Invoke();
+        if (comparacao is { } c)
+        {
+            AbriuComparacao?.Invoke(c.B, caminho!);
+        }
         return true;
     }
 
@@ -219,6 +228,26 @@ public sealed class ArquivoVM : Observavel
         Lembrar(caminho);
         AvisarTudo();
         Recado = _venda.Desatualizado ? $"Salvo em {Nome}, sem o campo com erro." : $"Salvo em {Nome}.";
+        return true;
+    }
+
+    /// <summary>Grava as duas vendas em um arquivo só. A venda aberta continua com o dela.</summary>
+    public bool Salvar(CompararVM comparacao, string? caminho = null)
+    {
+        caminho ??= comparacao.Caminho ?? throw new InvalidOperationException("Sem arquivo aberto, é preciso dizer onde salvar.");
+        comparacao.EmDia();
+        try
+        {
+            Arquivos.Gravar(caminho, comparacao.ParaSalvar());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Recado = NaoGravou;
+            return false;
+        }
+        comparacao.Salvou(caminho);
+        Lembrar(caminho);
+        Recado = $"Salvo em {Path.GetFileName(caminho)}{(comparacao.Desatualizado ? ", sem o campo com erro" : "")}.";
         return true;
     }
 

@@ -52,7 +52,7 @@ public partial class ResultadoDaVenda : UserControl
     }
 
     // A linha só existe depois que a lista chega até ela, e só então cresce com as normas: por isso, duas vezes.
-    private static ListBoxItem Rolar(ListBox lista)
+    internal static ListBoxItem Rolar(ListBox lista)
     {
         lista.UpdateLayout();
         lista.ScrollIntoView(lista.SelectedItem);

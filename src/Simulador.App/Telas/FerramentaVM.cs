@@ -7,7 +7,7 @@ using Simulador.Relatorio;
 namespace Simulador.App.Telas;
 
 /// <summary>O que aparece embaixo do gráfico de uma ferramenta.</summary>
-public enum AbaDaFerramenta { Tabela, Conta }
+public enum AbaDaFerramenta { Tabela, Mudancas, Conta }
 
 /// <summary>De quem é a conta aberta: a proposta A, a venda B. O objeto continua o mesmo de uma conta para outra, e o foco não se perde.</summary>
 public sealed class DonaDaConta(string id, Action<DonaDaConta> marcou) : Observavel
@@ -80,6 +80,9 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     public virtual IReadOnlyList<Mudanca> Mudancas => [];
 
     public bool TemMudancas => Mudancas.Count > 0;
+
+    /// <summary>O número ao lado do nome da aba.</summary>
+    public string ContagemDeMudancas => TemMudancas ? $"{Mudancas.Count}" : "";
 
     /// <summary>Tem tabela, nem que seja só a de hoje.</summary>
     public bool TemConta => Tabela is not null;
@@ -332,6 +335,11 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
 
     private void Montar()
     {
+        if (Aba == AbaDaFerramenta.Mudancas && !TemMudancas)
+        {
+            // A aba sai da tela.
+            Aba = AbaDaFerramenta.Tabela;
+        }
         if (!Desatualizado)
         {
             var m = Mostrar();

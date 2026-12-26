@@ -1,8 +1,9 @@
-<UserControl x:Class="Simulador.App.Paginas.PaginaDaVenda"
+<UserControl x:Class="Simulador.App.Paginas.PaginaDaConta"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:b="clr-namespace:Simulador.App.Base"
-             xmlns:p="clr-namespace:Simulador.App.Paginas">
+             xmlns:p="clr-namespace:Simulador.App.Paginas"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
     <!-- Lado a lado, cada parte tem a rolagem dela, e esta não faz nada. Empilhada, só esta rola -->
     <ScrollViewer x:Name="Rolagem" Margin="{StaticResource ForaDaRolagem}" Padding="{StaticResource DentroDaRolagem}" PreviewMouseWheel="Rodou" PreviewKeyDown="Teclou">
         <ScrollViewer.Style>
@@ -15,7 +16,7 @@
                 </Style.Triggers>
             </Style>
         </ScrollViewer.Style>
-        <Grid>
+        <Grid x:Name="Partes">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -34,27 +35,62 @@
                 </RowDefinition>
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <p:EntradaDaVenda x:Name="Entrada" DataContext="{Binding Formulario}">
-                <p:EntradaDaVenda.Style>
+            <ContentControl x:Name="Entrada" Content="{Binding}" Focusable="False">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type t:SimuladorVM}">
+                        <p:EntradaDaVenda DataContext="{Binding Formulario}" />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:PrecoParaSobrarVM}">
+                        <p:EntradaDaVenda DataContext="{Binding Formulario}" />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:CompararVM}">
+                        <p:EntradaDaVenda DataContext="{Binding Formulario}" />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:FornecedoresVM}">
+                        <p:EntradaDosFornecedores />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:SimplesVM}">
+                        <p:EntradaDoSimples />
+                    </DataTemplate>
+                </ContentControl.Resources>
+                <ContentControl.Style>
                     <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
                         <Style.Triggers>
                             <Trigger Property="b:Grade.Empilhada" Value="True">
                                 <Setter Property="Grid.ColumnSpan" Value="2" />
                             </Trigger>
                             <!-- Na frente só com a lista da busca aberta: o Tab e o leitor de tela seguem esta ordem, e a entrada vem primeiro -->
-                            <DataTrigger Binding="{Binding ListaAberta}" Value="True">
+                            <DataTrigger Binding="{Binding Formulario.ListaAberta, FallbackValue=False}" Value="True">
                                 <Setter Property="Panel.ZIndex" Value="1" />
                             </DataTrigger>
                             <!-- As hipóteses abrem no mesmo lugar, na coluna da janela -->
-                            <DataTrigger Binding="{Binding DataContext.Hipoteses.Aberta, RelativeSource={RelativeSource AncestorType=p:PaginaDaVenda}}" Value="True">
+                            <DataTrigger Binding="{Binding Hipoteses.Aberta}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </p:EntradaDaVenda.Style>
-            </p:EntradaDaVenda>
-            <p:ResultadoDaVenda>
-                <p:ResultadoDaVenda.Style>
+                </ContentControl.Style>
+            </ContentControl>
+            <ContentControl x:Name="Resultado" Content="{Binding}" Focusable="False">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type t:SimuladorVM}">
+                        <p:ResultadoDaVenda />
+                    </DataTemplate>
+                    <!-- Um por tipo: com FerramentaVM, valeria o desenho da janela, que é esta página, dentro dela mesma sem fim -->
+                    <DataTemplate DataType="{x:Type t:CompararVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:PrecoParaSobrarVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:FornecedoresVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:SimplesVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                </ContentControl.Resources>
+                <ContentControl.Style>
                     <Style TargetType="FrameworkElement">
                         <Setter Property="Grid.Column" Value="1" />
                         <Setter Property="Margin" Value="{StaticResource Antes12}" />
@@ -70,8 +106,8 @@
                             </Trigger>
                         </Style.Triggers>
                     </Style>
-                </p:ResultadoDaVenda.Style>
-            </p:ResultadoDaVenda>
+                </ContentControl.Style>
+            </ContentControl>
         </Grid>
     </ScrollViewer>
 </UserControl>

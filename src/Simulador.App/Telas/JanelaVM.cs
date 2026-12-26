@@ -1,3 +1,4 @@
+using System.IO;
 using Simulador.App.Base;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -6,7 +7,7 @@ using Simulador.Relatorio;
 namespace Simulador.App.Telas;
 
 /// <summary>As páginas do programa. Cada uma entra aqui junto com a tela dela.</summary>
-public enum Pagina { UmaVenda, EmAberto, Hipoteses, Tabelas }
+public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas }
 
 /// <summary>A parte da página que recebe o foco do teclado quando a pessoa vai direto a alguma coisa.</summary>
 public enum Lugar { Titulo, Produto, Regua, Conta, Hipotese, Ponto }
@@ -78,7 +79,9 @@ public sealed record Transicao(string Titulo, string Valor, string Destino, stri
 /// <summary>A janela inteira, sem saber desenhar: o menu, a página aberta e a largura.</summary>
 public sealed class JanelaVM : Observavel
 {
+    private readonly IReadOnlyDictionary<Pagina, FerramentaVM> _ferramentas;
     private double _largura = 1280, _altura = 760;
+    private bool _entrando;
 
     /// <param name="pasta">Onde lembrar as preferências, os recentes e o que não foi salvo. Sem ela, só enquanto a janela está aberta.</param>
     public JanelaVM(TabelasEmbutidas tabelas, PastaDoPrograma? pasta = null, Func<DateTimeOffset>? relogio = null)
@@ -92,10 +95,22 @@ public sealed class JanelaVM : Observavel
         Menu =
         [
             new(Pagina.UmaVenda, "Uma venda", "IconeEtiqueta"),
+            new(Pagina.Comparar, "Comparar", "IconeComparar"),
+            new(Pagina.Preco, "Preço para sobrar", "IconeAlvo", "Ferramentas"),
+            new(Pagina.Fornecedores, "Fornecedores", "IconeCaixa"),
+            new(Pagina.Simples, "Simples", "IconeBifurca"),
             new(Pagina.EmAberto, "Em aberto", "IconeLosango", "Regras"),
             new(Pagina.Hipoteses, "Hipóteses", "IconeAjustes"),
             new(Pagina.Tabelas, "Tabelas", "IconeTabela"),
         ];
+        Comparar = new(Venda, tabelas);
+        _ferramentas = new Dictionary<Pagina, FerramentaVM>
+        {
+            [Pagina.Comparar] = Comparar,
+            [Pagina.Preco] = new PrecoParaSobrarVM(Venda, tabelas),
+            [Pagina.Fornecedores] = new FornecedoresVM(Venda, tabelas),
+            [Pagina.Simples] = new SimplesVM(Venda, tabelas),
+        };
         IrPara = new(this, tabelas);
         // Quem abre um arquivo quer ver a venda dele.
         Arquivo.Trocou += () =>
@@ -105,8 +120,35 @@ public sealed class JanelaVM : Observavel
                 IrAPagina(Pagina.UmaVenda);
             }
         };
+        Arquivo.AbriuComparacao += (b, caminho) =>
+        {
+            Comparar.Abrir(b, caminho);
+            IrAPagina(Pagina.Comparar);
+        };
+        Arquivo.PropertyChanged += (_, _) => AcompanharOArquivo();
         Venda.PropertyChanged += (_, _) => Acompanhar();
-        Venda.Hipoteses.PropertyChanged += (_, _) => Acompanhar();
+        // A ferramenta parte da venda e usa as hipóteses dela.
+        Venda.Calculou += _ => EntrarNaFerramenta();
+        foreach (var ferramenta in _ferramentas.Values)
+        {
+            ferramenta.PropertyChanged += (_, _) =>
+            {
+                if (ferramenta == Ferramenta)
+                {
+                    Acompanhar();
+                    if (!_entrando && ferramenta.Periodos.Count > 0)
+                    {
+                        // Quem escolheu 2033 aqui continua em 2033 na venda.
+                        Venda.Periodo = ferramenta.Periodo;
+                    }
+                }
+            };
+            ferramenta.Calculou += () => Arquivo.Recado = "";
+        }
+        foreach (var hipoteses in new[] { Venda.Hipoteses, Comparar.Hipoteses })
+        {
+            hipoteses.PropertyChanged += (_, _) => Acompanhar();
+        }
         Acompanhar();
     }
 
@@ -121,6 +163,35 @@ public sealed class JanelaVM : Observavel
 
     public SimuladorVM Venda { get; }
 
+    public CompararVM Comparar { get; }
+
+    public IEnumerable<FerramentaVM> Ferramentas => _ferramentas.Values;
+
+    /// <summary>A da página aberta. Nula nas outras páginas.</summary>
+    public FerramentaVM? Ferramenta => _ferramentas.GetValueOrDefault(Pagina);
+
+    public bool NaFerramenta => Ferramenta is not null;
+
+    /// <summary>As que a página aberta usa: em Comparar, as de B.</summary>
+    public HipotesesVM Hipoteses => Ferramenta?.Hipoteses ?? Venda.Hipoteses;
+
+    /// <summary>A frase da conta que está na tela.</summary>
+    public string Resposta => Ferramenta?.Resposta ?? Venda.Resposta;
+
+    public string Complemento => Ferramenta?.Complemento ?? Venda.Complemento;
+
+    public bool Desatualizado => Ferramenta?.Desatualizado ?? Venda.Desatualizado;
+
+    /// <summary>O Desfazer é da venda: em uma ferramenta, ele mexeria no que não está na tela.</summary>
+    public bool PodeDesfazer => !NaFerramenta && Arquivo.PodeDesfazer;
+
+    public bool PodeRefazer => !NaFerramenta && Arquivo.PodeRefazer;
+
+    public string Situacao => Pagina != Pagina.Comparar ? Arquivo.Situacao : Comparar.FaltaSalvar ? "Alterações não salvas" : "";
+
+    public string DicaDeSalvar => Pagina != Pagina.Comparar ? Arquivo.DicaDeSalvar
+        : Comparar.Caminho is { } caminho ? $"Salvar em {Path.GetFileName(caminho)} (Ctrl+S)" : "Salvar as duas vendas (Ctrl+S)";
+
     public PontosVM Pontos { get; }
 
     public TabelasVM Tabelas { get; }
@@ -134,7 +205,7 @@ public sealed class JanelaVM : Observavel
     {
         Pagina.EmAberto => Pontos,
         Pagina.Tabelas => Tabelas,
-        _ => Venda,
+        _ => (object?)Ferramenta ?? Venda,
     };
 
     /// <summary>"Uma venda / ", apagado, antes do título.</summary>
@@ -144,7 +215,9 @@ public sealed class JanelaVM : Observavel
 
     public bool NaVenda => Pagina == Pagina.UmaVenda;
 
-    public bool TemOQueExportar => NaVenda && Venda.TemConta;
+    public bool TemOQueExportar => Ferramenta?.TemConta ?? (NaVenda && Venda.TemConta);
+
+    public bool TemGrafico => Ferramenta?.TemGrafico ?? true;
 
     /// <summary>A da janela, dividida pelo zoom.</summary>
     public double Largura { get => _largura; set => Medir(value, Altura); }
@@ -175,7 +248,7 @@ public sealed class JanelaVM : Observavel
     public bool Empilhada => Largura < 800 || Altura < 560;
 
     /// <summary>Empilhada, a página rola, e a resposta fica fora da rolagem: quem mexe em um campo vê o que mudou.</summary>
-    public bool RespostaNoAlto => Empilhada && (NaVenda || Venda.Hipoteses.Aberta);
+    public bool RespostaNoAlto => Empilhada && (NaVenda || NaFerramenta || Hipoteses.Aberta);
 
     /// <summary>A conta fica sempre à vista, à direita.</summary>
     public bool Larga => Largura >= 1600;
@@ -187,18 +260,22 @@ public sealed class JanelaVM : Observavel
     public void Ir(Pagina pagina)
     {
         var hipoteses = pagina == Pagina.Hipoteses;
-        Venda.Hipoteses.Aberta = hipoteses && !Venda.Hipoteses.Aberta;
+        Hipoteses.Aberta = hipoteses && !Hipoteses.Aberta;
         if (hipoteses)
         {
             // Nas tabelas, nenhuma hipótese muda nada: a conta volta junto.
-            pagina = Venda.Hipoteses.Aberta && Pagina == Pagina.Tabelas ? Pagina.UmaVenda : Pagina;
+            pagina = Hipoteses.Aberta && Pagina == Pagina.Tabelas ? Pagina.UmaVenda : Pagina;
         }
         if (pagina != Pagina)
         {
             Pagina = pagina;
+            EntrarNaFerramenta();
             Avisar(nameof(Pagina));
             Avisar(nameof(Conteudo));
             Avisar(nameof(NaVenda));
+            Avisar(nameof(NaFerramenta));
+            Avisar(nameof(Hipoteses));
+            AcompanharOArquivo();
             Acompanhar();
         }
     }
@@ -218,7 +295,7 @@ public sealed class JanelaVM : Observavel
     /// <summary>Abre a coluna na pergunta com esse nome.</summary>
     public void IrAHipotese(string nome)
     {
-        if (!Venda.Hipoteses.Aberta)
+        if (!Hipoteses.Aberta)
         {
             Ir(Pagina.Hipoteses);
         }
@@ -227,11 +304,18 @@ public sealed class JanelaVM : Observavel
 
     public void IrAoPeriodo(string periodo)
     {
-        if (!NaVenda)
+        if (Ferramenta is { } ferramenta && ferramenta.Periodos.Contains(periodo))
         {
-            Ir(Pagina.UmaVenda);
+            ferramenta.Periodo = periodo;
         }
-        Venda.Periodo = periodo;
+        else
+        {
+            if (!NaVenda)
+            {
+                Ir(Pagina.UmaVenda);
+            }
+            Venda.Periodo = periodo;
+        }
         Chegou?.Invoke(Lugar.Regua, periodo);
     }
 
@@ -244,6 +328,23 @@ public sealed class JanelaVM : Observavel
             Venda.Aba = Aba.Conta;
             Chegou?.Invoke(Lugar.Conta, "");
         }
+    }
+
+    /// <summary>O botão ao lado da resposta de uma ferramenta.</summary>
+    public void Agir()
+    {
+        var ferramenta = Ferramenta!;
+        ferramenta.EmDia();
+        if (!ferramenta.TemAcao)
+        {
+            return;
+        }
+        if (Pagina == Pagina.Preco)
+        {
+            // Primeiro a página: a venda nova não pode voltar para dentro da ferramenta que a criou.
+            IrAPagina(Pagina.UmaVenda);
+        }
+        ferramenta.Agir();
     }
 
     /// <summary>Leva ao campo do produto, para a pessoa escolher outro.</summary>
@@ -269,18 +370,43 @@ public sealed class JanelaVM : Observavel
         Chegou?.Invoke(Lugar.Ponto, codigo);
     }
 
+    private void EntrarNaFerramenta()
+    {
+        if (Ferramenta is not { } ferramenta || _entrando)
+        {
+            return;
+        }
+        _entrando = true;
+        ferramenta.Entrar();
+        ferramenta.Periodo = Venda.Periodo;
+        _entrando = false;
+    }
+
+    private void AcompanharOArquivo()
+    {
+        Avisar(nameof(Situacao));
+        Avisar(nameof(DicaDeSalvar));
+        Avisar(nameof(PodeDesfazer));
+        Avisar(nameof(PodeRefazer));
+    }
+
     private void Acompanhar()
     {
         foreach (var item in Menu)
         {
-            item.Aberta = item.Pagina == (Venda.Hipoteses.Aberta ? Pagina.Hipoteses : Pagina);
+            item.Aberta = item.Pagina == (Hipoteses.Aberta ? Pagina.Hipoteses : Pagina);
         }
         void Contar(Pagina pagina, int quantos, string oQue) => Menu.First(i => i.Pagina == pagina).Contar(quantos, oQue);
         Contar(Pagina.EmAberto, Venda.Abertos.Count, Venda.Abertos.Count == 1 ? "mexe nesta venda" : "mexem nesta venda");
-        Contar(Pagina.Hipoteses, Venda.Hipoteses.Trocadas, "fora do padrão");
+        Contar(Pagina.Hipoteses, Hipoteses.Trocadas, "fora do padrão");
         Avisar(nameof(Caminho));
         Avisar(nameof(Titulo));
         Avisar(nameof(TemOQueExportar));
+        Avisar(nameof(TemGrafico));
+        Avisar(nameof(Resposta));
+        Avisar(nameof(Complemento));
+        Avisar(nameof(Desatualizado));
+        Avisar(nameof(Situacao));
         Avisar(nameof(RespostaNoAlto));
     }
 }
