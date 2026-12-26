@@ -201,10 +201,31 @@ public class EstoqueEContratosTestes
         var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
 
         // Act
-        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, contas.Hipoteses, PaginasDaEmpresa.Avisos(contas));
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, contas.Hipoteses, PaginasDaEmpresa.Avisos(contas), _ => null);
 
         // Assert
         var avisos = Assert.Single(folha.Notas, n => n.Titulo == "Avisos da conta da empresa");
         Assert.Contains(avisos.Textos, t => t.Contains("com ICMS-ST", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PDF_do_contrato_diz_o_efeito_de_tirar_CBS_e_IBS_da_base_do_ISS()
+    {
+        // Arrange
+        var contrato = Servico(new(2027, 1, 1), new(2028, 12, 31));
+        var empresa = Loja.Presumido with { Grupos = [contrato] };
+        var hipoteses = H with { NovosNaBaseDoIcmsEIss = false };
+        var contas = new ContasDaEmpresa(empresa, hipoteses, T);
+        var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
+
+        // Act
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, hipoteses, [], h => new ContasDaEmpresa(empresa, h, T).Contrato(contrato.Id));
+
+        // Assert
+        var usadas = Assert.Single(folha.Notas, n => n.Titulo == "Hipóteses usadas").Textos;
+        var fora = Assert.Single(usadas, t => t.StartsWith("Fora do padrão", StringComparison.Ordinal));
+        Assert.Contains("CBS e IBS fora da base do ICMS e do ISS. Efeito no contrato inteiro", fora);
+        Assert.Contains("R$ ", fora);
+        Assert.DoesNotContain(usadas, t => t.StartsWith("CBS e IBS na base", StringComparison.Ordinal));
     }
 }

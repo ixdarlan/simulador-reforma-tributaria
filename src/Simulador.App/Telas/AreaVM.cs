@@ -242,7 +242,9 @@ public sealed class ContratosVM : AreaVM
     {
         var c = Empresa.Contas!;
         var p = PaginasDaEmpresa.Contrato(c, Id(Empresa), Periodo);
-        return RelatorioDoContrato.Gerar(c.Contrato(Id(Empresa))!, p, c.Hipoteses, PaginasDaEmpresa.Avisos(c), new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora), normal, forte);
+        var id = Id(Empresa);
+        return RelatorioDoContrato.Gerar(c.Contrato(id)!, p, c.Hipoteses, PaginasDaEmpresa.Avisos(c),
+            h => new ContasDaEmpresa(c.Empresa, h, Tabelas).Contrato(id), new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora), normal, forte);
     }
 
     protected override IReadOnlyList<LinhaDeMemoria> MemoriaDe(string periodo, string dona) =>

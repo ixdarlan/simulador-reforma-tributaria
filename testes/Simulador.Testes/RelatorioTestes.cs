@@ -236,6 +236,34 @@ public class RelatorioTestes
     }
 
     [Fact]
+    public void Hipotese_trocada_diz_o_efeito_em_reais_na_venda_de_servico()
+    {
+        // Arrange
+        var op = Casos.Servico();
+        var h = new Hipoteses { NovosNaBaseDoIcmsEIss = false };
+        var (agora, padrao) = (Comparar(op, h), Comparar(op, new()));
+
+        // Act
+        var usadas = Textos.HipotesesUsadas(h, x => Textos.EfeitoNaVenda(agora, Comparar(op, x), "2027-03"));
+
+        // Assert
+        var fora = Assert.Single(usadas, x => x.ForaDoPadrao).Texto;
+        var diferenca = agora.Periodos.Single(p => p.Periodo == "2027-03").TotalTributos - padrao.Periodos.Single(p => p.Periodo == "2027-03").TotalTributos;
+        Assert.NotEqual(0, diferenca);
+        Assert.Contains($"imposto {FormatoBr.Reais(Math.Abs(diferenca))} a menos", fora);
+        Assert.Equal(5, usadas.Count);
+    }
+
+    [Fact]
+    public void No_padrao_as_cinco_hipoteses_aparecem_e_nenhuma_e_destacada()
+    {
+        var usadas = Textos.HipotesesUsadas(new(), _ => throw new InvalidOperationException("Não há o que comparar."));
+
+        Assert.Equal(5, usadas.Count);
+        Assert.DoesNotContain(usadas, x => x.ForaDoPadrao);
+    }
+
+    [Fact]
     public void Pdf_tem_tres_paginas_acentos_e_projecao()
     {
         // Em CI sem Windows não há Segoe UI; a fonte do PDF vem sempre do sistema.
@@ -245,7 +273,7 @@ public class RelatorioTestes
             return;
         }
         var op = Casos.Mercadoria() with { Comprador = TipoComprador.LucroReal, CompradorRevende = true };
-        var pdf = RelatorioPdf.Gerar(op, new(), Comparar(op), "2027-03", new("1.0.0", "2026-12-23", new(2026, 12, 23, 10, 0, 0)),
+        var pdf = RelatorioPdf.Gerar(op, new(), Comparar(op), "2027-03", _ => Comparar(op), new("1.0.0", "2026-12-23", new(2026, 12, 23, 10, 0, 0)),
             File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
         Directory.CreateDirectory(Path.Combine(Repositorio.Raiz, "artefatos"));
         File.WriteAllBytes(Path.Combine(Repositorio.Raiz, "artefatos", "relatorio.pdf"), pdf);
