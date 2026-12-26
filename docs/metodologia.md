@@ -60,7 +60,20 @@ flowchart LR
 
 **O IPI entra na base do ICMS?** Não, se as três condições valem: comprador contribuinte, compra para revender ou industrializar, e os dois tributos incidem. Senão, entra.
 
-**PIS/Cofins do vendedor:** Lucro Real, 1,65% e 7,6%. Lucro Presumido, 0,65% e 3%. Produtos monofásicos (bebidas, combustíveis, remédios, cosméticos, autopeças, veículos) têm alíquota própria na indústria e zero no comércio: o programa pergunta em vez de supor.
+**PIS/Cofins do vendedor:** Lucro Real, 1,65% e 7,6%. Lucro Presumido, 0,65% e 3%.
+
+**Pelo código do produto** (mercadoria, fora do Simples), até 28/02/2027:
+
+| O produto | PIS e Cofins | Base legal |
+| --- | --- | --- |
+| Na Lei 10.925 e no Anexo I da LC 214 (arroz, feijão, café, carnes) | Zero | Lei 10.925/2004, art. 1º |
+| Só na Lei 10.925 (papel higiênico, óleo de soja, trigo) | 10% da alíquota normal | LC 224/2025, art. 4º |
+| Hortícolas, frutas e ovos do Anexo XV da LC 214 | Zero | Lei 10.865/2004, art. 28, III |
+| Fora das duas leis, mesmo que no Anexo I (arroz quebrado, sal) | Normal | — |
+
+Onde a lei cobre o código só em parte (pão, queijo, leite pasteurizado), o programa pergunta, e a venda fica sem conta até a resposta. A escolha feita na venda vale mais que a regra. Na EFD-Contribuições, o que o arquivo declara cede à lei, com aviso; benefício daquela venda (CST 07, 08, 09 e venda para a Zona Franca) continua como declarado. A tabela está em [`dados/parametros/pis-cofins.json`](../dados/parametros/pis-cofins.json).
+
+Produtos monofásicos (bebidas, combustíveis, remédios, cosméticos, autopeças, veículos) têm alíquota própria na indústria e, menos no atacado de bebidas, zero no comércio. O programa ainda não pergunta o papel da empresa: escolha a alíquota em PIS e Cofins.
 
 ## 3. Hoje: serviço
 
