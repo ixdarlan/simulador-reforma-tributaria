@@ -113,6 +113,35 @@ public class EfdTestes
         Assert.Equal(("1.000,00", Como.ForaDaConta), r.Itens.Where(i => i.Id == "st").Select(i => (i.Valor, i.Como)).Single());
     }
 
+    // A base da EFD vem sem o ICMS, e a conta aplica a alíquota em uma base sem ICMS: dividir pelo valor do item tirava o ICMS duas vezes.
+    [Fact]
+    public void Aliquota_do_cst_02_sai_da_base_declarada_e_nao_do_valor_da_venda()
+    {
+        var e = Contribuicoes(G with
+        {
+            Mais = "|C180|55|01112026|30112026|X2|33049910||1000,00|\r\n|C181|02|5102|1000,00|0,00|820,00|1,8600|||15,25||\r\n|C185|02|5102|1000,00|0,00|820,00|8,5400|||70,03||",
+        });
+
+        var venda = e.Vendas.Single(v => v.Ncm == "33049910");
+
+        Assert.Equal((PisCofinsDoProduto.Informado, 1.8598m, 8.5402m), (venda.PisCofins, venda.Pis, venda.Cofins));
+        Assert.Equal(85.28m, decimal.Round(820 * (venda.Pis + venda.Cofins) / 100, 2));
+    }
+
+    [Fact]
+    public void Imposto_por_unidade_sem_base_em_reais_nao_vira_aliquota()
+    {
+        var e = Contribuicoes(G with
+        {
+            Mais = "|C180|55|01112026|30112026|X2|22030000||1000,00|\r\n|C181|02|5102|1000,00|0,00|0,00||100,000|0,0900|9,00||\r\n|C185|02|5102|1000,00|0,00|0,00||100,000|0,4200|42,00||",
+        });
+
+        var venda = e.Vendas.Single(v => v.Ncm == "22030000");
+
+        Assert.Equal((PisCofinsDoProduto.Normal, 0m, 0m), (venda.PisCofins, venda.Pis, venda.Cofins));
+        Assert.Contains(e.Avisos, a => a.Codigo == "efd-aliquota-por-unidade");
+    }
+
     [Fact]
     public void Servicos_despesas_e_receitas_fora_das_notas()
     {
