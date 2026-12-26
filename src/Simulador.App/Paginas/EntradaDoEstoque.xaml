@@ -25,7 +25,7 @@
                     </c:Campo>
                     <StackPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}">
                         <TextBlock x:Name="Resumo" Style="{StaticResource Corpo}" Text="{Binding ResumoDoInventario, Mode=OneWay}" />
-                        <TextBlock Style="{StaticResource Suave}" Text="Desmarque o que tem alíquota zero ou é isento." />
+                        <TextBlock Style="{StaticResource Suave}" Text="Desmarque o que tem alíquota zero de PIS e Cofins ou é isento." />
                         <ListBox x:Name="Itens" ItemsSource="{Binding Inventario}" MaxHeight="{StaticResource AlturaDaLista}" Margin="{StaticResource Acima8}" ItemContainerStyle="{StaticResource LinhaDaConta}" KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="Itens do estoque">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>

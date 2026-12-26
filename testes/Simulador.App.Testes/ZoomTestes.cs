@@ -291,7 +291,7 @@ public sealed class ZoomTestes
             teclas = pequena.InputBindings.Count;
             pequena.Dispatcher.BeginInvoke(pequena.Close);
         };
-        janela.Mostrar(pequena);
+        janela.Abrir(pequena);
         Assert.True(teclas > 0);
     });
 

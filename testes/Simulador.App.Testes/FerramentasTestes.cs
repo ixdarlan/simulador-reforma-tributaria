@@ -347,4 +347,14 @@ public sealed class FerramentasTestes
     [Theory]
     [MemberData(nameof(Todas))]
     public void Toda_ferramenta_diz_o_que_nao_ve(string qual) => Assert.True(Uma(qual).Limite.Length > 20);
+
+    [Theory]
+    [InlineData("Tigela", "Tigela")]
+    [InlineData("=1+1", "'=1+1")]
+    [InlineData(" @soma", "'@soma")]
+    [InlineData("\"=1+1\"", "\"\"\"=1+1\"\"\"")]
+    [InlineData("Tubo 2\" ; curto", "\"Tubo 2\"\" , curto\"")]
+    [InlineData("Um\r\n=2", "Um  =2")]
+    public void O_nome_nao_vira_formula_nem_muda_de_coluna(string nome, string celula) =>
+        Assert.Equal(celula, FerramentaVM.ParaCelula(nome));
 }

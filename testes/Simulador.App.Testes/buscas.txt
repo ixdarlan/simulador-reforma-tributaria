@@ -1,0 +1,81 @@
+produto;arroz;100630
+produto;ARROZ;100630
+produto;aroz;100630
+produto;1006.30.21;10063021
+produto;10063021;10063021
+produto;1006;100610
+produto;cerveja;22030000
+produto;refrigerante;22021000
+produto;coca cola;
+produto;remédio;30049099
+produto;dipirona;30049069
+produto;fralda;96190000
+produto;absorvente;96190000
+produto;carne;02013000
+produto;picanha;02013000
+produto;pão;19059090
+produto;pao francês;19059090
+produto;leite;04012010
+produto;ovo;04072100
+produto;celular;85171300
+produto;computador;84715010
+produto;roupa;6302
+produto;camiseta;61091000
+produto;sapato;64039990
+produto;gasolina;2710125
+produto;cigarro;24022000
+produto;vinho;22042100
+produto;livro;49019900
+produto;ração;23091000
+produto;sabonete;34011190
+produto;papel higiênico;48181000
+produto;móveis;94038
+produto;carro;87032310
+produto;energia elétrica;27160000
+produto;xyz;
+servico;advogado;11301
+servico;advocacia;11301
+servico;contador;113022100
+servico;contabilidade;113022100
+servico;médico;123012100
+servico;dentista;123012300
+servico;escola;122012000
+servico;academia;126023000
+servico;salão de beleza;126021000
+servico;cabeleireiro;126021000
+servico;software;111032
+servico;frete;105011
+servico;uber;
+servico;aluguel;110022000
+servico;restaurante;103011000
+servico;faxina;11803
+servico;limpeza;11803
+servico;vigilância;118025000
+servico;internet;117022200
+servico;oficina mecânica;120013110
+servico;manicure;126022000
+servico;1.1301.20.00;113012000
+irpara;;Páginas: Uma venda
+irpara;vendas;Páginas: Vendas
+irpara;planilha;Ações: Abrir planilha
+irpara;excel;Ações: Abrir planilha
+irpara;colar;Ações: Colar do Excel
+irpara;abrir;Ações: Abrir…
+irpara;nova empresa;Ações: Nova empresa
+irpara;salvar;Ações: Salvar
+irpara;tema;Ações: Tema claro
+irpara;escuro;Ações: Tema escuro
+irpara;2033;Períodos: 2033
+irpara;arroz;Produtos: Arroz branco ou parboilizado
+irpara;10063021;Produtos: Arroz semibranqueado ou branqueado…: não parboilizado: polido ou brunido
+irpara;cbs;Hipóteses: CBS e IBS somados, de 2029 a 2033
+irpara;ibs;Hipóteses: CBS e IBS somados, de 2029 a 2033
+irpara;split;Em aberto: Como ficam o Simples, o cashback e o split payment em janeiro e fevereiro de 2027
+irpara;simples;Páginas: Simples
+irpara;das;Páginas: Simples
+irpara;sped;Ações: Importar SPED
+irpara;ncm;Páginas: Cadastros
+irpara;cclasstrib;Páginas: Cadastros
+irpara;imprimir;Ações: Relatório em PDF
+irpara;desfazer;
+irpara;xyzxyz;

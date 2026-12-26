@@ -60,7 +60,7 @@ flowchart LR
 
 **O IPI entra na base do ICMS?** Não, se as três condições valem: comprador contribuinte, compra para revender ou industrializar, e os dois tributos incidem. Senão, entra.
 
-**PIS/Cofins do vendedor:** Lucro Real, 1,65% e 7,6%. Lucro Presumido, 0,65% e 3%. Produtos monofásicos (bebidas, combustíveis, remédios, cosméticos, autopeças, veículos) têm alíquota própria na indústria e zero no comércio: o programa pergunta em vez de supor.
+**PIS/Cofins do vendedor:** Lucro Real, 1,65% e 7,6%. Lucro Presumido, 0,65% e 3%. Produtos monofásicos (bebidas, combustíveis, remédios, cosméticos, autopeças, veículos) têm alíquota própria na indústria e zero no varejo. No atacado de bebidas, o vendedor paga as mesmas alíquotas da indústria e a compra gera crédito (Lei 13.097/2015, arts. 17, 27, 30 e 31). O programa ainda não pergunta essa escolha.
 
 ## 3. Hoje: serviço
 
