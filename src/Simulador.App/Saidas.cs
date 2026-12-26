@@ -69,6 +69,7 @@ internal static class Saidas
     {
         Trabalho.Empresa => SalvarEmpresa(dona, vm),
         Trabalho.Comparacao => SalvarComparacao(dona, vm),
+        Trabalho.Cadastros => SalvarCadastros(dona, vm),
         _ => SalvarVenda(dona, vm.Arquivo),
     };
 
@@ -76,6 +77,7 @@ internal static class Saidas
     {
         Trabalho.Empresa => EmpresaComo(dona, vm),
         Trabalho.Comparacao => ComparacaoComo(dona, vm),
+        Trabalho.Cadastros => CadastrosComo(dona, vm),
         _ => VendaComo(dona, vm.Arquivo),
     };
 
@@ -85,6 +87,11 @@ internal static class Saidas
     public static bool SalvarComparacao(Window dona, JanelaVM vm) => vm.Comparar.Caminho is null ? ComparacaoComo(dona, vm) : vm.Arquivo.Salvar(vm.Comparar);
 
     public static bool SalvarEmpresa(Window dona, JanelaVM vm) => vm.Empresa.Caminho is null ? EmpresaComo(dona, vm) : vm.Arquivo.Salvar(vm.Empresa);
+
+    public static bool SalvarCadastros(Window dona, JanelaVM vm) => vm.Cadastros.Caminho is null ? CadastrosComo(dona, vm) : vm.Arquivo.Salvar(vm.Cadastros);
+
+    private static bool CadastrosComo(Window dona, JanelaVM vm) =>
+        Onde(dona, vm.Arquivo, vm.Cadastros.NomeDoArquivo.Length > 0 ? vm.Cadastros.NomeDoArquivo : "cadastro.json") is { } caminho && vm.Arquivo.Salvar(vm.Cadastros, caminho);
 
     private static bool EmpresaComo(Window dona, JanelaVM vm) =>
         Onde(dona, vm.Arquivo, vm.Empresa.NomeDoArquivo.Length > 0 ? vm.Empresa.NomeDoArquivo : "empresa.json") is { } caminho && vm.Arquivo.Salvar(vm.Empresa, caminho);

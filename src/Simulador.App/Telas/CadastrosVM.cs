@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text;
 using Simulador.App.Base;
 using Simulador.Empresa;
@@ -17,7 +18,7 @@ public sealed class LinhaDoCadastro(ProdutoClassificado produto, string conforme
 
     public string Codigo => Produto.Codigo;
 
-    public IReadOnlyList<Opcao<string>> Opcoes { get; } = [.. produto.Opcoes.Select(o => new Opcao<string>(Chave(o), o.Nome, $"{o.Classificacao.Codigo}, {ClassificacaoEmLote.Regra(o)}"))];
+    public IReadOnlyList<Opcao<string>> Opcoes { get; } = [.. produto.Opcoes.Select(o => new Opcao<string>(ClassificacaoEmLote.Chave(o), o.Nome, $"{o.Classificacao.Codigo}, {ClassificacaoEmLote.Regra(o)}"))];
 
     public bool TemOpcoes => Opcoes.Count > 1;
 
@@ -26,13 +27,13 @@ public sealed class LinhaDoCadastro(ProdutoClassificado produto, string conforme
 
     public string? Escolhida
     {
-        get => Produto.Escolhido is { } e ? Chave(e) : null;
+        get => Produto.Escolhido is { } e ? ClassificacaoEmLote.Chave(e) : null;
         set
         {
             // A lista que sai da tela avisa que ficou sem nada: isso não é uma escolha.
             if (value is not null && value != Escolhida)
             {
-                Produto = Produto with { Escolhido = Produto.Opcoes.First(o => Chave(o) == value) };
+                Produto = Produto with { Escolhido = Produto.Opcoes.First(o => ClassificacaoEmLote.Chave(o) == value) };
                 Avisar();
                 mudou();
             }
@@ -56,19 +57,18 @@ public sealed class LinhaDoCadastro(ProdutoClassificado produto, string conforme
     public string Leitura => string.Join(", ", new[] { Nome, Codigo, Classificacao, Regra, Lei, Criterio }.Where(t => t.Length > 0));
 
     public override string ToString() => Leitura;
-
-    private static string Chave(ProdutoEncontrado p) => $"{p.Classificacao.Codigo}/{p.Seletivo?.Id}";
 }
 
 public enum LinhasDoCadastro { Todos, PedemEscolha, SemNcm }
 
-/// <summary>A lista de produtos da empresa com o cClassTrib de cada um. Fica só enquanto o programa está aberto.</summary>
+/// <summary>A lista de produtos da empresa com o cClassTrib de cada um. Tem arquivo próprio, e trocar de empresa não mexe nela.</summary>
 public sealed class CadastrosVM : Observavel
 {
-    internal const int Maximo = 5_000;
+    internal const int Maximo = ArquivoDoCadastro.Maximo;
     private readonly TabelasEmbutidas _tabelas;
     private readonly EmpresaVM _empresa;
     private IReadOnlyList<LinhaDoCadastro> _todas = [];
+    private IReadOnlyList<(string, string?, string?)>? _salvo;
     private LinhasDoCadastro _mostra;
 
     internal CadastrosVM(TabelasEmbutidas tabelas, EmpresaVM empresa)
@@ -82,6 +82,20 @@ public sealed class CadastrosVM : Observavel
     public bool TemLista => _todas.Count > 0;
 
     public bool SemLista => !TemLista;
+
+    /// <summary>O arquivo da lista. Nulo enquanto ela não virou arquivo.</summary>
+    public string? Caminho { get; private set; }
+
+    public string NomeDoArquivo => Path.GetFileName(Caminho) ?? "";
+
+    /// <summary>Há nome, código ou escolha que não está em arquivo nenhum.</summary>
+    public bool TemMudancas => TemLista && !(_salvo?.SequenceEqual(Retrato()) ?? false);
+
+    /// <summary>A janela pergunta se salva antes de a lista ser trocada por outra. Falso quando a pessoa desiste.</summary>
+    internal Func<bool> PodeTrocar { get; set; } = () => true;
+
+    /// <summary>A lista ou uma escolha mudou: hora de guardar para o caso de o programa cair.</summary>
+    public event Action? Mudou;
 
     /// <summary>A empresa aberta tem produtos à venda.</summary>
     public bool TemDaEmpresa => _empresa.Dados?.Grupos.Any(g => g.Area == Area.Vendas) == true;
@@ -114,13 +128,21 @@ public sealed class CadastrosVM : Observavel
             Avisar(nameof(Recado));
             return;
         }
-        Usar(itens);
+        Trocar(itens);
     }
 
     /// <summary>O que a janela da planilha precisa saber desta lista.</summary>
     public ListaDaPlanilha DaPlanilha() => new(OndeColar.Cadastros, "Produtos da planilha", "produto", "produtos", _todas.Count, (linhas, trocar) =>
     {
-        Usar([.. linhas.Select(l => new ItemDoCadastro(l.Nome, l.Codigo))], trocar ? [] : _todas);
+        IReadOnlyList<ItemDoCadastro> itens = [.. linhas.Select(l => new ItemDoCadastro(l.Nome, l.Codigo))];
+        if (!trocar)
+        {
+            Usar(itens, _todas);
+        }
+        else if (!Trocar(itens))
+        {
+            return "A lista continua como estava.";
+        }
         return Recado;
     })
     {
@@ -135,7 +157,36 @@ public sealed class CadastrosVM : Observavel
     public void UsarDaEmpresa()
     {
         _empresa.EmDia();
-        Usar([.. (_empresa.Dados?.Grupos ?? []).Where(g => g.Area == Area.Vendas).Select(g => new ItemDoCadastro(g.Nome, g.Operacao.Produto))]);
+        Trocar([.. (_empresa.Dados?.Grupos ?? []).Where(g => g.Area == Area.Vendas).Select(g => new ItemDoCadastro(g.Nome, g.Operacao.Produto))]);
+    }
+
+    public string ParaSalvar() => ArquivoDoCadastro.Escrever([.. _todas.Select(l => l.Produto)], _tabelas.Versao);
+
+    public void Salvou(string caminho)
+    {
+        (Caminho, _salvo) = (caminho, [.. Retrato()]);
+        Avisar();
+        Mudou?.Invoke();
+    }
+
+    /// <summary>Nulo quando o texto não é uma lista que o programa entenda.</summary>
+    public CadastroSalvo? Ler(string json) => ArquivoDoCadastro.Ler(json, _tabelas.Busca);
+
+    public void Abrir(CadastroSalvo salvo, string? caminho)
+    {
+        Carregar(salvo, caminho);
+        _salvo = [.. Retrato()];
+        Avisar();
+        Mudou?.Invoke();
+    }
+
+    /// <summary>A que outra janela não chegou a salvar. Continua por salvar.</summary>
+    public void Recuperar(CadastroSalvo salvo, string? caminho)
+    {
+        Carregar(salvo, caminho);
+        _salvo = null;
+        Avisar();
+        Mudou?.Invoke();
     }
 
     public string Csv() => ClassificacaoEmLote.Csv([.. _todas.Select(l => l.Produto)], DataDasTabelas);
@@ -154,17 +205,47 @@ public sealed class CadastrosVM : Observavel
 
     private static bool SemNcmCerto(LinhaDoCadastro l) => l.Produto.Situacao is SituacaoDoCadastro.SemCodigo or SituacaoDoCadastro.CodigoNaoExiste;
 
-    // As que ficam guardam o que a pessoa já escolheu.
-    private void Usar(IReadOnlyList<ItemDoCadastro> itens, IReadOnlyList<LinhaDoCadastro>? ficam = null)
+    private void Carregar(CadastroSalvo salvo, string? caminho)
     {
-        ficam ??= [];
+        _todas = [.. salvo.Produtos.Select(Linha)];
+        Caminho = caminho;
+        Recado = salvo.EscolhasPerdidas switch
+        {
+            0 => "",
+            1 => "1 escolha mudou com as tabelas novas. Confira de novo.",
+            var n => $"{n} escolhas mudaram com as tabelas novas. Confira de novo.",
+        };
+        _mostra = LinhasDoCadastro.Todos;
+        Filtrar();
+    }
+
+    /// <summary>Outra lista no lugar desta é outro documento: salvar não escreve por cima do arquivo da anterior.</summary>
+    private bool Trocar(IReadOnlyList<ItemDoCadastro> itens)
+    {
+        if (!PodeTrocar())
+        {
+            return false;
+        }
+        (Caminho, _salvo) = (null, null);
+        Usar(itens, []);
+        return true;
+    }
+
+    // As que ficam guardam o que a pessoa já escolheu.
+    private void Usar(IReadOnlyList<ItemDoCadastro> itens, IReadOnlyList<LinhaDoCadastro> ficam)
+    {
         var cabem = Maximo - ficam.Count;
-        _todas = [.. ficam, .. ClassificacaoEmLote.Classificar(itens.Take(cabem), _tabelas.Busca).Select(p => new LinhaDoCadastro(p, Uso(p), Escolheu))];
+        _todas = [.. ficam, .. ClassificacaoEmLote.Classificar(itens.Take(cabem), _tabelas.Busca).Select(Linha)];
         Recado = itens.Count > cabem ? $"Os outros {itens.Count - cabem} não couberam: são {Maximo} por vez." : "";
         _mostra = LinhasDoCadastro.Todos;
         Filtrar();
         Avisar();
+        Mudou?.Invoke();
     }
+
+    private LinhaDoCadastro Linha(ProdutoClassificado p) => new(p, Uso(p), Escolheu);
+
+    private IEnumerable<(string, string?, string?)> Retrato() => _todas.Select(l => (l.Produto.Item.Nome, l.Produto.Item.Codigo, ArquivoDoCadastro.Escolha(l.Produto)));
 
     private string Uso(ProdutoClassificado p) => ClassificacaoEmLote.ConformeOUso(p, _tabelas.Busca) is { Count: > 0 } outras
         ? $"Conforme o uso ou quem compra, pode ser {string.Join(", ", outras)}." : "";
@@ -174,6 +255,8 @@ public sealed class CadastrosVM : Observavel
     {
         Avisar(nameof(Resposta));
         Avisar(nameof(QuantosPedem));
+        Avisar(nameof(TemMudancas));
+        Mudou?.Invoke();
     }
 
     private void Mostrar(bool acendeu, LinhasDoCadastro quais)

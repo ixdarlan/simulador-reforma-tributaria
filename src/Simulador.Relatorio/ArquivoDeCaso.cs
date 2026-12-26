@@ -16,9 +16,18 @@ public static class ArquivoDeCaso
 
     public const string VersaoNova = "Este arquivo é de uma versão mais nova. Atualize o programa.";
 
+    /// <summary>A lista de produtos começa no 2: a 2.5.1, que não a conhece, pede para atualizar em vez de dizer que não abriu.</summary>
+    public const int FormatoDoCadastro = 2;
+
+    public const string TipoCadastro = "cadastro";
+
     /// <summary>O motivo, para quem tentou ler e não conseguiu.</summary>
-    public static string PorQueNao(string json) =>
-        Tentar(() => JsonDocument.Parse(json).RootElement.TryGetProperty("formato", out var f) && f.GetInt32() > Formato ? VersaoNova : null) ?? NaoAbriu;
+    public static string PorQueNao(string json) => Tentar(() =>
+    {
+        var raiz = JsonDocument.Parse(json).RootElement;
+        var ultimo = raiz.TryGetProperty("tipo", out var tipo) && tipo.GetString() == TipoCadastro ? FormatoDoCadastro : Formato;
+        return raiz.TryGetProperty("formato", out var f) && f.GetInt32() > ultimo ? VersaoNova : null;
+    }) ?? NaoAbriu;
 
     /// <summary>O jeito de todos os arquivos do programa: número como texto, nomes em português, sem campo vazio.</summary>
     public static JsonSerializerOptions Opcoes { get; } = new(JsonSerializerDefaults.Web)

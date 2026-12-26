@@ -18,7 +18,7 @@ public sealed class Documento(string? caminho = null)
 public sealed record Estado(Caso Caso, Documento Documento);
 
 /// <summary>O que a pessoa pode perder ao abrir outra coisa.</summary>
-public enum Trabalho { Venda, Comparacao, Empresa }
+public enum Trabalho { Venda, Comparacao, Empresa, Cadastros }
 
 /// <summary>O arquivo aberto: o que mudou nele, desfazer e refazer, os recentes e o que volta depois de uma queda.</summary>
 public sealed class ArquivoVM : Observavel
@@ -30,18 +30,19 @@ public sealed class ArquivoVM : Observavel
 
     private readonly SimuladorVM _venda;
     private readonly EmpresaVM _empresa;
+    private readonly CadastrosVM _cadastros;
     private readonly ITabelas _tabelas;
     private readonly Func<DateTimeOffset> _relogio;
     private readonly Historico<Estado> _historico = new();
     private readonly Recuperacao _recuperacao;
     private readonly Caso _inicial;
     private Documento _documento = new();
-    private (Caso? Caso, EmpresaSalva? Empresa, Guardado Dados)? _caida;
+    private (Caso? Caso, EmpresaSalva? Empresa, Guardado Dados, CadastroSalvo? Cadastro, ListaGuardada? Lista)? _caida;
     private string _recado = "";
 
-    public ArquivoVM(SimuladorVM venda, EmpresaVM empresa, ITabelas tabelas, PastaDoPrograma pasta, Preferencias preferencias, Func<DateTimeOffset> relogio)
+    public ArquivoVM(SimuladorVM venda, EmpresaVM empresa, CadastrosVM cadastros, ITabelas tabelas, PastaDoPrograma pasta, Preferencias preferencias, Func<DateTimeOffset> relogio)
     {
-        (_venda, _empresa, _tabelas, _relogio, Preferencias) = (venda, empresa, tabelas, relogio, preferencias);
+        (_venda, _empresa, _cadastros, _tabelas, _relogio, Preferencias) = (venda, empresa, cadastros, tabelas, relogio, preferencias);
         Recentes = new(pasta, preferencias);
         Colunas = new(pasta, preferencias);
         _recuperacao = new(pasta);
@@ -62,6 +63,9 @@ public sealed class ArquivoVM : Observavel
 
     /// <summary>O que fica em recuperacao-N.json: a venda e a empresa, no mesmo texto dos arquivos delas, e de onde vieram. Só a que mudou.</summary>
     private sealed record Guardado(string? Arquivo, DateTimeOffset Quando, string? Venda, string? Empresa = null, string? ArquivoDaEmpresa = null);
+
+    /// <summary>O que fica em cadastro-N.json: a lista de produtos, no texto do arquivo dela.</summary>
+    private sealed record ListaGuardada(string? Arquivo, DateTimeOffset Quando, string? Lista);
 
     public Preferencias Preferencias { get; }
 
@@ -120,9 +124,15 @@ public sealed class ArquivoVM : Observavel
             {
                 partes.Add($"a empresa {empresa.Empresa.Nome}{De(c.Dados.ArquivoDaEmpresa)}");
             }
-            var quando = c.Dados.Quando;
+            if (c.Cadastro is { } cadastro)
+            {
+                var quantos = cadastro.Produtos.Count == 1 ? "1 produto" : $"{cadastro.Produtos.Count} produtos";
+                partes.Add($"a lista de {quantos}{De(c.Lista!.Arquivo)}");
+            }
+            var quando = c.Caso is null && c.Empresa is null ? c.Lista!.Quando : c.Dados.Quando;
             var dia = quando.Date == _relogio().Date ? "" : $" em {FormatoBr.Data(DateOnly.FromDateTime(quando.Date))},";
-            return $"O programa fechou antes de salvar {string.Join(" e ", partes)},{dia} às {quando:HH'h'mm}.";
+            var ligadas = partes.Count > 1 ? $"{string.Join(", ", partes[..^1])} e {partes[^1]}" : partes[0];
+            return $"O programa fechou antes de salvar {ligadas},{dia} às {quando:HH'h'mm}.";
         }
     }
 
@@ -137,6 +147,9 @@ public sealed class ArquivoVM : Observavel
 
     /// <summary>É uma planilha: a janela sabe que lista a recebe.</summary>
     public event Action<string>? AchouPlanilha;
+
+    /// <summary>O arquivo era de uma lista de produtos, que já está em Cadastros.</summary>
+    public event Action? AbriuCadastro;
 
     /// <summary>O arquivo tinha duas vendas. A primeira já é a da tela, e esta é a outra.</summary>
     public event Action<Caso, string>? AbriuComparacao;
@@ -240,6 +253,20 @@ public sealed class ArquivoVM : Observavel
             AbriuEmpresa?.Invoke();
             return true;
         }
+        if (_cadastros.Ler(json) is { } cadastro)
+        {
+            if (!PodeTrocar(Trabalho.Cadastros))
+            {
+                return false;
+            }
+            _cadastros.Abrir(cadastro, caminho);
+            AbriuCadastro?.Invoke();
+            if (_cadastros.Recado.Length > 0)
+            {
+                Recado = _cadastros.Recado;
+            }
+            return true;
+        }
         var comparacao = caminho is null ? null : ArquivoDeCaso.LerComparacao(json, _tabelas);
         if ((comparacao?.A ?? ArquivoDeCaso.Ler(json, _tabelas)) is not { } caso)
         {
@@ -340,6 +367,26 @@ public sealed class ArquivoVM : Observavel
         return true;
     }
 
+    /// <summary>Grava a lista de produtos no arquivo dela, ou neste.</summary>
+    public bool Salvar(CadastrosVM cadastros, string? caminho = null)
+    {
+        caminho ??= cadastros.Caminho ?? throw new InvalidOperationException("Sem arquivo aberto, é preciso dizer onde salvar.");
+        try
+        {
+            Arquivos.Gravar(caminho, cadastros.ParaSalvar());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Recado = NaoGravou;
+            return false;
+        }
+        cadastros.Salvou(caminho);
+        Proteger();
+        Lembrar(caminho);
+        Recado = $"Salvo em {Path.GetFileName(caminho)}.";
+        return true;
+    }
+
     public void Desfazer()
     {
         _venda.EmDia();
@@ -357,15 +404,14 @@ public sealed class ArquivoVM : Observavel
     {
         _venda.EmDia();
         _empresa.EmDia();
-        if ((TemMudancas || _empresa.TemMudancas) && Preferencias.GuardarRecuperacao)
-        {
-            _recuperacao.Guardar(Json.Escrever(new Guardado(Caminho, _relogio(), TemMudancas ? _venda.ParaSalvar() : null,
-                _empresa.TemMudancas ? _empresa.ParaSalvar() : null, _empresa.TemMudancas ? _empresa.Caminho : null)));
-        }
-        else
-        {
-            _recuperacao.Apagar();
-        }
+        var guardar = Preferencias.GuardarRecuperacao;
+        _recuperacao.Guardar(guardar && (TemMudancas || _empresa.TemMudancas)
+            ? Json.Escrever(new Guardado(Caminho, _relogio(), TemMudancas ? _venda.ParaSalvar() : null,
+                _empresa.TemMudancas ? _empresa.ParaSalvar() : null, _empresa.TemMudancas ? _empresa.Caminho : null))
+            : null);
+        _recuperacao.GuardarCadastro(guardar && _cadastros.TemMudancas
+            ? Json.Escrever(new ListaGuardada(_cadastros.Caminho, _relogio(), _cadastros.ParaSalvar()))
+            : null);
     }
 
     public void Recuperar()
@@ -374,7 +420,8 @@ public sealed class ArquivoVM : Observavel
         {
             _venda.EmDia();
             _empresa.EmDia();
-            if ((c.Caso is not null && !PodeTrocar(Trabalho.Venda)) || (c.Empresa is not null && !PodeTrocar(Trabalho.Empresa)))
+            if ((c.Caso is not null && !PodeTrocar(Trabalho.Venda)) || (c.Empresa is not null && !PodeTrocar(Trabalho.Empresa))
+                || (c.Cadastro is not null && !PodeTrocar(Trabalho.Cadastros)))
             {
                 return;
             }
@@ -386,10 +433,14 @@ public sealed class ArquivoVM : Observavel
             {
                 _empresa.Recuperar(empresa, c.Dados.ArquivoDaEmpresa);
             }
+            if (c.Cadastro is { } cadastro)
+            {
+                _cadastros.Recuperar(cadastro, c.Lista!.Arquivo);
+            }
             // Primeiro guarda como desta janela, só depois esquece a que caiu.
             Proteger();
             Descartar();
-            (c.Caso is null ? AbriuEmpresa : Trocou)?.Invoke();
+            (c.Caso is not null ? Trocou : c.Empresa is not null ? AbriuEmpresa : AbriuCadastro)?.Invoke();
         }
     }
 
@@ -482,9 +533,11 @@ public sealed class ArquivoVM : Observavel
             var dados = Json.Ler<Guardado>(_recuperacao.Caida);
             var caso = dados?.Venda is { } venda ? ArquivoDeCaso.Ler(venda, _tabelas) : null;
             var empresa = dados?.Empresa is { } texto ? ArquivoDaEmpresa.Ler(texto, _tabelas) : null;
-            if (dados is not null && (caso is not null || empresa is not null))
+            var lista = Json.Ler<ListaGuardada>(_recuperacao.CadastroDaCaida);
+            var cadastro = lista?.Lista is { } produtos ? _cadastros.Ler(produtos) : null;
+            if (caso is not null || empresa is not null || cadastro is not null)
             {
-                _caida = (caso, empresa, dados);
+                _caida = (caso, empresa, dados ?? new(null, default, null), cadastro, lista);
             }
             else
             {

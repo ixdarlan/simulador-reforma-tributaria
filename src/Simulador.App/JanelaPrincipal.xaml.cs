@@ -72,6 +72,7 @@ public partial class JanelaPrincipal : Window
         }
         vm.Venda.Calculou += _ => GuardarDaquiAPouco();
         vm.Empresa.Calculou += GuardarDaquiAPouco;
+        vm.Cadastros.Mudou += GuardarDaquiAPouco;
         var resposta = new Anuncio(this, () => vm.Desatualizado ? vm.Complemento : vm.Resposta);
         FormularioVM Formulario() => vm.Ferramenta?.Formulario ?? vm.Venda.Formulario;
         var busca = new Anuncio(this, () => Formulario().BuscaEmVoz);
@@ -169,7 +170,9 @@ public partial class JanelaPrincipal : Window
     {
         Trabalho.Venda => _vm.Arquivo.TemMudancas && Desistiu(_vm.Arquivo.Nome, $"Salvar esta venda antes de {antesDe}?", () => Saidas.SalvarVenda(this, _vm.Arquivo)),
         Trabalho.Comparacao => _vm.Comparar.FaltaSalvar && Desistiu(Path.GetFileName(_vm.Comparar.Caminho) ?? "", $"Salvar a comparação antes de {antesDe}?", () => Saidas.SalvarComparacao(this, _vm)),
-        _ => _vm.Empresa.TemMudancas && Desistiu(_vm.Empresa.NomeDoArquivo, $"Salvar esta empresa antes de {antesDe}?", () => Saidas.SalvarEmpresa(this, _vm)),
+        Trabalho.Empresa => _vm.Empresa.TemMudancas && Desistiu(_vm.Empresa.NomeDoArquivo, $"Salvar esta empresa antes de {antesDe}?", () => Saidas.SalvarEmpresa(this, _vm)),
+        Trabalho.Cadastros => _vm.Cadastros.TemMudancas && Desistiu(_vm.Cadastros.NomeDoArquivo, $"Salvar a lista de produtos antes de {antesDe}?", () => Saidas.SalvarCadastros(this, _vm)),
+        _ => throw new ArgumentOutOfRangeException(nameof(oQue)),
     };
 
     // Cancelou, ou disse que sim e não salvou.
