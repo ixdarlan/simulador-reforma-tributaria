@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using Simulador.App.Base;
 using Simulador.Empresa;
 using Simulador.Empresa.Planilha;
@@ -18,7 +19,7 @@ public sealed record ListaDaPlanilha(OndeColar Onde, string Titulo, string Um, s
 }
 
 /// <summary>Um campo da lista e a coluna que o preenche.</summary>
-public sealed class CampoDaPlanilha(Campo campo, string nome, bool obrigatorio, Action<CampoDaPlanilha> mudou) : Observavel
+public sealed class CampoDaPlanilha(Campo campo, string nome, bool obrigatorio, Action<CampoDaPlanilha> mudou, string dica = "") : Observavel
 {
     public const int Nenhuma = -1;
     private int _coluna = Nenhuma;
@@ -29,6 +30,11 @@ public sealed class CampoDaPlanilha(Campo campo, string nome, bool obrigatorio, 
     public string Nome => nome;
 
     public bool Obrigatorio => obrigatorio;
+
+    /// <summary>O que se escreve na coluna e onde achar.</summary>
+    public string Dica => dica;
+
+    public bool TemDica => Dica.Length > 0;
 
     public IReadOnlyList<Opcao<int>> Opcoes { get; private set; } = [];
 
@@ -148,7 +154,13 @@ public sealed class PlanilhaVM : Observavel
     {
         (_lista, _lembradas) = (lista, lembradas);
         _somar = lista.Onde is not (OndeColar.Contratos or OndeColar.Bens);
-        CampoDaPlanilha Novo(Campo campo, string nome, bool obrigatorio = false) => new(campo, nome, obrigatorio, Escolheu);
+        CampoDaPlanilha Novo(Campo campo, string nome, bool obrigatorio = false) => new(campo, nome, obrigatorio, Escolheu, campo switch
+        {
+            Campo.Codigo => "NCM tem 8 números e NBS, 9. Vem na nota fiscal.",
+            Campo.Aliquota when lista.Onde == OndeColar.Estoque => "Como 9,25. Com 0, o item não dá crédito.",
+            Campo.Aliquota => "Como 18 ou 18%. Vazia, vale a padrão.",
+            _ => "",
+        });
         var codigo = Novo(Campo.Codigo, lista.Onde is OndeColar.Contratos ? "NBS ou NCM" : "NCM ou NBS");
         Campos = lista.Onde switch
         {
@@ -184,6 +196,11 @@ public sealed class PlanilhaVM : Observavel
     public string Recado { get; private set; } = "";
 
     public string Titulo => _lista.Titulo;
+
+    public string NomeDoModelo => ModeloDePlanilha.Nome(_lista.Onde);
+
+    /// <summary>A planilha de exemplo desta lista, com a marca que faz o Excel ler os acentos.</summary>
+    public byte[] Modelo() => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(ModeloDePlanilha.Texto(_lista.Onde))];
 
     public string NomeDoArquivo { get; private set; } = "";
 

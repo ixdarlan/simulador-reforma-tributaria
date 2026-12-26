@@ -19,6 +19,7 @@
                 <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}"><Run Text="{Binding Nome, Mode=OneWay}" /><Run Text="{Binding Opcional, Mode=OneWay}" /></TextBlock>
                 <ComboBox Margin="{StaticResource Acima2}" ItemsSource="{Binding Opcoes}" SelectedValue="{Binding Coluna}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="{Binding Leitura, Mode=OneWay}" AutomationProperties.HelpText="{Binding Erro}" />
                 <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima2}" MinHeight="{StaticResource LinhaPequena}" Text="{Binding TextoDoExemplo, Mode=OneWay}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima2}" Text="{Binding Dica, Mode=OneWay}" Visibility="{Binding TemDica, Converter={StaticResource Ver}}" />
                 <TextBlock Style="{StaticResource Problema}" Text="{Binding Erro}" />
             </StackPanel>
         </DataTemplate>
@@ -59,6 +60,7 @@
                     <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima12}">
                         <Button x:Name="BotaoSped" Content="Importar SPED" Click="IrParaSped" Visibility="{Binding EhSped, Converter={StaticResource Ver}}" />
                         <Button x:Name="Outro" Content="Escolher outro arquivo" Click="TrocarArquivo" />
+                        <Button x:Name="ModeloNoErro" Content="Salvar um modelo" Click="SalvarModelo" />
                     </c:Pilha>
                 </StackPanel>
                 <!-- As colunas -->
@@ -68,6 +70,7 @@
                         <Button x:Name="BotaoTrocar" DockPanel.Dock="Right" Style="{StaticResource Ligacao}" Content="Trocar arquivo" Click="TrocarArquivo" Visibility="{Binding EhArquivo, Converter={StaticResource Ver}}" />
                         <TextBlock Style="{StaticResource Corpo}" Text="{Binding NomeDoArquivo, Mode=OneWay}" ToolTip="{Binding NomeDoArquivo, Mode=OneWay}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                     </DockPanel>
+                    <Button x:Name="Modelo" Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="Salvar um modelo de planilha" Click="SalvarModelo" />
                     <WrapPanel Margin="{StaticResource Acima12}">
                         <StackPanel Width="{StaticResource LarguraDaDica}" Margin="{StaticResource EntreBotoes}" Visibility="{Binding TemAbas, Converter={StaticResource Ver}}">
                             <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="Aba" />

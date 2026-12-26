@@ -71,6 +71,8 @@ public partial class JanelaPlanilha : JanelaPequena
 
     private void Voltar(object quem, RoutedEventArgs e) => _vm.Voltar();
 
+    private void SalvarModelo(object quem, RoutedEventArgs e) => Saidas.SalvarModelo(this, _vm.NomeDoModelo, _vm.Modelo());
+
     private void IrParaSped(object quem, RoutedEventArgs e) => _vm.IrParaSped();
 
     private async void TrocarArquivo(object quem, RoutedEventArgs e)

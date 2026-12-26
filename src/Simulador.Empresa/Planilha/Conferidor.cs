@@ -4,7 +4,7 @@ using Simulador.Relatorio;
 namespace Simulador.Empresa.Planilha;
 
 /// <summary>Aviso entra na conta. As outras ficam de fora, mas à vista.</summary>
-public enum SituacaoDaLinha { Certa, Aviso, Problema, Total, Fora, SubstituicaoTributaria, Oculta }
+public enum SituacaoDaLinha { Certa, Aviso, Problema, Total, Fora, SubstituicaoTributaria, Oculta, Combustivel }
 
 /// <param name="Codigo">Como está na planilha.</param>
 /// <param name="Valor">Como está na planilha.</param>
@@ -37,7 +37,8 @@ public static partial class Conferidor
 
     // Vão em Outras despesas: a reforma não muda o que se paga, e nada disto dá crédito.
     private static readonly string[] ForaDasCompras =
-        ["salario", "salarios", "folha", "inss", "fgts", "prolabore", "ferias", "rescisao", "rescisoes", "juros", "iptu", "ipva", "das", "darf", "irpj", "csll", "emprestimo", "emprestimos", "financiamento", "financiamentos"];
+        ["salario", "salarios", "inss", "fgts", "prolabore", "ferias", "rescisao", "rescisoes", "juros", "iptu", "ipva", "darf", "irpj", "csll", "emprestimo", "emprestimos", "financiamento", "financiamentos"];
+    private static readonly string[] DaFolha = ["pagamento", "pagto", "pgto", "salarial", "funcionarios", "empregados", "colaboradores", "encargos"];
     private static readonly string[] Despesas =
         ["energia", "luz", "aluguel", "alugueis", "condominio", "contador", "contabilidade", "contabil", "contabeis", "internet", "telefone", "telefonia", "honorarios", "consultoria", "publicidade", "marketing"];
 
@@ -54,6 +55,8 @@ public static partial class Conferidor
         // Numa coluna com 0,18 e 12, não dá para saber o que é o 0,18. No estoque, 0,65% de PIS é comum.
         var duvidaNaFracao = escolhas.Fracao is null && !fracao && onde != OndeColar.Estoque;
         var vendaOuCompra = onde is OndeColar.Vendas or OndeColar.Compras;
+        var codigosDoSimples = palpite.Colunas.TryGetValue(Campo.Cst, out var doCst) && ColunaDeCsosn(linhas, palpite.Titulo, doCst);
+        var ficouNaAliquota = onde == OndeColar.Contratos ? "a alíquota padrão" : "a alíquota do estado";
         var (temNome, temCodigo) = (palpite.Colunas.ContainsKey(Campo.Nome), palpite.Colunas.ContainsKey(Campo.Codigo));
         var tudoDespesa = palpite.Titulo >= 0 && Palpite.Palavras(Na(linhas[palpite.Titulo], Campo.Nome)).FirstOrDefault()?.StartsWith("despesa", StringComparison.Ordinal) == true;
         List<LinhaConferida> conferidas = [];
@@ -105,7 +108,7 @@ public static partial class Conferidor
             else if (duvidaNaFracao && !comSinal && escrita is > 0 and < 1)
             {
                 var comoEsta = FormatoBr.Porcento(escrita.Value);
-                problemas.Add($"não sei se {comoEsta.TrimEnd('%')} é {FormatoBr.Porcento(escrita.Value * 100)} ou {comoEsta}: ficou a alíquota do estado.");
+                problemas.Add($"não sei se {comoEsta.TrimEnd('%')} é {FormatoBr.Porcento(escrita.Value * 100)} ou {comoEsta}: ficou {ficouNaAliquota}.");
                 aliquota = null;
             }
             var lida = new LinhaColada(nome, Codigo(codigo, problemas.Add), v, aliquota)
@@ -127,19 +130,37 @@ public static partial class Conferidor
                 conferidas.Add(Conferida(total ? SituacaoDaLinha.Total : SituacaoDaLinha.Oculta, lida));
                 continue;
             }
-            if (onde == OndeColar.Compras && (palavras.Any(ForaDasCompras.Contains) || palavras is ["pro", "labore", ..]))
+            if (onde == OndeColar.Compras && NaoDaCredito(palavras))
             {
                 problemas.Clear();
                 conferidas.Add(Conferida(SituacaoDaLinha.Fora, lida with { Despesa = true }));
                 continue;
             }
-            var cst = string.Concat(Na(linha, Campo.Cst).TakeWhile(char.IsAsciiDigit));
-            if (EhSt(cst))
+            var cst = Digitos(Na(linha, Campo.Cst));
+            var doSimples = codigosDoSimples && Csosn.Contains(cst);
+            // 201, 202, 203 e 500 são CSOSN, o código de quem está no Simples (Ajuste SINIEF 3/2010).
+            if (doSimples ? cst is "201" or "202" or "203" or "500" : CstDoIcms.TemSt(cst))
             {
                 problemas.Clear();
                 problemas.Add("o programa ainda não faz a conta da substituição tributária.");
                 conferidas.Add(Conferida(SituacaoDaLinha.SubstituicaoTributaria, lida));
                 continue;
+            }
+            // Com três dígitos, 102 e 202 terminam em 02: só o NCM diz que é combustível.
+            if (!doSimples && CstDoIcms.DeCombustivel(cst) && (cst.Length == 2 || EhCombustivel(lida.Codigo)))
+            {
+                problemas.Clear();
+                problemas.Add("combustível com ICMS cobrado uma vez só: o programa ainda não faz essa conta.");
+                conferidas.Add(Conferida(SituacaoDaLinha.Combustivel, lida));
+                continue;
+            }
+            if (!doSimples && CstDoIcms.PodeTerSt(cst))
+            {
+                problemas.Add($"o CST {cst} pode ter substituição tributária, que o programa não calcula. Confira.");
+            }
+            else if (!codigosDoSimples && cst == "500")
+            {
+                problemas.Add("li 500 como CST: origem 5, tributação normal. Se for CSOSN, é substituição tributária: desmarque.");
             }
             if (temNome && nome.Length == 0 && codigo.Length == 0)
             {
@@ -150,7 +171,7 @@ public static partial class Conferidor
                 problemas.Add("sem código: entra com a tributação integral.");
             }
             // Com NBS é serviço, e a alíquota é a de ISS.
-            if (vendaOuCompra && aliquota == 0 && cst.Length == 0 && lida.Codigo?.Length != Nbs)
+            if (vendaOuCompra && !lida.Despesa && aliquota == 0 && cst.Length == 0 && lida.Codigo?.Length != Nbs)
             {
                 problemas.Add("alíquota zero. Se for substituição tributária, o programa não calcula.");
             }
@@ -166,18 +187,31 @@ public static partial class Conferidor
         var devolvido = linhas.Sum(l => l.Devolvido);
         if (devolvido > 0)
         {
-            yield return $"{FormatoBr.Reais(devolvido)} de devolução não foram descontados.";
+            yield return $"{FormatoBr.Reais(devolvido)} em linhas negativas, como devolução ou desconto, não foram descontados.";
         }
         var substituicao = linhas.Where(l => l.Situacao == SituacaoDaLinha.SubstituicaoTributaria).Sum(l => l.Linha!.Valor);
         if (substituicao > 0)
         {
             yield return $"Ficou de fora o que tem substituição tributária, {FormatoBr.Reais(substituicao)}. O programa ainda não faz essa conta.";
         }
+        var combustivel = linhas.Where(l => l.Situacao == SituacaoDaLinha.Combustivel).Sum(l => l.Linha!.Valor);
+        if (combustivel > 0)
+        {
+            yield return $"Ficou de fora o combustível com ICMS cobrado uma vez só, {FormatoBr.Reais(combustivel)}. O programa ainda não faz essa conta.";
+        }
     }
 
-    // CST do ICMS, com ou sem a origem na frente: a mesma lista do SPED (Movimento.TemSt).
-    // 201, 202, 203 e 500 são CSOSN, o código de quem está no Simples (Ajuste SINIEF 3/2010).
-    private static bool EhSt(string cst) => cst is "201" or "202" or "203" or "500" || (cst.Length is 2 or 3 && cst[^2..] is "10" or "30" or "60" or "70");
+    private static readonly string[] Csosn = ["101", "102", "103", "201", "202", "203", "300", "400", "500", "900"];
+
+    private static string Digitos(string celula) => string.Concat(celula.TakeWhile(char.IsAsciiDigit));
+
+    // A coluna é de CSOSN quando o título diz, ou quando há um código que não existe como CST. "500" sozinho é CST.
+    private static bool ColunaDeCsosn(IReadOnlyList<LinhaDaPlanilha> linhas, int titulo, int coluna) =>
+        (titulo >= 0 && Palpite.Palavras(linhas[titulo].Na(coluna)).Contains("csosn"))
+        || linhas.Skip(titulo + 1).Any(l => Digitos(l.Na(coluna)) is "101" or "102" or "103" or "201" or "202" or "203");
+
+    // Capítulo 27, etanol e biodiesel.
+    private static bool EhCombustivel(string? ncm) => ncm is { Length: Ncm } && (ncm.StartsWith("27", StringComparison.Ordinal) || ncm.StartsWith("2207", StringComparison.Ordinal) || ncm.StartsWith("3826", StringComparison.Ordinal));
 
     /// <summary>O Excel guarda 18% como 0,18, e é assim que a coluna sai quando ninguém pôs o formato.</summary>
     public static bool PareceFracao(IReadOnlyList<LinhaDaPlanilha> linhas, Palpite palpite) =>
@@ -207,7 +241,7 @@ public static partial class Conferidor
     }
 
     private static string PorQueNao(string escrito, decimal? valor) =>
-        valor is < 0 ? "o valor é negativo: o programa não desconta devolução."
+        valor is < 0 ? "o valor é negativo, e o programa não desconta."
         : valor is 0 ? "o valor precisa ser maior que zero."
         : valor is not null ? "o valor passa de R$ 999.999.999,99."
         : escrito.Length == 0 ? "está sem valor."
@@ -261,6 +295,12 @@ public static partial class Conferidor
     private static bool SoTotal(LinhaDaPlanilha linha) => linha.Celulas.Any(c => ComecaComTotal(c) && Palpite.Palavras(c).Skip(1).All(p => DepoisDeTotal.Contains(p) || DeTotal.Contains(p)));
 
     private static bool ComecaComTotal(string celula) => Palpite.Palavras(celula) is [var primeira, .. var resto] && (DeTotal.Contains(primeira) || (primeira is "sub" or "valor" && resto is ["total", ..]));
+
+    // "Folha de alumínio" é produto, e "das" também é preposição: a folha precisa ser a de pagamento, e o DAS abre ou fecha o nome.
+    private static bool NaoDaCredito(string[] nome) =>
+        nome.Any(ForaDasCompras.Contains)
+        || nome is ["pro", "labore", ..] or ["das", ..] or [.., "das"] or ["folha"]
+        || (nome.Contains("folha") && nome.Any(DaFolha.Contains));
 
     private static bool EhDespesa(string tipo, string[] nome, bool tudoDespesa, TipoDasCompras todas) =>
         Palpite.Palavras(tipo) is { Length: > 0 } t ? t.Any(p => p.StartsWith("despesa", StringComparison.Ordinal) || p.StartsWith("servico", StringComparison.Ordinal))

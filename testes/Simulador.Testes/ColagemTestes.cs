@@ -49,12 +49,12 @@ public class ColagemTestes
         Assert.Equal((null, null), (linhas[1].Codigo, linhas[1].Aliquota));
         Assert.Equal(
         [
-            "R$ 5,00 de devolução não foram descontados.",
+            "R$ 5,00 em linhas negativas, como devolução ou desconto, não foram descontados.",
             "A linha 7 é um total, e ficou de fora.",
             "Linha 2: sem código: entra com a tributação integral.",
             "Linha 3: não entendi o valor \"mil\".",
             "Linha 4: está sem valor.",
-            "Linha 5: o valor é negativo: o programa não desconta devolução.",
+            "Linha 5: o valor é negativo, e o programa não desconta.",
             "Linha 6: não usei a alíquota \"99\".",
             "Linha 6: não entendi o código \"123\". O NCM tem 8 números, e a NBS, 9.",
             "Linha 8: o valor precisa ser maior que zero.",

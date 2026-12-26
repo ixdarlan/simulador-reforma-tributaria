@@ -26,7 +26,7 @@ public class ConferidorTestes
         Assert.Equal(1390, c.Where(l => l.Entra).Sum(l => l.Linha!.Valor));
         Assert.Equal(("10063021", 18m), (c[0].Linha!.Codigo, c[0].Linha!.Aliquota));
         Assert.Equal(["não entendi o código \"1905.90\". O NCM tem 8 números, e a NBS, 9."], c[3].Problemas);
-        Assert.Equal(["o valor é negativo: o programa não desconta devolução."], c[4].Problemas);
+        Assert.Equal(["o valor é negativo, e o programa não desconta."], c[4].Problemas);
         // O total que a pessoa quiser incluir está pronto, e a linha com problema, não.
         Assert.Equal(1300, c[2].Linha!.Valor);
         Assert.Null(c[4].Linha);

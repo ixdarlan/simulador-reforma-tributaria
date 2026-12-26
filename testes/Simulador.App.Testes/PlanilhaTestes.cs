@@ -251,7 +251,7 @@ public sealed class PlanilhaTestes : IDisposable
     public void A_janela_mostra_o_que_ficou_de_fora_e_o_que_falta() => ComEmpresa((vm, _) =>
     {
         const string texto = "Produto;NCM;Valor;CST\nArroz;;10.000,00;000\nCopo;3924.10.00;5.000,00;000\nCerveja;2203.00.00;300,00;060\nDevolução;3924.10.00;-200,00;000\n";
-        const string devolucao = "R$ 200,00 de devolução não foram descontados.";
+        const string devolucao = "R$ 200,00 em linhas negativas, como devolução ou desconto, não foram descontados.";
         const string substituicao = "Ficou de fora o que tem substituição tributária, R$ 300,00. O programa ainda não faz essa conta.";
         var p = new PlanilhaVM(vm.Empresa.Vendas.DaPlanilha(), vm.Arquivo.Colunas);
         var janela = ForaDaTela.Levar(new JanelaPlanilha(p, _ => null));

@@ -10,6 +10,7 @@ public class ErrosDaPlanilhaTestes
     private const string SemCodigo = "sem código: entra com a tributação integral.";
     private const string AliquotaZero = "alíquota zero. Se for substituição tributária, o programa não calcula.";
     private const string St = "o programa ainda não faz a conta da substituição tributária.";
+    private const string Csosn500 = "li 500 como CST: origem 5, tributação normal. Se for CSOSN, é substituição tributária: desmarque.";
 
     // Célula a célula: duas barras seguidas são uma célula vazia.
     private static string Tabular(string texto) => string.Join('\n', texto.Split('\n').Select(l => string.Join('\t', l.Split('|').Select(c => c.Trim()))));
@@ -35,8 +36,8 @@ public class ErrosDaPlanilhaTestes
 
         Assert.Equal([SituacaoDaLinha.Certa, SituacaoDaLinha.Certa, SituacaoDaLinha.Problema, SituacaoDaLinha.Total], c.Select(l => l.Situacao));
         Assert.Equal(1500, Entram(c));
-        Assert.Equal(["o valor é negativo: o programa não desconta devolução."], c[2].Problemas);
-        Assert.Contains("R$ 200,00 de devolução não foram descontados.", Avisos(texto));
+        Assert.Equal(["o valor é negativo, e o programa não desconta."], c[2].Problemas);
+        Assert.Contains("R$ 200,00 em linhas negativas, como devolução ou desconto, não foram descontados.", Avisos(texto));
     }
 
     [Theory]
@@ -155,13 +156,12 @@ public class ErrosDaPlanilhaTestes
     [InlineData("201", true)]
     [InlineData("202", true)]
     [InlineData("203", true)]
-    [InlineData("500", true)]
+    [InlineData("500", false)]
     [InlineData("060 - ICMS cobrado antes", true)]
     [InlineData("00", false)]
     [InlineData("000", false)]
     [InlineData("040", false)]
     [InlineData("041", false)]
-    [InlineData("090", false)]
     [InlineData("101", false)]
     [InlineData("102", false)]
     [InlineData("300", false)]
@@ -171,9 +171,9 @@ public class ErrosDaPlanilhaTestes
     {
         var c = Conferir($"Produto | NCM | Valor | CST\nArroz | 1006.30.21 | 100,00 | {cst}");
 
-        Assert.Equal(st ? SituacaoDaLinha.SubstituicaoTributaria : SituacaoDaLinha.Certa, c[0].Situacao);
+        Assert.Equal(st ? SituacaoDaLinha.SubstituicaoTributaria : cst == "500" ? SituacaoDaLinha.Aviso : SituacaoDaLinha.Certa, c[0].Situacao);
         Assert.Equal((!st, 100m), (c[0].Entra, c[0].Linha!.Valor));
-        Assert.Equal(st ? [St] : Array.Empty<string>(), c[0].Problemas);
+        Assert.Equal(st ? [St] : cst == "500" ? [Csosn500] : Array.Empty<string>(), c[0].Problemas);
     }
 
     [Fact]

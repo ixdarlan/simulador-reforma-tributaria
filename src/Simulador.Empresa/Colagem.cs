@@ -47,8 +47,8 @@ public static class Colagem
     {
         IReadOnlyList<LinhaColada> entram = [.. linhas.Where(l => l.Entra).Select(l => l.Linha!)];
         var semColuna = onde is OndeColar.Vendas or OndeColar.Compras && !palpite.Colunas.ContainsKey(Campo.Codigo) && entram.Any(l => !l.Despesa);
-        // A substituição vai somada no aviso geral: uma linha para cada uma esconderia os outros.
-        var porLinha = linhas.Where(l => l.Situacao != SituacaoDaLinha.SubstituicaoTributaria).SelectMany(l => l.Problemas.Select(p => $"Linha {l.Numero}: {p}"));
+        // A substituição e o combustível vão somados no aviso geral: uma linha para cada uma esconderia os outros.
+        var porLinha = linhas.Where(l => l.Situacao is not (SituacaoDaLinha.SubstituicaoTributaria or SituacaoDaLinha.Combustivel)).SelectMany(l => l.Problemas.Select(p => $"Linha {l.Numero}: {p}"));
         return (entram, [.. palpite.Avisos, .. Resumidos(linhas), .. semColuna ? [SemColunaDeCodigo] : Array.Empty<string>(), .. porLinha]);
     }
 
