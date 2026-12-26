@@ -110,6 +110,17 @@ public class PaginasDaEmpresaTestes
         Assert.Equal("—", p.Tabela.Linhas[0].Celulas[3].Texto);
     }
 
+    /// <summary>Um só de fora ainda aparece: a tabela tem que somar o total.</summary>
+    [Fact]
+    public void Tabela_nunca_deixa_uma_linha_sumir()
+    {
+        var tres = Loja.Presumido with { Grupos = [.. Enumerable.Range(1, 3).Select(i => Loja.Venda(i * 100, $"v{i}")), .. Enumerable.Range(1, 3).Select(i => Loja.Mercadoria(i * 50, $"c{i}"))] };
+        foreach (var pagina in new[] { PaginasDaEmpresa.Vendas(Contas(tres), Marco, 2), PaginasDaEmpresa.Compras(Contas(tres), Marco, 2) })
+        {
+            Assert.Equal(FormatoBr.Ler(pagina.Tabela.Linhas[^1].Celulas[0].Texto), pagina.Tabela.Linhas.SkipLast(1).Sum(l => FormatoBr.Ler(l.Celulas[0].Texto)));
+        }
+    }
+
     [Fact]
     public void Tabela_comprida_mostra_as_maiores_e_soma_o_resto()
     {
@@ -265,6 +276,7 @@ public class PaginasDaEmpresaTestes
         Assert.Contains("DTSTART;VALUE=DATE:20270531", linhas);
         Assert.Contains("SUMMARY:CBS das vendas de 03/2027", linhas);
         Assert.All(linhas, l => Assert.InRange(System.Text.Encoding.UTF8.GetByteCount(l), 0, 75));
-        Assert.Contains("banco não abre", ics.Replace("\r\n ", ""));
+        var inteiro = ics.Replace("\r\n ", "").Split("\r\n").Where(l => l.StartsWith("DESCRIPTION:")).ToList();
+        Assert.Equal((2, 18), (inteiro.Count(l => l.Contains("banco não abre")), inteiro.Count(l => l.EndsWith("pode adiantar o dia. Confirme."))));
     }
 }

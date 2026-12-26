@@ -264,6 +264,31 @@ public class EmpresaTestes
         Assert.Equal(14405.02m, Mes(r, "2027-01").Sobra);
     }
 
+    /// <summary>A receita do mês escrita junto com o anexo é de outra conta: aqui vale a soma das vendas.</summary>
+    [Fact]
+    public void O_DAS_nao_usa_a_receita_do_mes_digitada()
+    {
+        var outra = Loja.NoSimples with { Simples = Loja.NoSimples.Simples! with { ReceitaDoMes = 1_000 } };
+        Assert.Equal(CalculoDaEmpresa.Calcular(Loja.NoSimples, H, T).Periodos.Select(p => p.ARecolher), CalculoDaEmpresa.Calcular(outra, H, T).Periodos.Select(p => p.ARecolher));
+    }
+
+    [Fact]
+    public void Compra_com_pergunta_em_aberto_entra_sem_credito()
+    {
+        var e = Loja.Presumido with { Grupos = [Loja.Venda(100_000), Loja.Mercadoria(60_000) with { FaltaResponder = true }] };
+        var r = CalculoDaEmpresa.Calcular(e, H, T);
+        Assert.All(r.Periodos.Prepend(r.Hoje), m => Assert.Equal((0m, m.Compras), (m.Valor("creditos"), m.CustoDepoisDoCredito)));
+        Assert.Contains(r.Avisos, a => a.Codigo == "falta-responder");
+    }
+
+    /// <summary>O preço de hoje é o que a pessoa digitou: não é projeção nem depende de lei.</summary>
+    [Fact]
+    public void Vendas_e_compras_de_hoje_sao_o_que_a_pessoa_informou()
+    {
+        var hoje = CalculoDaEmpresa.Calcular(Loja.Presumido, H, T).Hoje;
+        Assert.All(hoje.Memoria.Where(l => l.Id is "vendas" or "compras"), l => Assert.Equal((Situacao.Informado, T.Norma("usuario")), (l.Situacao, Assert.Single(l.Fontes))));
+    }
+
     [Fact]
     public void O_DAS_e_sobre_a_receita_somada()
     {
@@ -426,6 +451,7 @@ public class ArquivoDaEmpresaTestes
     [InlineData("\"id\": \"energia\"", "\"id\": \"vendas\"")]
     [InlineData("\"regime\": \"lucroPresumido\"", "\"regime\": \"simplesNacional\"")]
     [InlineData("\"cenario\": \"teto\"", "\"cenario\": \"nenhum\"")]
+    [InlineData("\"nome\": \"Loja da Esquina\"", "\"nome\": \" \"")]
     [InlineData("\"grupos\": [", "\"grupos\": [ null,")]
     [InlineData("{", "")]
     public void Arquivo_que_nao_serve_e_recusado(string de, string para)
@@ -435,6 +461,10 @@ public class ArquivoDaEmpresaTestes
         Assert.True(i >= 0, de);
         Assert.Null(ArquivoDaEmpresa.Ler(json[..i] + para + json[(i + de.Length)..], T));
     }
+
+    [Fact]
+    public void Dados_do_Simples_em_empresa_de_outro_regime_sao_recusados() =>
+        Assert.Null(ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(Loja.Presumido with { Simples = Loja.NoSimples.Simples }, new())), T));
 
     [Fact]
     public void Salvar_sem_nomes_tira_empresa_e_fornecedor_e_nao_muda_a_conta()

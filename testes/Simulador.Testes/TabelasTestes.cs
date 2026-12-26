@@ -257,16 +257,25 @@ public class BuscaTestes
 
     [Fact]
     public void Cigarro_nao_vira_outro_produto_de_fumo() => Assert.Equal("cigarro", Assert.Single(Casos.Tabelas.OpcoesDoSeletivo("24022000")).Id);
+}
 
-    /// <summary>Vale a mais rápida de dez: as outras também medem os testes que rodam ao mesmo tempo.</summary>
+/// <summary>Quem mede tempo roda sozinho, depois dos outros: com oito testes ao mesmo tempo, o relógio mede os vizinhos.</summary>
+[CollectionDefinition(nameof(Sozinho), DisableParallelization = true)]
+public class Sozinho;
+
+[Collection(nameof(Sozinho))]
+public class TempoDaBuscaTestes
+{
+    /// <summary>Vale a mais rápida de dez.</summary>
     [Fact]
     public void Responde_em_menos_de_50_ms()
     {
-        Busca.Buscar("leite");
+        var busca = Casos.Tabelas.Busca;
+        busca.Buscar("leite");
         var tempos = Enumerable.Range(0, 10).Select(_ =>
         {
             var relogio = System.Diagnostics.Stopwatch.StartNew();
-            Busca.Buscar("leite em po");
+            busca.Buscar("leite em po");
             return relogio.Elapsed.TotalMilliseconds;
         });
         Assert.InRange(tempos.Min(), 0, 50);

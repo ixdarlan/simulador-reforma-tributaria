@@ -42,7 +42,7 @@ public class ColagemTestes
     [Fact]
     public void O_que_nao_da_para_ler_fica_de_fora_com_o_numero_da_linha()
     {
-        var (linhas, problemas) = Colagem.Ler("Nome;Valor;NCM;ICMS\nA;10;;\nB;mil;;\nC;;;\nD;-5;;\nE;7;123;99\nTotal;17;;");
+        var (linhas, problemas) = Colagem.Ler("Nome;Valor;NCM;ICMS\nA;10;;\nB;mil;;\nC;;;\nD;-5;;\nE;7;123;99\nTotal;17;;\nF;0;;");
         Assert.Equal(["A", "E"], linhas.Select(l => l.Nome));
         Assert.Equal((null, null), (linhas[1].Codigo, linhas[1].Aliquota));
         Assert.Equal(
@@ -53,6 +53,7 @@ public class ColagemTestes
             "Linha 6: não usei a alíquota \"99\".",
             "Linha 6: não entendi o código \"123\". O NCM tem 8 números, e a NBS, 9.",
             "Linha 7: é o total, e ficou de fora.",
+            "Linha 8: o valor precisa ser maior que zero.",
         ], problemas);
     }
 
