@@ -283,6 +283,30 @@
       "lidoEm": "2026-12-23"
     },
     {
+      "id": "dec12955.estoque",
+      "norma": "Decreto 12.955/2026, arts. 605 a 613",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/D12955.htm",
+      "lidoEm": "2026-12-24"
+    },
+    {
+      "id": "dec12955.45",
+      "norma": "Decreto 12.955/2026, art. 45",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/D12955.htm",
+      "lidoEm": "2026-12-24"
+    },
+    {
+      "id": "cgibs15",
+      "norma": "Ato Conjunto RFB/CGIBS 15/2026",
+      "url": "https://cgibs.gov.br/upload/arquivos/202612/16081724-ato-conjunto-rfb-cgibs-15-14-12-dou.pdf",
+      "lidoEm": "2026-12-24"
+    },
+    {
+      "id": "lc214.32",
+      "norma": "LC 214/2025, arts. 31 a 35",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm",
+      "lidoEm": "2026-12-24"
+    },
+    {
       "id": "metodo",
       "norma": "Método do simulador",
       "url": "https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md",

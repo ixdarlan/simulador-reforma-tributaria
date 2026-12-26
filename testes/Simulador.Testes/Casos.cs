@@ -78,6 +78,8 @@ internal static class Casos
 
     private sealed class Trocadas(decimal cbs, decimal estado, decimal municipio, decimal seletivo) : ITabelas
     {
+        public IReadOnlyList<Vencimento> Vencimentos => Tabelas.Vencimentos;
+
         private static Parametro<decimal> P(string id, decimal valor) => new(id, valor, Situacao.Oficial, "teste", [Tabelas.Norma("metodo")]);
 
         public string Versao => Tabelas.Versao;

@@ -9,6 +9,10 @@ internal sealed record NormaJson(string Id, string Norma, string Url, DateOnly L
 
 internal sealed record ParametroJson(string Id, string Valor, string Unidade, DateOnly De, DateOnly Ate, string Situacao, string Regra, List<string> Fontes);
 
+internal sealed record ArquivoDeVencimentos(string Fonte, List<VencimentoJson> Vencimentos);
+
+internal sealed record VencimentoJson(string Imposto, string Mes, DateOnly Dia);
+
 internal sealed record ArquivoDeParametros(List<ParametroJson> Parametros);
 
 internal sealed record ArquivoDeCenarios(List<Cenario> Cenarios, List<ParametroJson> Parametros);

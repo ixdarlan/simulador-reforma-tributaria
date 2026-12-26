@@ -95,4 +95,11 @@ public interface ITabelas
 
     /// <summary>Uma norma pelo apelido, como "lc87". É a fonte das linhas de memória.</summary>
     Fonte Norma(string id);
+
+    /// <summary>Os dias já marcados para pagar CBS e IBS. Dos outros meses, só a regra existe.</summary>
+    IReadOnlyList<Vencimento> Vencimentos { get; }
 }
+
+/// <param name="Imposto">"cbs" ou "ibs".</param>
+/// <param name="Mes">O primeiro dia do mês da venda.</param>
+public sealed record Vencimento(string Imposto, DateOnly Mes, DateOnly Dia);

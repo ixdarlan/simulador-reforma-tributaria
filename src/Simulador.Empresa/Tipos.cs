@@ -42,6 +42,15 @@ public sealed record DadosDaEmpresa
 
     /// <summary>Quanto da mudança de imposto dos fornecedores chega ao preço de compra, de 0 a 100.</summary>
     public decimal RepasseDosFornecedores { get; init; } = 100;
+
+    /// <summary>Com os mesmos grupos na mesma ordem: a igualdade que o record dá compararia as listas, e não o que há nelas.</summary>
+    public bool Equals(DadosDaEmpresa? outra) =>
+        outra is not null
+        && (Nome, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
+        && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
+        && Grupos.SequenceEqual(outra.Grupos);
+
+    public override int GetHashCode() => HashCode.Combine(Nome, Regime, Uf, Grupos.Count, OutrasDespesas, Estoque);
 }
 
 public sealed record ImpostoDoMes(decimal Debito, decimal Credito, Situacao Situacao)
@@ -71,6 +80,9 @@ public sealed record MesDaEmpresa(
     public decimal Debitos => Impostos.Values.Sum(i => i.Debito);
 
     public decimal Creditos => Impostos.Values.Sum(i => i.Credito);
+
+    /// <summary>O número de uma linha da conta. Zero quando o mês não tem essa linha.</summary>
+    public decimal Valor(string linha) => Memoria.FirstOrDefault(l => l.Id == linha)?.Valor ?? 0;
 }
 
 /// <param name="Imposto">Na venda, o imposto dela. Na compra, o crédito.</param>

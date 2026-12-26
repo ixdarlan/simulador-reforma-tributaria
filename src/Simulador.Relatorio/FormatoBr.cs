@@ -25,6 +25,17 @@ public static partial class FormatoBr
     /// <summary>+2,78 ou −75,85: a diferença contra hoje.</summary>
     public static string ComSinal(decimal valor) => (valor > 0 ? "+" : "") + Numero(valor);
 
+    /// <summary>+6,5% ou −0,1%: quanto mudou, com uma casa. Vazio quando não havia nada antes.</summary>
+    public static string Variacao(decimal antes, decimal depois)
+    {
+        if (antes == 0)
+        {
+            return "";
+        }
+        var mudou = decimal.Round((depois - antes) / Math.Abs(antes) * 100, 1, MidpointRounding.AwayFromZero);
+        return mudou == 0 ? "0%" : (mudou > 0 ? "+" : "") + mudou.ToString("#,##0.0", Br) + "%";
+    }
+
     /// <summary>1.235, para onde os centavos não cabem. De um milhão em diante, já abreviado: 1,2 mi diz o mesmo em menos espaço.</summary>
     public static string SemCentavosAteUmMilhao(decimal valor) => Math.Abs(valor) < 999_950 ? valor.ToString("#,##0", Br) : Abreviado(valor);
 

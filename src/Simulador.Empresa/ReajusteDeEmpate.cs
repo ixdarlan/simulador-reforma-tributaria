@@ -9,10 +9,12 @@ public sealed record ReajusteDeEmpate(string Periodo, decimal Vendas, decimal Po
 public static class Reajuste
 {
     /// <summary>Um reajuste só para a empresa inteira. Vazio sem venda, ou quando não há hoje venda sem impostos de onde partir.</summary>
-    public static IReadOnlyList<ReajusteDeEmpate> Empate(DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    public static IReadOnlyList<ReajusteDeEmpate> Empate(DadosDaEmpresa e, Hipoteses h, ITabelas t) =>
+        Empate(e, CalculoDaEmpresa.Calcular(e, h with { Preco = HipoteseDePreco.RepassarTudo }, t), h);
+
+    /// <param name="r">A conta já feita, repassando tudo.</param>
+    internal static IReadOnlyList<ReajusteDeEmpate> Empate(DadosDaEmpresa e, ResultadoDaEmpresa r, Hipoteses h)
     {
-        h = h with { Preco = HipoteseDePreco.RepassarTudo };
-        var r = CalculoDaEmpresa.Calcular(e, h, t);
         var idsDasVendas = e.Grupos.Where(g => g.Area == Area.Vendas).Select(g => g.Id).ToHashSet();
         var vendas = r.Grupos.Where(g => idsDasVendas.Contains(g.Grupo)).ToLookup(g => g.Periodo);
         if (vendas[CalculoHoje.Id].Sum(g => g.Fica) <= 0)
@@ -65,6 +67,36 @@ public static class Reajuste
         return precos;
     }
 
+    /// <summary>O mesmo, de todos os produtos de uma vez e em um período só. Fica de fora quem não está nas duas listas.</summary>
+    /// <param name="r">A conta já feita, repassando tudo.</param>
+    internal static IReadOnlyDictionary<string, decimal> PrecosQueMantemASobra(DadosDaEmpresa e, ResultadoDaEmpresa r, string periodo, Hipoteses h, ITabelas t)
+    {
+        var precos = new Dictionary<string, decimal>();
+        if (e is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true })
+        {
+            // Por fora, o preço sai de outra conta.
+            return precos;
+        }
+        h = h with { Preco = HipoteseDePreco.RepassarTudo };
+        var p = t.Periodos(h.InicioDaCobranca).First(x => x.Id == periodo);
+        var hoje = r.Grupos.Where(g => g.Periodo == CalculoHoje.Id).ToDictionary(g => g.Grupo, g => g.Fica);
+        var agora = r.Grupos.Where(g => g.Periodo == periodo).ToDictionary(g => g.Grupo, g => g.Fica);
+        var comConta = e.Grupos.Where(g => hoje.ContainsKey(g.Id)).ToList();
+        var compras = comConta.Where(g => g.Area == Area.Compras).ToLookup(NomeDoProduto);
+        foreach (var venda in comConta.Where(g => g.Area == Area.Vendas))
+        {
+            var dele = compras[NomeDoProduto(venda)].ToList();
+            if (dele.Count > 0)
+            {
+                var alvo = hoje[venda.Id] - dele.Sum(c => hoje[c.Id]) + dele.Sum(c => agora[c.Id]);
+                precos[venda.Id] = CalculoReforma.Calcular(alvo, venda.Operacao with { Vendedor = e.Regime, Simples = e.Simples }, p, h, t).PrecoFinal;
+            }
+        }
+        return precos;
+    }
+
+    private static string NomeDoProduto(Grupo g) => g.Nome.Trim().ToUpperInvariant();
+
     private static bool MesmoProduto(Grupo a, Grupo b) =>
-        a.Id == b.Id || string.Equals(a.Nome.Trim(), b.Nome.Trim(), StringComparison.CurrentCultureIgnoreCase);
+        NomeDoProduto(a) == NomeDoProduto(b);
 }

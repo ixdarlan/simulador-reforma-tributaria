@@ -1,0 +1,21 @@
+{
+  "fonte": "cgibs15",
+  "vencimentos": [
+    { "imposto": "cbs", "mes": "2027-03", "dia": "2027-05-31" },
+    { "imposto": "ibs", "mes": "2027-03", "dia": "2027-04-30" },
+    { "imposto": "cbs", "mes": "2027-04", "dia": "2027-06-30" },
+    { "imposto": "ibs", "mes": "2027-04", "dia": "2027-06-30" },
+    { "imposto": "cbs", "mes": "2027-05", "dia": "2027-07-30" },
+    { "imposto": "ibs", "mes": "2027-05", "dia": "2027-07-30" },
+    { "imposto": "cbs", "mes": "2027-06", "dia": "2027-08-13" },
+    { "imposto": "ibs", "mes": "2027-06", "dia": "2027-08-13" },
+    { "imposto": "cbs", "mes": "2027-07", "dia": "2027-09-15" },
+    { "imposto": "ibs", "mes": "2027-07", "dia": "2027-09-15" },
+    { "imposto": "cbs", "mes": "2027-08", "dia": "2027-10-15" },
+    { "imposto": "ibs", "mes": "2027-08", "dia": "2027-10-15" },
+    { "imposto": "cbs", "mes": "2027-09", "dia": "2027-11-12" },
+    { "imposto": "ibs", "mes": "2027-09", "dia": "2027-11-12" },
+    { "imposto": "cbs", "mes": "2027-10", "dia": "2027-12-15" },
+    { "imposto": "ibs", "mes": "2027-10", "dia": "2027-12-15" }
+  ]
+}

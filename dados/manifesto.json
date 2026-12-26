@@ -18,12 +18,13 @@
     "icms.json": "836f062eaa285c0121afd04e0544801f5af930f70cb296b01915ec529a44ee68",
     "nbs.json": "1e6afbb1771e68fb15123696432f2c00ec037218cb3b5482beb6f8061d287cdb",
     "ncm.json": "4059eb20353124375c230587a5173b7cb80d2bf8382ce5553a454b9e9b041d4b",
-    "normas.json": "caaab15429f98977d8a24b44da18bc0f2cdd7757228e7c2a9c63db2ccc5bf6bc",
+    "normas.json": "75ba952dff6dc2068cf17512503df8ba1bcbe8c9209854f268e208e250d93b35",
     "pontos.json": "75f28faef6ca1baab8363b94df32643f6a4c5c950cb988edf837cd7dcc173ce4",
     "regimes.json": "be3aad3e796f991912c6e68e2d5969678cdc37f597348fcf4951c659256df529",
     "seletivo.json": "981292dbcb4a51bce0653679efcb427a01fa40df54853af5450090bcdd004657",
     "servicos.json": "8aef5c9054fb1f03d403cb5d653f3a33a9748652469992ee9b1bf081e71e0747",
     "simples.json": "58c00ba7aba0d54af5d6d5e02a02e894d8fb8ba0a66d216696999fbf09407386",
-    "transicao.json": "fe51ea0659edeb215edae1cf1ee0138bb5add8b811c8ea0527f67cabd604aa35"
+    "transicao.json": "fe51ea0659edeb215edae1cf1ee0138bb5add8b811c8ea0527f67cabd604aa35",
+    "vencimentos.json": "5fd87cd9e7520334cbdb46c1891201064ed4cd86fceb3fb2f5cd6ac9a2f690a9"
   }
 }

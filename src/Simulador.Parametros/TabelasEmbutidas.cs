@@ -51,6 +51,8 @@ public sealed class TabelasEmbutidas : ITabelas
         _servicos = [.. leitor.Ler<ArquivoDeServicos>("servicos.json").Servicos.Select(s => (s, new RegraDoServico(
             Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.Telecomunicacao, s.Explicacao,
             Enum.Parse<Situacao>(s.Situacao, ignoreCase: true), [.. s.Fontes.Select(Norma)], s.Ponto)))];
+        Vencimentos = [.. leitor.Ler<ArquivoDeVencimentos>("vencimentos.json").Vencimentos.Select(v =>
+            new Vencimento(v.Imposto, DateOnly.ParseExact(v.Mes + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture), v.Dia))];
         Ncm = leitor.Ler<Dictionary<string, string>>("ncm.json");
         Nbs = leitor.Ler<Dictionary<string, string>>("nbs.json");
         Versao = _normas.Values.Max(n => n.LidoEm).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -60,6 +62,8 @@ public sealed class TabelasEmbutidas : ITabelas
 
     /// <summary>Uma só para o programa inteiro: a lista dela demora a montar.</summary>
     public BuscaDeProdutos Busca { get; }
+
+    public IReadOnlyList<Vencimento> Vencimentos { get; }
 
     public IReadOnlyList<Cenario> Cenarios { get; }
     public IReadOnlyList<string> Estados => _icms.Estados;

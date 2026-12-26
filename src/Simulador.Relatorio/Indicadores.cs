@@ -3,7 +3,12 @@ using Simulador.Motor;
 namespace Simulador.Relatorio;
 
 /// <summary>O que o gráfico pode mostrar.</summary>
-public enum Medida { Impostos, PrecoFinal, Sobra, CustoDoComprador }
+public enum Medida
+{
+    Impostos, PrecoFinal, Sobra, CustoDoComprador,
+    ARecolher, SobraDoMes, Creditos, VendasQueEmpatam, Vendas, CreditoDosClientes, NaNota, CustoDepoisDoCredito, SemCredito, Debitos, SaldoCredor,
+    Fica, SplitNoMaximo, VendaSemImpostos, AntesDoIrpj, CreditoDoEstoque, DiferencaDoContrato,
+}
 
 /// <summary>Com o que os números do gráfico se comparam, em cada lugar em que isso é dito.</summary>
 /// <param name="NaLinha">Curto, ao lado da linha tracejada: "hoje".</param>
