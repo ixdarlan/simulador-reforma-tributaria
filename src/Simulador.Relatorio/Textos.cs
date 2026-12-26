@@ -275,27 +275,52 @@ public static partial class Textos
         _ => false,
     };
 
-    /// <summary>Quanto a venda muda no período por causa de uma hipótese. <paramref name="padrao"/> é a conta sem ela.</summary>
+    /// <summary>
+    /// Quanto a venda muda por causa de uma hipótese. <paramref name="padrao"/> é a conta sem ela. Quando o período
+    /// escolhido não muda, diz o primeiro e o último em que muda.
+    /// </summary>
     public static string EfeitoNaVenda(Resultado agora, Resultado padrao, string periodo)
     {
-        Apuracao? Em(Resultado r) => r.Periodos.Prepend(r.Hoje).FirstOrDefault(a => a.Periodo == periodo);
-        if (Em(agora) is not { } a || Em(padrao) is not { } p)
+        // Com a cobrança desde janeiro, 2027 é um período só; desde março, são dois. Cada parte se compara com o ano.
+        static bool Cobre(string de, string parte) => de == parte || (de == "2027" && parte is "2027-01" or "2027-03");
+        List<(Apuracao Agora, Apuracao Padrao, string Periodo)> pares =
+        [
+            .. from a in agora.Periodos.Prepend(agora.Hoje)
+               from p in padrao.Periodos.Prepend(padrao.Hoje)
+               where Cobre(a.Periodo, p.Periodo) || Cobre(p.Periodo, a.Periodo)
+               select (a, p, a.Periodo == "2027" ? p.Periodo : a.Periodo),
+        ];
+
+        static string Diferencas(Apuracao a, Apuracao p)
         {
-            return $"Muda em que meses a cobrança começa; não há {Longo(periodo)} para comparar.";
-        }
-        List<string> partes = [];
-        void Se(string nome, decimal diferenca)
-        {
-            if (diferenca != 0)
+            List<string> partes = [];
+            void Se(string nome, decimal diferenca)
             {
-                partes.Add($"{nome} {FormatoBr.Reais(Math.Abs(diferenca))} {(diferenca > 0 ? "a mais" : "a menos")}");
+                if (diferenca != 0)
+                {
+                    partes.Add($"{nome} {FormatoBr.Reais(Math.Abs(diferenca))} {(diferenca > 0 ? "a mais" : "a menos")}");
+                }
             }
+            Se("imposto", a.TotalTributos - p.TotalTributos);
+            Se("preço final", a.PrecoFinal - p.PrecoFinal);
+            Se("para quem vende", a.PrecoLiquido - p.PrecoLiquido);
+            return string.Join(", ", partes);
         }
-        Se("imposto", a.TotalTributos - p.TotalTributos);
-        Se("preço final", a.PrecoFinal - p.PrecoFinal);
-        Se("para quem vende", a.PrecoLiquido - p.PrecoLiquido);
-        return partes.Count == 0 ? $"Não muda o valor em {Longo(periodo)}."
-            : $"Efeito em {Longo(periodo)}, contra o padrão: {string.Join(", ", partes)}.";
+        static string Efeito((Apuracao Agora, Apuracao Padrao, string Periodo) x) =>
+            $"Efeito em {Longo(x.Periodo)}, contra o padrão: {Diferencas(x.Agora, x.Padrao)}.";
+
+        var mudam = pares.Where(x => Diferencas(x.Agora, x.Padrao).Length > 0).ToList();
+        if (mudam.Count == 0)
+        {
+            return "Não muda o valor desta venda em nenhum período.";
+        }
+        var noEscolhido = mudam.Where(x => Cobre(periodo, x.Periodo) || Cobre(x.Periodo, periodo)).ToList();
+        if (noEscolhido.Count > 0)
+        {
+            return string.Join(' ', noEscolhido.Select(Efeito));
+        }
+        var emOutros = mudam.Count == 1 ? mudam : [mudam[0], mudam[^1]];
+        return $"Não muda o valor em {Longo(periodo)}. {string.Join(' ', emOutros.Select(Efeito))}";
     }
 
     public static string NomeDoCenario(Hipoteses h) => h.Cenario switch

@@ -255,6 +255,40 @@ public class RelatorioTestes
     }
 
     [Fact]
+    public void Cenario_que_nao_muda_o_periodo_escolhido_diz_onde_muda()
+    {
+        // Arrange
+        var op = Casos.Mercadoria();
+        var h = new Hipoteses { Cenario = "teto" };
+        var (agora, padrao) = (Comparar(op, h), Comparar(op, new()));
+
+        // Act
+        var texto = Textos.EfeitoNaVenda(agora, padrao, "2027-03");
+
+        // Assert
+        Assert.StartsWith("Não muda o valor em março a dezembro de 2027. Efeito em ", texto);
+        var diferenca = agora.Periodos.Single(p => p.Periodo == "2033").TotalTributos - padrao.Periodos.Single(p => p.Periodo == "2033").TotalTributos;
+        Assert.NotEqual(0, diferenca);
+        Assert.Contains($"Efeito em 2033, contra o padrão: imposto {FormatoBr.Reais(Math.Abs(diferenca))} a ", texto);
+    }
+
+    [Fact]
+    public void Cobranca_desde_janeiro_diz_o_efeito_em_janeiro_e_fevereiro()
+    {
+        // Arrange
+        var op = Casos.Mercadoria();
+        var (agora, padrao) = (Comparar(op, new() { InicioDaCobranca = Hipoteses.Janeiro }), Comparar(op, new()));
+
+        // Act
+        var texto = Textos.EfeitoNaVenda(agora, padrao, "2027");
+
+        // Assert
+        var diferenca = agora.Periodos.Single(p => p.Periodo == "2027").TotalTributos - padrao.Periodos.Single(p => p.Periodo == "2027-01").TotalTributos;
+        Assert.NotEqual(0, diferenca);
+        Assert.StartsWith($"Efeito em janeiro e fevereiro de 2027, contra o padrão: imposto {FormatoBr.Reais(Math.Abs(diferenca))} a ", texto);
+    }
+
+    [Fact]
     public void No_padrao_as_cinco_hipoteses_aparecem_e_nenhuma_e_destacada()
     {
         var usadas = Textos.HipotesesUsadas(new(), _ => throw new InvalidOperationException("Não há o que comparar."));
