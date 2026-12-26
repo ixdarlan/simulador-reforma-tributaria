@@ -72,7 +72,7 @@ irpara;cbs;Hipóteses: CBS e IBS somados, de 2029 a 2033
 irpara;ibs;Hipóteses: CBS e IBS somados, de 2029 a 2033
 irpara;split;Em aberto: Como ficam o Simples, o cashback e o split payment em janeiro e fevereiro de 2027
 irpara;simples;Páginas: Simples
-irpara;das;Produtos: Peixes das famílias Bregmacerotidae, Euclichthyidae, Gadidae, Macrouridae, Melanonidae, Merlucciidae, Moridae e Muraenolepididae: filés (filetes) de peixes, secos, salgados ou em salmoura, mas não defumados (fumados)
+irpara;das;Páginas: Simples
 irpara;sped;Ações: Importar SPED
 irpara;ncm;Páginas: Cadastros
 irpara;cclasstrib;Páginas: Cadastros
