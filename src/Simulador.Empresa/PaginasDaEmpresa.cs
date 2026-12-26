@@ -363,12 +363,20 @@ public static partial class PaginasDaEmpresa
     /// </summary>
     private static PaginaDaEmpresa Avisar(ContasDaEmpresa c, PaginaDaEmpresa pagina, bool dizOSaldo = false)
     {
+        var avisos = Avisos(c, dizOSaldo);
+        return pagina with { Limite = string.Join(' ', [.. avisos, pagina.Limite]), Avisos = avisos };
+    }
+
+    /// <summary>O que a conta da empresa avisa, na ordem em que a página diz.</summary>
+    public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false)
+    {
         var fora = c.Resultado.ForaDaConta;
         List<string> avisos = [];
         if (fora.Count > 0)
         {
             avisos.Add($"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês.");
         }
+        ComSt(c.Empresa, avisos);
         void Levar(string codigo, string antes = "")
         {
             if (c.Resultado.Avisos.FirstOrDefault(a => a.Codigo == codigo) is { } aviso)
@@ -383,7 +391,31 @@ public static partial class PaginasDaEmpresa
         {
             Levar("saldo-credor");
         }
-        return pagina with { Limite = string.Join(' ', [.. avisos, pagina.Limite]), Avisos = avisos };
+        return avisos;
+    }
+
+    /// <summary>O que a EFD trouxe com ICMS-ST fala do arquivo: continua verdade se a pessoa digitar essas vendas depois.</summary>
+    private static void ComSt(DadosDaEmpresa e, List<string> avisos)
+    {
+        List<string> semSaber = [];
+        foreach (var (nome, area, valor) in new[] { ("vendas", Area.Vendas, e.VendasComStFora), ("compras", Area.Compras, e.ComprasComStFora) })
+        {
+            var grupos = e.Grupos.Where(g => g.Area == area).ToList();
+            if (valor is { } st && st > 0)
+            {
+                var parte = 100 * st / (st + grupos.Sum(g => g.Operacao.ValorDaOperacao));
+                var quanto = parte < 1 ? "menos de 1%" : $"{decimal.Round(parte, 0, MidpointRounding.AwayFromZero):0}%";
+                avisos.Add($"A EFD trouxe {Reais(st)} por mês de {nome} com ICMS-ST ({quanto} das {nome}), que ficaram fora da conta.");
+            }
+            else if (valor is null && grupos.Any(g => g.Origem != OrigemDoDado.Informado && g.DeOnde?.Contains("EFD", StringComparison.Ordinal) == true))
+            {
+                semSaber.Add(nome);
+            }
+        }
+        if (semSaber.Count > 0)
+        {
+            avisos.Add($"Este arquivo não guarda se havia {string.Join(" e ", semSaber)} com ICMS-ST. Importe a EFD de novo para conferir.");
+        }
     }
 
     private static string Mudam(List<decimal> mudancas)

@@ -351,4 +351,33 @@ public class PaginasDaEmpresaTestes
         var inteiro = ics.Replace("\r\n ", "").Split("\r\n").Where(l => l.StartsWith("DESCRIPTION:")).ToList();
         Assert.Equal((2, 18), (inteiro.Count(l => l.Contains("banco não abre")), inteiro.Count(l => l.EndsWith("pode adiantar o dia. Confirme."))));
     }
+
+    [Fact]
+    public void ST_fora_da_conta_e_avisado_com_valor_e_parte_sem_mudar_os_numeros()
+    {
+        // Arrange
+        var sem = Loja.Presumido with { Grupos = [Loja.Venda(22_000), Loja.Mercadoria(9_000)] };
+        var com = sem with { VendasComStFora = 3_000, ComprasComStFora = 1_000 };
+
+        // Act
+        var paginas = ComAviso(Contas(com));
+
+        // Assert
+        Assert.All(paginas, p => Assert.Contains("A EFD trouxe R$ 3.000,00 por mês de vendas com ICMS-ST (12% das vendas), que ficaram fora da conta.", p.Limite));
+        Assert.All(paginas, p => Assert.Contains("de compras com ICMS-ST (10% das compras)", p.Limite));
+        Assert.Equal(Linhas(PaginasDaEmpresa.VisaoGeral(Contas(sem), Marco)), Linhas(PaginasDaEmpresa.VisaoGeral(Contas(com), Marco)));
+    }
+
+    [Theory]
+    [InlineData(OrigemDoDado.Lido, "EFD ICMS/IPI, C170", true)]
+    [InlineData(OrigemDoDado.Lido, "ECD, custo e estoque", false)]
+    [InlineData(OrigemDoDado.Informado, null, false)]
+    public void Arquivo_da_EFD_sem_o_valor_diz_que_nao_sabe(OrigemDoDado origem, string? deOnde, bool avisa)
+    {
+        var empresa = Loja.Presumido with { Grupos = [Loja.Venda(22_000) with { Origem = origem, DeOnde = deOnde }] };
+
+        var p = PaginasDaEmpresa.VisaoGeral(Contas(empresa), Marco);
+
+        Assert.Equal(avisa, p.Limite.Contains("não guarda se havia vendas com ICMS-ST", StringComparison.Ordinal));
+    }
 }

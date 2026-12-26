@@ -262,9 +262,18 @@ public static class RascunhoDaEmpresa
                 DiasParaReceber = Dias(Papel.Clientes, Bruta),
                 DiasParaPagar = Dias(Papel.Fornecedores, Compras(r)),
                 OutrasDespesas = Math.Max(0, Outras(r)),
+                // Cresce junto com os grupos, ou o percentual compararia tamanhos diferentes.
+                VendasComStFora = PelasEfd > 0 ? Centavos(VendasComSt(r) * cresceu) : null,
+                ComprasComStFora = Detalhe.Compras > 0 ? Centavos(ComprasComSt(r) * cresceu) : null,
                 Grupos = [.. DasVendas(r, cresceu), .. DasCompras(r, cresceu), .. DasDespesas(r)],
             };
         }
+
+        /// <summary>Por mês, o que tem ICMS-ST e por isso fica fora da conta. Sem a EFD, zero.</summary>
+        private decimal VendasComSt(IReadOnlyDictionary<string, decimal> r) => PelasEfd <= 0 ? 0 : Mercadorias(r) * (1 - VendaSemSt);
+
+        private decimal ComprasComSt(IReadOnlyDictionary<string, decimal> r) =>
+            Detalhe.Compras <= 0 ? 0 : Compras(r) * Detalhe.ComprasComSt / (Detalhe.Comprados.Sum(p => p.Valor) + Detalhe.ComprasComSt);
 
         /// <summary>O inventário de 31/12, se não for mais velho que a ECD.</summary>
         private decimal? DoInventario => Detalhe.Inventarios is [{ Data: { Month: 12, Day: 31 } dia }, ..] todos && (!_temEcd || dia >= _ecd.Fim) ? todos.Sum(i => i.Valor) : null;
@@ -553,8 +562,8 @@ public static class RascunhoDaEmpresa
             }
             foreach (var (id, nome, valor, deOnde, motivo) in new[]
             {
-                ("st", "Vendas com ICMS-ST", PelasEfd <= 0 ? 0 : Mercadorias(r) * (1 - VendaSemSt), Detalhe.PelasContribuicoes ? "EFD-Contribuições" : "EFD ICMS/IPI", "O programa ainda não faz a conta da substituição tributária"),
-                ("st:c", "Compras com ICMS-ST", Detalhe.Compras <= 0 ? 0 : Compras(r) * Detalhe.ComprasComSt / (Detalhe.Comprados.Sum(p => p.Valor) + Detalhe.ComprasComSt), "EFD ICMS/IPI, C170", "O programa ainda não faz a conta da substituição tributária"),
+                ("st", "Vendas com ICMS-ST", VendasComSt(r), Detalhe.PelasContribuicoes ? "EFD-Contribuições" : "EFD ICMS/IPI", "O programa ainda não faz a conta da substituição tributária"),
+                ("st:c", "Compras com ICMS-ST", ComprasComSt(r), "EFD ICMS/IPI, C170", "O programa ainda não faz a conta da substituição tributária"),
                 ("exportacao", "Exportação", Detalhe.Exportacao, Detalhe.PelasContribuicoes ? "EFD-Contribuições" : "EFD ICMS/IPI", "Não paga imposto na venda, hoje nem na reforma"),
                 ("outrasReceitas", "Outras receitas", TemResultado ? 0 : Detalhe.OutrasReceitas, "EFD-Contribuições, F100", "Aluguel, comissão ou outra: o arquivo não diz qual. Inclua em Vendas"),
                 ("ativo", "Máquinas e outros bens", Detalhe.Ativo, "EFD ICMS/IPI, C190", "Não se repete todo mês"),

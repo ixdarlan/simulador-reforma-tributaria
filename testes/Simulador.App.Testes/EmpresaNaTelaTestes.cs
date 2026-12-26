@@ -418,4 +418,43 @@ public sealed class EmpresaNaTelaTestes
             Assert.All(Palco.Dentro<Control>(janela.Conteudo).Where(c => c is TextBox or ComboBox or ListBox && c.IsVisible), c => Assert.NotEmpty(AutomationProperties.GetName(c)));
         }
     });
+
+    private static (DadosDaEmpresa Loja, Grupo Venda) VendaDaEfd(JanelaVM vm)
+    {
+        vm.Arquivo.Abrir(Exemplo.Loja);
+        var loja = vm.Empresa.Dados!;
+        return (loja, loja.Grupos.First(g => g.Area == Area.Vendas) with { Id = "efd:v:x", Origem = OrigemDoDado.Lido });
+    }
+
+    /// <summary>O valor com ICMS-ST acompanha os números da área dele quando o arquivo novo chega.</summary>
+    [Theory]
+    [InlineData(true, 500, 500)] // vendas pela EFD: o valor novo
+    [InlineData(true, 0, 0)] // mesmo zero
+    [InlineData(true, null, null)] // só pela ECD: não se sabe
+    [InlineData(false, null, 3000)] // não trouxe vendas: o de antes
+    public void Atualizar_por_arquivo_leva_o_ST_com_a_area(bool trouxeVendas, int? novo, int? fica) => Palco.Abrir(1280, (vm, _) =>
+    {
+        var (loja, venda) = VendaDaEfd(vm);
+        var antes = loja with { Grupos = [venda], VendasComStFora = 3_000, ComprasComStFora = 700 };
+        vm.Empresa.Importar(antes, atualizar: false, faltam: 0);
+
+        vm.Empresa.Importar(antes with { Grupos = trouxeVendas ? [venda] : [], VendasComStFora = novo, ComprasComStFora = null }, atualizar: true, faltam: 0);
+
+        Assert.Equal((fica, 700), ((int?)vm.Empresa.Dados!.VendasComStFora, (int?)vm.Empresa.Dados.ComprasComStFora));
+        Assert.Single(vm.Empresa.Dados.Grupos);
+    });
+
+    /// <summary>Uma EFD só com vendas com ST não gera grupo, e mesmo assim troca as vendas de antes.</summary>
+    [Fact]
+    public void EFD_so_com_vendas_com_ST_troca_as_vendas_de_antes() => Palco.Abrir(1280, (vm, _) =>
+    {
+        var (loja, venda) = VendaDaEfd(vm);
+        var antes = loja with { Grupos = [venda] };
+        vm.Empresa.Importar(antes, atualizar: false, faltam: 0);
+
+        vm.Empresa.Importar(antes with { Grupos = [], VendasComStFora = 900 }, atualizar: true, faltam: 0);
+
+        Assert.Empty(vm.Empresa.Dados!.Grupos);
+        Assert.Equal(900, vm.Empresa.Dados.VendasComStFora);
+    });
 }

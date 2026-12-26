@@ -191,4 +191,20 @@ public class EstoqueEContratosTestes
         Assert.Null(ArquivoDaEmpresa.Ler(json.Replace("contratosDeVenda", "vendas"), T));
         Assert.Null(ArquivoDaEmpresa.Ler(json.Replace("\"bens\"", "\"contratosDeVenda\""), T));
     }
+
+    [Fact]
+    public void PDF_do_contrato_leva_os_avisos_da_conta_da_empresa()
+    {
+        // Arrange
+        var contrato = Servico(new(2027, 1, 1), new(2028, 12, 31));
+        var contas = Contas(Loja.Presumido with { Grupos = [contrato], VendasComStFora = 3_000 });
+        var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
+
+        // Act
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, contas.Hipoteses, PaginasDaEmpresa.Avisos(contas));
+
+        // Assert
+        var avisos = Assert.Single(folha.Notas, n => n.Titulo == "Avisos da conta da empresa");
+        Assert.Contains(avisos.Textos, t => t.Contains("com ICMS-ST", StringComparison.Ordinal));
+    }
 }

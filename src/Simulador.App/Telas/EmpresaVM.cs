@@ -262,7 +262,20 @@ public sealed class EmpresaVM : Observavel
             foreach (var (nome, area) in new[] { ("vendas", Area.Vendas), ("compras", Area.Compras), ("despesas", Area.Despesas) })
             {
                 var dela = antes.Grupos.Where(g => g.Area == area && g.Origem != OrigemDoDado.Informado).ToList();
-                SeNaoVeio(nome, nova.Grupos.Any(g => g.Area == area), dela.Count > 0, () => ficam.AddRange(dela));
+                // Uma EFD só com vendas com ICMS-ST não gera grupo, e mesmo assim trouxe as vendas.
+                var comSt = area == Area.Vendas ? nova.VendasComStFora : area == Area.Compras ? nova.ComprasComStFora : null;
+                var veio = nova.Grupos.Any(g => g.Area == area) || comSt > 0;
+                var havia = dela.Count > 0 || (area == Area.Vendas ? antes.VendasComStFora : area == Area.Compras ? antes.ComprasComStFora : null) > 0;
+                SeNaoVeio(nome, veio, havia, () => ficam.AddRange(dela));
+                // O valor fora da conta fica com os números da área dele: os de antes, ou os do arquivo novo.
+                if (!veio && area == Area.Vendas)
+                {
+                    nova = nova with { VendasComStFora = antes.VendasComStFora };
+                }
+                else if (!veio && area == Area.Compras)
+                {
+                    nova = nova with { ComprasComStFora = antes.ComprasComStFora };
+                }
             }
             SeNaoVeio("estoque", nova.Estoque != 0 || nova.Inventario.Count > 0, antes.Estoque != 0, () => nova = nova with { Estoque = antes.Estoque });
             SeNaoVeio("outras despesas", nova.OutrasDespesas != 0, antes.OutrasDespesas != 0, () => nova = nova with { OutrasDespesas = antes.OutrasDespesas });
