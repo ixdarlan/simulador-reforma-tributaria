@@ -205,8 +205,10 @@ public static class CalculoDaEmpresa
             _ => metodo,
         };
 
-        var vendas = m.Somar("vendas", "Vendas do mês", Parcelar(vendidas, l => l.Preco), "nenhuma venda", pior, metodo);
-        var compras = m.Somar("compras", "Compras e despesas do mês", Parcelar(compradas, l => l.Preco), "nenhuma compra", pior, metodo);
+        // O que se vende e se compra hoje é o que a pessoa digitou. Só o preço de depois depende de imposto.
+        var (doPreco, deOnde) = p is null ? (Situacao.Informado, (IReadOnlyList<Fonte>)[t.Norma("usuario")]) : (pior, metodo);
+        var vendas = m.Somar("vendas", "Vendas do mês", Parcelar(vendidas, l => l.Preco), "nenhuma venda", doPreco, deOnde);
+        var compras = m.Somar("compras", "Compras e despesas do mês", Parcelar(compradas, l => l.Preco), "nenhuma compra", doPreco, deOnde);
 
         var impostos = new SortedDictionary<Imposto, ImpostoDoMes>();
         foreach (var i in Enum.GetValues<Imposto>())

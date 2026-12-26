@@ -56,6 +56,16 @@ public sealed class EmpresaNaTelaTestes
         Assert.Equal((100_000m, 60_000m), (e.Grupos.Where(g => g.Area == Area.Vendas).Sum(g => g.Operacao.ValorDaOperacao), e.Grupos.Where(g => g.Area == Area.Compras).Sum(g => g.Operacao.ValorDaOperacao)));
         Assert.Equal((12, 12), (e.Grupos.Count(g => g.Area == Area.Vendas), e.Grupos.Count(g => g.Area == Area.Compras)));
         Assert.Empty(c.Resultado.ForaDaConta);
+        var (hoje, marco, fim) = (c.Hoje, c.Mes("2027-03"), c.Mes("2033"));
+        // No plano, os produtos eram um grupo só. Aqui cada um arredonda o seu imposto: a folga é de centavos.
+        foreach (var (plano, mes, linha) in new[]
+        {
+            (10_193.00m, hoje, "aRecolher"), (22_807.00m, hoje, "sobra"), (106_466.74m, marco, "vendas"), (67_485.52m, marco, "compras"),
+            (11_305.66m, marco, "aRecolher"), (27_675.56m, marco, "sobra"), (7_899.13m, fim, "aRecolher"), (28_302.20m, fim, "sobra"),
+        })
+        {
+            Assert.InRange(mes.Valor(linha), plano - 0.12m, plano + 0.12m);
+        }
         Assert.Equal((Pagina.VisaoGeral, "Loja da Esquina", false), (vm.Pagina, vm.Aberto, vm.Empresa.TemMudancas));
     });
 
@@ -194,7 +204,7 @@ public sealed class EmpresaNaTelaTestes
     {
         ComALoja(vm, Pagina.Vendas);
         var antes = vm.Empresa.Dados;
-        Clicar(Palco.Dentro<Button>(janela.Conteudo).Single(b => b.Content is "Tirar"));
+        Clicar(Palco.Dentro<Button>(janela.Conteudo).Single(b => AutomationProperties.GetName(b) == "Tirar o item escolhido"));
         vm.Ferramenta!.EmDia();
         Assert.Equal(11, vm.Empresa.Dados!.Grupos.Count(g => g.Area == Area.Vendas));
         vm.Desfazer();
@@ -287,7 +297,7 @@ public sealed class EmpresaNaTelaTestes
             primeira.Arquivo.Proteger();
             primeira.Arquivo.Cair();
             var segunda = new JanelaVM(tabelas, pasta);
-            Assert.StartsWith("O programa fechou sem salvar a empresa Loja da Esquina", segunda.Arquivo.Queda, StringComparison.Ordinal);
+            Assert.StartsWith("O programa fechou antes de salvar a empresa Loja da Esquina", segunda.Arquivo.Queda, StringComparison.Ordinal);
             var venda = segunda.Venda.ParaSalvar();
             segunda.Arquivo.Recuperar();
             Assert.Equal((77_000m, true, Pagina.VisaoGeral, venda), (segunda.Empresa.Dados!.Estoque, segunda.Empresa.TemMudancas, segunda.Pagina, segunda.Venda.ParaSalvar()));
@@ -319,6 +329,22 @@ public sealed class EmpresaNaTelaTestes
             Assert.All(linhas.TakeWhile(l => l.Length > 0), l => Assert.Equal(colunas, l.Split(';').Length));
         }
         Assert.Equal(1 + 12, ComALoja(vm, Pagina.Vendas).Csv().Split("\r\n").TakeWhile(l => l.Length > 0).Count(l => !l.StartsWith("Total", StringComparison.Ordinal)));
+    });
+
+    /// <summary>O texto cede, e os números não saem do lugar. Ao alargar a janela, ele aparece mais.</summary>
+    [Theory]
+    [InlineData(1280)]
+    [InlineData(1600)]
+    public void Tabela_com_texto_cabe_sem_rolar_para_o_lado(double largura) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        foreach (var pagina in new[] { Pagina.VisaoGeral, Pagina.Fiscal })
+        {
+            ComALoja(vm, pagina);
+            var tabela = Palco.Dentro<TabelaNaTela>(Resultado(janela)).Single();
+            var rolagem = (ScrollViewer)tabela.Parent;
+            Assert.True(rolagem.ExtentWidth <= rolagem.ViewportWidth, $"{pagina}: {rolagem.ExtentWidth} em {rolagem.ViewportWidth}");
+            Assert.All(Palco.Dentro<TextBlock>(tabela).Where(t => t.TextTrimming != TextTrimming.None && t.Text.Length > 0), t => Assert.Equal(t.Text, t.ToolTip));
+        }
     });
 
     [Theory]

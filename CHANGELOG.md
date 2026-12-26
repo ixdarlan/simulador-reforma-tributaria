@@ -1,5 +1,21 @@
 # Mudanças
 
+## 2.2.0 (2026-12-26)
+
+O mês da empresa inteira. Nenhuma conta de venda mudou, e os arquivos salvos continuam abrindo.
+
+- **Seis páginas novas, com a mesma empresa.** Visão geral, Vendas, Compras e despesas, Fiscal, Caixa e Resultado: o que muda no imposto a recolher, no crédito, no preço de cada produto, no caixa e no que sobra.
+- **Preenchida à mão ou colada do Excel.** Nome, código, valor e alíquota, em qualquer ordem. O programa diz que código não achou.
+- **Preço que deixa sobrar o mesmo, produto a produto,** quando a venda e a compra têm o mesmo nome.
+- **Quanto os fornecedores repassam** do imposto deles muda a conta: de 0% a 100%.
+- **Vencimentos de CBS e IBS de 2027** em um arquivo para a agenda. Feriado do estado ou da cidade pode adiantar o dia: confirme.
+- **Todo número abre a conta,** e todo produto ou compra abre como venda avulsa.
+- A empresa tem arquivo próprio, desfazer, planilha e volta se o computador desligar antes de salvar.
+- Uma loja de exemplo, inventada, no menu do alto.
+- Quatro pontos em aberto novos: estoque de abertura, PIS e Cofins no começo de 2027, contabilidade e base do IRPJ no Lucro Presumido.
+
+É estimativa para decidir. Não serve para pagar imposto.
+
 ## 2.1.0 (2026-12-26)
 
 Quatro páginas novas no menu. Nenhuma conta de venda mudou, e os arquivos salvos continuam abrindo.

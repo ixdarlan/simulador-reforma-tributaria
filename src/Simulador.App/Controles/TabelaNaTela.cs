@@ -27,6 +27,9 @@ public sealed class TabelaNaTela : Panel
     /// <summary>Com poucas colunas, a primeira tem ao menos isto: os números não andam quando o período muda. Quando falta lugar, ela cede.</summary>
     private const double PrimeiraColuna = 200;
 
+    /// <summary>A coluna de texto fica com o que sobra da largura, e nunca com menos que isto. O texto inteiro está na dica.</summary>
+    private const double MenorTexto = 160;
+
     public static readonly DependencyProperty QuadroProperty = DependencyProperty.Register(
         nameof(Quadro), typeof(Quadro), typeof(TabelaNaTela), new(null, (d, e) => ((TabelaNaTela)d).Montar(e.OldValue as Quadro)));
 
@@ -35,6 +38,7 @@ public sealed class TabelaNaTela : Panel
     private readonly Border _corte = new() { Width = 1 };
     private double[] _naturais = [], _esquerdas = [];
     private int _fixa;
+    private double _larguraDoTexto = MenorTexto;
     private Numero? _aqui;
     private ScrollViewer? _rolagem;
 
@@ -63,9 +67,10 @@ public sealed class TabelaNaTela : Panel
     protected override Size MeasureOverride(Size disponivel)
     {
         _naturais = new double[_celulas.Count == 0 ? 0 : _celulas.Max(c => c.Coluna) + 1];
+        var doTexto = Quadro is { TituloDoTexto.Length: > 0, ComSituacao: false } ? _naturais.Length - 1 : -1;
         foreach (var (caixa, _, coluna) in _celulas)
         {
-            caixa.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+            caixa.Measure(new(coluna == doTexto ? _larguraDoTexto : double.PositiveInfinity, double.PositiveInfinity));
             _naturais[coluna] = Math.Max(_naturais[coluna], Math.Ceiling(caixa.DesiredSize.Width));
         }
         if (_naturais.Length is > 1 and <= Muitas + 1)
@@ -78,6 +83,16 @@ public sealed class TabelaNaTela : Panel
 
     protected override Size ArrangeOverride(Size final)
     {
+        if (Quadro is { TituloDoTexto.Length: > 0, ComSituacao: false })
+        {
+            // Só aqui se sabe a largura de verdade: dentro da rolagem, a medida vem sem limite.
+            var lugar = Math.Max(MenorTexto, Math.Floor(final.Width - _naturais[..^1].Sum()));
+            if (Math.Abs(lugar - _larguraDoTexto) >= 1)
+            {
+                _larguraDoTexto = lugar;
+                InvalidateMeasure();
+            }
+        }
         // O que sobra da largura é dividido por igual entre as colunas.
         var folga = _naturais.Length == 0 ? 0 : Math.Floor(Math.Max(0, final.Width - _naturais.Sum()) / _naturais.Length);
         _esquerdas = new double[_naturais.Length + 1];
@@ -191,6 +206,7 @@ public sealed class TabelaNaTela : Panel
             else if (q.TituloDoTexto.Length > 0)
             {
                 var texto = Texto(linha.Texto, "Suave");
+                (texto.TextTrimming, texto.ToolTip) = (TextTrimming.CharacterEllipsis, linha.Texto.Length > 0 ? linha.Texto : null);
                 AutomationProperties.SetName(texto, linha.Texto.Length > 0 ? $"{linha.Titulo}, {q.TituloDoTexto}: {linha.Texto}" : "");
                 Celula(texto, i + 1, q.Colunas.Count + 1, muitas, aEsquerda: true);
             }

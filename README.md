@@ -22,7 +22,7 @@
 
 De 2026 a 2033, cinco tributos saem de cena (PIS, Cofins, IPI quase todo, ICMS e ISS) e três entram: **CBS**, **IBS** e **Imposto Seletivo**. No meio do caminho, os dois sistemas valem juntos.
 
-Você descreve **uma venda**. O programa calcula os impostos de hoje e os de cada etapa, lado a lado.
+Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os impostos de hoje e os de cada etapa, lado a lado.
 
 ## O que ele responde
 
@@ -33,8 +33,16 @@ Você descreve **uma venda**. O programa calcula os impostos de hoje e os de cad
 - **Qual fornecedor sai mais barato?** De duas a quatro propostas, depois do crédito, e o preço em que cada uma empata.
 - **No Simples, vale pagar CBS e IBS por fora do DAS?** O que muda por mês, para você e para o seu cliente.
 - **E se fosse outro regime, estado ou produto?** Duas vendas lado a lado, em um arquivo só.
+- **E a empresa inteira?** Vendas, compras, imposto a recolher, caixa e o que sobra no mês. Os produtos entram um a um ou colados do Excel.
 - **De onde saiu este número?** A conta, a norma e o link.
 - **Isso já é lei?** O que é projeção aparece em pontos vazados, sempre com o nome escrito.
+
+**O mês da empresa, área por área**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/empresa-escuro.png">
+  <img src="docs/imagens/empresa-claro.png" alt="Página Visão geral: uma loja que vende R$ 100.000,00 por mês, com o imposto a recolher, a sobra, os créditos e as vendas que empatam, e a tabela de cada área" width="100%">
+</picture>
 
 **Cada número abre a conta e a norma**
 
@@ -106,16 +114,16 @@ Get-FileHash SimuladorReforma.exe
 
 O programa não acessa a internet. O que você digita fica no seu computador: as preferências, os últimos arquivos e a venda não salva ficam em `%LOCALAPPDATA%\SimuladorReforma`, e um botão em Preferências apaga tudo.
 
-São 17 exemplos prontos no menu do alto. **Ctrl+K** acha qualquer coisa pelo nome, e **F1** mostra as teclas. Dá para usar só com o teclado e com zoom de até 200%: veja [o que foi testado](docs/acessibilidade.md).
+São 17 vendas prontas e uma empresa de exemplo no menu do alto. **Ctrl+K** acha qualquer coisa pelo nome, e **F1** mostra as teclas. Dá para usar só com o teclado e com zoom de até 200%: veja [o que foi testado](docs/acessibilidade.md).
 
 ## Limites
 
 - Explica e estima. **Não substitui o contador nem a legislação.**
-- Calcula uma venda, não o imposto do mês da empresa. Ainda não lê SPED.
+- A empresa é **estimativa para decidir. Não serve para pagar imposto.** Os números são digitados ou colados do Excel: ainda não lê SPED.
 - Não recomenda regime: isso depende da folha e do lucro, que ele não vê.
 - Não calcula substituição tributária, combustíveis, bancos e seguros, apostas, ônibus e metrô na cidade, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
 - O ICMS sugerido é o padrão do estado. Confira o do seu produto.
-- Retrato da lei em **25/12/2026**. São [34 pontos em aberto](docs/pontos-em-aberto.md).
+- Retrato da lei em **26/12/2026**. São [38 pontos em aberto](docs/pontos-em-aberto.md).
 
 ## Para desenvolver
 
@@ -146,7 +154,7 @@ dotnet run --project src/Simulador.Cli -- simular exemplos/servico.json
 
 ## In English
 
-A Windows app that computes the consumption taxes on a sale in Brazil, compares two sales, suppliers and tax regimes, today and at each step of the 2026–2033 tax reform, when five taxes (PIS, Cofins, most of IPI, ICMS, ISS) give way to a dual VAT (CBS and IBS) and an excise tax. Every figure shows its formula and its legal source, and estimates are visibly told apart from enacted rates. CBS, IBS and excise results are checked to the cent against the Brazilian tax authority's open-source calculator. Built with C#, .NET 10 and WPF, with no third-party libraries in the app.
+A Windows app that computes the consumption taxes on a sale in Brazil, or on a company's whole month, and compares two sales, suppliers and tax regimes, today and at each step of the 2026–2033 tax reform, when five taxes (PIS, Cofins, most of IPI, ICMS, ISS) give way to a dual VAT (CBS and IBS) and an excise tax. Every figure shows its formula and its legal source, and estimates are visibly told apart from enacted rates. CBS, IBS and excise results are checked to the cent against the Brazilian tax authority's open-source calculator. Built with C#, .NET 10 and WPF, with no third-party libraries in the app.
 
 ## Licença
 

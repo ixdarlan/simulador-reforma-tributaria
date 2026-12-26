@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-São **34 pontos** que as normas não resolviam em 25/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
+São **38 pontos** que as normas não resolviam em 26/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
 
 ## 1. O que já dá para afirmar
 
@@ -76,11 +76,15 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 
 | Nº | O que não está claro | O que se sabe | O que o programa faz | Quem decide |
 |---|---|---|---|---|
-| **A26** | Quando o split payment passa a valer | Sem data fixada. A imprensa fala em uso opcional no segundo semestre de 2027 | Não muda o valor do imposto. O programa não trata | Receita, CGIBS |
+| **A26** | Quando o split payment passa a valer | Sem data fixada. A imprensa fala em uso opcional no segundo semestre de 2027 | Não muda o valor do imposto. Na página Caixa da empresa, estima quanto deixa de girar | Receita, CGIBS |
 | **A27** | Efeito da regra fiscal da EC 143 | Pode limitar compensação de tributos federais. O crédito antigo de PIS/Cofins contra a CBS ficou a salvo | Nenhum efeito na venda | — |
 | **A28** | Alíquota de ICMS e FCP de cada estado e produto | Tabela por estado de fonte secundária. Cada produto pode ter a sua | Sugere a do estado e deixa trocar. O que for digitado sai como "informado por você" | Estados |
 | **A29** | Se o texto da lei no site está atualizado | Há trechos atrasados | Cada alíquota guarda a data em que foi lida | — |
 | **A30** | Se a empresa vai repassar o imposto ao preço | Nenhuma norma diz. Depende do mercado | Mostra as duas pontas: repassar tudo ou segurar o preço | Quem vende |
+| **A35** | Se o estoque que dá crédito de abertura continua a ser o de 31/12/2026 | O decreto e a nota técnica falam em inventário dessa data. Nada os alterou depois que a cobrança foi para março | Usa o estoque que a pessoa informa e divide o crédito em 12 meses | Receita |
+| **A36** | Se PIS e Cofins continuam em janeiro e fevereiro de 2027 | O acordo do STF leva a CBS para março. A Nota Técnica 013 da EFD-Contribuições e o ato dos vencimentos tratam a CBS como devida desde janeiro | Segue o acordo: a regra antiga vale até fevereiro | STF, Receita |
+| **A37** | Como CBS e IBS entram na contabilidade de 2027 | Não foi achado leiaute novo da ECD nem contas próprias. A orientação do CFC, lida em fonte secundária, é que não fazem parte da receita | Mostra os dois fora da venda sem impostos | CFC, Receita |
+| **A38** | Se CBS e IBS entram na base do IRPJ e da CSLL no Lucro Presumido | Não foi achada posição oficial. Há [quem diga que não](https://www.conjur.com.br/2026-jul-18/ibs-e-cbs-nao-compoem-a-base-do-irpj-e-da-csll-no-lucro-presumido/), e o STJ manteve o ICMS nessa base (Tema 1.008) | Não calcula IRPJ nem CSLL, e explica | Receita, Justiça |
 
 ## 7. Como o programa mostra a incerteza
 

@@ -6,4 +6,4 @@
 
 **Escolha.** Uma venda. É a menor unidade em que todos os tributos aparecem, e cabe refazer na calculadora.
 
-**Consequência.** O programa não responde quanto a empresa vai pagar no mês. Responde o que muda no preço, no que sobra e no crédito de quem compra.
+**Consequência.** A venda responde o que muda no preço, no que sobra e no crédito de quem compra. A partir da 2.2, a empresa é a [soma dessas contas](0012-empresa-soma-de-operacoes.md).

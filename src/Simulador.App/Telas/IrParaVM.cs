@@ -111,7 +111,6 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
         var daPagina = janela.Hipoteses;
         yield return Destino.Acao("Nova venda", "Ctrl+N", arquivo.Nova, "começar limpar");
         yield return Destino.Acao("Nova empresa", null, janela.NovaEmpresa, "começar loja");
-        yield return Destino.Acao("Empresa de exemplo", null, () => arquivo.Abrir(Exemplo.Loja), "loja demonstração");
         if (janela.PodeDesfazer)
         {
             yield return Destino.Acao("Desfazer", "Ctrl+Z", janela.Desfazer, "voltar");
@@ -167,7 +166,7 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
     private IEnumerable<Destino> Arquivos() => janela.Arquivo.Recentes.Caminhos.Select(c => new ArquivoRecente(c)).Select(a =>
         new Destino(a.Nome, "Arquivos", a.Detalhe, () => janela.Arquivo.Abrir(a)));
 
-    private IEnumerable<Destino> Exemplos() => Exemplo.Todos.Select(e =>
+    private IEnumerable<Destino> Exemplos() => Exemplo.Todos.Prepend(Exemplo.Loja).Select(e =>
         new Destino(e.Nome, "Exemplos", null, () => janela.Arquivo.Abrir(e)) { Nomes = ["exemplos"] });
 
     private IEnumerable<Destino> Produtos(string texto) => tabelas.Busca.Buscar(texto, Maximo).Select(p =>

@@ -230,3 +230,30 @@ Como a efetiva não muda, **o preço também não muda**. A exceção é a 6ª f
 - IRPJ, CSLL e contribuição previdenciária (CPP) estão no DAS, mas a reforma não mexe neles.
 - Não há DIFAL na venda a consumidor de outro estado ([legislação](legislacao.md)).
 - Acima de R$ 3,6 milhões, ICMS, ISS e IBS ficam fora do DAS. A tela avisa e mostra só a parte de dentro.
+
+## 7. O mês da empresa
+Cada produto vendido, cada compra e cada despesa é uma operação das seções 2 a 6, com o valor do mês. A empresa soma. Nenhum imposto tem fórmula nova, salvo o DAS, que é calculado sobre a receita somada.
+
+| Número | Conta |
+|---|---|
+| Imposto a recolher | `débito das vendas − crédito das compras`, imposto a imposto, sem ficar negativo |
+| Saldo credor | o que passa quando o crédito é maior que o débito |
+| Compras depois do crédito | `compras − créditos` |
+| Sobra do mês | `vendas − compras − impostos a recolher + saldo credor` |
+| Vendas que empatam | as vendas do mês que deixam a sobra de hoje, com a mesma quantidade e todos os preços reajustados no mesmo tanto |
+| Preço para sobrar igual | o preço de um produto que deixa a mesma sobra de hoje, com a compra de mesmo nome |
+
+**Fornecedores.** O imposto deles também muda, e com ele o preço de compra. O repasse vai de 0% a 100%: `preço = preço de hoje + repasse × (preço com tudo repassado − preço de hoje)`.
+
+**Caixa.** Hoje, do meio do mês da venda até o vencimento passam cerca de 45 dias. Quando o banco separar CBS e IBS no pagamento, esse dinheiro deixa de girar: `−(CBS + IBS das vendas) × (45 − dias que o cliente leva para pagar) ÷ 30`. É uma vez só, e é estimativa.
+
+**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque voltam como crédito contra a CBS: `estoque × 9,25% ÷ 12` por mês, em 2027. A conta é sobre o estoque inteiro. Item com alíquota zero ou isento não entra, e a parcela não entra na sobra do mês.
+
+**Exemplo.** Loja no Lucro Presumido, em São Paulo: vende R$ 100.000,00 em mercadorias, compra R$ 60.000,00 em mercadorias, R$ 5.000,00 em serviços e R$ 2.000,00 de energia, que não dá crédito de ICMS.
+
+| Por mês | Hoje | mar/27 | 2033 |
+|---|--:|--:|--:|
+| Impostos a recolher | 10.193,00 | 11.305,66 | 7.899,13 |
+| Sobra, repassando tudo | 22.807,00 | 27.675,56 | 28.302,20 |
+
+A loja de exemplo do programa tem os mesmos totais em 12 produtos. Como cada produto arredonda o seu imposto, ela difere em alguns centavos.

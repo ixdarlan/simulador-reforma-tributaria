@@ -177,7 +177,7 @@
     {
       "codigo": "A26",
       "duvida": "Quando o split payment passa a valer",
-      "enquantoIsso": "Não trata: ele não muda o valor do imposto.",
+      "enquantoIsso": "Não muda o valor do imposto. Na página Caixa, estima quanto deixa de girar.",
       "decide": "Receita, CGIBS"
     },
     {
@@ -203,6 +203,30 @@
       "duvida": "Se a empresa vai repassar o imposto ao preço",
       "enquantoIsso": "Mostra as duas pontas: repassar tudo ou segurar o preço.",
       "decide": "Quem vende"
+    },
+    {
+      "codigo": "A35",
+      "duvida": "Se o estoque que dá crédito de abertura continua a ser o de 31/12/2026, com a cobrança em março",
+      "enquantoIsso": "Usa o estoque que a pessoa informa e divide o crédito em 12 meses.",
+      "decide": "Receita"
+    },
+    {
+      "codigo": "A36",
+      "duvida": "Se PIS e Cofins continuam em janeiro e fevereiro de 2027",
+      "enquantoIsso": "Segue o acordo do STF: a regra antiga vale até fevereiro.",
+      "decide": "STF, Receita"
+    },
+    {
+      "codigo": "A37",
+      "duvida": "Como CBS e IBS entram na contabilidade de 2027",
+      "enquantoIsso": "Mostra os dois fora da venda sem impostos.",
+      "decide": "CFC, Receita"
+    },
+    {
+      "codigo": "A38",
+      "duvida": "Se CBS e IBS entram na base do IRPJ e da CSLL no Lucro Presumido",
+      "enquantoIsso": "Não calcula IRPJ nem CSLL.",
+      "decide": "Receita, Justiça"
     }
   ]
 }

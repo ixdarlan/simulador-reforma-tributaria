@@ -340,6 +340,7 @@ public sealed class EmpresaVM : Observavel
         if (valor != Texto(campo))
         {
             _textos[campo] = valor;
+            Avisar(campo);
             Mexer(campo);
         }
     }
