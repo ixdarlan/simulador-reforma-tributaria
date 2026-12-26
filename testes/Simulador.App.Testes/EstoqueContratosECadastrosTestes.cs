@@ -249,8 +249,13 @@ public sealed class EstoqueContratosECadastrosTestes
         var linha = Assert.Single(vm.Cadastros.Linhas);
         var escolha = Palco.Dentro<ComboBox>(pagina.Tabela).Single(c => c.IsVisible);
         Assert.Null(escolha.SelectedValue);
+        // O critério da escolha aparece na tela e conta as regras do NCM.
+        var criterio = $"Este NCM tem {linha.Opcoes.Count} regras.";
+        Assert.StartsWith(criterio, linha.Criterio);
+        Assert.Contains(Palco.Dentro<TextBlock>(pagina.Tabela), t => t.IsVisible && t.Text.StartsWith(criterio, StringComparison.Ordinal));
         escolha.SelectedIndex = 1;
         Palco.Assentar();
+        Assert.StartsWith(criterio, linha.Criterio);
         Assert.Equal(("200013", "Alíquota zero", "0"), (linha.Classificacao, linha.Regra, vm.Cadastros.QuantosPedem));
         // A linha escolhida só sai da lista quando a pessoa muda de lista.
         Assert.Single(vm.Cadastros.Linhas);
