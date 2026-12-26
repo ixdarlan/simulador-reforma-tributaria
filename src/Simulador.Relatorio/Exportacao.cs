@@ -47,7 +47,8 @@ public static class Exportacao
             texto.Append(l.Titulo).Append(" = ").Append(Textos.Conta(l)).Append(" = ").Append(Textos.Valor(l)).Append(" (").Append(l.Situacao.Nome()).Append("; ")
                 .AppendJoin(", ", l.Fontes.Select(f => f.Norma).Distinct()).Append(")\r\n");
         }
-        return texto.ToString();
+        // Vai para a área de transferência: um tab num nome vindo da planilha partiria a célula ao colar no Excel.
+        return texto.ToString().Replace('\t', ' ');
     }
 
     /// <summary>Relatório para o terminal.</summary>
