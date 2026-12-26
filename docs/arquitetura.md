@@ -5,7 +5,7 @@ A ideia central: **o motor não sabe que existe uma janela, e a lei não fica es
 ```mermaid
 flowchart TD
   APP["Simulador.App<br>janela (WPF)"] --> EMP["Simulador.Empresa<br>o mês inteiro"]
-  APP --> SPED["Simulador.Sped<br>lê a ECD"]
+  APP --> SPED["Simulador.Sped<br>lê a ECD e as EFD"]
   SPED --> EMP
   EMP --> REL["Simulador.Relatorio<br>PDF, CSV, arquivo salvo"]
   APP --> REL
@@ -27,7 +27,7 @@ flowchart TD
 | `src/Simulador.Parametros` | Lê e confere as tabelas; busca produto | Calcular imposto |
 | `src/Simulador.Relatorio` | PDF, CSV, textos, geometria do gráfico, abrir e salvar | Decidir regra |
 | `src/Simulador.Empresa` | Soma vendas, compras e despesas de um mês; caixa, agenda e arquivo da empresa | Ter fórmula de imposto, salvo a soma do DAS |
-| `src/Simulador.Sped` | Reconhece e lê o arquivo do SPED, e monta a empresa | Guardar o arquivo, ler lançamento |
+| `src/Simulador.Sped` | Reconhece e lê os três arquivos do SPED, e monta a empresa | Guardar o arquivo, ler lançamento |
 | `src/Simulador.Cli` | `simular`, `verificar`, `tabelas`, `tudo` | Ter fórmula de imposto |
 | `src/Simulador.App` | A janela | Ter fórmula de imposto |
 | `ferramentas/Simulador.Importador` | Transforma a base oficial em JSON | Ir dentro do EXE |

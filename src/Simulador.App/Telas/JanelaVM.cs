@@ -149,10 +149,10 @@ public sealed class JanelaVM : Observavel
                 IrAPagina(Pagina.VisaoGeral);
             }
         };
-        Arquivo.AchouSped += caminho =>
+        Arquivo.AchouSped += caminhos =>
         {
             IrAPagina(Pagina.Importar);
-            _ = Importar.Ler(caminho);
+            _ = Importar.Ler(caminhos);
         };
         Importar.Usou += () => IrAPagina(Pagina.VisaoGeral);
         Importar.Contou += recado => Arquivo.Recado = recado;

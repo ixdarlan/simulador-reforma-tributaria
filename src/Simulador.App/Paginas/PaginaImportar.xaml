@@ -136,13 +136,22 @@
                 <StackPanel>
                     <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
                         <StackPanel>
-                            <DockPanel>
-                                <TextBlock x:Name="Situacao" DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Situacao, Mode=OneWay}" VerticalAlignment="Center" />
-                                <TextBlock Style="{StaticResource Titulo}" Text="ECD" AutomationProperties.HeadingLevel="Level2" />
-                            </DockPanel>
-                            <TextBlock Style="{StaticResource Suave}" Text="{Binding Nome, Mode=OneWay}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nome, Mode=OneWay}" Visibility="{Binding TemNome, Converter={StaticResource Ver}}" />
-                            <TextBlock Style="{StaticResource Suave}" Text="{Binding Resumo, Mode=OneWay}" />
-                            <ProgressBar Margin="{StaticResource Acima8}" Maximum="1" Value="{Binding Progresso, Mode=OneWay}" Visibility="{Binding Lendo, Converter={StaticResource Ver}}" AutomationProperties.Name="Quanto do arquivo já foi lido" />
+                            <TextBlock Style="{StaticResource Titulo}" Text="Arquivos" AutomationProperties.HeadingLevel="Level2" />
+                            <ItemsControl x:Name="ListaDeArquivos" ItemsSource="{Binding Cartoes, Mode=OneWay}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="{StaticResource Acima8}">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Situacao, Mode=OneWay}" VerticalAlignment="Center" />
+                                                <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Titulo, Mode=OneWay}" />
+                                            </DockPanel>
+                                            <TextBlock Style="{StaticResource Suave}" Text="{Binding Arquivo, Mode=OneWay}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Arquivo, Mode=OneWay}" Visibility="{Binding TemArquivo, Converter={StaticResource Ver}}" />
+                                            <TextBlock Style="{StaticResource Suave}" Text="{Binding Resumo, Mode=OneWay}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button x:Name="BotaoJuntar" Margin="{StaticResource Acima12}" HorizontalAlignment="Left" Content="Juntar outro arquivo" Click="Escolher" Visibility="{Binding Conferindo, Converter={StaticResource Ver}}" />
                             <ItemsControl ItemsSource="{Binding Avisos}" Focusable="False">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -154,14 +163,14 @@
                     </Border>
                     <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}" Margin="{StaticResource Acima12}" Visibility="{Binding TemConferencias, Converter={StaticResource Ver}}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Titulo}" Text="Confere com o arquivo?" AutomationProperties.HeadingLevel="Level2" />
+                            <TextBlock Style="{StaticResource Titulo}" Text="Confere com os arquivos?" AutomationProperties.HeadingLevel="Level2" />
                             <ItemsControl x:Name="ListaDeConferencias" ItemsSource="{Binding Conferencias}" ItemTemplate="{StaticResource ItemConferido}" Focusable="False" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}" Margin="{StaticResource Acima12}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource Titulo}" Text="O que fica neste computador" AutomationProperties.HeadingLevel="Level2" />
-                            <TextBlock Style="{StaticResource Suave}" Text="Tudo. O programa não usa a internet, não guarda o arquivo e não lê os históricos dos lançamentos." />
+                            <TextBlock Style="{StaticResource Suave}" Text="Tudo. O programa não usa a internet, não guarda os arquivos e não lê os históricos dos lançamentos." />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -223,24 +232,26 @@
 
                     <!-- Escolher -->
                     <StackPanel x:Name="ParteEscolher" DockPanel.Dock="Top" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Visibility="{Binding Escolhendo, Converter={StaticResource Ver}}">
-                        <TextBlock Style="{StaticResource Frase}" Text="Solte aqui a ECD, ou escolha o arquivo." />
-                        <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima4}" Text="É o .txt que o sistema contábil gerou e o validador da Receita aceitou. Quem não tem pede ao contador. Empresa do Simples não costuma ter." />
+                        <TextBlock Style="{StaticResource Frase}" Text="Solte aqui a ECD e as EFD, ou escolha os arquivos." />
+                        <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima4}" Text="São os .txt que o validador da Receita aceitou. Um já serve: a ECD dá o tamanho da empresa, e as EFD, os produtos. Traga quantos meses quiser. Quem não tem pede ao contador. Empresa do Simples não costuma ter." />
                         <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima4}" Text="Importar não é obrigatório: tudo também se digita ou se cola do Excel." />
                         <TextBlock x:Name="Problema" Style="{StaticResource Problema}" Margin="{StaticResource Acima8}" Text="{Binding Erro, Mode=OneWay}" />
                         <WrapPanel Margin="{StaticResource Acima12}">
-                            <Button x:Name="BotaoEscolher" Style="{StaticResource Decisao}" Margin="{StaticResource EntreBotoes}" Content="Escolher arquivo" Click="Escolher" />
-                            <Button x:Name="BotaoExemplo" Margin="{StaticResource EntreBotoes}" Content="Testar com o arquivo de exemplo" Click="Exemplo" />
+                            <Button x:Name="BotaoEscolher" Style="{StaticResource Decisao}" Margin="{StaticResource EntreBotoes}" Content="Escolher arquivos" Click="Escolher" />
+                            <Button x:Name="BotaoExemplo" Margin="{StaticResource EntreBotoes}" Content="Testar com os arquivos de exemplo" Click="Exemplo" />
                         </WrapPanel>
                     </StackPanel>
 
                     <!-- Ler -->
                     <StackPanel x:Name="ParteLer" DockPanel.Dock="Top" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Visibility="{Binding Lendo, Converter={StaticResource Ver}}">
                         <TextBlock Style="{StaticResource Frase}" Text="{Binding Situacao, Mode=OneWay}" />
+                        <ProgressBar Margin="{StaticResource Acima8}" Maximum="1" Value="{Binding Progresso, Mode=OneWay}" AutomationProperties.Name="Quanto já foi lido" />
                         <Button Margin="{StaticResource Acima12}" HorizontalAlignment="Left" Content="Cancelar" Click="Cancelar" />
                     </StackPanel>
 
                     <!-- Conferir -->
                     <DockPanel x:Name="ParteConferir" Visibility="{Binding Conferindo, Converter={StaticResource Ver}}">
+                        <TextBlock x:Name="ProblemaAoJuntar" DockPanel.Dock="Top" Style="{StaticResource Problema}" Margin="{StaticResource Abaixo8}" Text="{Binding Erro, Mode=OneWay}" />
                         <WrapPanel DockPanel.Dock="Bottom" Margin="{StaticResource Acima12}">
                             <c:Segmento Margin="{StaticResource EntreBotoes}" Visibility="{Binding PodeAtualizar, Converter={StaticResource Ver}}" AutomationProperties.Name="O que fazer com a empresa aberta">
                                 <RadioButton Content="Criar uma empresa" IsChecked="{Binding CriarNova}" ToolTip="A empresa aberta sai da tela. Dá para desfazer." />
@@ -263,8 +274,20 @@
                                 <TextBlock x:Name="TextoDaPergunta" Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Pergunta.Texto, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
                                 <TextBlock Style="{StaticResource Suave}" Text="{Binding Efeito, Mode=OneWay}" />
                                 <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima8}">
-                                    <TextBox x:Name="CampoDaResposta" Style="{StaticResource Numero}" Width="{StaticResource LarguraDoNomeCurto}" c:Campo.Unidade="%" c:Campo.Dica="0" Text="{Binding Resposta, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="TeclaNaResposta" AutomationProperties.Name="{Binding Pergunta.Texto, Mode=OneWay}" AutomationProperties.HelpText="{Binding ErroDaResposta, Mode=OneWay}" />
-                                    <Button Content="Responder" Click="Responder" />
+                                    <ItemsControl x:Name="ListaDeOpcoes" ItemsSource="{Binding Opcoes, Mode=OneWay}" Focusable="False" Visibility="{Binding TemOpcoes, Converter={StaticResource Ver}}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding Texto}" Click="Opcao" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBox x:Name="CampoDaResposta" Visibility="{Binding PedeNumero, Converter={StaticResource Ver}}" Style="{StaticResource Numero}" Width="{StaticResource LarguraDoNomeCurto}" c:Campo.Unidade="%" c:Campo.Dica="0" Text="{Binding Resposta, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="TeclaNaResposta" AutomationProperties.Name="{Binding Pergunta.Texto, Mode=OneWay}" AutomationProperties.HelpText="{Binding ErroDaResposta, Mode=OneWay}" />
+                                    <Button Content="Responder" Click="Responder" Visibility="{Binding PedeNumero, Converter={StaticResource Ver}}" />
                                     <Button Style="{StaticResource Discreto}" Content="Pular" Click="Pular" />
                                 </c:Pilha>
                                 <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroDaResposta, Mode=OneWay}" />

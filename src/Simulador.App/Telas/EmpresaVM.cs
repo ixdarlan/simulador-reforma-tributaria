@@ -179,13 +179,12 @@ public sealed class EmpresaVM : Observavel
         if (atualizar && Dados is { } antes)
         {
             var ficam = antes.Grupos.Where(g => g.Origem == OrigemDoDado.Informado).ToList();
-            var dela = ficam.Select(g => Familia(g.Id)).ToHashSet();
             nova = nova with
             {
                 Nome = antes.Nome,
                 PorForaDoDas = antes.PorForaDoDas,
                 RepasseDosFornecedores = antes.RepasseDosFornecedores,
-                Grupos = [.. nova.Grupos.Where(g => !dela.Contains(Familia(g.Id))), .. ficam],
+                Grupos = [.. nova.Grupos.Where(g => !ficam.Exists(f => EhOMesmoDado(f, g))), .. ficam],
             };
             Usar(new(nova, Hipoteses.Atual), new(Caminho) { Salvo = salvo, Faltam = faltam });
         }
@@ -197,9 +196,25 @@ public sealed class EmpresaVM : Observavel
     }
 
     // A importação divide um mesmo dado em partes: "ecd:d:3.3.03" e "ecd:d:3.3.03:pf". Quem mexeu em uma fica com o dado inteiro.
-    private static string Familia(string id) => !id.StartsWith("ecd:", StringComparison.Ordinal) ? id
+    private static string Familia(string id) => !EhDeArquivo(id) ? id
         : id.StartsWith("ecd:c:", StringComparison.Ordinal) ? "ecd:c"
-        : id.EndsWith(":pf", StringComparison.Ordinal) ? id[..^3] : id.EndsWith(":e", StringComparison.Ordinal) ? id[..^2] : id;
+        : id.EndsWith(":pf", StringComparison.Ordinal) ? id[..^3] : id.EndsWith(":e", StringComparison.Ordinal) || id.EndsWith(":s", StringComparison.Ordinal) ? id[..^2] : id;
+
+    private static bool EhDeArquivo(string id) => id.StartsWith("ecd:", StringComparison.Ordinal) || id.StartsWith("efd:", StringComparison.Ordinal);
+
+    // Na ECD é um total, e na EFD, o mesmo valor por produto. Quem corrigiu um deles não recebe o outro por cima, ou contaria duas vezes.
+    private static bool EhOMesmoDado(Grupo dela, Grupo novo)
+    {
+        if (Familia(dela.Id) == Familia(novo.Id))
+        {
+            return true;
+        }
+        if (!EhDeArquivo(dela.Id) || !EhDeArquivo(novo.Id) || dela.Area != novo.Area || dela.Id[..3] == novo.Id[..3])
+        {
+            return false;
+        }
+        return dela.Area == Area.Compras || (dela.Operacao.Tipo == novo.Operacao.Tipo && (dela.Area == Area.Vendas || dela.Operacao.Produto == novo.Operacao.Produto));
+    }
 
     public string ParaSalvar()
     {

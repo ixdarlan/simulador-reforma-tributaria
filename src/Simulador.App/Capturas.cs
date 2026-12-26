@@ -100,7 +100,7 @@ internal static class Capturas
             }
         }),
         new("importar-usada", "mercadoria", Pagina: Pagina.Importar, Ler: true, Ajustar: (vm, _) => vm.Importar.Usar()),
-        new("importar-erro", "mercadoria", Pagina: Pagina.Importar, Texto: "|0000|020|0|01112026|30112026|Empresa|"),
+        new("importar-erro", "mercadoria", Pagina: Pagina.Importar, Texto: "|0000|LECF|0012|11222333000181|Empresa de exemplo|"),
         new("zoom-200-importar", "mercadoria", Pagina: Pagina.Importar, Ler: true, Zoom: 200),
         new("zoom-200-importar-fim", "mercadoria", Pagina: Pagina.Importar, Ler: true, Zoom: 200, Ajustar: (_, janela) => Rolar(janela, 1)),
         new("zoom-200-empresa", "empresa/loja", Pagina: Pagina.Vendas, Zoom: 200),
@@ -313,7 +313,7 @@ internal static class Capturas
         }
         if (tela.Ler || tela.Texto is not null)
         {
-            await (tela.Texto is { } texto ? janelaVm.Importar.Ler("efd.txt", () => new MemoryStream(Encoding.Latin1.GetBytes(texto))) : janelaVm.Importar.LerExemplo());
+            await (tela.Texto is { } texto ? janelaVm.Importar.Ler("ecf.txt", () => new MemoryStream(Encoding.Latin1.GetBytes(texto))) : janelaVm.Importar.LerExemplo());
             await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         }
         tela.Ajustar?.Invoke(janelaVm, janela);

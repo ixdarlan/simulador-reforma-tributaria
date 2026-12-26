@@ -13,7 +13,7 @@ using Simulador.Sped;
 
 namespace Simulador.App.Testes;
 
-/// <summary>A página Importar na janela de verdade, com a ECD inventada que vai dentro do programa.</summary>
+/// <summary>A página Importar na janela de verdade, com os arquivos inventados que vão dentro do programa.</summary>
 public sealed class ImportarTestes
 {
     private static void Esperar(Task tarefa)
@@ -33,7 +33,8 @@ public sealed class ImportarTestes
         vm.IrAPagina(Pagina.Importar);
         if (ler)
         {
-            Esperar(vm.Importar.LerExemplo());
+            vm.Importar.Cancelar();
+            Esperar(vm.Importar.Ler("ecd-exemplo.txt", () => Texto(Ecd())));
         }
         Palco.Assentar();
         return Palco.Dentro<PaginaImportar>(janela.Conteudo).Single();
@@ -167,7 +168,7 @@ public sealed class ImportarTestes
 
     [Theory]
     [InlineData("isto não é SPED", ErroDoSped.NaoEhSped)]
-    [InlineData("|0000|020|0|01112026|30112026|Empresa|", "Esta é a EFD ICMS/IPI. Esta versão do programa lê só a ECD.")]
+    [InlineData("|0000|LECF|0012|11222333000181|Empresa|", "Este é o arquivo do Imposto de Renda (ECF). O programa lê a ECD e as duas EFD.")]
     public void O_que_nao_serve_explica_e_continua_em_escolher(string conteudo, string esperado) => Palco.Abrir(1280, (vm, janela) =>
     {
         var pagina = Abrir(vm, janela, ler: false);
@@ -224,7 +225,7 @@ public sealed class ImportarTestes
                 {
                     Palco.Assentar();
                 }
-                Assert.Equal((true, "ecd.txt"), (vm.Importar.Conferindo, vm.Importar.Nome));
+                Assert.Equal((true, "ecd.txt"), (vm.Importar.Conferindo, vm.Importar.Cartoes[0].Arquivo));
             }, new PastaDoPrograma(Path.Combine(pasta.FullName, "programa")));
             // Nem o conteúdo nem o caminho do arquivo ficam no computador.
             Assert.All(Directory.Exists(Path.Combine(pasta.FullName, "programa")) ? Directory.GetFiles(Path.Combine(pasta.FullName, "programa"), "*", SearchOption.AllDirectories) : [],
@@ -253,9 +254,142 @@ public sealed class ImportarTestes
     {
         vm.IrAPagina(Pagina.VisaoGeral);
         Palco.Assentar();
-        Clicar(Botao(janela.Conteudo, "Importar a ECD"));
+        Clicar(Botao(janela.Conteudo, "Importar SPED"));
         Assert.Equal((Pagina.Importar, "Importar SPED"), (vm.Pagina, vm.Titulo));
     });
+
+    private static string Arquivo(string nome)
+    {
+        using var leitor = new StreamReader(typeof(ImportarVM).Assembly.GetManifestResourceStream($"exemplos/sped/{nome}")!, Encoding.Latin1);
+        return leitor.ReadToEnd();
+    }
+
+    private static Entrada De(string nome, string texto) => new(nome, () => Texto(texto));
+
+    [Theory]
+    [InlineData(1280)]
+    [InlineData(1024)]
+    public void Tres_arquivos_dao_a_empresa_com_produtos(double largura) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        var pagina = Abrir(vm, janela, ler: false);
+        Clicar(pagina.BotaoExemplo);
+        var relogio = System.Diagnostics.Stopwatch.StartNew();
+        while (!vm.Importar.Conferindo && relogio.Elapsed < TimeSpan.FromSeconds(30))
+        {
+            Palco.Assentar();
+        }
+        Assert.Equal(["lido", "lido", "lido"], vm.Importar.Cartoes.Select(c => c.Situacao));
+        Assert.Equal("Mês de 11/2026.", vm.Importar.Cartoes[1].Resumo);
+        var limite = Palco.Onde(pagina, janela).Right;
+        Assert.All(Palco.Dentro<TextBlock>(pagina).Where(t => t.IsVisible), t => Assert.True(Palco.Onde(t, janela).Right <= limite + 0.5, t.Text));
+        Clicar(pagina.BotaoUsar);
+        Assert.Equal((100_000m, 12), (vm.Empresa.Contas!.Hoje.Vendas, vm.Empresa.Dados!.Grupos.Count(g => g.Area == Area.Vendas)));
+    });
+
+    [Fact]
+    public void Pergunta_com_opcoes_mostra_botoes() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var pagina = Abrir(vm, janela, ler: false);
+        Esperar(vm.Importar.LerExemplo());
+        while (!vm.Importar.TemOpcoes && vm.Importar.TemPergunta)
+        {
+            vm.Importar.Pular();
+        }
+        Palco.Assentar();
+        Assert.Equal("Ateliê Exemplo é do Simples?", vm.Importar.Pergunta!.Texto);
+        Assert.False(pagina.CampoDaResposta.IsVisible);
+        Clicar(Botao(pagina.PainelDaPergunta, "Não"));
+        Assert.NotEqual(RascunhoDaEmpresa.FornecedoresDoSimples, vm.Importar.Pergunta?.Id);
+        Clicar(pagina.BotaoUsar);
+        Assert.DoesNotContain(vm.Empresa.Dados!.Grupos, g => g.Area == Area.Compras && g.Operacao.Vendedor == Simulador.Motor.RegimeVendedor.SimplesNacional);
+    });
+
+    [Fact]
+    public void Juntar_outro_arquivo_guarda_o_que_ja_foi_lido_e_respondido() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var pagina = Abrir(vm, janela);
+        vm.Importar.Dizer(vm.Importar.Linhas.First(l => l.Pergunta), true);
+        Assert.Equal(8, vm.Importar.Faltam);
+        Esperar(vm.Importar.Ler("compras.txt", () => Texto(Arquivo("efd-icms-ipi-exemplo.txt"))));
+        Assert.Equal((true, 8, "lido", "não escolhido", "compras.txt"), (vm.Importar.Conferindo, vm.Importar.Faltam, vm.Importar.Cartoes[0].Situacao, vm.Importar.Cartoes[1].Situacao, vm.Importar.Cartoes[2].Arquivo));
+        // O que não serve explica, e o resto continua na tela.
+        Esperar(vm.Importar.Ler("foto.png", () => Texto("nada")));
+        Assert.Equal((true, ErroDoSped.NaoEhSped, "lido"), (vm.Importar.Conferindo, pagina.ProblemaAoJuntar.Text, vm.Importar.Cartoes[2].Situacao));
+        Assert.True(pagina.ProblemaAoJuntar.IsVisible);
+    });
+
+    [Fact]
+    public void Entre_varios_os_que_servem_entram_e_os_outros_explicam() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        Abrir(vm, janela, ler: false);
+        Esperar(vm.Importar.Ler([De("a.txt", Ecd()), De("b.txt", "nada"), De("c.txt", Arquivo("efd-contribuicoes-exemplo.txt").Replace("11222333000181", "99888777000100"))]));
+        Assert.Equal((true, "lido", "não escolhido"), (vm.Importar.Conferindo, vm.Importar.Cartoes[0].Situacao, vm.Importar.Cartoes[1].Situacao));
+        Assert.StartsWith($"b.txt: {ErroDoSped.NaoEhSped}", vm.Importar.Erro);
+        Assert.Contains("c.txt: Este arquivo é de outra empresa", vm.Importar.Erro);
+    });
+
+    [Fact]
+    public void Cancelar_ao_juntar_volta_ao_que_ja_estava_lido() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        Abrir(vm, janela);
+        var cabeca = Ecd().Split('\n')[0] + "\n";
+        var lendo = vm.Importar.Ler("grande.txt", () => new SemFim(Encoding.Latin1.GetBytes(cabeca), Encoding.Latin1.GetBytes("|I200|1|01012025|10|N|\r\n")));
+        var relogio = System.Diagnostics.Stopwatch.StartNew();
+        while (!vm.Importar.Lendo && relogio.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            Palco.Assentar();
+        }
+        vm.Importar.Cancelar();
+        Esperar(lendo);
+        Assert.Equal((true, "lido"), (vm.Importar.Conferindo, vm.Importar.Cartoes[0].Situacao));
+    });
+
+    /// <summary>A pessoa corrigiu um total que veio da ECD. A EFD traz o mesmo dado por produto: entrar os dois contaria duas vezes.</summary>
+    [Fact]
+    public void Produto_da_EFD_nao_soma_com_o_total_corrigido_da_ECD() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        Clicar(Abrir(vm, janela).BotaoUsar);
+        vm.IrAPagina(Pagina.Vendas);
+        Palco.Assentar();
+        vm.Empresa.Vendas.Escolhido = vm.Empresa.Vendas.Itens.First();
+        vm.Empresa.Vendas.Formulario.Valor = "120.000,00";
+        vm.Empresa.EmDia();
+        var pagina = Abrir(vm, janela, ler: false);
+        Esperar(vm.Importar.LerExemplo());
+        Assert.True(vm.Importar.Atualizar);
+        Clicar(pagina.BotaoUsar);
+        var grupos = vm.Empresa.Dados!.Grupos;
+        Assert.Equal(120_000m, Assert.Single(grupos, g => g.Area == Area.Vendas).Operacao.Valor);
+        Assert.Equal(60_000m, grupos.Where(g => g.Area == Area.Compras).Sum(g => g.Operacao.Valor));
+    });
+
+    [Fact]
+    public void Soltar_varios_SPED_le_todos()
+    {
+        var pasta = Directory.CreateTempSubdirectory("simulador-");
+        try
+        {
+            string[] nomes = ["ecd-exemplo.txt", "efd-contribuicoes-exemplo.txt", "efd-icms-ipi-exemplo.txt"];
+            foreach (var nome in nomes)
+            {
+                File.WriteAllText(Path.Combine(pasta.FullName, nome), Arquivo(nome), Encoding.Latin1);
+            }
+            Palco.Abrir(1280, (vm, _) =>
+            {
+                vm.Arquivo.Soltar([.. nomes.Select(n => Path.Combine(pasta.FullName, n))]);
+                var relogio = System.Diagnostics.Stopwatch.StartNew();
+                while (!vm.Importar.Conferindo && relogio.Elapsed < TimeSpan.FromSeconds(30))
+                {
+                    Palco.Assentar();
+                }
+                Assert.Equal(nomes, vm.Importar.Cartoes.Select(c => c.Arquivo));
+            }, new PastaDoPrograma(Path.Combine(pasta.FullName, "programa")));
+        }
+        finally
+        {
+            pasta.Delete(true);
+        }
+    }
 
     private sealed class SemFim(byte[] cabeca, byte[] linha) : Stream
     {

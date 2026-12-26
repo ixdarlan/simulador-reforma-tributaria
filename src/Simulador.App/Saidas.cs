@@ -31,10 +31,10 @@ internal static class Saidas
 
     public static void Importar(Window dona, ImportarVM importar)
     {
-        var caixa = new OpenFileDialog { Filter = "SPED (*.txt)|*.txt|Todos os arquivos|*.*", Title = "Importar a ECD" };
+        var caixa = new OpenFileDialog { Filter = "SPED (*.txt)|*.txt|Todos os arquivos|*.*", Title = "Importar a ECD e as EFD", Multiselect = true };
         if (caixa.ShowDialog(dona) == true)
         {
-            _ = importar.Ler(caixa.FileName);
+            _ = importar.Ler(caixa.FileNames);
         }
     }
 

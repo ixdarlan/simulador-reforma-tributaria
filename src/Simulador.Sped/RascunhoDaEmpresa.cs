@@ -6,15 +6,25 @@ using Simulador.Relatorio;
 
 namespace Simulador.Sped;
 
-/// <summary>Monta um mês médio da empresa com o que a ECD tem. Sem resposta, vale o lado prudente: sem crédito.</summary>
+/// <summary>
+/// Monta um mês médio da empresa com os arquivos que vieram: a ECD dá o tamanho, e as EFD, a divisão por produto.
+/// Sem resposta, vale o lado prudente: menos crédito.
+/// </summary>
 public static class RascunhoDaEmpresa
 {
-    public const string ServicosDeEmpresa = "servicos", DoSimples = "simples", ParaEmpresas = "empresas", Material = "material", Crescimento = "crescimento";
+    public const string ServicosDeEmpresa = "servicos", DoSimples = "simples", ParaEmpresas = "empresas", Material = "material", Crescimento = "crescimento", Tamanho = "tamanho", FornecedoresDoSimples = "fornecedores";
 
     /// <summary>A resposta de uma conta sem área: 100 dá crédito, 0 não dá.</summary>
     public const string DaConta = "conta:";
 
-    private const string DaDespesa = "ecd:d:";
+    private const string DaDespesa = "ecd:d:", DoSimplesNoId = ":s";
+
+    /// <summary>Acima disto, os menores viram uma linha só: ninguém confere mais que isto na tela.</summary>
+    public const int MaximoDeProdutos = 200;
+
+    /// <summary>Até aqui, dois arquivos dizem a mesma coisa.</summary>
+    private const decimal Folga = 0.02m;
+
     private const int MaximoDePerguntas = 5, DiasDoAno = 365, PrazoEstranho = 180;
     private const decimal Tudo = 100, MaiorCrescimento = 1000;
     private const string PeriodoDoEfeito = "2027-03";
@@ -31,9 +41,9 @@ public static class RascunhoDaEmpresa
     public static bool Aceita(string pergunta, decimal resposta) =>
         pergunta == Crescimento ? resposta is > -Tudo and <= MaiorCrescimento : resposta is >= 0 and <= Tudo;
 
-    public static Rascunho Montar(Ecd ecd, IReadOnlyDictionary<string, decimal> respostas, Hipoteses h, TabelasEmbutidas t, ClassificadorDeContas classificador)
+    public static Rascunho Montar(ArquivosLidos arquivos, IReadOnlyDictionary<string, decimal> respostas, Hipoteses h, TabelasEmbutidas t, ClassificadorDeContas classificador)
     {
-        var leitura = new Leitura(ecd, classificador, t);
+        var leitura = new Leitura(arquivos, classificador, t);
         var empresa = leitura.Empresa(respostas);
         return new(empresa, leitura.Itens(respostas), Perguntar(leitura, respostas, h, t), Conferir(leitura, respostas, h, t), leitura.Avisos);
     }
@@ -52,13 +62,24 @@ public static class RascunhoDaEmpresa
             return meses.FirstOrDefault(m => m.Periodo == PeriodoDoEfeito) ?? meses.First(m => m.Periodo.StartsWith("2027", StringComparison.Ordinal));
         }
         List<Pergunta> perguntas = [];
-        void Por(string id, decimal exemplo, string texto, string porQue, Func<MesDaEmpresa, decimal> medida)
+        void Por(string id, decimal exemplo, string texto, string porQue, Func<MesDaEmpresa, decimal> medida, params Opcao[] opcoes)
         {
             var efeito = medida(Mes(id, exemplo)) - medida(Mes(id, null));
             if (efeito != 0)
             {
-                perguntas.Add(new(id, texto, porQue, Math.Abs(efeito), exemplo));
+                perguntas.Add(new(id, texto, porQue, Math.Abs(efeito), exemplo, opcoes.Length == 0 ? null : opcoes));
             }
+        }
+        if (l.TamanhosDiferentes)
+        {
+            Por(Tamanho, Tudo, $"A ECD tem {FormatoBr.Reais(l.PelaEcd)} de vendas por mês, e as EFD, {FormatoBr.Reais(l.PelasEfd)}. Qual usar?",
+                $"A ECD é de {l.AnoDaEcd}, e as EFD, de {l.AnoDasEfd}.", m => m.Sobra, new($"ECD, {l.AnoDaEcd}", 0), new($"EFD, {l.AnoDasEfd}", Tudo));
+        }
+        if (l.Suspeitos.Count > 0)
+        {
+            var nomes = string.Join(", ", l.Suspeitos.Take(3).Select(s => s.Nome)) + (l.Suspeitos.Count > 3 ? $" e mais {l.Suspeitos.Count - 3}" : "");
+            Por(FornecedoresDoSimples, 0, l.Suspeitos.Count == 1 ? $"{nomes} é do Simples?" : $"Estes fornecedores são do Simples: {nomes}?",
+                "O ICMS nas notas é do tamanho do que o Simples passa. O crédito de CBS e IBS também é menor.", m => m.Sobra, new("Sim", Tudo), new("Não", 0));
         }
         if (l.Servicos > 0)
         {
@@ -70,14 +91,14 @@ public static class RascunhoDaEmpresa
             Por(Material, Tudo, $"Do custo de {FormatoBr.Reais(l.CustoDeProducao)} por mês, quanto é compra de material?",
                 "Esse custo tem salário no meio, e salário não dá crédito.", m => m.Sobra);
         }
-        if (l.Compras(respostas) > 0)
+        if (l.Compras(respostas) > 0 && l.Suspeitos.Count == 0)
         {
-            Por(DoSimples, 10, "Quanto das compras vem de fornecedor do Simples?", "A ECD não diz o regime de quem vende. O crédito que o Simples passa é bem menor.", m => m.Sobra);
+            Por(DoSimples, 10, "Quanto das compras vem de fornecedor do Simples?", "O arquivo não diz o regime de quem vende. O crédito que o Simples passa é bem menor.", m => m.Sobra);
         }
-        if (l.Vendas > 0)
+        if (l.VendeAlgo)
         {
             Por(ParaEmpresas, Tudo, "Quanto você vende para empresas?", "Não muda o seu imposto. Mostra o crédito que o cliente ganha.", m => m.Valor("clientes.credito"));
-            Por(Crescimento, 10, $"Os números são de {l.Ano}. Quanto as vendas cresceram de lá para cá?", "As compras andam junto. As despesas ficam como estavam.", m => m.Sobra);
+            Por(Crescimento, 10, $"Os números são de {l.Ano(respostas)}. Quanto as vendas cresceram de lá para cá?", "As compras andam junto. As despesas ficam como estavam.", m => m.Sobra);
         }
         // O crédito do cliente não é dinheiro da empresa: vem depois do que é.
         return [.. perguntas.OrderBy(p => p.Id == ParaEmpresas).ThenByDescending(p => p.EfeitoEmReais).Take(MaximoDePerguntas)];
@@ -86,13 +107,13 @@ public static class RascunhoDaEmpresa
     /// <summary>Sem o crescimento, que é de outro ano que não o do arquivo.</summary>
     private static List<Conferencia> Conferir(Leitura l, IReadOnlyDictionary<string, decimal> respostas, Hipoteses h, ITabelas t)
     {
-        if (l.Vendas <= 0)
+        if (!l.VendeAlgo)
         {
             return [];
         }
         var hoje = CalculoDaEmpresa.Calcular(l.Empresa(respostas.Where(r => r.Key != Crescimento).ToDictionary()), h, t).Hoje;
         decimal ARecolher(Imposto i) => hoje.Impostos.TryGetValue(i, out var x) ? x.Debito - x.Credito : 0;
-        const string Causas = "As causas mais comuns são substituição tributária, produtos com alíquotas diferentes e crédito que a empresa não tomou.";
+        const string Causas = "As causas mais comuns são substituição tributária, produtos com alíquotas diferentes, fornecedor do Simples e crédito que a empresa não tomou.";
         List<Conferencia> conferencias = [];
         void Por(string nome, decimal naConta, decimal noArquivo, string seNao)
         {
@@ -101,10 +122,25 @@ public static class RascunhoDaEmpresa
                 conferencias.Add(new(nome, naConta, noArquivo, seNao));
             }
         }
-        Por("ICMS a recolher", ARecolher(Imposto.Icms), l.IcmsDaVenda - l.IcmsRecuperado, Causas);
-        Por("PIS e Cofins a recolher", ARecolher(Imposto.PisCofins), l.PisCofinsDaVenda - l.PisCofinsRecuperado, "Produto com alíquota zero ou de tributação concentrada muda este número.");
-        Por("ISS a recolher", ARecolher(Imposto.Iss), l.IssDaVenda, "Serviço para outra cidade pode ter outra alíquota.");
-        Por("Resultado antes de IRPJ e CSLL", hoje.Valor("antesDoIrpj") is var r && r != 0 ? r : hoje.Sobra, l.AntesDoIrpj, "Receita ou custo que ficou fora da conta explica a diferença.");
+        if (l.TemResultado)
+        {
+            Por("ICMS a recolher", ARecolher(Imposto.Icms), l.IcmsDaVenda - l.IcmsRecuperado, Causas);
+            Por("PIS e Cofins a recolher", ARecolher(Imposto.PisCofins), l.PisCofinsDaVenda - l.PisCofinsRecuperado, "Produto com alíquota zero ou de tributação concentrada muda este número.");
+            Por("ISS a recolher", ARecolher(Imposto.Iss), l.IssDaVenda, "Serviço para outra cidade pode ter outra alíquota.");
+            Por("Resultado antes de IRPJ e CSLL", hoje.Valor("antesDoIrpj") is var r && r != 0 ? r : hoje.Sobra, l.AntesDoIrpj, "Receita ou custo que ficou fora da conta explica a diferença.");
+        }
+        // Só com o mesmo tamanho: o imposto de um mês maior não se compara com o de um menor.
+        if (l.NoTamanhoDasEfd(respostas))
+        {
+            if (l.Detalhe.TemIcms)
+            {
+                Por("ICMS a recolher, pela EFD", ARecolher(Imposto.Icms), l.Detalhe.IcmsARecolher, Causas);
+            }
+            if (l.Detalhe.TemContribuicoes)
+            {
+                Por("PIS e Cofins a recolher, pela EFD", ARecolher(Imposto.PisCofins), l.Detalhe.PisCofinsARecolher, "Produto com alíquota zero ou de tributação concentrada muda este número.");
+            }
+        }
         return conferencias;
     }
 
@@ -115,14 +151,18 @@ public static class RascunhoDaEmpresa
         private readonly TabelasEmbutidas _t;
         private readonly List<(ContaDaEcd Conta, PapelDaConta Papel)> _contas;
         private readonly decimal _icmsDoEstado;
+        private readonly bool _temEcd;
 
-        public Leitura(Ecd ecd, ClassificadorDeContas classificador, TabelasEmbutidas t)
+        public Leitura(ArquivosLidos arquivos, ClassificadorDeContas classificador, TabelasEmbutidas t)
         {
-            (_ecd, _t) = (ecd, t);
+            Detalhe = new(arquivos);
+            var ecd = arquivos.Ecd ?? SemEcd(arquivos);
+            (_ecd, _t, _temEcd) = (ecd, t, arquivos.Ecd is not null);
+            AnoDasEfd = arquivos.Contribuicoes.Select(e => e.Inicio.Year).Concat(arquivos.IcmsIpi.Select(e => e.Inicio.Year)).DefaultIfEmpty(ecd.Fim.Year).Max();
             _contas = [.. ecd.Contas.Select(c => (c, classificador.Classificar(c)))];
             Uf = t.Estados.Contains(ecd.Uf) ? ecd.Uf : t.Estados[0];
             _icmsDoEstado = t.IcmsInterno(Uf).Valor;
-            Avisos = [.. ecd.Avisos];
+            Avisos = [.. ecd.Avisos.Concat(arquivos.Contribuicoes.SelectMany(e => e.Avisos)).Concat(arquivos.IcmsIpi.SelectMany(e => e.Avisos)).DistinctBy(a => a.Texto)];
             Bruta = Credito(Papel.VendaDeProduto, Papel.VendaDeMercadoria, Papel.VendaDeServico, Papel.VendaDeAluguel);
             Vendas = Math.Max(0, Bruta - Math.Max(0, Debito(Papel.Devolucao)));
             Regime = DizerRegime();
@@ -137,7 +177,36 @@ public static class RascunhoDaEmpresa
         }
 
         public List<Aviso> Avisos { get; }
-        public int Ano => _ecd.Fim.Year;
+        public DetalheDasEfd Detalhe { get; }
+        public int AnoDaEcd => _ecd.Fim.Year;
+        public int AnoDasEfd { get; }
+        public bool TemResultado => _temEcd && _ecd.TemResultado;
+        public IReadOnlyList<FornecedorLido> Suspeitos => Detalhe.Suspeitos;
+
+        /// <summary>As mercadorias vendidas por mês em cada arquivo.</summary>
+        public decimal PelaEcd => Credito(Papel.VendaDeProduto, Papel.VendaDeMercadoria) * Liquido;
+        public decimal PelasEfd => Detalhe.Vendas;
+        public bool TamanhosDiferentes => PelaEcd > 0 && PelasEfd > 0 && Math.Abs(PelasEfd - PelaEcd) > PelaEcd * Folga;
+        public bool VendeAlgo => Vendas > 0 || PelasEfd > 0 || Detalhe.Servicos > 0;
+
+        private bool UsaAsEfd(IReadOnlyDictionary<string, decimal> r) => PelasEfd > 0 && (PelaEcd <= 0 || (TamanhosDiferentes && r.GetValueOrDefault(Tamanho) > 0));
+
+        public bool NoTamanhoDasEfd(IReadOnlyDictionary<string, decimal> r) => PelasEfd > 0 && (UsaAsEfd(r) || !TamanhosDiferentes);
+
+        public int Ano(IReadOnlyDictionary<string, decimal> r) => UsaAsEfd(r) || !_temEcd ? AnoDasEfd : AnoDaEcd;
+
+        private decimal Mercadorias(IReadOnlyDictionary<string, decimal> r) => UsaAsEfd(r) ? PelasEfd : PelaEcd;
+
+        /// <summary>A parte das vendas que não tem ICMS-ST: só ela entra na conta.</summary>
+        private decimal VendaSemSt => PelasEfd <= 0 ? 1 : 1 - Detalhe.VendasComSt / PelasEfd;
+
+        /// <summary>Quem é a empresa, quando só vieram as EFD.</summary>
+        private static Ecd SemEcd(ArquivosLidos a)
+        {
+            var (nome, uf) = a.Contribuicoes.Select(e => (e.Nome, e.Uf)).Concat(a.IcmsIpi.Select(e => (e.Nome, e.Uf))).First();
+            var meses = a.Contribuicoes.Select(e => e.Inicio).Concat(a.IcmsIpi.Select(e => e.Inicio)).ToList();
+            return new() { Nome = nome, Cnpj = a.Cnpj, Uf = uf, Inicio = meses.Min(), Fim = meses.Max().AddMonths(1).AddDays(-1), Contas = [], Avisos = [] };
+        }
         public string Uf { get; }
         public RegimeVendedor Regime { get; }
         public decimal Bruta { get; }
@@ -157,7 +226,13 @@ public static class RascunhoDaEmpresa
         public decimal Compras(IReadOnlyDictionary<string, decimal> r)
         {
             var custo = Debito(Papel.CustoDeMercadoria) + CustoDeProducao * r.GetValueOrDefault(Material) / Tudo;
-            return custo <= 0 ? 0 : Math.Max(0, Centavos(custo + PorMes(Estoque - EstoqueAntes) + IcmsRecuperado + PisCofinsRecuperado));
+            if (Detalhe.Compras > 0 && (custo <= 0 || UsaAsEfd(r)))
+            {
+                return Centavos(Detalhe.Compras);
+            }
+            // Vendas da EFD sem as compras dela: as da ECD acompanham o tamanho.
+            var tamanho = UsaAsEfd(r) && PelaEcd > 0 ? PelasEfd / PelaEcd : 1;
+            return custo <= 0 ? 0 : tamanho * Math.Max(0, Centavos(custo + PorMes(Estoque - EstoqueAntes) + IcmsRecuperado + PisCofinsRecuperado));
         }
 
         public DadosDaEmpresa Empresa(IReadOnlyDictionary<string, decimal> r)
@@ -169,14 +244,17 @@ public static class RascunhoDaEmpresa
                 Cnpj = _ecd.Cnpj.Length > 0 ? _ecd.Cnpj : null,
                 Regime = Regime,
                 Uf = Uf,
-                AnoDosDados = Ano,
-                Estoque = Centavos(Estoque),
+                AnoDosDados = Ano(r),
+                Estoque = Centavos(DoInventario ?? Estoque),
                 DiasParaReceber = Dias(Papel.Clientes, Bruta),
                 DiasParaPagar = Dias(Papel.Fornecedores, Compras(r)),
                 OutrasDespesas = Math.Max(0, Outras(r)),
                 Grupos = [.. DasVendas(r, cresceu), .. DasCompras(r, cresceu), .. DasDespesas(r)],
             };
         }
+
+        /// <summary>O inventário de 31/12, se não for mais velho que a ECD.</summary>
+        private decimal? DoInventario => Detalhe.Inventarios is [{ Data: { Month: 12, Day: 31 } dia }, ..] todos && (!_temEcd || dia >= _ecd.Fim) ? todos.Sum(i => i.Valor) : null;
 
         /// <summary>O que não dá crédito, mais o que ninguém respondeu, menos as outras receitas. IRPJ e CSLL ficam de fora.</summary>
         private decimal Outras(IReadOnlyDictionary<string, decimal> r) => Centavos(
@@ -189,10 +267,23 @@ public static class RascunhoDaEmpresa
         private IEnumerable<Grupo> DasVendas(IReadOnlyDictionary<string, decimal> r, decimal cresceu)
         {
             var paraEmpresas = r.GetValueOrDefault(ParaEmpresas);
-            var mercadorias = Credito(Papel.VendaDeProduto, Papel.VendaDeMercadoria) * Liquido;
             var servicos = Credito(Papel.VendaDeServico) * Liquido;
-            var icms = Aliquota(IcmsDaVenda, mercadorias);
+            var icms = IcmsDasVendas;
             var iss = Aliquota(IssDaVenda, servicos);
+            if (PelasEfd > 0)
+            {
+                foreach (var g in PorProduto(r, cresceu, icms))
+                {
+                    yield return g;
+                }
+            }
+            if (Detalhe.Servicos > 0 && servicos <= 0)
+            {
+                foreach (var g in Partir("efd:v:servicos", "Serviços prestados", Detalhe.Servicos * cresceu, Servico(Aliquota(Detalhe.Iss, Detalhe.Servicos)), OrigemDoDado.Lido, "EFD-Contribuições, A100", paraEmpresas))
+                {
+                    yield return g;
+                }
+            }
             foreach (var (papel, id, nome, modelo) in new (Papel, string, string, Operacao)[]
             {
                 (Papel.VendaDeMercadoria, "mercadorias", "Revenda de mercadorias", Mercadoria(icms)),
@@ -201,24 +292,86 @@ public static class RascunhoDaEmpresa
                 (Papel.VendaDeAluguel, "alugueis", "Aluguéis recebidos", DeAluguel()),
             })
             {
-                var valor = Credito(papel) * Liquido * cresceu;
-                var deEmpresas = Centavos(valor * paraEmpresas / Tudo);
-                Grupo Um(string sufixo, string complemento, decimal quanto, TipoComprador comprador) => new($"ecd:v:{id}{sufixo}", nome + complemento, Area.Vendas,
-                    modelo with { Valor = quanto, Comprador = comprador, CompradorRevende = comprador != TipoComprador.ConsumidorFinal })
-                { Origem = OrigemDoDado.Lido, DeOnde = Onde(papel) };
-                if (Centavos(valor) - deEmpresas > 0)
+                if (PelasEfd > 0 && papel is Papel.VendaDeMercadoria or Papel.VendaDeProduto)
                 {
-                    yield return Um("", "", Centavos(valor) - deEmpresas, TipoComprador.ConsumidorFinal);
+                    continue;
                 }
-                if (deEmpresas > 0)
+                foreach (var g in Partir($"ecd:v:{id}", nome, Credito(papel) * Liquido * cresceu, modelo, OrigemDoDado.Lido, Onde(papel), paraEmpresas))
                 {
-                    yield return Um(":e", ", para empresas", deEmpresas, TipoComprador.LucroReal);
+                    yield return g;
                 }
             }
         }
 
+        /// <summary>A mesma venda em duas: para quem consome e para empresas, que tomam o crédito.</summary>
+        private static IEnumerable<Grupo> Partir(string id, string nome, decimal valor, Operacao modelo, OrigemDoDado origem, string deOnde, decimal paraEmpresas)
+        {
+            var deEmpresas = Centavos(valor * paraEmpresas / Tudo);
+            Grupo Um(string sufixo, string complemento, decimal quanto, TipoComprador comprador) => new($"{id}{sufixo}", nome + complemento, Area.Vendas,
+                modelo with { Valor = quanto, Comprador = comprador, CompradorRevende = comprador != TipoComprador.ConsumidorFinal })
+            { Origem = origem, DeOnde = deOnde };
+            if (Centavos(valor) - deEmpresas > 0)
+            {
+                yield return Um("", "", Centavos(valor) - deEmpresas, TipoComprador.ConsumidorFinal);
+            }
+            if (deEmpresas > 0)
+            {
+                yield return Um(":e", Reajuste.ParaEmpresas, deEmpresas, TipoComprador.LucroReal);
+            }
+        }
+
+        /// <summary>O tamanho das mercadorias, dividido como nas EFD.</summary>
+        private IEnumerable<Grupo> PorProduto(IReadOnlyDictionary<string, decimal> r, decimal cresceu, decimal icms)
+        {
+            var escala = Mercadorias(r) / PelasEfd * cresceu;
+            var arquivo = Detalhe.PelasContribuicoes ? "EFD-Contribuições" : "EFD ICMS/IPI";
+            var (origem, deOnde) = UsaAsEfd(r) ? (OrigemDoDado.Lido, arquivo) : (OrigemDoDado.Deduzido, $"ECD, dividida pela {arquivo}");
+            var fabrica = Detalhe.Industria || Credito(Papel.VendaDeProduto) > Credito(Papel.VendaDeMercadoria);
+            var modelo = Mercadoria(icms) with { Papel = fabrica ? PapelDoVendedor.Fabrica : default };
+            var (maiores, resto) = Cortar(Detalhe.Produtos);
+            var repetidos = maiores.GroupBy(p => p.Ncm).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+            foreach (var p in maiores)
+            {
+                // O mesmo código com dois PIS e Cofins: cada um é uma linha.
+                var id = $"efd:v:{p.Ncm}{(repetidos.Contains(p.Ncm) ? $":{p.PisCofins}{(p.PisCofins == PisCofinsDoProduto.Informado ? FormatoBr.Aliquota(p.Pis) : "")}".ToLowerInvariant() : "")}";
+                var hoje = modelo.Hoje with
+                {
+                    PisCofins = p.PisCofins switch { PisCofinsDoProduto.Zero => PisCofinsHoje.Zero, PisCofinsDoProduto.Informado => PisCofinsHoje.Informado, _ => PisCofinsHoje.Normal },
+                    PisInformado = p.Pis,
+                    CofinsInformado = p.Cofins,
+                };
+                foreach (var g in Partir(id, NomeDo(p), p.Valor * escala, ComProduto(modelo with { Hoje = hoje }, p.Ncm), origem, deOnde, r.GetValueOrDefault(ParaEmpresas)))
+                {
+                    yield return g;
+                }
+            }
+            var outros = resto.Sum(p => p.Valor) + Detalhe.VendasSemProduto;
+            var nome = maiores.Count == 0 ? fabrica ? "Produtos de fabricação própria" : "Revenda de mercadorias" : resto.Count > 0 ? $"Outros {resto.Count} produtos" : "Vendas sem produto no arquivo";
+            foreach (var g in Partir("efd:v:outros", nome, outros * escala, modelo, origem, deOnde, r.GetValueOrDefault(ParaEmpresas)))
+            {
+                yield return g;
+            }
+        }
+
+        private static (IReadOnlyList<ProdutoDoMes> Maiores, IReadOnlyList<ProdutoDoMes> Resto) Cortar(IReadOnlyList<ProdutoDoMes> produtos) =>
+            produtos.Count <= MaximoDeProdutos ? (produtos, []) : ([.. produtos.Take(MaximoDeProdutos)], [.. produtos.Skip(MaximoDeProdutos)]);
+
+        private static string NomeDo(ProdutoDoMes p) => p.Nome.Length > 0 ? p.Nome : p.Ncm.Length > 0 ? $"NCM {p.Ncm}" : "Produto sem código";
+
+        /// <summary>Com a regra que a lei dá ao código. Código que as tabelas não têm fica com a regra geral.</summary>
+        private Operacao ComProduto(Operacao op, string ncm) => ncm.Length > 0 && _t.Busca.PorCodigo(ncm, null) is { Servico: false } p
+            ? op with { Produto = p.Codigo, Classificacao = p.Classificacao.Codigo, CategoriaDoSeletivo = p.Seletivo?.Id } : op;
+
         private IEnumerable<Grupo> DasCompras(IReadOnlyDictionary<string, decimal> r, decimal cresceu)
         {
+            if (Detalhe.Compras > 0)
+            {
+                foreach (var g in CompradoPorProduto(r, cresceu))
+                {
+                    yield return g;
+                }
+                yield break;
+            }
             var compras = Centavos(Compras(r) * cresceu);
             var doSimples = Centavos(compras * r.GetValueOrDefault(DoSimples) / Tudo);
             var modelo = Mercadoria(IcmsDasCompras(r)) with { CompradorRevende = true };
@@ -230,13 +383,72 @@ public static class RascunhoDaEmpresa
             if (doSimples > 0)
             {
                 yield return new("ecd:c:simples", "Compras de fornecedor do Simples", Area.Compras,
-                    modelo with { Valor = doSimples, Vendedor = RegimeVendedor.SimplesNacional, Simples = new(AnexoSimples.I, 600_000, 50_000) })
+                    modelo with { Valor = doSimples, Vendedor = RegimeVendedor.SimplesNacional, Simples = SimplesComum })
                 { Origem = OrigemDoDado.Deduzido, DeOnde = "ECD, custo e estoque" };
             }
         }
 
+        private IEnumerable<Grupo> CompradoPorProduto(IReadOnlyDictionary<string, decimal> r, decimal cresceu)
+        {
+            var escala = Compras(r) * cresceu / (Detalhe.Comprados.Sum(p => p.Valor) + Detalhe.ComprasComSt);
+            var (origem, deOnde) = UsaAsEfd(r) || Debito(Papel.CustoDeMercadoria) + CustoDeProducao <= 0
+                ? (OrigemDoDado.Lido, "EFD ICMS/IPI, C170") : (OrigemDoDado.Deduzido, "ECD, dividida pela EFD ICMS/IPI");
+            var modelo = Mercadoria(IcmsDasCompras(r)) with { CompradorRevende = true };
+            var saoDoSimples = r.GetValueOrDefault(FornecedoresDoSimples, Tudo) > 0;
+            var parteDoSimples = Suspeitos.Count > 0 ? 0 : r.GetValueOrDefault(DoSimples) / Tudo;
+            var produtos = Detalhe.Comprados.Select(p => p with { DoSimples = p.DoSimples && saoDoSimples })
+                .GroupBy(p => (p.Ncm, p.DoSimples)).Select(g => g.First() with { Valor = g.Sum(p => p.Valor) }).OrderByDescending(p => p.Valor).ToList();
+            var (maiores, resto) = Cortar(produtos);
+            Grupo Um(string id, string nome, decimal valor, Operacao op, bool simples) => new($"efd:c:{id}{(simples ? DoSimplesNoId : "")}", nome + (simples ? Reajuste.DoSimples : ""), Area.Compras,
+                (simples ? op with { Vendedor = RegimeVendedor.SimplesNacional, Simples = SimplesComum } : op) with { Valor = valor })
+            { Origem = origem, DeOnde = deOnde };
+            IEnumerable<Grupo> Partes(string id, string nome, decimal valor, Operacao op, bool simples)
+            {
+                var doSimples = simples ? Centavos(valor) : Centavos(valor * parteDoSimples);
+                if (Centavos(valor) - doSimples > 0)
+                {
+                    yield return Um(id, nome, Centavos(valor) - doSimples, op, false);
+                }
+                if (doSimples > 0)
+                {
+                    yield return Um(id, nome, doSimples, op, true);
+                }
+            }
+            foreach (var g in maiores.SelectMany(p => Partes(p.Ncm.Length > 0 ? p.Ncm : "sem", NomeDo(p), p.Valor * escala, ComProduto(modelo, p.Ncm), p.DoSimples))
+                .Concat(resto.GroupBy(p => p.DoSimples).SelectMany(p => Partes("outros", $"Outros {p.Count()} produtos", p.Sum(x => x.Valor) * escala, modelo, p.Key))))
+            {
+                yield return g;
+            }
+        }
+
+        /// <summary>Sem a contabilidade, as despesas que as EFD trazem porque dão crédito.</summary>
+        private IEnumerable<Grupo> DespesasDasEfd()
+        {
+            Grupo Um(string id, string nome, decimal valor, TipoDeCompra tipo, string deOnde) =>
+                new($"efd:d:{id}", nome, Area.Despesas, DaCompra(tipo) with { Valor = Centavos(valor) }) { Origem = OrigemDoDado.Lido, DeOnde = deOnde };
+            var d = Detalhe;
+            const string Contribuicoes = "EFD-Contribuições, natureza ";
+            Grupo[] todas =
+            [
+                d.Energia > 0 ? Um("energia", "Energia elétrica", d.Energia, TipoDeCompra.Energia, "EFD ICMS/IPI, C500") : Um("energia", "Energia elétrica", d.Natureza("04"), TipoDeCompra.Energia, Contribuicoes + "04"),
+                d.Frete > 0 ? Um("frete", "Fretes", d.Frete, TipoDeCompra.Frete, "EFD ICMS/IPI, D100") : Um("frete", "Armazenagem e frete", d.Natureza("07"), TipoDeCompra.Frete, Contribuicoes + "07"),
+                Um("aluguel", "Aluguéis", d.Natureza("05", "06"), TipoDeCompra.Aluguel, Contribuicoes + "05 e 06"),
+                Um("servicos", "Serviços de empresas", d.Natureza("03", "13", "14", "15", "16", "17"), TipoDeCompra.Servico, Contribuicoes + "03 e 13 a 17"),
+                Um("material", "Material de uso e consumo", d.UsoEConsumo, TipoDeCompra.Material, "EFD ICMS/IPI, C190"),
+            ];
+            return todas.Where(g => g.Operacao.Valor > 0);
+        }
+
         private IEnumerable<Grupo> DasDespesas(IReadOnlyDictionary<string, decimal> r)
         {
+            if (!TemResultado)
+            {
+                foreach (var g in DespesasDasEfd())
+                {
+                    yield return g;
+                }
+                yield break;
+            }
             foreach (var (conta, papel) in _contas)
             {
                 var valor = Centavos(PorMes(conta.Resultado));
@@ -290,18 +502,39 @@ public static class RascunhoDaEmpresa
                 Por(g.Id, g.Area == Area.Vendas ? GrupoDeItens.Vendas : GrupoDeItens.Compras, g.Nome, FormatoBr.Numero(g.Operacao.Valor), como, g.DeOnde!,
                     g.FaltaResponder ? "Entrou sem crédito" : null, respondida);
             }
-            if (IcmsDaVenda > 0)
+            if (IcmsDaVenda > 0 || PelasEfd > 0)
             {
-                Por("icmsDaVenda", GrupoDeItens.Vendas, "ICMS médio das vendas", $"{FormatoBr.Aliquota(Aliquota(IcmsDaVenda, Credito(Papel.VendaDeProduto, Papel.VendaDeMercadoria) * Liquido))}%", Como.Deduzido, "ICMS sobre vendas ÷ vendas");
+                Por("icmsDaVenda", GrupoDeItens.Vendas, "ICMS médio das vendas", $"{FormatoBr.Aliquota(IcmsDasVendas)}%", Como.Deduzido,
+                    Detalhe.IcmsDasVendas is not null ? "EFD ICMS/IPI, C190" : IcmsDaVenda > 0 ? "ICMS sobre vendas ÷ vendas" : "Padrão do estado: os arquivos não dizem");
             }
             if (Compras(r) > 0)
             {
                 Por("icmsDasCompras", GrupoDeItens.Compras, "ICMS médio das compras", $"{FormatoBr.Aliquota(IcmsDasCompras(r))}%", Como.Deduzido,
-                    IcmsRecuperado > 0 ? "ICMS a recuperar ÷ compras" : "Padrão do estado: a ECD não tem ICMS a recuperar");
+                    Detalhe.IcmsDasCompras is not null ? "EFD ICMS/IPI, C170" : IcmsRecuperado > 0 ? "ICMS a recuperar ÷ compras" : "Padrão do estado: os arquivos não têm ICMS a recuperar");
             }
-            Por("estoque", GrupoDeItens.EstoqueEPrazos, "Estoque no fim do período", FormatoBr.Numero(e.Estoque), Como.Lido, Onde(Papel.Estoque));
-            Por("receber", GrupoDeItens.EstoqueEPrazos, "Prazo para receber", $"{e.DiasParaReceber} dias", Como.Deduzido, "Clientes ÷ vendas do ano");
-            Por("pagar", GrupoDeItens.EstoqueEPrazos, "Prazo para pagar", $"{e.DiasParaPagar} dias", Como.Deduzido, "Fornecedores ÷ compras do ano");
+            if (_temEcd || DoInventario is not null)
+            {
+                Por("estoque", GrupoDeItens.EstoqueEPrazos, "Estoque no fim do período", FormatoBr.Numero(e.Estoque), Como.Lido, DoInventario is null ? Onde(Papel.Estoque) : $"EFD ICMS/IPI, inventário de {FormatoBr.Data(Detalhe.Inventarios[0].Data)}");
+            }
+            if (_temEcd)
+            {
+                Por("receber", GrupoDeItens.EstoqueEPrazos, "Prazo para receber", $"{e.DiasParaReceber} dias", Como.Deduzido, "Clientes ÷ vendas do ano");
+                Por("pagar", GrupoDeItens.EstoqueEPrazos, "Prazo para pagar", $"{e.DiasParaPagar} dias", Como.Deduzido, "Fornecedores ÷ compras do ano");
+            }
+            foreach (var (id, nome, valor, deOnde, motivo) in new[]
+            {
+                ("st", "Vendas com ICMS-ST", PelasEfd <= 0 ? 0 : Mercadorias(r) * (1 - VendaSemSt), Detalhe.PelasContribuicoes ? "EFD-Contribuições" : "EFD ICMS/IPI", "O programa ainda não faz a conta da substituição tributária"),
+                ("st:c", "Compras com ICMS-ST", Detalhe.Compras <= 0 ? 0 : Compras(r) * Detalhe.ComprasComSt / (Detalhe.Comprados.Sum(p => p.Valor) + Detalhe.ComprasComSt), "EFD ICMS/IPI, C170", "O programa ainda não faz a conta da substituição tributária"),
+                ("exportacao", "Exportação", Detalhe.Exportacao, Detalhe.PelasContribuicoes ? "EFD-Contribuições" : "EFD ICMS/IPI", "Não paga imposto na venda, hoje nem na reforma"),
+                ("outrasReceitas", "Outras receitas", TemResultado ? 0 : Detalhe.OutrasReceitas, "EFD-Contribuições, F100", "Aluguel, comissão ou outra: o arquivo não diz qual. Inclua em Vendas"),
+                ("ativo", "Máquinas e outros bens", Detalhe.Ativo, "EFD ICMS/IPI, C190", "Não se repete todo mês"),
+            })
+            {
+                if (Centavos(valor) > 0)
+                {
+                    Por(id, GrupoDeItens.ForaDaConta, nome, FormatoBr.Numero(Centavos(valor)), Como.ForaDaConta, deOnde, motivo);
+                }
+            }
 
             foreach (var (conta, papel) in _contas.Where(c => c.Papel.Papel == Papel.Pergunta && c.Conta.Resultado != 0))
             {
@@ -336,6 +569,16 @@ public static class RascunhoDaEmpresa
         private RegimeVendedor DizerRegime()
         {
             var doPlano = _ecd.PlanoReferencial switch { 1 => RegimeVendedor.LucroReal, 2 => RegimeVendedor.LucroPresumido, _ => (RegimeVendedor?)null };
+            RegimeVendedor? daEfd = Detalhe.Regime switch { 1 or 3 => RegimeVendedor.LucroReal, 2 => RegimeVendedor.LucroPresumido, _ => null };
+            if (doPlano is null && daEfd is { } peloArquivo)
+            {
+                _regimeDeOnde = "EFD-Contribuições, registro 0110";
+                return peloArquivo;
+            }
+            if (doPlano is { } naEcd && daEfd is { } naEfd && naEcd != naEfd)
+            {
+                Avisos.Add(new("regime-efd", $"A ECD diz {Dizer(naEcd)}, e a EFD-Contribuições, {Dizer(naEfd)}. Usei o da ECD: confira na Visão geral."));
+            }
             var baseDoPis = Vendas - IcmsDaVenda;
             var peloPis = PisCofinsDaVenda <= 0 || baseDoPis <= 0 ? (RegimeVendedor?)null
                 : PisCofinsDaVenda / baseDoPis * Tudo > MeioDoPisCofins ? RegimeVendedor.LucroReal : RegimeVendedor.LucroPresumido;
@@ -353,10 +596,18 @@ public static class RascunhoDaEmpresa
             return doPlano ?? peloPis ?? RegimeVendedor.LucroPresumido;
         }
 
+        private static string Dizer(RegimeVendedor regime) => regime == RegimeVendedor.LucroReal ? "Lucro Real" : "Lucro Presumido";
+
         /// <summary>Quanto da receita bruta fica depois das devoluções.</summary>
         private decimal Liquido => Bruta <= 0 ? 0 : Vendas / Bruta;
 
-        private decimal IcmsDasCompras(IReadOnlyDictionary<string, decimal> r) => IcmsRecuperado > 0 ? Aliquota(IcmsRecuperado, Compras(r)) : _icmsDoEstado;
+        /// <summary>Um tamanho comum de quem vende para lojas, no meio da tabela do anexo I.</summary>
+        private static DadosDoSimples SimplesComum => new(AnexoSimples.I, 600_000, 50_000);
+
+        private decimal IcmsDasVendas => Detalhe.IcmsDasVendas is { } lido ? Math.Clamp(decimal.Round(lido, 2), 0, 40)
+            : PelaEcd > 0 ? Aliquota(IcmsDaVenda, PelaEcd * VendaSemSt) : _icmsDoEstado;
+
+        private decimal IcmsDasCompras(IReadOnlyDictionary<string, decimal> r) => Detalhe.IcmsDasCompras is { } lido ? Math.Clamp(decimal.Round(lido, 2), 0, 40) : IcmsRecuperado > 0 ? Aliquota(IcmsRecuperado, Compras(r)) : _icmsDoEstado;
 
         private static decimal Aliquota(decimal imposto, decimal valor) => valor <= 0 ? 0 : Math.Clamp(decimal.Round(imposto / valor * Tudo, 2), 0, 40);
 

@@ -96,7 +96,18 @@ public sealed record ConferenciaNaTela(Conferencia Conferencia)
     public override string ToString() => $"{Nome}: {NaConta} na conta, {NoArquivo} no arquivo. {Resultado}";
 }
 
-/// <summary>Importar: escolher o arquivo, ler e conferir. Nada muda na empresa aberta até a pessoa usar os números.</summary>
+/// <summary>Um dos três arquivos que o programa lê, com o que já veio dele.</summary>
+public sealed record CartaoDoArquivo(string Titulo, string Situacao, string Arquivo, string Resumo)
+{
+    public bool TemArquivo => Arquivo.Length > 0;
+
+    public override string ToString() => $"{Titulo}, {Situacao}. {Resumo}";
+}
+
+/// <summary>Um arquivo por ler. O caminho não fica guardado.</summary>
+internal sealed record Entrada(string Nome, Func<Stream> Abrir);
+
+/// <summary>Importar: escolher os arquivos, ler e conferir. Nada muda na empresa aberta até a pessoa usar os números.</summary>
 public sealed class ImportarVM : Observavel
 {
     public const string NaoLeu = "Não consegui ler o arquivo. Veja se ele está aberto em outro programa.";
@@ -110,11 +121,12 @@ public sealed class ImportarVM : Observavel
     private readonly Dictionary<string, decimal> _respostas = [];
     private readonly HashSet<string> _puladas = [];
     private CancellationTokenSource? _lendo;
-    private Ecd? _ecd;
+    private readonly Dictionary<TipoDeArquivo, string> _nomes = [];
+    private ArquivosLidos _arquivos = new();
     private Rascunho? _rascunho;
-    private string _nome = "", _erro = "", _resposta = "", _erroDaResposta = "";
+    private string _erro = "", _resposta = "", _erroDaResposta = "";
     private decimal _progresso;
-    private bool _soFalta, _atualizar;
+    private bool _soFalta, _atualizar, _usada;
 
     public ImportarVM(TabelasEmbutidas tabelas, EmpresaVM empresa)
     {
@@ -142,10 +154,13 @@ public sealed class ImportarVM : Observavel
 
     public bool Conferindo => Passo == PassoDaImportacao.Conferir;
 
-    /// <summary>O nome do arquivo escolhido. O caminho não fica guardado.</summary>
-    public string Nome => _nome;
-
-    public bool TemNome => Nome.Length > 0;
+    public IReadOnlyList<CartaoDoArquivo> Cartoes =>
+    [
+        Cartao(TipoDeArquivo.Ecd, "ECD", _arquivos.Ecd is null ? 0 : 1, "O ano da contabilidade: receita, despesas, estoque e prazos.",
+            () => $"{_arquivos.Ecd!.Nome}, {FormatoBr.Data(_arquivos.Ecd.Inicio)} a {FormatoBr.Data(_arquivos.Ecd.Fim)}."),
+        Cartao(TipoDeArquivo.EfdContribuicoes, "EFD-Contribuições", _arquivos.Contribuicoes.Count, "O que se vende, produto a produto, com o PIS e a Cofins de cada um.", () => Meses(_arquivos.Contribuicoes.Select(e => e.Inicio))),
+        Cartao(TipoDeArquivo.EfdIcmsIpi, "EFD ICMS/IPI", _arquivos.IcmsIpi.Count, "O que se compra, de quem, e o ICMS de cada nota.", () => Meses(_arquivos.IcmsIpi.Select(e => e.Inicio))),
+    ];
 
     public string Erro => _erro;
 
@@ -155,9 +170,7 @@ public sealed class ImportarVM : Observavel
 
     public string Situacao => Lendo ? $"lendo {FormatoBr.Porcento(decimal.Round(Progresso * 100))}" : Conferindo ? "lido" : TemErro ? "não serve" : "não escolhido";
 
-    public string Resumo => _ecd is { } e ? $"{e.Nome}, {FormatoBr.Data(e.Inicio)} a {FormatoBr.Data(e.Fim)}." : "O ano da contabilidade: receita, despesas, estoque e prazos.";
-
-    public string Titulo => _ecd is { } e ? $"Média do mês em {e.Fim.Year}" : "";
+    public string Titulo => _rascunho is { } r ? $"Média do mês em {r.Empresa.AnoDosDados}" : "";
 
     public ObservableCollection<LinhaImportada> Linhas { get; } = [];
 
@@ -194,7 +207,15 @@ public sealed class ImportarVM : Observavel
 
     public string Efeito => Pergunta is not { } p ? ""
         : p.Id == RascunhoDaEmpresa.ParaEmpresas ? $"{p.PorQue} Se for tudo, são {FormatoBr.Reais(p.EfeitoEmReais)} por mês."
+        : p.Opcoes is not null ? $"{p.PorQue} A resposta muda a sobra em {FormatoBr.Reais(p.EfeitoEmReais)} por mês em 2027."
         : $"{p.PorQue} Com {FormatoBr.Porcento(p.Exemplo)}, a sobra muda {FormatoBr.Reais(p.EfeitoEmReais)} por mês em 2027.";
+
+    /// <summary>As respostas prontas. Vazia quando a resposta é uma porcentagem.</summary>
+    public IReadOnlyList<Opcao> Opcoes => Pergunta?.Opcoes ?? [];
+
+    public bool TemOpcoes => TemPergunta && Opcoes.Count > 0;
+
+    public bool PedeNumero => TemPergunta && Opcoes.Count == 0;
 
     public bool PodePerguntarDeNovo => Conferindo && Pergunta is null && _rascunho!.Perguntas.Count > 0;
 
@@ -213,12 +234,12 @@ public sealed class ImportarVM : Observavel
     public string ErroDaResposta => _erroDaResposta;
 
     /// <summary>Com uma empresa aberta, dá para trocar só o que veio de arquivo. De outro CNPJ, nunca.</summary>
-    public bool PodeAtualizar => _empresa.Dados is { } aberta && aberta.Grupos.Count > 0 && _ecd is { } ecd && (aberta.Cnpj is null || aberta.Cnpj == ecd.Cnpj);
+    public bool PodeAtualizar => _empresa.Dados is { } aberta && aberta.Grupos.Count > 0 && !_arquivos.Vazio && (aberta.Cnpj is null || ArquivosLidos.MesmaEmpresa(aberta.Cnpj, _arquivos.Cnpj));
 
     /// <summary>Os números de um CNPJ não entram na empresa de outro.</summary>
-    public bool EhOutraEmpresa => Conferindo && _empresa.Dados is { Cnpj: { } aberta } && _ecd is { } ecd && aberta != ecd.Cnpj;
+    public bool EhOutraEmpresa => Conferindo && _empresa.Dados is { Cnpj: { } aberta } && !ArquivosLidos.MesmaEmpresa(aberta, _arquivos.Cnpj);
 
-    public string OutraEmpresa => EhOutraEmpresa ? $"Este arquivo não é de {_empresa.Dados!.Nome}: o CNPJ é outro. Os números abrem uma empresa nova." : "";
+    public string OutraEmpresa => EhOutraEmpresa ? $"{(_arquivos.Quantos == 1 ? "Este arquivo não é" : "Estes arquivos não são")} de {_empresa.Dados!.Nome}: o CNPJ é outro. Os números abrem uma empresa nova." : "";
 
     public string NomeDaAberta => $"Atualizar {_empresa.Dados?.Nome}";
 
@@ -226,22 +247,33 @@ public sealed class ImportarVM : Observavel
 
     public bool CriarNova { get => !Atualizar; set => Atualizar = !value; }
 
-    private Hipoteses Hipoteses => _empresa.Dados is { Cnpj: { } cnpj } && cnpj == _ecd?.Cnpj ? _empresa.Hipoteses.Atual : new();
+    private Hipoteses Hipoteses => _empresa.Dados is { Cnpj: { } cnpj } && ArquivosLidos.MesmaEmpresa(cnpj, _arquivos.Cnpj) ? _empresa.Hipoteses.Atual : new();
 
-    /// <summary>Lê o arquivo fora da linha da janela, que continua respondendo.</summary>
-    public Task Ler(string caminho) => Ler(Path.GetFileName(caminho), () => File.OpenRead(caminho));
+    /// <summary>Lê fora da linha da janela, que continua respondendo. O que já foi lido fica, e estes se juntam.</summary>
+    public Task Ler(IReadOnlyList<string> caminhos) => Ler(caminhos.Select(c => new Entrada(Path.GetFileName(c), () => File.OpenRead(c))).ToList());
 
-    /// <summary>A ECD inventada que vai dentro do programa.</summary>
-    public Task LerExemplo() => Ler("ecd-exemplo.txt", () => typeof(ImportarVM).Assembly.GetManifestResourceStream("exemplos/sped/ecd-exemplo.txt")!);
-
-    internal async Task Ler(string nome, Func<Stream> abrir)
+    /// <summary>Os três arquivos inventados que vão dentro do programa.</summary>
+    public Task LerExemplo()
     {
+        Limpar();
+        return Ler(new[] { "ecd-exemplo.txt", "efd-contribuicoes-exemplo.txt", "efd-icms-ipi-exemplo.txt" }
+            .Select(n => new Entrada(n, () => typeof(ImportarVM).Assembly.GetManifestResourceStream($"exemplos/sped/{n}")!)).ToList());
+    }
+
+    internal Task Ler(string nome, Func<Stream> abrir) => Ler(new Entrada[] { new(nome, abrir) });
+
+    internal async Task Ler(IReadOnlyList<Entrada> entradas)
+    {
+        if (entradas.Count == 0)
+        {
+            return;
+        }
         _lendo?.Cancel();
         var vez = _lendo = new();
         var cancelar = vez.Token;
-        Limpar();
-        _nome = nome;
-        var progresso = new Progress<decimal>(p =>
+        (_erro, _progresso) = ("", 0);
+        Avisar();
+        IProgress<decimal> progresso = new Progress<decimal>(p =>
         {
             if (!cancelar.IsCancellationRequested && Mudar(ref _progresso, p, nameof(Progresso)))
             {
@@ -251,58 +283,130 @@ public sealed class ImportarVM : Observavel
         try
         {
             var hipoteses = _empresa.Hipoteses.Atual;
+            var respostas = new Dictionary<string, decimal>(_respostas);
+            var (antes, jaUsou) = (_arquivos, _usada);
             var leitura = Task.Run(() =>
             {
-                using var arquivo = abrir();
-                var tipo = Reconhecedor.Reconhecer(arquivo);
-                if (tipo != TipoDeArquivo.Ecd)
+                var juntos = antes;
+                List<string> erros = [];
+                Dictionary<TipoDeArquivo, string> nomes = [];
+                for (var i = 0; i < entradas.Count; i++)
                 {
-                    throw new ErroDoSped(tipo switch
+                    var ordem = i;
+                    try
                     {
-                        TipoDeArquivo.EfdIcmsIpi => "Esta é a EFD ICMS/IPI. Esta versão do programa lê só a ECD.",
-                        TipoDeArquivo.EfdContribuicoes => "Esta é a EFD-Contribuições. Esta versão do programa lê só a ECD.",
-                        _ => Reconhecedor.PorQueNao(tipo),
-                    });
+                        var (tipo, com) = LerUm(entradas[i], new Repasse(p => progresso.Report((ordem + p) / entradas.Count)), cancelar);
+                        juntos = Juntar(juntos, com, recomecar: jaUsou && ReferenceEquals(juntos, antes));
+                        nomes[tipo] = entradas[i].Nome;
+                    }
+                    catch (Exception e) when (e is ErroDoSped or IOException or UnauthorizedAccessException)
+                    {
+                        var porQue = e is ErroDoSped ? e.Message : NaoLeu;
+                        erros.Add(entradas.Count == 1 ? porQue : $"{entradas[i].Nome}: {porQue}");
+                    }
                 }
-                var ecd = LeitorDaEcd.Ler(arquivo, progresso, cancelar);
-                return (Ecd: ecd, Rascunho: RascunhoDaEmpresa.Montar(ecd, new Dictionary<string, decimal>(), hipoteses, _tabelas, _classificador.Value));
+                cancelar.ThrowIfCancellationRequested();
+                var montado = nomes.Count == 0 ? null : RascunhoDaEmpresa.Montar(juntos, respostas, hipoteses, _tabelas, _classificador.Value);
+                return (Juntos: juntos, Rascunho: montado, Nomes: nomes, Erros: erros);
             }, CancellationToken.None);
             if (await Task.WhenAny(leitura, Task.Delay(Espera, CancellationToken.None)) != leitura && !cancelar.IsCancellationRequested)
             {
                 IrAoPasso(PassoDaImportacao.Ler);
             }
-            var (lida, rascunho) = await leitura;
+            var (juntos, rascunho, nomes, erros) = await leitura;
             if (cancelar.IsCancellationRequested)
             {
                 return;
             }
-            (_ecd, _rascunho) = (lida, rascunho);
-            _atualizar = _empresa.Dados?.Cnpj is { } cnpj && cnpj == lida.Cnpj;
+            _erro = string.Join(Environment.NewLine, erros);
+            if (rascunho is null)
+            {
+                IrAoPasso(_arquivos.Vazio ? PassoDaImportacao.Escolher : PassoDaImportacao.Conferir);
+                Contou?.Invoke(_erro);
+                return;
+            }
+            if (!_arquivos.Vazio && !ArquivosLidos.MesmaEmpresa(_arquivos.Cnpj, juntos.Cnpj))
+            {
+                _nomes.Clear();
+                _respostas.Clear();
+                _puladas.Clear();
+            }
+            foreach (var (tipo, nome) in nomes)
+            {
+                _nomes[tipo] = nome;
+            }
+            (_arquivos, _rascunho, _usada) = (juntos, rascunho, false);
+            _atualizar = _empresa.Dados?.Cnpj is { } cnpj && ArquivosLidos.MesmaEmpresa(cnpj, juntos.Cnpj);
             AcertarAsLinhas();
             IrAoPasso(PassoDaImportacao.Conferir);
-            Contou?.Invoke($"ECD lida: {lida.Contas.Count} contas. {(Faltam == 0 ? "Nada falta responder." : $"{Faltam} esperam a sua resposta.")}");
+            Contou?.Invoke(TemErro ? _erro : $"{(entradas.Count == 1 ? "Arquivo lido" : $"{entradas.Count} arquivos lidos")}. {(Faltam == 0 ? "Nada falta responder." : $"{Faltam} esperam a sua resposta.")}");
         }
         catch (OperationCanceledException)
         {
-            // Quem cancelou já voltou ao começo.
-        }
-        catch (Exception e) when (e is ErroDoSped or IOException or UnauthorizedAccessException)
-        {
-            if (!cancelar.IsCancellationRequested)
-            {
-                _erro = e is ErroDoSped ? e.Message : NaoLeu;
-                IrAoPasso(PassoDaImportacao.Escolher);
-                Contou?.Invoke(_erro);
-            }
+            // Quem cancelou já voltou de onde veio.
         }
     }
 
-    /// <summary>Para a leitura, ou descarta o que foi lido. A empresa aberta continua como estava.</summary>
+    private static (TipoDeArquivo Tipo, Func<ArquivosLidos, ArquivosLidos> Com) LerUm(Entrada entrada, IProgress<decimal> progresso, CancellationToken cancelar)
+    {
+        using var arquivo = entrada.Abrir();
+        var tipo = Reconhecedor.Reconhecer(arquivo);
+        switch (tipo)
+        {
+            case TipoDeArquivo.Ecd:
+                var ecd = LeitorDaEcd.Ler(arquivo, progresso, cancelar);
+                return (tipo, a => a.Com(ecd));
+            case TipoDeArquivo.EfdContribuicoes:
+                var contribuicoes = LeitorDaEfdContribuicoes.Ler(arquivo, progresso, cancelar);
+                return (tipo, a => a.Com(contribuicoes));
+            case TipoDeArquivo.EfdIcmsIpi:
+                var icms = LeitorDaEfdIcmsIpi.Ler(arquivo, progresso, cancelar);
+                return (tipo, a => a.Com(icms));
+            default:
+                throw new ErroDoSped(Reconhecedor.PorQueNao(tipo));
+        }
+    }
+
+    // Depois de usar os números, o arquivo de outra empresa começa outra importação em vez de ser recusado.
+    private static ArquivosLidos Juntar(ArquivosLidos juntos, Func<ArquivosLidos, ArquivosLidos> com, bool recomecar)
+    {
+        try
+        {
+            return com(juntos);
+        }
+        catch (ErroDoSped) when (recomecar)
+        {
+            return com(new());
+        }
+    }
+
+    private CartaoDoArquivo Cartao(TipoDeArquivo tipo, string titulo, int quantos, string oQueTem, Func<string> resumo) =>
+        quantos == 0 ? new(titulo, "não escolhido", "", oQueTem) : new(titulo, "lido", quantos == 1 ? _nomes.GetValueOrDefault(tipo, "") : $"{quantos} arquivos", resumo());
+
+    private static string Meses(IEnumerable<DateOnly> inicios)
+    {
+        static string Mes(DateOnly d) => $"{d.Month:00}/{d.Year}";
+        var meses = inicios.Distinct().Order().ToList();
+        return meses.Count == 1 ? $"Mês de {Mes(meses[0])}." : $"{meses.Count} meses, de {Mes(meses[0])} a {Mes(meses[^1])}. Vale a média.";
+    }
+
+    /// <summary>Avisa na hora, de qualquer linha: quem recebe é que volta para a da janela.</summary>
+    private sealed class Repasse(Action<decimal> fazer) : IProgress<decimal>
+    {
+        public void Report(decimal value) => fazer(value);
+    }
+
+    /// <summary>Para a leitura, e fica o que já tinha sido lido. Sem leitura, descarta tudo. A empresa aberta continua como estava.</summary>
     public void Cancelar()
     {
+        var lendo = Lendo;
         _lendo?.Cancel();
+        if (lendo && !_arquivos.Vazio)
+        {
+            IrAoPasso(PassoDaImportacao.Conferir);
+            return;
+        }
         Limpar();
-        _nome = "";
         IrAoPasso(PassoDaImportacao.Escolher);
     }
 
@@ -321,6 +425,16 @@ public sealed class ImportarVM : Observavel
         _respostas[p.Id] = valor;
         Remontar();
         return true;
+    }
+
+    /// <summary>Responde com uma das opções prontas.</summary>
+    public void Escolher(Opcao opcao)
+    {
+        if (Pergunta is { } p)
+        {
+            _respostas[p.Id] = opcao.Valor;
+            Remontar();
+        }
     }
 
     public void Pular()
@@ -368,14 +482,16 @@ public sealed class ImportarVM : Observavel
         {
             var atualizou = Atualizar;
             _empresa.Importar(r.Empresa, atualizou, Faltam);
+            _usada = true;
             Usou?.Invoke();
-            Contou?.Invoke($"{(atualizou ? "Empresa atualizada" : "Empresa montada")} com a ECD de {r.Empresa.AnoDosDados}. Dá para desfazer.");
+            Contou?.Invoke($"{(atualizou ? "Empresa atualizada" : "Empresa montada")} com os números de {r.Empresa.AnoDosDados}. Dá para desfazer.");
         }
     }
 
     private void Limpar()
     {
-        (_ecd, _rascunho, _erro, _resposta, _erroDaResposta, _progresso, _soFalta) = (null, null, "", "", "", 0, false);
+        (_arquivos, _rascunho, _erro, _resposta, _erroDaResposta, _progresso, _soFalta, _usada) = (new(), null, "", "", "", 0, false, false);
+        _nomes.Clear();
         _respostas.Clear();
         _puladas.Clear();
         Linhas.Clear();
@@ -384,7 +500,7 @@ public sealed class ImportarVM : Observavel
 
     private void Remontar()
     {
-        _rascunho = RascunhoDaEmpresa.Montar(_ecd!, _respostas, Hipoteses, _tabelas, _classificador.Value);
+        _rascunho = RascunhoDaEmpresa.Montar(_arquivos, _respostas, Hipoteses, _tabelas, _classificador.Value);
         (_resposta, _erroDaResposta) = ("", "");
         AcertarAsLinhas();
         Avisar();

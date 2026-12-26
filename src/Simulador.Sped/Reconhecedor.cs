@@ -43,7 +43,7 @@ public static class Reconhecedor
     /// <summary>Por que o programa não lê este tipo. Vazio nos três que ele lê.</summary>
     public static string PorQueNao(TipoDeArquivo tipo) => tipo switch
     {
-        TipoDeArquivo.Ecf => "Este é o arquivo do Imposto de Renda (ECF). O programa lê a ECD.",
+        TipoDeArquivo.Ecf => "Este é o arquivo do Imposto de Renda (ECF). O programa lê a ECD e as duas EFD.",
         TipoDeArquivo.Xml => "Este arquivo é um XML. O programa ainda não lê notas em XML.",
         TipoDeArquivo.Compactado => "O arquivo está compactado. Extraia o .txt e solte aqui.",
         TipoDeArquivo.Desconhecido => ErroDoSped.NaoEhSped,

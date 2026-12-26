@@ -1,0 +1,222 @@
+using Simulador.Motor;
+
+namespace Simulador.Sped;
+
+/// <summary>Lê a EFD-Contribuições: as vendas por produto, os serviços, as despesas com crédito e o que ficou a recolher.</summary>
+public static class LeitorDaEfdContribuicoes
+{
+    private const string Consolidado = "1", PorNota = "2", ServicoTomado = "0";
+
+    // Venda por cupom, bilhete ou conta: tem registro próprio, e o programa ainda não lê.
+    private static readonly HashSet<string> NaoLidos = ["C380", "C400", "C490", "C600", "C860", "D200", "D300", "D350", "D600", "I100"];
+
+    private static readonly HashSet<string> Registros =
+    [
+        "0000", "0110", "0200", "A100", "A170", "C010", "C100", "C170", "C175", "C180", "C181", "C185", "C190", "C191",
+        "F100", "F500", "F510", "F550", "F560", "M200", "M600", .. NaoLidos,
+    ];
+
+    private readonly record struct Chave(string Ncm, bool TemSt, PisCofinsDoProduto PisCofins);
+
+    private sealed class Soma
+    {
+        public decimal Valor { get; set; }
+        public decimal Pis { get; set; }
+        public decimal Cofins { get; set; }
+        public Dictionary<string, decimal> PorItem { get; } = [];
+    }
+
+    public static EfdContribuicoes Ler(Stream arquivo, IProgress<decimal>? progresso = null, CancellationToken cancelar = default)
+    {
+        var l = new LeitorDeLinhas(arquivo, Registros, progresso, cancelar);
+        EfdContribuicoes? efd = null;
+        var itens = new Dictionary<string, (string Nome, string Ncm)>(StringComparer.Ordinal);
+        Dictionary<Chave, Soma> vendas = [];
+        Dictionary<string, decimal> devolucoes = [], despesas = [];
+        List<string> pulados = [];
+        decimal semProduto = 0, exportacao = 0, servicos = 0, iss = 0, outras = 0, aRecolher = 0;
+        var (escrita, notaVale, notaSai, servicoVale, servicoTomado, ncm, item) = ("", false, false, false, false, "", "");
+
+        void Vendeu(string cfop, string cstDoIcms, string cst, decimal valor, decimal pis, decimal cofins)
+        {
+            var movimento = cfop.Length == 0 ? Movimento.Venda : Movimentos.Ler(cfop);
+            if (movimento == Movimento.Exportacao)
+            {
+                exportacao += valor;
+            }
+            if (movimento != Movimento.Venda)
+            {
+                return;
+            }
+            var tipo = cst switch { "02" => PisCofinsDoProduto.Informado, "04" or "05" or "06" or "07" or "08" or "09" => PisCofinsDoProduto.Zero, _ => PisCofinsDoProduto.Normal };
+            var soma = Em(vendas, new(ncm, Movimentos.TemSt(cfop, cstDoIcms), tipo));
+            soma.Valor += valor;
+            soma.Pis += pis;
+            soma.Cofins += cofins;
+            soma.PorItem[item] = soma.PorItem.GetValueOrDefault(item) + valor;
+        }
+
+        void Devolveu(string cfop, decimal valor)
+        {
+            if (Movimentos.Ler(cfop) == Movimento.DevolucaoDeVenda)
+            {
+                devolucoes[ncm] = devolucoes.GetValueOrDefault(ncm) + valor;
+            }
+        }
+
+        string NcmDe(string codigo) => itens.TryGetValue(codigo, out var i) ? i.Ncm : "";
+
+        while (l.Proxima())
+        {
+            if (efd is null && l.Registro != "0000")
+            {
+                throw new ErroDoSped(ErroDoSped.NaoEhSped);
+            }
+            switch (l.Registro)
+            {
+                case "0000":
+                    efd = new() { Nome = l.Campo(8), Cnpj = l.Campo(9), Uf = l.Campo(10), Inicio = l.Data(6), Retificadora = l.Campo(3) == "1" };
+                    break;
+                case "0110":
+                    efd = efd! with { Regime = l.Campo(2) switch { "1" => 1, "2" => 2, "3" => 3, _ => null } };
+                    break;
+                case "0200":
+                    itens[l.Campo(2)] = (l.Campo(3), Numeros(l.Campo(8)));
+                    break;
+                case "A100":
+                    (servicoVale, servicoTomado) = (!Movimentos.NaoVale(l.Campo(5)), l.Campo(2) == ServicoTomado);
+                    if (servicoVale && !servicoTomado)
+                    {
+                        servicos += l.Valor(12);
+                        iss += l.Valor(21);
+                    }
+                    break;
+                case "A170" when servicoVale && servicoTomado:
+                    Gastou(l.Campo(7), l.Valor(5) - l.Valor(6));
+                    break;
+                case "C010":
+                    escrita = l.Campo(3);
+                    break;
+                case "C100":
+                    (notaVale, notaSai) = (!Movimentos.NaoVale(l.Campo(6)), l.Campo(2) == "1");
+                    break;
+                // Quem escritura consolidado e também manda as notas não vende duas vezes.
+                case "C170" when notaVale && escrita != Consolidado:
+                    (item, ncm) = (l.Campo(3), NcmDe(l.Campo(3)));
+                    if (notaSai)
+                    {
+                        Vendeu(l.Campo(11), l.Campo(10), l.Campo(25), l.Valor(7) - l.Valor(8), l.Valor(30), l.Valor(36));
+                    }
+                    else
+                    {
+                        Devolveu(l.Campo(11), l.Valor(7) - l.Valor(8));
+                    }
+                    break;
+                case "C175" when notaVale:
+                    (item, ncm) = ("", "");
+                    Vendeu(l.Campo(2), "", l.Campo(5), l.Valor(3) - l.Valor(4), l.Valor(10), l.Valor(16));
+                    break;
+                case "C180":
+                    (item, ncm) = (l.Campo(5), Numeros(l.Campo(6)) is { Length: > 0 } codigo ? codigo : NcmDe(l.Campo(5)));
+                    break;
+                case "C181" when escrita != PorNota:
+                    Vendeu(l.Campo(3), "", l.Campo(2), l.Valor(4) - l.Valor(5), l.Valor(10), 0);
+                    break;
+                // O mesmo valor do C181, agora para a Cofins: só ela entra.
+                case "C185" when escrita != PorNota:
+                    Vendeu(l.Campo(3), "", l.Campo(2), 0, 0, l.Valor(10));
+                    break;
+                case "C190":
+                    ncm = Numeros(l.Campo(6)) is { Length: > 0 } doItem ? doItem : NcmDe(l.Campo(5));
+                    break;
+                case "C191" when escrita != PorNota:
+                    Devolveu(l.Campo(4), l.Valor(5) - l.Valor(6));
+                    break;
+                case "F100":
+                    if (l.Campo(2) == "0")
+                    {
+                        Gastou(l.Campo(15), l.Valor(6));
+                    }
+                    else
+                    {
+                        outras += l.Valor(6);
+                    }
+                    break;
+                case "F500" or "F510" or "F550" or "F560":
+                    semProduto += l.Valor(2) - l.Valor(4);
+                    break;
+                case "M200" or "M600":
+                    aRecolher += l.Valor(13);
+                    break;
+                case var outro when NaoLidos.Contains(outro) && !pulados.Contains(outro):
+                    pulados.Add(outro);
+                    break;
+            }
+        }
+
+        void Gastou(string natureza, decimal valor)
+        {
+            if (natureza.Length > 0)
+            {
+                despesas[natureza] = despesas.GetValueOrDefault(natureza) + valor;
+            }
+        }
+
+        if (efd is null)
+        {
+            throw new ErroDoSped(ErroDoSped.NaoEhSped);
+        }
+        var lidas = SemDevolucoes(vendas, devolucoes, itens);
+        List<Aviso> avisos = [];
+        if (pulados.Count > 0)
+        {
+            avisos.Add(new("efd-pulados", $"A EFD-Contribuições tem vendas em registros que o programa ainda não lê ({string.Join(", ", pulados.Order())}). O total pode estar menor."));
+        }
+        var daNotaSemItem = lidas.Where(v => v.Ncm.Length == 0).Sum(v => v.Valor);
+        if (semProduto > 0 && lidas.Count == 0)
+        {
+            avisos.Add(new("efd-sem-produto", "Este arquivo só tem o total das vendas. Para separar por produto, cole a lista do Excel em Vendas."));
+        }
+        return efd with
+        {
+            Vendas = [.. lidas.Where(v => v.Ncm.Length > 0)],
+            // Quem declara o total em F500 ou F550 pode mandar também as notas, para informar: vale um dos dois.
+            VendaSemProduto = lidas.Count > 0 ? daNotaSemItem : semProduto,
+            Exportacao = exportacao,
+            ServicosPrestados = servicos,
+            Iss = iss,
+            OutrasReceitas = outras,
+            Despesas = despesas,
+            ARecolher = aRecolher,
+            Avisos = avisos,
+        };
+    }
+
+    private static List<VendaDoProduto> SemDevolucoes(Dictionary<Chave, Soma> vendas, Dictionary<string, decimal> devolucoes, Dictionary<string, (string Nome, string Ncm)> itens)
+    {
+        List<VendaDoProduto> lidas = [];
+        foreach (var doCodigo in vendas.GroupBy(v => v.Key.Ncm))
+        {
+            var total = doCodigo.Sum(v => v.Value.Valor);
+            var fica = total <= 0 ? 0 : Math.Max(0, total - devolucoes.GetValueOrDefault(doCodigo.Key)) / total;
+            foreach (var (chave, soma) in doCodigo.Where(v => v.Value.Valor * fica > 0))
+            {
+                var maior = soma.PorItem.MaxBy(i => i.Value).Key;
+                decimal Aliquota(decimal imposto) => chave.PisCofins == PisCofinsDoProduto.Informado ? decimal.Round(imposto / soma.Valor * 100, 4) : 0;
+                lidas.Add(new(chave.Ncm, itens.TryGetValue(maior, out var i) ? i.Nome : "", soma.Valor * fica, chave.TemSt, chave.PisCofins, Aliquota(soma.Pis), Aliquota(soma.Cofins)));
+            }
+        }
+        return [.. lidas.OrderByDescending(v => v.Valor)];
+    }
+
+    internal static string Numeros(string texto) => new([.. texto.Where(char.IsAsciiDigit)]);
+
+    private static Soma Em(Dictionary<Chave, Soma> onde, Chave chave)
+    {
+        if (!onde.TryGetValue(chave, out var soma))
+        {
+            onde.Add(chave, soma = new());
+        }
+        return soma;
+    }
+}

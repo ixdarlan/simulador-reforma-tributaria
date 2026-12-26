@@ -7,7 +7,7 @@ using Simulador.App.Telas;
 
 namespace Simulador.App.Paginas;
 
-/// <summary>Importar um arquivo do SPED: escolher, ler e conferir.</summary>
+/// <summary>Importar os arquivos do SPED: escolher, ler e conferir.</summary>
 public partial class PaginaImportar : UserControl
 {
     public PaginaImportar() => InitializeComponent();
@@ -40,6 +40,12 @@ public partial class PaginaImportar : UserControl
     private void Responder()
     {
         Importar.Responder();
+        Focar(NaPergunta);
+    }
+
+    private void Opcao(object quem, RoutedEventArgs e)
+    {
+        Importar.Escolher((Simulador.Sped.Opcao)((FrameworkElement)quem).DataContext);
         Focar(NaPergunta);
     }
 
@@ -77,7 +83,7 @@ public partial class PaginaImportar : UserControl
         });
     }
 
-    private Control NaPergunta() => Importar.TemPergunta ? CampoDaResposta : BotaoUsar;
+    private Control NaPergunta() => Importar.TemOpcoes ? ListaDeOpcoes.Dentro<Button>().First() : Importar.TemPergunta ? CampoDaResposta : BotaoUsar;
 
     private void Focar(Func<Control> onde) => Dispatcher.BeginInvoke(DispatcherPriority.Input, () => onde().Focus());
 }

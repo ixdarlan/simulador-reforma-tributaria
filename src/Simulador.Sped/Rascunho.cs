@@ -13,9 +13,12 @@ public enum GrupoDeItens { Empresa, Vendas, Compras, EstoqueEPrazos, ForaDaConta
 /// <param name="Conta">Só na conta sem área, para a pessoa dizer se dá crédito.</param>
 public sealed record ItemLido(string Id, GrupoDeItens Grupo, string Nome, string Valor, Como Como, string DeOnde, string? Motivo = null, string? Conta = null);
 
-/// <summary>Uma pergunta respondida com uma porcentagem.</summary>
+/// <summary>Uma resposta pronta, para a pergunta que não pede número.</summary>
+public sealed record Opcao(string Texto, decimal Valor);
+
+/// <summary>Uma pergunta respondida com uma porcentagem ou, se houver opções, com uma delas.</summary>
 /// <param name="EfeitoEmReais">Quanto a resposta <paramref name="Exemplo"/> muda, por mês, em 2027.</param>
-public sealed record Pergunta(string Id, string Texto, string PorQue, decimal EfeitoEmReais, decimal Exemplo);
+public sealed record Pergunta(string Id, string Texto, string PorQue, decimal EfeitoEmReais, decimal Exemplo, IReadOnlyList<Opcao>? Opcoes = null);
 
 /// <summary>O número que a conta do programa dá, ao lado do que o arquivo traz.</summary>
 public sealed record Conferencia(string Nome, decimal NaConta, decimal NoArquivo, string SeNaoBate)

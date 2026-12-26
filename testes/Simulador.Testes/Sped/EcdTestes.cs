@@ -18,7 +18,7 @@ public class EcdTestes
     private static string Erro(string texto) => Assert.Throws<ErroDoSped>(() => LeitorDaEcd.Ler(new MemoryStream(Encoding.Latin1.GetBytes(texto)))).Message;
 
     private static Rascunho Montar(GeradorDeEcd g, params (string, decimal)[] respostas) =>
-        RascunhoDaEmpresa.Montar(Ler(g), respostas.ToDictionary(r => r.Item1, r => r.Item2), new(), Casos.Tabelas, Classificador);
+        RascunhoDaEmpresa.Montar(new ArquivosLidos { Ecd = Ler(g) }, respostas.ToDictionary(r => r.Item1, r => r.Item2), new(), Casos.Tabelas, Classificador);
 
     [Fact]
     public void Balancete_do_exemplo_fecha()
@@ -54,6 +54,15 @@ public class EcdTestes
         Assert.Equal(129_600m, C("ICMS a recuperar").Debitos);
         Assert.Equal(0, e.Contas.Sum(c => c.SaldoFinal));
         Assert.Equal(-12_252m, e.Contas.Sum(c => c.Resultado));
+    }
+
+    /// <summary>O que entrou no estoque e não saiu também foi comprado: 12.000 no ano são 1.000 por mês.</summary>
+    [Fact]
+    public void Estoque_que_cresce_e_compra()
+    {
+        var maior = G with { Contas = [.. G.Contas.Select(c => c.Nome == "Mercadorias para revenda" ? c with { Debitos = c.Debitos + 12_000 } : c)] };
+        decimal Compras(GeradorDeEcd g) => Montar(g).Empresa.Grupos.Where(x => x.Area == Area.Compras).Sum(x => x.Operacao.Valor);
+        Assert.Equal(Compras(G) + 1_000, Compras(maior));
     }
 
     [Fact]
@@ -133,6 +142,8 @@ public class EcdTestes
     public void O_que_o_programa_nao_le_vem_com_o_motivo()
     {
         Assert.Contains("livro auxiliar", Erro((G with { Forma = "A" }).Texto()));
+        Assert.Contains("livro auxiliar", Erro((G with { Forma = "Z" }).Texto()));
+        Assert.Contains("termina antes de começar", Erro(G.Texto().Replace("|LECD|01012025|31122025|", "|LECD|31122025|01012025|")));
         Assert.Contains("conta de participação", Erro((G with { Tipo = "2" }).Texto()));
         Assert.Contains("outra moeda", Erro((G with { OutraMoeda = "S" }).Texto()));
         Assert.Contains("grupo de empresas", Erro((G with { Consolidada = "S" }).Texto()));
@@ -314,6 +325,25 @@ public class EcdTestes
         Assert.DoesNotContain(e.Grupos, g => g.FaltaResponder);
         Assert.Equal(RegimeVendedor.SimplesNacional, e.Grupos[3].Operacao.Vendedor);
         Assert.NotNull(ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(e, new())), Casos.Tabelas));
+    }
+
+    /// <summary>Pessoa física não passa crédito nenhum, e a loja não toma o ICMS da luz.</summary>
+    [Fact]
+    public void Despesa_so_da_o_credito_que_a_regra_deixa()
+    {
+        var grupos = Montar(G).Empresa.Grupos;
+        Assert.All(grupos.Where(g => g.Id.EndsWith(":pf", StringComparison.Ordinal)), g => Assert.Equal(new CreditosDaCompra(false, false, false), g.Operacao.Creditos));
+        Assert.Contains(grupos, g => g.Id.EndsWith(":pf", StringComparison.Ordinal));
+        Assert.Equal(new CreditosDaCompra(false, true, null), grupos.Single(g => g.Nome == "Energia elétrica").Operacao.Creditos);
+    }
+
+    [Fact]
+    public void Devolucao_de_venda_diminui_a_venda()
+    {
+        // 120.000 no ano: a venda cai de 100.000 para 90.000 por mês.
+        var volta = new ContaInventada("3.1.05", "(-) Devoluções de vendas", "04", "3.01.01.01.02.01", 0, 120_000, 0);
+        var r = Montar(G with { Contas = [.. G.Contas, volta] });
+        Assert.Equal(90_000m, r.Empresa.Grupos.Where(g => g.Area == Area.Vendas).Sum(g => g.Operacao.Valor));
     }
 
     [Fact]

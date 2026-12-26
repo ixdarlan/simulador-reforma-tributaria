@@ -123,8 +123,8 @@ public sealed class ArquivoVM : Observavel
     /// <summary>O arquivo era de uma empresa, que já está aberta.</summary>
     public event Action? AbriuEmpresa;
 
-    /// <summary>O arquivo é um SPED: quem lê é a página Importar.</summary>
-    public event Action<string>? AchouSped;
+    /// <summary>São arquivos do SPED: quem lê é a página Importar.</summary>
+    public event Action<IReadOnlyList<string>>? AchouSped;
 
     /// <summary>O arquivo tinha duas vendas. A primeira já é a da tela, e esta é a outra.</summary>
     public event Action<Caso, string>? AbriuComparacao;
@@ -139,7 +139,7 @@ public sealed class ArquivoVM : Observavel
             if (EhSped(caminho))
             {
                 // Não entra nos recentes: o programa não guarda nada do SPED, nem onde ele está.
-                AchouSped?.Invoke(caminho);
+                AchouSped?.Invoke([caminho]);
                 return true;
             }
             if (new FileInfo(caminho).Length > MaiorArquivo)
@@ -186,11 +186,18 @@ public sealed class ArquivoVM : Observavel
         Recado = $"Exemplo aberto: {exemplo.Nome}.";
     }
 
-    /// <summary>O que a pessoa soltou na janela. Entre vários arquivos, o que tem nome de simulação.</summary>
+    /// <summary>O que a pessoa soltou na janela. Do SPED, todos. Entre vários outros, o que tem nome de simulação.</summary>
     public void Soltar(IReadOnlyList<string> caminhos)
     {
         var arquivos = caminhos.Where(File.Exists).ToList();
-        if ((arquivos.Find(a => a.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) ?? arquivos.FirstOrDefault()) is not { } escolhido)
+        var simulacao = arquivos.Find(a => a.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
+        if (simulacao is null && arquivos.Count > 1 && arquivos.Exists(PareceSped))
+        {
+            // Os que não servem vão junto: Importar diz o motivo de cada um.
+            AchouSped?.Invoke(arquivos);
+            return;
+        }
+        if ((simulacao ?? arquivos.FirstOrDefault()) is not { } escolhido)
         {
             Recado = ArquivoDeCaso.NaoAbriu;
         }
@@ -378,6 +385,18 @@ public sealed class ArquivoVM : Observavel
     public void Cair() => _recuperacao.Dispose();
 
     // Todo SPED começa assim. Pode ter gigabytes: basta ler o começo.
+    private static bool PareceSped(string caminho)
+    {
+        try
+        {
+            return EhSped(caminho);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     private static bool EhSped(string caminho)
     {
         using var leitor = new StreamReader(caminho);

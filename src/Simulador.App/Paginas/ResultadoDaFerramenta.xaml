@@ -82,7 +82,7 @@
         <!-- Sem empresa aberta, ou sem o que calcular: aqui, o que dá para fazer -->
         <WrapPanel x:Name="Comeco" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{StaticResource Acima12}" Visibility="{Binding SemEmpresa, Converter={StaticResource Ver}}">
             <Button Style="{StaticResource Decisao}" Margin="{StaticResource EntreBotoes}" Content="Digitar uma empresa" Click="NovaEmpresa" />
-            <Button Margin="{StaticResource EntreBotoes}" Content="Importar a ECD" Click="Importar" />
+            <Button Margin="{StaticResource EntreBotoes}" Content="Importar SPED" Click="Importar" />
             <Button Margin="{StaticResource EntreBotoes}" Content="Ver a de exemplo" Click="AbrirExemplo" />
             <Button Margin="{StaticResource EntreBotoes}" Content="Abrir um arquivo" Click="AbrirArquivo" />
         </WrapPanel>

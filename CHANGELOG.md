@@ -1,5 +1,19 @@
 # Mudanças
 
+## 2.4.0 (2026-12-26)
+
+Agora com produtos. Nenhuma conta de venda mudou, e os arquivos salvos continuam abrindo.
+
+- **Importar as duas EFD.** A EFD-Contribuições traz as vendas de cada produto, e a EFD ICMS/IPI, as compras por produto e fornecedor. Solte tudo de uma vez, com quantos meses quiser: vale a média.
+- **Os três arquivos juntos.** A ECD dá o tamanho da empresa, e as EFD, a divisão. Se elas discordam em mais de 2%, o programa pergunta qual usar.
+- **Cada produto com a regra do código dele,** como a cesta básica com alíquota zero.
+- **Acha quem parece ser do Simples** pelo ICMS das notas, e pergunta antes de decidir.
+- **Um arquivo só também serve.** Dá para juntar os outros depois, sem perder o que já foi respondido.
+- **Confere com as EFD:** ICMS, PIS e Cofins a recolher.
+- Produto vendido em mais de uma linha divide o custo entre elas no preço que deixa sobrar o mesmo. Antes, cada linha levava o custo inteiro.
+
+Produto com ICMS-ST e exportação ficam fora da conta, com o valor à vista. A leitura foi testada só com arquivos inventados: confira os números antes de decidir.
+
 ## 2.3.0 (2026-12-26)
 
 A contabilidade monta a empresa. Nenhuma conta mudou, e os arquivos salvos continuam abrindo.

@@ -8,6 +8,9 @@ public sealed record ReajusteDeEmpate(string Periodo, decimal Vendas, decimal Po
 
 public static class Reajuste
 {
+    /// <summary>O que a importação põe depois do nome quando divide um produto em dois. O produto continua o mesmo.</summary>
+    public const string ParaEmpresas = ", para empresas", DoSimples = ", do Simples";
+
     /// <summary>Um reajuste só para a empresa inteira. Vazio sem venda, ou quando não há hoje venda sem impostos de onde partir.</summary>
     public static IReadOnlyList<ReajusteDeEmpate> Empate(DadosDaEmpresa e, Hipoteses h, ITabelas t) =>
         Empate(e, CalculoDaEmpresa.Calcular(e, h with { Preco = HipoteseDePreco.RepassarTudo }, t), h);
@@ -33,6 +36,7 @@ public static class Reajuste
 
     /// <summary>
     /// O preço de um produto que deixa sobrar dele o mesmo que hoje, com o custo novo. O mesmo nome liga a venda à compra.
+    /// Se o produto é vendido em mais de uma linha, cada uma leva a parte dela no custo.
     /// Nulo quando o produto não está nas duas listas.
     /// </summary>
     public static IReadOnlyList<PrecoDoPeriodo>? PrecoQueMantemASobra(DadosDaEmpresa e, string grupo, Hipoteses h, ITabelas t)
@@ -55,12 +59,13 @@ public static class Reajuste
         }
         var fica = r.Grupos.Where(g => g.Grupo == venda.Id).ToDictionary(g => g.Periodo, g => g.Fica);
         var custo = r.Grupos.Where(g => g.Grupo != venda.Id).ToLookup(g => g.Periodo, g => g.Fica);
-        var sobraDeHoje = fica[CalculoHoje.Id] - custo[CalculoHoje.Id].Sum();
+        var parte = venda.Operacao.Valor / e.Grupos.Where(g => g.Area == Area.Vendas && MesmoProduto(g, venda)).Sum(g => g.Operacao.Valor);
+        var sobraDeHoje = fica[CalculoHoje.Id] - custo[CalculoHoje.Id].Sum() * parte;
         var operacao = venda.Operacao with { Vendedor = e.Regime, Simples = e.Simples };
         List<PrecoDoPeriodo> precos = [];
         foreach (var p in t.Periodos(h.InicioDaCobranca))
         {
-            var alvo = sobraDeHoje + custo[p.Id].Sum();
+            var alvo = sobraDeHoje + custo[p.Id].Sum() * parte;
             var conta = CalculoReforma.Calcular(alvo, operacao, p, h, t);
             precos.Add(new(conta.PrecoFinal - (operacao.ValorDaOperacao - operacao.Valor), conta));
         }
@@ -83,19 +88,29 @@ public static class Reajuste
         var agora = r.Grupos.Where(g => g.Periodo == periodo).ToDictionary(g => g.Grupo, g => g.Fica);
         var comConta = e.Grupos.Where(g => hoje.ContainsKey(g.Id)).ToList();
         var compras = comConta.Where(g => g.Area == Area.Compras).ToLookup(NomeDoProduto);
+        var vendido = comConta.Where(g => g.Area == Area.Vendas).GroupBy(NomeDoProduto).ToDictionary(g => g.Key, g => g.Sum(x => x.Operacao.Valor));
         foreach (var venda in comConta.Where(g => g.Area == Area.Vendas))
         {
             var dele = compras[NomeDoProduto(venda)].ToList();
             if (dele.Count > 0)
             {
-                var alvo = hoje[venda.Id] - dele.Sum(c => hoje[c.Id]) + dele.Sum(c => agora[c.Id]);
+                var parte = venda.Operacao.Valor / vendido[NomeDoProduto(venda)];
+                var alvo = hoje[venda.Id] + dele.Sum(c => agora[c.Id] - hoje[c.Id]) * parte;
                 precos[venda.Id] = CalculoReforma.Calcular(alvo, venda.Operacao with { Vendedor = e.Regime, Simples = e.Simples }, p, h, t).PrecoFinal;
             }
         }
         return precos;
     }
 
-    private static string NomeDoProduto(Grupo g) => g.Nome.Trim().ToUpperInvariant();
+    private static string NomeDoProduto(Grupo g)
+    {
+        var nome = g.Nome.Trim();
+        foreach (var fim in (string[])[ParaEmpresas, DoSimples])
+        {
+            nome = nome.EndsWith(fim, StringComparison.OrdinalIgnoreCase) ? nome[..^fim.Length] : nome;
+        }
+        return nome.ToUpperInvariant();
+    }
 
     private static bool MesmoProduto(Grupo a, Grupo b) =>
         NomeDoProduto(a) == NomeDoProduto(b);
