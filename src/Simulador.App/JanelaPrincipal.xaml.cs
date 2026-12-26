@@ -371,7 +371,7 @@ public partial class JanelaPrincipal : Window
 
     private void AbrirPreferencias(object quem, RoutedEventArgs e) => Abrir(new JanelaPreferencias(_vm.Arquivo));
 
-    private void Abrir(JanelaPequena janela)
+    internal void Abrir(JanelaPequena janela)
     {
         janela.Owner = this;
         Ampliacao.PorTeclas(janela, _vm.Preferencias);
