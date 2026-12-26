@@ -8,6 +8,7 @@ using Simulador.App.Paginas;
 using Simulador.App.Telas;
 using Simulador.Empresa;
 using Simulador.Motor;
+using Simulador.Relatorio;
 
 namespace Simulador.App.Testes;
 
@@ -87,6 +88,11 @@ public sealed class EstoqueContratosECadastrosTestes
         vm.Empresa.ColarEstoque(Estoque);
         EmDia(vm);
         var comEstoque = vm.Empresa.ParaSalvar();
+        // O total da Visão geral vem da lista, e o arquivo leva o mesmo para as versões que não a leem.
+        var daLista = ArquivoDaEmpresa.Ler(comEstoque, Simulador.Parametros.TabelasEmbutidas.Carregar())!.Empresa;
+        Assert.Equal((daLista.EstoqueComCredito, FormatoBr.Numero(daLista.EstoqueComCredito)), (daLista.Estoque, vm.Empresa.Estoque));
+        vm.Empresa.Estoque = "1,00";
+        Assert.Equal(FormatoBr.Numero(daLista.EstoqueComCredito), vm.Empresa.Estoque);
         vm.Empresa.Bens.Adicionar();
         vm.Empresa.Bens.Formulario.Valor = "10.000,00";
         EmDia(vm);

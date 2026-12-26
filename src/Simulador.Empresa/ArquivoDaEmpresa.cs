@@ -17,7 +17,10 @@ public static class ArquivoDaEmpresa
     private sealed record Conteudo(int Formato, string? Tipo, DadosDaEmpresa? Empresa, Hipoteses? Hipoteses);
 
     public static string Escrever(EmpresaSalva salva, bool semNomes = false) =>
-        JsonSerializer.Serialize(new Conteudo(Formato, TipoEmpresa, semNomes ? SemNomes(salva.Empresa) : salva.Empresa, salva.Hipoteses), ArquivoDeCaso.Opcoes) + "\n";
+        JsonSerializer.Serialize(new Conteudo(Formato, TipoEmpresa, ParaAsAntigas(semNomes ? SemNomes(salva.Empresa) : salva.Empresa), salva.Hipoteses), ArquivoDeCaso.Opcoes) + "\n";
+
+    /// <summary>As versões até a 2.4.0 não leem a lista do estoque: o total que elas usam já sai sem o que não dá crédito.</summary>
+    private static DadosDaEmpresa ParaAsAntigas(DadosDaEmpresa e) => e with { Estoque = e.EstoqueComCredito };
 
     /// <summary>Nulo quando o arquivo é outra coisa, está estragado, é de versão futura ou tem um valor que o programa não aceita.</summary>
     public static EmpresaSalva? Ler(string json, ITabelas t) => ArquivoDeCaso.Tentar(() =>

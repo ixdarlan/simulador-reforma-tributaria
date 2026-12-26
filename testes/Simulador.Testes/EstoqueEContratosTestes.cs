@@ -182,7 +182,7 @@ public class EstoqueEContratosTestes
     [Fact]
     public void Ida_e_volta_com_bens_contratos_e_inventario()
     {
-        var e = Loja.Presumido with { Grupos = [Maquina(), Servico(Jan2027, Dez2033, travado: false)], Inventario = [new("Panela", "73239300", 100), new("Arroz", null, 5, true)] };
+        var e = Loja.Presumido with { Estoque = 100, Grupos = [Maquina(), Servico(Jan2027, Dez2033, travado: false)], Inventario = [new("Panela", "73239300", 100), new("Arroz", null, 5, true)] };
         var json = ArquivoDaEmpresa.Escrever(new(e, H));
         Assert.Equal(e, ArquivoDaEmpresa.Ler(json, T)!.Empresa);
         Assert.DoesNotContain("Manutenção", ArquivoDaEmpresa.Escrever(new(e, H), semNomes: true));

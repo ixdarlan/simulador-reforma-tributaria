@@ -43,8 +43,8 @@
                 <c:Campo Nome="Clientes pagam em" Erro="{Binding Erros[DiasParaReceber]}">
                     <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="dias" c:Campo.Dica="0" Text="{Binding DiasParaReceber, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Prazo que os clientes têm para pagar, em dias" />
                 </c:Campo>
-                <c:Campo Nome="Estoque" Erro="{Binding Erros[Estoque]}">
-                    <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" ToolTip="Mercadoria guardada, pelo custo. Ela dá um crédito de abertura" AutomationProperties.Name="Estoque em reais" />
+                <c:Campo Nome="Estoque" Erro="{Binding Erros[Estoque]}" Nota="{Binding NotaDoEstoque}">
+                    <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding TemInventario, Mode=OneWay}" ToolTip="Mercadoria guardada, pelo custo. Ela dá um crédito de abertura" AutomationProperties.Name="Estoque em reais" />
                 </c:Campo>
                 <c:Campo Nome="Outras despesas" Erro="{Binding Erros[OutrasDespesas]}" Nota="Folha, juros e o mais que não dá crédito">
                     <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding OutrasDespesas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Outras despesas do mês em reais" />

@@ -157,7 +157,22 @@ public sealed class EmpresaVM : Observavel
 
     public string Repasse { get => Texto(); set => Digitar(value); }
 
-    public string Estoque { get => Texto(); set => Digitar(value); }
+    /// <summary>Com a lista, é o total dela, e só se muda por ela.</summary>
+    public string Estoque
+    {
+        get => TemInventario ? FormatoBr.Numero(EstoqueComCredito) : Texto();
+        set
+        {
+            if (!TemInventario)
+            {
+                Digitar(value);
+            }
+        }
+    }
+
+    private decimal EstoqueComCredito => Inventario.Where(i => !i.Fora).Sum(i => i.Item.Valor);
+
+    public string NotaDoEstoque => TemInventario ? "É a soma da lista em Estoque e máquinas" : "";
 
     public string DiasParaReceber { get => Texto(); set => Digitar(value); }
 
@@ -412,7 +427,7 @@ public sealed class EmpresaVM : Observavel
             Simples = NoSimples ? new(Anexo, receita, antes.Simples?.ReceitaDoMes ?? 0) : null,
             PorForaDoDas = NoSimples && PorForaDoDas,
             RepasseDosFornecedores = repasse,
-            Estoque = estoque,
+            Estoque = TemInventario ? EstoqueComCredito : estoque,
             DiasParaReceber = (int)dias,
             OutrasDespesas = outras,
             Inventario = [.. Inventario.Select(i => i.Item)],
