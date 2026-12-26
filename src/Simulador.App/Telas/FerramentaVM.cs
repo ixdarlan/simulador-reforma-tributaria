@@ -43,6 +43,9 @@ public sealed class DonaDaConta(string id, Action<DonaDaConta> marcou) : Observa
 /// </summary>
 public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, HipotesesVM? hipoteses = null) : Observavel
 {
+    /// <summary>A célula de um valor que esta conta não faz.</summary>
+    protected const string NaoCalculado = "não calculado";
+
     private const string Situacoes = "Situação";
 
     private AbaDaFerramenta _aba;
@@ -287,6 +290,11 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
             foreach (var l in q.Linhas.Where(l => l.Titulo != Situacoes))
             {
                 var celula = l.Celulas[c];
+                if (celula == NaoCalculado)
+                {
+                    texto.Append(Textos.Curto(q.Periodos[c])).Append(';').Append(ParaCelula(l.Titulo)).Append(';').Append(celula).Append(";;").Append(situacoes[c]).Append("\r\n");
+                    continue;
+                }
                 var valor = celula.TrimEnd('%').Replace(".", "", StringComparison.Ordinal).Replace("+", "", StringComparison.Ordinal).Replace('−', '-');
                 texto.Append(Textos.Curto(q.Periodos[c])).Append(';').Append(ParaCelula(l.Titulo)).Append(';').Append(valor.Contains(',', StringComparison.Ordinal) ? valor : valor + ",0").Append(';')
                     .Append(celula.EndsWith('%') ? "%" : "R$").Append(';').Append(situacoes[c]).Append("\r\n");

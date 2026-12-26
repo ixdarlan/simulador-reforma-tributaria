@@ -248,9 +248,28 @@ public sealed class FerramentasTestes
         Assert.Empty(f.Mudancas);
         f = Comparar();
         Assert.Equal(["Quem vende: Lucro Real em A, Lucro Presumido em B"], f.Mudancas.Select(m => m.ToString()));
-        Assert.Equal("Hoje B paga R$ 45,92 a menos que A. Em março de 2027 passa a pagar R$ 15,98 a mais.", Limpo(f.Resposta));
+        Assert.Equal("Sobre esta venda, hoje B tem R$ 45,92 a menos de tributos que A, antes dos créditos das compras. Em março de 2027 passa a ter R$ 15,98 a mais.", Limpo(f.Resposta));
         Assert.Equal(["−45,92", "+15,98", "+12,82"], [Linha(f, "B menos A")[0], Linha(f, "B menos A")[3], Linha(f, "B menos A")[^1]]);
         Assert.Equal(["0,00", "+61,90"], [Linha(f, "Preço, B menos A")[0], Linha(f, "Preço, B menos A")[3]]);
+    }
+
+    /// <summary>O relato: a tela dizia R$ 183,95, somando IRPJ, CSLL e CPP só do lado do Simples.</summary>
+    [Fact]
+    public void Comparar_com_o_Simples_separa_o_que_so_o_DAS_traz()
+    {
+        // Arrange
+        var f = Aberta(new CompararVM(Venda(), Tabelas));
+
+        // Act
+        f.Formulario!.Vendedor = RegimeVendedor.SimplesNacional;
+        f.EmDia();
+
+        // Assert
+        Assert.StartsWith("Sobre esta venda, hoje B tem R$ 220,62 a menos de tributos que A, antes dos créditos das compras.", Limpo(f.Resposta));
+        Assert.Equal(("255,85", "35,23"), (Linha(f, "Impostos sobre a venda em A")[0], Linha(f, "Impostos sobre a venda em B")[0]));
+        Assert.Equal(("não calculado", "36,67"), (Linha(f, "Só no DAS: IRPJ, CSLL e CPP em A")[0], Linha(f, "Só no DAS: IRPJ, CSLL e CPP em B")[0]));
+        Assert.Contains("créditos das compras", f.Limite);
+        Assert.Contains(";Só no DAS: IRPJ, CSLL e CPP em A;não calculado;;", f.Csv());
     }
 
     [Fact]

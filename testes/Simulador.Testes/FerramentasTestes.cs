@@ -265,4 +265,41 @@ public class FerramentasTestes
             Tem(d.Memoria, "creditoDosClientes", d.CreditoDosClientes);
         }
     }
+    /// <summary>LC 123, art. 13: o DAS junta IRPJ, CSLL e CPP, que a conta de fora dele não tem.</summary>
+    [Fact]
+    public void Real_contra_Simples_compara_so_os_tributos_dos_dois_lados()
+    {
+        // Arrange
+        var a = Casos.Mercadoria();
+        var b = a with { Vendedor = RegimeVendedor.SimplesNacional, Simples = new(AnexoSimples.I, 600_000, 1_000) };
+
+        // Act
+        var hoje = CompararVendas.Calcular(a, b, H, H, T)[0];
+
+        // Assert
+        Assert.Equal([Tributo.Irpj, Tributo.Csll, Tributo.Cpp], hoje.SoDeUmLado);
+        Assert.Equal((255.85m, 35.23m, -220.62m), (hoje.ImpostosDeA, hoje.ImpostosDeB, hoje.Impostos));
+        Assert.Equal((0m, 36.67m), (hoje.ForaDaDiferenca(hoje.A), hoje.ForaDaDiferenca(hoje.B)));
+        Assert.Equal(hoje.B.PrecoFinal - 35.23m, hoje.SobraDeB);
+        Assert.Equal(35.23m, hoje.B.Memoria.Single(l => l.Id == "sobreAVenda").Valor);
+        Assert.Equal(36.67m, hoje.B.Memoria.Single(l => l.Id == "soDeUmLado").Valor);
+        Assert.Equal(hoje.SobraDeA, hoje.A.Memoria.Single(l => l.Id == "sobraComparavel").Valor);
+    }
+
+    [Fact]
+    public void Entre_duas_vendas_no_Simples_o_DAS_inteiro_se_compara()
+    {
+        // Arrange
+        var a = Casos.Mercadoria() with { Vendedor = RegimeVendedor.SimplesNacional, Simples = new(AnexoSimples.I, 600_000, 1_000) };
+        var b = a with { Valor = 2_000 };
+
+        // Act
+        var hoje = CompararVendas.Calcular(a, b, H, H, T)[0];
+
+        // Assert
+        Assert.Empty(hoje.SoDeUmLado);
+        Assert.Equal(hoje.B.TotalTributos - hoje.A.TotalTributos, hoje.Impostos);
+        Assert.DoesNotContain(hoje.A.Memoria, l => l.Id == "sobreAVenda");
+    }
+
 }
