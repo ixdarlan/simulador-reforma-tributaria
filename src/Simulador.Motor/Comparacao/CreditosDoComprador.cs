@@ -53,7 +53,7 @@ public static class CreditosDoComprador
         }
 
         IReadOnlyList<Fonte> lei = [.. leiDoIcms, .. op.Comprador == TipoComprador.LucroReal ? [t.Norma("l10637"), t.Norma("l10833")] : new[] { t.Norma("l9718") }];
-        var daPisCofins = op.Creditos?.PisCofins ?? (op.CompradorRevende && op.Hoje.PisCofins is (PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo));
+        var daPisCofins = op.Creditos?.PisCofins ?? (op.CompradorRevende && PisCofinsDeHoje.Da(op, t).Modo is (PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo));
         if (op.Comprador != TipoComprador.LucroReal || !daPisCofins)
         {
             return Somar(velho, op.CompradorRevende ? nenhum : "pelas regras de hoje, compra para uso próprio não dá crédito", lei);

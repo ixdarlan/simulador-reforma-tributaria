@@ -87,6 +87,12 @@ public sealed record TributosDeHoje
     public decimal Ipi { get; init; }
     public decimal Iss { get; init; }
     public PisCofinsHoje PisCofins { get; init; }
+
+    /// <summary>
+    /// De onde vem o PisCofins: "manual", "declarado", "operacao" ou a regra que a pessoa confirmou. O que vem depois do ponto é o motivo.
+    /// Nulo: a regra do produto decide.
+    /// </summary>
+    public string? RegraDoPisCofins { get; init; }
     public decimal PisInformado { get; init; }
     public decimal CofinsInformado { get; init; }
 }

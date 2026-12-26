@@ -17,7 +17,7 @@ public static class Comparador
             periodos,
             [CreditosDoComprador.Calcular(hoje, true, op, t), .. periodos.Select(a => CreditosDoComprador.Calcular(a, teste.Contains(a.Periodo), op, t))],
             EfeitoDosPontos.Calcular(op, h, t, periodos),
-            Avisos(op, h, t));
+            Avisos(op, h, t, hoje));
     }
 
     /// <summary>Só a venda, sem o comprador nem os avisos. Quem chama confere antes se há conta.</summary>
@@ -37,13 +37,17 @@ public static class Comparador
         {
             return classe.MotivoSemConta;
         }
+        if (PisCofinsDeHoje.Da(op, t).Pendencia is { } semResposta)
+        {
+            return semResposta;
+        }
         return op.Papel == PapelDoVendedor.Fabrica ? SeletivoDoProduto(op, h, t)?.MotivoSemConta : null;
     }
 
     private static ProdutoDoSeletivo? SeletivoDoProduto(Operacao op, Hipoteses h, ITabelas t) =>
         op.Tipo == TipoOperacao.Mercadoria ? t.Seletivo(op.Produto, op.CategoriaDoSeletivo, t.Periodos(h.InicioDaCobranca)[^1]) : null;
 
-    private static List<Aviso> Avisos(Operacao op, Hipoteses h, ITabelas t)
+    private static List<Aviso> Avisos(Operacao op, Hipoteses h, ITabelas t, Apuracao hoje)
     {
         var avisos = new List<Aviso>();
         void Avisar(bool quando, string codigo, string texto)
@@ -74,6 +78,7 @@ public static class Comparador
         Avisar(servico && simples && t.RegraDoServico(op.Produto) is not null, "simples-sem-iss", "O DAS desta conta traz a parte do ISS, que este serviço não paga. Confira o anexo e as regras do Simples para ele.");
         Avisar(simples && op.Simples!.Receita12Meses > SimplesNacional.Sublimite, "sublimite", "Nessa faixa, ICMS, ISS e IBS não entram no DAS. Esta conta mostra só a parte de dentro.");
         Avisar(!simples && CalculoHoje.AliquotaDoIpi(op) != 0, "ipi", "O IPI vai a zero quando a CBS começa, menos para produtos da Zona Franca. A lista ainda não saiu.");
+        avisos.AddRange(AvisosDoPisCofins.Da(op, hoje, t));
         return avisos;
     }
 }

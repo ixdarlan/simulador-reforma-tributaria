@@ -74,14 +74,8 @@ public static class CalculoHoje
 
     internal static (Parametro<decimal> Pis, Parametro<decimal> Cofins) AliquotasDePisCofins(Operacao op, ITabelas t)
     {
-        if (op.Hoje.PisCofins != PisCofinsHoje.Informado)
-        {
-            return (t.Pis(op.Vendedor, op.Hoje.PisCofins), t.Cofins(op.Vendedor, op.Hoje.PisCofins));
-        }
-        const string regra = "Informado por você";
-        IReadOnlyList<Fonte> fontes = [t.Norma("usuario")];
-        return (new("pis.informado", op.Hoje.PisInformado, Situacao.Informado, regra, fontes),
-            new("cofins.informado", op.Hoje.CofinsInformado, Situacao.Informado, regra, fontes));
+        var usado = PisCofinsDeHoje.Da(op, t);
+        return (usado.Pis, usado.Cofins);
     }
 
     /// <summary>
