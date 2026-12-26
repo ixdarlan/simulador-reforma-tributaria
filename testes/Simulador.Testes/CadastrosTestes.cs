@@ -67,6 +67,15 @@ public class CadastrosTestes
         Assert.Equal(ClassificacaoEmLote.Aviso, csv[3]);
     }
 
+    /// <summary>O Excel executa o que começa com estes sinais.</summary>
+    [Theory]
+    [InlineData("=1+1")]
+    [InlineData("+1+1")]
+    [InlineData("-1+1")]
+    [InlineData("@SOMA(A1)")]
+    public void Nome_que_o_Excel_leria_como_formula_vai_como_texto(string nome) =>
+        Assert.StartsWith($"'{nome};", ClassificacaoEmLote.Csv(Classificar((nome, "34011190")), "26/12/2026").Split("\r\n")[1]);
+
     [Fact]
     public void Cinco_mil_produtos_em_menos_de_cinco_segundos()
     {

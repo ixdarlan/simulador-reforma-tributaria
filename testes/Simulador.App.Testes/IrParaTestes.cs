@@ -87,7 +87,8 @@ public sealed class IrParaTestes
         }
         Assert.Equal(
             ["Arquivos: D.json", "Arquivos: C.json", "Arquivos: B.json", "Páginas: Uma venda", "Páginas: Comparar",
-                "Páginas: Visão geral", "Páginas: Vendas", "Páginas: Compras e despesas", "Páginas: Fiscal", "Páginas: Caixa", "Páginas: Resultado", "Páginas: Preço para sobrar",
+                "Páginas: Visão geral", "Páginas: Vendas", "Páginas: Compras e despesas", "Páginas: Fiscal", "Páginas: Caixa", "Páginas: Resultado",
+                "Páginas: Estoque e máquinas", "Páginas: Contratos", "Páginas: Cadastros", "Páginas: Preço para sobrar",
                 "Páginas: Fornecedores", "Páginas: Simples", "Páginas: Em aberto", "Páginas: Hipóteses", "Páginas: Tabelas"],
             Nomes(vm, " "));
         // O arquivo abre de qualquer página, e a venda dele aparece.

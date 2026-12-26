@@ -89,6 +89,15 @@ public class EstoqueEContratosTestes
     }
 
     [Fact]
+    public void Muitas_maquinas_viram_uma_linha_no_fim()
+    {
+        var e = Loja.Presumido with { Grupos = [.. Loja.Presumido.Grupos, .. Enumerable.Range(1, 5).Select(i => Maquina() with { Id = $"m{i}", Nome = $"Máquina {i}" })] };
+        var linhas = PaginasDaEmpresa.Estoque(Contas(e), "2027-03", maximo: 3).Tabela.Linhas;
+        Assert.Equal(["Máquina 1", "Máquina 2", "Máquina 3"], linhas.Where(l => l.Titulo.StartsWith("Máquina", StringComparison.Ordinal)).Select(l => l.Titulo));
+        Assert.Equal(("Outros 2", "20.000,00"), (linhas[^1].Titulo, linhas[^1].Celulas[0].Texto));
+    }
+
+    [Fact]
     public void E11_contrato_de_servico()
     {
         var k = Conta(Servico(Jan2027, Dez2033));

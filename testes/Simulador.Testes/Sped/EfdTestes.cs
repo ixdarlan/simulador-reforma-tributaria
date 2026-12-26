@@ -363,6 +363,20 @@ public class EfdTestes
         Assert.Equal((120_700m, 120_000m), (comArroz.Estoque, comArroz.EstoqueComCredito));
         // Sem inventário de 31/12, vale só o total da ECD.
         Assert.Empty(Montar(Tres()).Empresa.Inventario);
+        Assert.Empty(Montar(Tres(G with { Inventario = new(2026, 6, 30) })).Empresa.Inventario);
+        // Vendido às vezes com imposto: dá crédito.
+        Assert.DoesNotContain(Montar(Tres(g with { Mais = "|C180|55|01112026|30112026|P01|39241000||100,00|\r\n|C181|06|5102|100,00|0,00||||||" })).Empresa.Inventario, i => i.ForaDoCredito);
+    }
+
+    [Fact]
+    public void Inventarios_das_filiais_somam_e_lista_grande_demais_fica_no_total()
+    {
+        var g = G with { Inventario = new(2025, 12, 31) };
+        var duas = Montar(new ArquivosLidos().Com(Contribuicoes(g)).Com(Icms(g)).Com(Icms(g with { Cnpj = "11222333000262" }))).Empresa;
+        Assert.Equal((12, 240_000m, 240_000m), (duas.Inventario.Count, duas.Estoque, duas.EstoqueComCredito));
+        var muitos = string.Join("\r\n", Enumerable.Range(1, RascunhoDaEmpresa.MaximoDoInventario).Select(i => $"|H010|X{i}|UN|1,000|1,00|1,00|0||||"));
+        var demais = Montar(new ArquivosLidos().Com(Contribuicoes(g)).Com(Icms(g with { Mais = muitos }))).Empresa;
+        Assert.Equal((0, 125_000m), (demais.Inventario.Count, demais.Estoque));
     }
 
     [Fact]
