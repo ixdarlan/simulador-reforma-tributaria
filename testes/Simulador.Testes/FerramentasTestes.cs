@@ -123,8 +123,24 @@ public class FerramentasTestes
         foreach (var periodo in new[] { "hoje", "2026", "2027-01" })
         {
             Assert.Single(custos.Where(c => c.Periodo == periodo).Select(c => c.Custo).Distinct());
+            Assert.DoesNotContain(custos.Where(c => c.Periodo == periodo).SelectMany(c => c.Memoria), l => l.Id == "cbs");
         }
     }
+
+    [Fact]
+    public void A_proposta_e_uma_revenda_pelo_preco_da_nota()
+    {
+        Proposta[] propostas = [new("A", RegimeVendedor.LucroReal, 10_000, 18), new("B", RegimeVendedor.LucroPresumido, 9_000, 12)];
+        var modelo = Compra with { Produto = "22030000" };
+        IEnumerable<(string, decimal, decimal)> Custos(Operacao m) => CompararFornecedores.Calcular(m, propostas, H, T).Select(c => (c.Periodo, c.Credito, c.Custo));
+        var suja = modelo with { Valor = 77, Frete = 50, Seguro = 5, Outras = 3, Desconto = 2, Papel = PapelDoVendedor.Fabrica, Hoje = modelo.Hoje with { Ipi = 10, Icms = 7 } };
+        Assert.Equal(Custos(modelo), Custos(suja));
+    }
+
+    [Fact]
+    public void O_preco_da_proposta_fica_o_mesmo_e_a_conta_diz_isso() =>
+        Assert.All(Comparar(new("A", RegimeVendedor.LucroReal, 10_000, 18), new("B", RegimeVendedor.LucroReal, 9_000, 18)).Where(c => c.Periodo == "2033"),
+            c => Assert.Equal("o que leva ao preço final mantido", c.Memoria.Single(l => l.Id == "precoLiquido").Formula));
 
     [Fact]
     public void Por_fora_o_produto_que_nao_da_credito_continua_sem_dar()
