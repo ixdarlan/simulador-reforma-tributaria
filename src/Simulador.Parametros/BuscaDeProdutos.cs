@@ -110,16 +110,73 @@ public sealed class BuscaDeProdutos
         else
         {
             var digitadas = SemLigacao(Palavras(texto));
-            string[] oficiais = [.. digitadas.SelectMany(p => _sinonimos.Find(s => Reconhece(s.Palavra, p)).Oficial ?? [p])];
-            achados = PeloAtalho(digitadas).Concat(PorNome(oficiais));
-            if (!oficiais.SequenceEqual(digitadas))
+            achados = PelasPalavras(digitadas);
+            if (!achados.Any())
             {
-                achados = achados.Concat(PorNome(digitadas));
+                achados = PelasPalavras([.. digitadas.Select(Consertar)]);
             }
-            achados = achados.Distinct();
+            achados = RemedioAntesDaSubstancia([.. achados]);
         }
         return [.. achados.Take(maximo).SelectMany(Principais).Take(maximo)];
     }
+
+    private IEnumerable<Item> PelasPalavras(string[] digitadas)
+    {
+        string[] oficiais = [.. digitadas.SelectMany(p => _sinonimos.Find(s => Reconhece(s.Palavra, p)).Oficial ?? [p])];
+        var achados = PeloAtalho(digitadas).Concat(PorNome(oficiais));
+        if (!oficiais.SequenceEqual(digitadas))
+        {
+            achados = achados.Concat(PorNome(digitadas));
+        }
+        return achados.Distinct();
+    }
+
+    /// <summary>
+    /// "Aroz" é arroz: com uma letra a mais, a menos ou trocada. Só quando nada foi achado, e só para a palavra que as tabelas não conhecem.
+    /// A do dia a dia vale a partir de quatro letras; a da tabela oficial, de seis, para "uber" não virar outra coisa.
+    /// </summary>
+    private string Consertar(string digitada)
+    {
+        if (digitada.Length < 4 || _palavras.Value.Any(p => Comeca(p, digitada)))
+        {
+            return digitada;
+        }
+        var doDiaADia = _itens.Value.Where(i => i.Atalho is not null).OrderBy(i => i.Atalho!.Ordem)
+            .SelectMany(i => i.Atalho!.Chaves).SelectMany(c => c)
+            .FirstOrDefault(p => UmaLetra(p, digitada));
+        return doDiaADia
+            ?? (digitada.Length < 6 ? null : _palavras.Value.Where(p => UmaLetra(p, digitada)).Order(StringComparer.Ordinal).FirstOrDefault())
+            ?? digitada;
+    }
+
+    private static bool UmaLetra(string a, string b)
+    {
+        if (a.Length < b.Length)
+        {
+            (a, b) = (b, a);
+        }
+        if (a.Length - b.Length > 1)
+        {
+            return false;
+        }
+        var i = 0;
+        while (i < b.Length && a[i] == b[i])
+        {
+            i++;
+        }
+        // Do primeiro tropeço em diante, o resto é igual: pulando a letra que sobra, ou a trocada dos dois lados.
+        return a.AsSpan(Math.Min(i + 1, a.Length)).SequenceEqual(b.AsSpan(Math.Min(a.Length == b.Length ? i + 1 : i, b.Length)));
+    }
+
+    /// <summary>Quem escreve o nome do princípio ativo procura o remédio (posição 3004), e não o produto químico (capítulo 29).</summary>
+    private static IEnumerable<Item> RemedioAntesDaSubstancia(List<Item> achados) =>
+        achados is [var primeiro, ..] && (Substancia(primeiro) || ComecaPor(primeiro, "3003")) && achados.Exists(Substancia)
+            ? achados.OrderBy(i => ComecaPor(i, "3004") ? 0 : Substancia(i) ? 2 : 1)
+            : achados;
+
+    private static bool Substancia(Item item) => ComecaPor(item, "29");
+
+    private static bool ComecaPor(Item item, string codigo) => !item.Servico && item.Codigo.StartsWith(codigo, StringComparison.Ordinal);
 
     /// <summary>O atalho só abre com todas as palavras digitadas: "aluguel de carro" não abre o do aluguel de casa.</summary>
     private IEnumerable<Item> PeloAtalho(string[] digitadas) => _itens.Value
@@ -190,12 +247,12 @@ public sealed class BuscaDeProdutos
         {
             string[] Nomes(int de) => [.. Enumerable.Range(de, codigo.Length - de + 1).Select(n => nomes.GetValueOrDefault(codigo[..n])).OfType<string>().Select(n => n.TrimEnd('.', ':'))];
             string[] caminho = Nomes(posicao);
-            var (proprio, visivel, naTela) = NomeNaBusca(caminho, repetidos);
+            var (proprio, visivel, naTela, naLista) = NomeNaBusca(caminho, repetidos);
             var oficial = caminho.Distinct().Aggregate(Juntar);
             var grupos = Palavras(string.Join(' ', Nomes(2)[..^1]));
             var naBusca = !ambiguos.Contains(codigo);
             var atalho = atalhos.GetValueOrDefault((codigo, null));
-            var nome = atalho?.Nome ?? naTela;
+            var nome = atalho?.Nome ?? naLista;
             var semGrupo = atalho?.Nome ?? (PrecisaDoGrupo(proprio) ? naTela : proprio); // a condição já diz de qual dos dois se trata
             yield return new Item(codigo, nome, oficial, servico, Palavras(visivel), Palavras(proprio), grupos, naBusca, null, atalho);
             foreach (var (classe, nomeDaParte, condicao) in _tabelas.Partes(codigo))
@@ -213,19 +270,28 @@ public sealed class BuscaDeProdutos
     /// O nome da tabela pressupõe o do grupo: "Congelado" é suco de laranja. Quando o nome sozinho não diz nada, o grupo vem antes.
     /// Quando diz, mas aparece em mais de um lugar ("Batatas" frescas, congeladas e em conserva), o grupo vem depois.
     /// </summary>
-    private static (string Proprio, string Visivel, string NaTela) NomeNaBusca(string[] caminho, HashSet<string> repetidos)
+    private static (string Proprio, string Visivel, string NaTela, string NaLista) NomeNaBusca(string[] caminho, HashSet<string> repetidos)
     {
         var (proprio, grupos) = (caminho[^1], caminho[..^1]);
         if (grupos.Length > 0 && PrecisaDoGrupo(proprio))
         {
             var grupo = Array.FindLast(grupos, g => !PrecisaDoGrupo(g)) ?? grupos[0];
-            return (proprio, Juntar(grupo, proprio), Juntar(Encurtar(grupo), proprio));
+            // "Polido ou brunido" há no arroz parboilizado e no não parboilizado: aí os grupos do meio vão junto, ou as duas linhas ficam iguais.
+            var inteiro = proprio;
+            if (repetidos.Contains(proprio))
+            {
+                foreach (var meio in grupos[(Array.LastIndexOf(grupos, grupo) + 1)..].Reverse().Where(g => g != proprio && Palavras(g) is not ["outro" or "outra"]))
+                {
+                    inteiro = Juntar(meio, inteiro);
+                }
+            }
+            return (proprio, Juntar(grupo, proprio), Juntar(Encurtar(grupo), proprio), Juntar(Encurtar(grupo), inteiro));
         }
         if (repetidos.Contains(proprio) && Array.FindLast(grupos, g => g != proprio && Palavras(g) is not ["outro" or "outra"]) is { } outro)
         {
-            return (proprio, Juntar(proprio, outro), Juntar(proprio, outro));
+            return (proprio, Juntar(proprio, outro), Juntar(proprio, outro), Juntar(proprio, outro));
         }
-        return (proprio, proprio, proprio);
+        return (proprio, proprio, proprio, proprio);
     }
 
     private static string Juntar(string antes, string nome) => $"{antes}: {char.ToLowerInvariant(nome[0])}{nome[1..]}";
