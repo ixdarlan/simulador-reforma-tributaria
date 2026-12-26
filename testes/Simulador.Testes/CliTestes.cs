@@ -28,4 +28,30 @@ public class CliTestes
             File.Delete(caminho);
         }
     }
+
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("null")]
+    [InlineData("não é json")]
+    public void Simular_recusa_arquivo_que_nao_e_venda_sem_quebrar(string conteudo)
+    {
+        // Arrange
+        var caminho = Path.Combine(Path.GetTempPath(), $"outro-{Guid.NewGuid()}.json");
+        File.WriteAllText(caminho, conteudo);
+        var erro = new StringWriter();
+
+        try
+        {
+            // Act
+            var codigo = Programa.Executar(["simular", caminho], new StringWriter(), erro);
+
+            // Assert
+            Assert.Equal(1, codigo);
+            Assert.Contains("Não consegui abrir", erro.ToString());
+        }
+        finally
+        {
+            File.Delete(caminho);
+        }
+    }
 }
