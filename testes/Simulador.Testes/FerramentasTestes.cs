@@ -131,7 +131,7 @@ public class FerramentasTestes
     public void A_proposta_e_uma_revenda_pelo_preco_da_nota()
     {
         Proposta[] propostas = [new("A", RegimeVendedor.LucroReal, 10_000, 18), new("B", RegimeVendedor.LucroPresumido, 9_000, 12)];
-        var modelo = Compra with { Produto = "22030000" };
+        var modelo = Compra with { Produto = "22030000", CategoriaDoSeletivo = "cerveja" };
         IEnumerable<(string, decimal, decimal)> Custos(Operacao m) => CompararFornecedores.Calcular(m, propostas, H, T).Select(c => (c.Periodo, c.Credito, c.Custo));
         var suja = modelo with { Valor = 77, Frete = 50, Seguro = 5, Outras = 3, Desconto = 2, Papel = PapelDoVendedor.Fabrica, Hoje = modelo.Hoje with { Ipi = 10, Icms = 7 } };
         Assert.Equal(Custos(modelo), Custos(suja));

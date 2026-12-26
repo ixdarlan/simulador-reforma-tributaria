@@ -20,7 +20,8 @@ public static class Comparador
             Avisos(op, h, t));
     }
 
-    internal static IReadOnlyList<Apuracao> Periodos(Operacao op, Hipoteses h, ITabelas t)
+    /// <summary>Só a venda, sem o comprador nem os avisos. Quem chama confere antes se há conta.</summary>
+    public static IReadOnlyList<Apuracao> Periodos(Operacao op, Hipoteses h, ITabelas t)
     {
         var hoje = CalculoHoje.Calcular(op, h, t);
         return [.. t.Periodos(h.InicioDaCobranca).Select(p => h.Preco == HipoteseDePreco.SegurarPreco
@@ -28,7 +29,8 @@ public static class Comparador
             : CalculoReforma.Calcular(hoje.PrecoLiquido, op, p, h, t))];
     }
 
-    internal static string? MotivoSemConta(Operacao op, Hipoteses h, ITabelas t)
+    /// <summary>Nulo quando a venda pode ser calculada.</summary>
+    public static string? MotivoSemConta(Operacao op, Hipoteses h, ITabelas t)
     {
         var classe = t.Classificacao(op.Classificacao);
         if (!classe.TemConta)

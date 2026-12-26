@@ -56,6 +56,9 @@ public sealed record Operacao
     public required TributosDeHoje Hoje { get; init; }
     public DadosDoSimples? Simples { get; init; }
 
+    /// <summary>Crédito de quem compra, corrigido à mão. Nulo = as regras de sempre. Só na conta da empresa: não vai para o arquivo de venda.</summary>
+    public CreditosDaCompra? Creditos { get; init; }
+
     public decimal ValorDaOperacao => Valor + Frete + Seguro + Outras - Desconto;
 
     public bool CompradorEhEmpresa =>
@@ -87,6 +90,9 @@ public sealed record TributosDeHoje
     public decimal PisInformado { get; init; }
     public decimal CofinsInformado { get; init; }
 }
+
+/// <summary>Nulo em cada um = a regra decide.</summary>
+public sealed record CreditosDaCompra(bool? Icms, bool? PisCofins, bool? CbsEIbs);
 
 public sealed record DadosDoSimples(AnexoSimples Anexo, decimal Receita12Meses, decimal ReceitaDoMes);
 
@@ -132,7 +138,11 @@ public sealed record Apuracao
 }
 
 /// <param name="Memoria">Os créditos e o custo, com a conta. Vazia para quem não pode tomar crédito: o custo é o preço final.</param>
-public sealed record CustoDoComprador(string Periodo, decimal PrecoPago, decimal Creditos, decimal Custo, IReadOnlyList<LinhaDeMemoria> Memoria);
+public sealed record CustoDoComprador(string Periodo, decimal PrecoPago, decimal Creditos, decimal Custo, IReadOnlyList<LinhaDeMemoria> Memoria)
+{
+    /// <summary>Os créditos, um a um. A soma é <see cref="Creditos"/>.</summary>
+    public IReadOnlyDictionary<Tributo, decimal> PorTributo { get; init; } = new Dictionary<Tributo, decimal>();
+}
 
 /// <summary>Quanto o preço do período muda se o ponto em aberto se resolver de outro jeito.</summary>
 public sealed record EfeitoDePonto(string Ponto, string Periodo, decimal Menor, decimal Maior);

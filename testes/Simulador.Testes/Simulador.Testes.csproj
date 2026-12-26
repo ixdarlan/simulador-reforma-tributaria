@@ -11,6 +11,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Simulador.Parametros\Simulador.Parametros.csproj" />
+    <ProjectReference Include="..\..\src\Simulador.Empresa\Simulador.Empresa.csproj" />
     <ProjectReference Include="..\..\src\Simulador.Relatorio\Simulador.Relatorio.csproj" />
     <ProjectReference Include="..\..\src\Simulador.Cli\Simulador.Cli.csproj" />
   </ItemGroup>

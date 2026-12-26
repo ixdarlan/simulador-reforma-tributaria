@@ -1,0 +1,238 @@
+using Simulador.Motor;
+using Simulador.Relatorio;
+using static Simulador.Motor.Operando;
+
+namespace Simulador.Empresa;
+
+/// <summary>O mês da empresa: a soma das operações dela, com o crédito das compras confrontado com o débito das vendas.</summary>
+public static class CalculoDaEmpresa
+{
+    /// <summary>Acima disto, a conta mostra os maiores e junta o resto em uma parcela só.</summary>
+    private const int ParcelasNaConta = 12;
+
+    public static ResultadoDaEmpresa Calcular(DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        var comConta = new List<Grupo>();
+        var fora = new List<Grupo>();
+        var avisos = new List<Aviso>();
+        foreach (var g in e.Grupos.Where(g => g.Area != Area.Bens && g.Operacao.ValorDaOperacao != 0).Select(g => DaEmpresa(g, e)))
+        {
+            if (Comparador.MotivoSemConta(g.Operacao, h, t) is { } motivo)
+            {
+                fora.Add(g);
+                avisos.Add(new("fora-da-conta", $"{g.Nome}: {FormatoBr.Reais(g.Operacao.ValorDaOperacao)} fora da conta. {motivo}"));
+            }
+            else
+            {
+                comConta.Add(g);
+            }
+        }
+
+        Periodo?[] periodos = [null, .. t.Periodos(h.InicioDaCobranca)];
+        var linhas = periodos.Select(_ => new List<Linha>()).ToArray();
+        foreach (var g in comConta)
+        {
+            var contas = g.Area == Area.Vendas ? DaVenda(g, e, h, t) : DaCompra(g, e, h, t);
+            for (var i = 0; i < contas.Count; i++)
+            {
+                linhas[i].Add(contas[i]);
+            }
+        }
+        MesDaEmpresa[] meses = [.. periodos.Select((p, i) => Fechar(p, linhas[i], e, h, t))];
+
+        if (comConta.Any(g => g.FaltaResponder && g.Area != Area.Vendas))
+        {
+            avisos.Add(new("falta-responder", "Compra com pergunta em aberto entrou sem crédito."));
+        }
+        if (meses.Any(m => m.SaldoCredor > 0))
+        {
+            avisos.Add(new("saldo-credor", "Em algum período o crédito passa do débito. O que sobra vira saldo credor, a devolver no prazo da lei, e está na sobra do mês."));
+        }
+        if (e.Simples is { } s && s.Receita12Meses > SimplesNacional.Sublimite)
+        {
+            avisos.Add(new("sublimite", "Nessa faixa, ICMS, ISS e IBS não entram no DAS. Esta conta mostra só a parte de dentro."));
+        }
+        return new(meses[0], meses[1..], [.. linhas.SelectMany((ls, i) => ls.Select(l => new GrupoNoPeriodo(meses[i].Periodo, l.Grupo.Id, l.Preco, l.Impostos.Sum(x => x.Valor), l.Situacao)))], fora, avisos);
+    }
+
+    private sealed record Linha(Grupo Grupo, decimal Preco, IReadOnlyList<Parcela> Impostos, Situacao Situacao);
+
+    private readonly record struct Parcela(Imposto Imposto, decimal Valor, Situacao Situacao);
+
+    /// <summary>O regime é o da empresa em todas as vendas e em todas as compras, diga a operação o que disser.</summary>
+    private static Grupo DaEmpresa(Grupo g, DadosDaEmpresa e)
+    {
+        if (g.Area == Area.Vendas)
+        {
+            return g with { Operacao = g.Operacao with { Vendedor = e.Regime, Simples = e.Simples, Creditos = null } };
+        }
+        var porFora = e is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true };
+        var comprador = e.Regime switch
+        {
+            RegimeVendedor.LucroReal => TipoComprador.LucroReal,
+            RegimeVendedor.LucroPresumido => TipoComprador.LucroPresumido,
+            // Quem paga por fora toma crédito de CBS e IBS como os outros. O ICMS continua no DAS, sem crédito.
+            _ => porFora ? TipoComprador.LucroPresumido : TipoComprador.SimplesNacional,
+        };
+        var creditos = g.FaltaResponder ? new(false, false, false)
+            : porFora ? new(false, false, g.Operacao.Creditos?.CbsEIbs)
+            : g.Operacao.Creditos;
+        return g with { Operacao = g.Operacao with { Comprador = comprador, Creditos = creditos } };
+    }
+
+    private static List<Linha> DaVenda(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        var hoje = CalculoHoje.Calcular(g.Operacao, h, t);
+        List<Linha> linhas = [Vendida(g, hoje)];
+        var periodos = t.Periodos(h.InicioDaCobranca);
+        var contas = Comparador.Periodos(g.Operacao, h, t);
+        for (var i = 0; i < periodos.Count; i++)
+        {
+            var conta = EhPorFora(e) && !periodos[i].EhTeste
+                ? SimplesForaDoDas.Venda(contas[i].PrecoFinal, g.Operacao, periodos[i], h, t)
+                : contas[i];
+            // Segurando, o preço é o de hoje, e não o que a conta de trás para a frente conseguiu fechar.
+            linhas.Add(Vendida(g, h.Preco == HipoteseDePreco.SegurarPreco ? conta with { PrecoFinal = hoje.PrecoFinal } : conta));
+        }
+        return linhas;
+    }
+
+    private static Linha Vendida(Grupo g, Apuracao a) =>
+        new(g, a.PrecoFinal, Parcelas(a.Tributos, a, g.Operacao.Vendedor == RegimeVendedor.SimplesNacional), a.Situacao);
+
+    /// <summary>O preço de compra anda com o imposto do fornecedor, na medida do repasse, mesmo quando a empresa segura o dela.</summary>
+    private static List<Linha> DaCompra(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        h = h with { Preco = HipoteseDePreco.RepassarTudo };
+        var hoje = CalculoHoje.Calcular(g.Operacao, h, t);
+        List<Linha> linhas = [Comprada(g, hoje, true, t)];
+        var periodos = t.Periodos(h.InicioDaCobranca);
+        var contas = Comparador.Periodos(g.Operacao, h, t);
+        for (var i = 0; i < periodos.Count; i++)
+        {
+            var conta = contas[i];
+            if (e.RepasseDosFornecedores != 100 && !periodos[i].EhTeste)
+            {
+                var preco = Arredondamento.Dinheiro(hoje.PrecoFinal + Arredondamento.Fracao(e.RepasseDosFornecedores) * (conta.PrecoFinal - hoje.PrecoFinal), h.Arredondamento);
+                conta = CalculoReforma.CalcularComPrecoFinal(preco, g.Operacao, periodos[i], h, t) with { PrecoFinal = preco };
+            }
+            linhas.Add(Comprada(g, conta, periodos[i].EhTeste, t));
+        }
+        return linhas;
+    }
+
+    private static Linha Comprada(Grupo g, Apuracao a, bool sistemaDeHoje, ITabelas t) =>
+        new(g, a.PrecoFinal, Parcelas(CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t).PorTributo, a, false), a.Situacao);
+
+    private static Parcela[] Parcelas(IReadOnlyDictionary<Tributo, decimal> tributos, Apuracao a, bool simples) =>
+        [.. tributos.Select(x => new Parcela(simples && !EhNovoPorFora(x.Key, a) ? Imposto.Das : De(x.Key), x.Value, a.Situacoes.GetValueOrDefault(x.Key)))];
+
+    /// <summary>Por fora, o IBS vem dividido entre estado e município; dentro do DAS, não.</summary>
+    private static bool EhNovoPorFora(Tributo x, Apuracao a) =>
+        x is Tributo.Cbs or Tributo.IbsEstado or Tributo.IbsMunicipio && a.Tributos.ContainsKey(Tributo.IbsEstado);
+
+    private static bool EhPorFora(DadosDaEmpresa e) => e is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true };
+
+    private static Imposto De(Tributo tributo) => tributo switch
+    {
+        Tributo.Ipi => Imposto.Ipi,
+        Tributo.Icms => Imposto.Icms,
+        Tributo.Difal or Tributo.Fcp => Imposto.DifalEFcp,
+        Tributo.Iss => Imposto.Iss,
+        Tributo.Pis or Tributo.Cofins => Imposto.PisCofins,
+        Tributo.Seletivo => Imposto.Seletivo,
+        Tributo.Cbs => Imposto.Cbs,
+        Tributo.IbsEstado or Tributo.IbsMunicipio or Tributo.IbsDoDas => Imposto.Ibs,
+        _ => Imposto.Das,
+    };
+
+    /// <summary>O DAS do mês é um só, sobre a receita somada: arredondar venda a venda daria outro número.</summary>
+    private static ImpostoDoMes Das(Periodo? p, decimal vendas, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        var periodo = p ?? t.Periodos(h.InicioDaCobranca)[0];
+        var das = SimplesNacional.Calcular(e.Simples! with { ReceitaDoMes = vendas }, periodo, t, h.Arredondamento);
+        var dentro = EhPorFora(e) && !periodo.EhTeste
+            ? das.Valores.Where(v => v.Key is not (Tributo.Cbs or Tributo.IbsDoDas)).Sum(v => v.Value)
+            : das.Total;
+        return new(dentro, 0, Situacao.Oficial);
+    }
+
+    private static MesDaEmpresa Fechar(Periodo? p, List<Linha> linhas, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        List<Linha> vendidas = [.. linhas.Where(l => l.Grupo.Area == Area.Vendas)], compradas = [.. linhas.Where(l => l.Grupo.Area != Area.Vendas)];
+        var pior = linhas.Select(l => l.Situacao).DefaultIfEmpty(Situacao.Oficial).Max();
+        var m = new Memoria();
+        IReadOnlyList<Fonte> metodo = [t.Norma("metodo")];
+        IReadOnlyList<Fonte> LeiDe(Imposto i) => i switch
+        {
+            Imposto.Cbs or Imposto.Ibs => [t.Norma("lc214.47")],
+            Imposto.Icms => [t.Norma("lc87.20")],
+            Imposto.PisCofins when e.Regime == RegimeVendedor.LucroReal => [t.Norma("l10637"), t.Norma("l10833")],
+            Imposto.Das => [t.Norma("lc123")],
+            _ => metodo,
+        };
+
+        var vendas = m.Somar("vendas", "Vendas do mês", Parcelar(vendidas, l => l.Preco), "nenhuma venda", pior, metodo);
+        var compras = m.Somar("compras", "Compras e despesas do mês", Parcelar(compradas, l => l.Preco), "nenhuma compra", pior, metodo);
+
+        var impostos = new SortedDictionary<Imposto, ImpostoDoMes>();
+        foreach (var i in Enum.GetValues<Imposto>())
+        {
+            var debitos = Do(vendidas, i);
+            var creditos = Do(compradas, i);
+            if (debitos.Count + creditos.Count == 0)
+            {
+                continue;
+            }
+            decimal Valor(Linha l) => l.Impostos.Where(x => x.Imposto == i).Sum(x => x.Valor);
+            var situacao = debitos.Concat(creditos).Max(x => x.Situacao);
+            var mes = i == Imposto.Das ? Das(p, vendas, e, h, t) : new(debitos.Sum(x => x.Valor), creditos.Sum(x => x.Valor), situacao);
+            impostos[i] = mes;
+
+            var id = IdDe(i);
+            if (i == Imposto.Das)
+            {
+                m.Registrar($"{id}.debito", "DAS do mês", "o DAS de {0}", [Reais("vendas", vendas)], mes.Debito, mes.Situacao, LeiDe(i));
+            }
+            else
+            {
+                m.Somar($"{id}.debito", $"{Nome(i)} das vendas", Parcelar(vendidas, Valor), "nenhum", situacao, LeiDe(i));
+                m.Somar($"{id}.credito", $"Crédito de {Nome(i)} das compras", Parcelar(compradas, Valor), "nenhum", situacao, LeiDe(i));
+            }
+            m.Registrar($"{id}.aRecolher", $"{Nome(i)} a recolher", mes.SaldoCredor > 0 ? "{0} − {1}, e o que passa vira saldo credor" : mes.Credito == 0 ? "{0}" : "{0} − {1}",
+                [Reais("débito", mes.Debito), Reais("crédito", mes.Credito)], mes.ARecolher, mes.Situacao, LeiDe(i));
+        }
+
+        var aRecolher = m.Somar("aRecolher", "Impostos a recolher", impostos.Select(x => Reais(Nome(x.Key), x.Value.ARecolher)), "nenhum imposto", pior, metodo);
+        var creditosDoMes = m.Somar("creditos", "Créditos das compras", impostos.Select(x => Reais(Nome(x.Key), x.Value.Credito)), "nenhum crédito", pior, metodo);
+        var saldo = m.Somar("saldoCredor", "Saldo credor", impostos.Select(x => Reais(Nome(x.Key), x.Value.SaldoCredor)), "nenhum", pior, metodo);
+        var custo = m.Registrar("custo", "Compras depois do crédito", "{0} − {1}", [Reais("compras", compras), Reais("créditos", creditosDoMes)], compras - creditosDoMes, pior, metodo);
+        var sobra = m.Registrar("sobra", "Sobra do mês", saldo == 0 ? "{0} − {1} − {2}" : "{0} − {1} − {2} + {3}",
+            [Reais("vendas", vendas), Reais("compras", compras), Reais("impostos a recolher", aRecolher), Reais("saldo credor", saldo)],
+            vendas - compras - aRecolher + saldo, pior, metodo);
+        return new(p?.Id ?? CalculoHoje.Id, vendas, compras, impostos, custo, sobra, pior, m.Linhas);
+    }
+
+    private static List<Parcela> Do(List<Linha> linhas, Imposto i) => [.. linhas.SelectMany(l => l.Impostos).Where(x => x.Imposto == i)];
+
+    private static IEnumerable<Operando> Parcelar(List<Linha> linhas, Func<Linha, decimal> valor)
+    {
+        Operando[] partes = [.. linhas.Select(l => Reais(l.Grupo.Nome, valor(l))).Where(o => o.Valor != 0)];
+        if (partes.Length <= ParcelasNaConta)
+        {
+            return partes;
+        }
+        Operando[] maiores = [.. partes.OrderByDescending(o => Math.Abs(o.Valor)).Take(ParcelasNaConta - 1)];
+        return [.. maiores, Reais($"outros {partes.Length - maiores.Length}", partes.Sum(o => o.Valor) - maiores.Sum(o => o.Valor))];
+    }
+
+    private static string IdDe(Imposto i) => i.ToString() is var nome ? char.ToLowerInvariant(nome[0]) + nome[1..] : "";
+
+    public static string Nome(Imposto i) => i switch
+    {
+        Imposto.DifalEFcp => "DIFAL e FCP",
+        Imposto.PisCofins => "PIS e Cofins",
+        Imposto.Seletivo => "Imposto Seletivo",
+        _ => i.ToString().ToUpperInvariant(),
+    };
+}

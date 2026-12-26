@@ -77,7 +77,7 @@ public static class SimplesForaDoDas
     }
 
     /// <summary>Uma venda por preço fixo: o DAS sem a parte de CBS e IBS, e os dois calculados pelo regime comum.</summary>
-    internal static Apuracao Venda(decimal precoFinal, Operacao op, Periodo p, Hipoteses h, ITabelas t)
+    public static Apuracao Venda(decimal precoFinal, Operacao op, Periodo p, Hipoteses h, ITabelas t)
     {
         var das = SimplesNacional.VendaComPrecoFinal(precoFinal, op, p, h, t);
         var novos = Novos(precoFinal, op, p, h, t);
