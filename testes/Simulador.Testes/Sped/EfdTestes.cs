@@ -152,7 +152,12 @@ public class EfdTestes
 
     [Theory]
     [InlineData("5102", Movimento.Venda)]
-    [InlineData("6108", Movimento.Outro)]
+    [InlineData("6107", Movimento.Venda)]
+    [InlineData("6108", Movimento.Venda)]
+    [InlineData("1108", Movimento.Outro)]
+    [InlineData("5551", Movimento.Outro)]
+    [InlineData("1403", Movimento.Compra)]
+    [InlineData("1407", Movimento.UsoEConsumo)]
     [InlineData("5202", Movimento.DevolucaoDeCompra)]
     [InlineData("1202", Movimento.DevolucaoDeVenda)]
     [InlineData("2102", Movimento.Compra)]
