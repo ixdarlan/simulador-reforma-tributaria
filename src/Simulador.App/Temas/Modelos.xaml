@@ -28,7 +28,7 @@
     <!-- O mesmo para as outras listas: a explicação só aparece na lista aberta -->
     <DataTemplate x:Key="ItemComDetalhe">
         <StackPanel>
-            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" ToolTip="{Binding Nome}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
             <TextBlock x:Name="detalhe" Style="{StaticResource Suave}" Text="{Binding Detalhe}" MaxWidth="{StaticResource LarguraDaDica}" HorizontalAlignment="Left" Visibility="Collapsed" />
         </StackPanel>
         <DataTemplate.Triggers>
