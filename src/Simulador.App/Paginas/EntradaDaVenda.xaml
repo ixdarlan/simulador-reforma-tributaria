@@ -116,7 +116,7 @@
                             <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" Text="{Binding Iss, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ISS em porcentagem" />
                         </c:Campo>
                         <c:Campo Nome="PIS e Cofins" Erro="{Binding Erros[PisCofins]}">
-                            <ComboBox ItemsSource="{x:Static t:FormularioVM.OpcoesDePisCofins}" SelectedValue="{Binding PisCofins}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" />
+                            <ComboBox ItemsSource="{Binding EscolhasDoPisCofins}" SelectedValue="{Binding PisCofinsEscolhido}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" />
                         </c:Campo>
                         <StackPanel Visibility="{Binding VerPisCofins, Converter={StaticResource Ver}}">
                             <c:Campo Nome="PIS" Erro="{Binding Erros[Pis]}">
