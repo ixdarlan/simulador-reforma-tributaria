@@ -130,32 +130,35 @@ public sealed class RelatorioPdf
 
     private void Regua(Resultado r)
     {
-        const double altura = 150;
-        var g = GeometriaDaRegua.Montar(r, new(Margem, _y, Util, altura));
-        foreach (var b in g.Barras)
+        const double altura = 120, passo = 4.2;
+        Titulo(ReguaNoPapel.Titulo);
+        _y += 14;
+        var g = ReguaNoPapel.Montar(r, new(Margem, _y, Util, altura), passo);
+        var chao = _y + altura;
+        _pagina.Linha(Margem, chao, Margem + Util, chao, 0.5, Fio);
+        foreach (var c in g.Colunas)
         {
-            foreach (var p in b.Pedacos)
+            foreach (var f in c.Faixas)
             {
-                _pagina.Bloco(p.Area, Camadas.Cor(p.Camada), p.Hachurado);
+                _pagina.Quadrados(f.Quadrados, f.Camada.Cor());
             }
-            var meio = b.Alcance.X + b.Alcance.Largura / 2;
-            Centro(_forte, 8, meio, g.BaseDoRotulo(b, 8, 4), Numero(b.PrecoFinal), Tinta);
-            Centro(_normal, 7.5, meio, _y + altura + 12, Textos.Curto(b.Periodo), Apoio);
-            if (b.Projecao)
+            Centro(_forte, 8, c.Meio, _y - 8, Numero(c.Valor), Tinta);
+            Centro(_normal, 7.5, c.Meio, chao + 12, Textos.Curto(c.Periodo), Apoio);
+            if (c.Projecao)
             {
-                Centro(_normal, 6.5, meio, _y + altura + 21, "projeção", Apoio);
+                Centro(_normal, 6.5, c.Meio, chao + 21, "projeção", Apoio);
             }
         }
         _pagina.Linha(Margem, g.AlturaDeHoje, Margem + Util, g.AlturaDeHoje, 0.6, Tinta, tracejada: true);
-        _y += altura + 40;
+        _y = chao + 40;
         var x = Margem;
-        foreach (var c in Enum.GetValues<Camada>().Where(c => g.Barras.Any(b => b.Pedacos.Any(p => p.Camada == c))))
+        foreach (var c in g.Presentes)
         {
-            _pagina.Bloco(new(x, _y - 7, 8, 8), Camadas.Cor(c), false);
-            _pagina.Texto(_normal, 8.5, x + 12, _y, Camadas.Nome(c), Apoio);
-            x += 28 + _normal.Largura(Camadas.Nome(c), 8.5);
+            _pagina.Quadrados([new(x, _y - 6.5, 7, 7)], c.Cor());
+            _pagina.Texto(_normal, 8.5, x + 11, _y, c.Nome(), Apoio);
+            x += 26 + _normal.Largura(c.Nome(), 8.5);
         }
-        Direita(_normal, 8.5, Margem + Util, _y, "Listrado: projeção · Pontilhado: preço de hoje", Apoio);
+        Direita(_normal, 8.5, Margem + Util, _y, g.Legenda, Apoio);
         _y += 18;
     }
 

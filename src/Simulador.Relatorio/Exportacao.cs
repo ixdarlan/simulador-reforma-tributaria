@@ -82,42 +82,42 @@ public static class Exportacao
     /// <summary>A régua em SVG, para a documentação.</summary>
     public static string ReguaSvg(Resultado r, string titulo)
     {
-        const double largura = 760, altura = 380;
-        var g = GeometriaDaRegua.Montar(r, new(16, 70, largura - 32, 230));
+        const double largura = 760, altura = 380, topo = 104, alto = 192, chao = topo + alto;
+        const string tinta = "#1A191E", apoio = "#5C5B65";
+        var g = ReguaNoPapel.Montar(r, new(16, topo, largura - 32, alto), 6);
         var s = new StringBuilder();
         static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
         static string X(string t) => SecurityElement.Escape(t);
-        void Texto(double x, double y, string t, string cor = "#1B1F24", int tamanho = 13, string ancora = "middle", string peso = "400") =>
+        void Texto(double x, double y, string t, string cor = tinta, int tamanho = 13, string ancora = "middle", string peso = "400") =>
             s.Append($"<text x=\"{N(x)}\" y=\"{N(y)}\" fill=\"{cor}\" font-size=\"{tamanho}\" font-weight=\"{peso}\" text-anchor=\"{ancora}\">{X(t)}</text>\n");
-        void Bloco(Retangulo a, Camada c, bool hachura) =>
-            s.Append($"<rect x=\"{N(a.X)}\" y=\"{N(a.Y)}\" width=\"{N(a.Largura)}\" height=\"{N(a.Altura)}\" fill=\"{(hachura ? $"url(#h{(int)c})" : Camadas.Cor(c))}\"{(hachura ? $" stroke=\"{Camadas.Cor(c)}\"" : "")}/>\n");
+        void Quadrados(IEnumerable<Retangulo> quais, Camada c) => s.Append($"<path fill=\"{c.Cor()}\" fill-rule=\"evenodd\" d=\"")
+            .AppendJoin("", quais.Select(q => $"M{N(q.X)} {N(q.Y)}h{N(q.Largura)}v{N(q.Altura)}h{N(-q.Largura)}z")).Append("\"/>\n");
+        void Linha(double y, string cor, string traco = "") =>
+            s.Append($"<line x1=\"16\" x2=\"{largura - 16}\" y1=\"{N(y)}\" y2=\"{N(y)}\" stroke=\"{cor}\"{traco}/>\n");
 
-        s.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {largura} {altura}\" font-family=\"Segoe UI, system-ui, sans-serif\" role=\"img\" aria-label=\"{X(titulo)}\">\n<defs>\n");
-        foreach (var c in Enum.GetValues<Camada>())
-        {
-            s.Append($"<pattern id=\"h{(int)c}\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"6\" height=\"6\" fill=\"#FFFFFF\"/><rect width=\"2\" height=\"6\" fill=\"{Camadas.Cor(c)}\"/></pattern>\n");
-        }
-        s.Append($"</defs>\n<rect width=\"{largura}\" height=\"{altura}\" fill=\"#FFFFFF\"/>\n");
+        s.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {largura} {altura}\" font-family=\"Segoe UI, system-ui, sans-serif\" role=\"img\" aria-label=\"{X(titulo)}\">\n");
+        s.Append($"<rect width=\"{largura}\" height=\"{altura}\" fill=\"#FFFFFF\"/>\n");
         Texto(16, 28, titulo, tamanho: 16, ancora: "start", peso: "600");
-        foreach (var b in g.Barras)
+        Texto(16, 50, ReguaNoPapel.Titulo, apoio, 13, "start");
+        Linha(chao + 1, "#D9D8DE");
+        foreach (var c in g.Colunas)
         {
-            foreach (var p in b.Pedacos)
+            foreach (var f in c.Faixas)
             {
-                Bloco(p.Area, p.Camada, p.Hachurado);
+                Quadrados(f.Quadrados, f.Camada);
             }
-            var meio = b.Alcance.X + b.Alcance.Largura / 2;
-            Texto(meio, g.BaseDoRotulo(b, 13, 6), FormatoBr.Numero(b.PrecoFinal), peso: "600");
-            Texto(meio, 318, Textos.Curto(b.Periodo), "#59616C", 12);
+            Texto(c.Meio, topo - 18, FormatoBr.Numero(c.Valor), peso: "600");
+            Texto(c.Meio, chao + 20, Textos.Curto(c.Periodo), apoio, 12);
         }
-        s.Append($"<line x1=\"16\" x2=\"{largura - 16}\" y1=\"{N(g.AlturaDeHoje)}\" y2=\"{N(g.AlturaDeHoje)}\" stroke=\"#1B1F24\" stroke-dasharray=\"2 3\"/>\n");
+        Linha(g.AlturaDeHoje, tinta, " stroke-dasharray=\"6 4\"");
         var x = 16.0;
-        foreach (var c in Enum.GetValues<Camada>().Where(c => g.Barras.Any(b => b.Pedacos.Any(p => p.Camada == c))))
+        foreach (var c in g.Presentes)
         {
-            Bloco(new(x, 345, 12, 12), c, false);
-            Texto(x + 18, 356, Camadas.Nome(c), "#59616C", 12, "start");
-            x += 40 + Camadas.Nome(c).Length * 6.6;
+            Quadrados([new(x, 347, 10, 10)], c);
+            Texto(x + 16, 356, c.Nome(), apoio, 12, "start");
+            x += 36 + c.Nome().Length * 6.6;
         }
-        Texto(largura - 16, 356, "Listrado: projeção · Pontilhado: preço de hoje", "#59616C", 12, "end");
+        Texto(largura - 16, 356, g.Legenda, apoio, 12, "end");
         return s.Append("</svg>\n").ToString();
     }
 }

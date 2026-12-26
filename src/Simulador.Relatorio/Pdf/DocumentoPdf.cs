@@ -15,20 +15,15 @@ internal sealed class PaginaPdf(double altura)
     public void Linha(double x1, double y1, double x2, double y2, double largura, string cor, bool tracejada = false) => Conteudo.Append(CultureInfo.InvariantCulture,
         $"q {(tracejada ? "[2 2] 0 d " : "")}{Rgb(cor)} RG {largura:0.##} w {x1:0.##} {altura - y1:0.##} m {x2:0.##} {altura - y2:0.##} l S Q\n");
 
-    public void Bloco(Retangulo a, string cor, bool hachurado)
+    /// <summary>Um quadrado dentro de outro abre um buraco nele: é o ponto vazado.</summary>
+    public void Quadrados(IEnumerable<Retangulo> quais, string cor)
     {
-        var area = string.Create(CultureInfo.InvariantCulture, $"{a.X:0.##} {altura - a.Base:0.##} {a.Largura:0.##} {a.Altura:0.##} re");
-        if (!hachurado)
+        Conteudo.Append(CultureInfo.InvariantCulture, $"{Rgb(cor)} rg\n");
+        foreach (var q in quais)
         {
-            Conteudo.Append(CultureInfo.InvariantCulture, $"{Rgb(cor)} rg {area} f\n");
-            return;
+            Conteudo.Append(CultureInfo.InvariantCulture, $"{q.X:0.##} {altura - q.Base:0.##} {q.Largura:0.##} {q.Altura:0.##} re\n");
         }
-        Conteudo.Append(CultureInfo.InvariantCulture, $"q {area} W n {Rgb(cor)} RG 1.2 w\n");
-        for (var d = -a.Altura; d < a.Largura; d += 3.6)
-        {
-            Conteudo.Append(CultureInfo.InvariantCulture, $"{a.X + d:0.##} {altura - a.Base:0.##} m {a.X + d + a.Altura:0.##} {altura - a.Y:0.##} l S\n");
-        }
-        Conteudo.Append(CultureInfo.InvariantCulture, $"Q {Rgb(cor)} RG 0.6 w {area} S\n");
+        Conteudo.Append("f*\n");
     }
 
     private static string Rgb(string cor)

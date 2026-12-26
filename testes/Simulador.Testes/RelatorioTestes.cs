@@ -253,7 +253,7 @@ public class RelatorioTestes
         Assert.StartsWith("%PDF-1.7", texto);
         Assert.Contains("/Count 3", texto);
         var escrito = TextoDoPdf(pdf);
-        Assert.Contains("projeção", escrito);
+        Assert.Contains("ponto vazado é projeção", escrito);
         Assert.Contains("− ", escrito);
         Assert.Contains("Programa 1.0.0 · Tabelas de 2026-12-23", escrito);
         Assert.Contains("Créditos de quem compra", escrito);
@@ -290,34 +290,65 @@ public class RelatorioTestes
 
 public class ReguaTestes
 {
-    private static readonly GeometriaDaRegua G = GeometriaDaRegua.Montar(Comparador.Comparar(Casos.Mercadoria(), new(), Casos.Tabelas), new(0, 20, 900, 200));
+    private static readonly Resultado R = Comparador.Comparar(Casos.Mercadoria(), new(), Casos.Tabelas);
+    private static readonly ReguaNoPapel G = ReguaNoPapel.Montar(R, new(0, 20, 900, 192), 6);
 
     [Fact]
-    public void Base_no_zero_e_altura_proporcional()
+    public void Pontos_no_papel_somam_o_imposto()
     {
-        Assert.Equal(9, G.Barras.Count);
-        Assert.All(G.Barras, b => Assert.Equal(220, b.Pedacos[0].Area.Base, 6));
-        Assert.All(G.Barras, b => Assert.InRange((220 - b.Pedacos[^1].Area.Y) - (double)(b.PrecoFinal / 1002.78m) * 200, -1, 1));
-        Assert.Equal(220 - 1000 / 1002.78 * 200, G.AlturaDeHoje, 3);
+        Assert.Equal(R.Periodos.Select(p => (p.Periodo, p.TotalTributos)), G.Colunas.Select(c => (c.Periodo, c.Valor)));
+        Assert.All(G.Colunas, c =>
+        {
+            var pontos = c.Faixas.Sum(f => f.Vazado ? f.Quadrados.Count / 2 : f.Quadrados.Count);
+            Assert.InRange(pontos * G.ValorDoPonto!.Value - c.Valor, -2 * G.ValorDoPonto.Value, 2 * G.ValorDoPonto.Value);
+        });
     }
 
     [Fact]
-    public void Vao_de_dois_pontos_entre_os_pedacos()
+    public void Pontos_saem_do_chao_e_nao_passam_do_alto_nem_da_coluna()
     {
-        var pedacos = G.Barras[4].Pedacos;
-        Assert.Equal(GeometriaDaRegua.Vao, pedacos[0].Area.Y - pedacos[1].Area.Base, 6);
+        Assert.All(G.Colunas, c =>
+        {
+            var todos = c.Faixas.SelectMany(f => f.Quadrados).ToList();
+            Assert.Equal(212 - 1, todos.Max(q => q.Base), 6);
+            Assert.True(todos.Min(q => q.Y) >= 20);
+            Assert.All(todos, q => Assert.InRange(q.X + q.Largura / 2, c.Meio - 50, c.Meio + 50));
+        });
+        Assert.InRange(G.AlturaDeHoje, 20, 212);
     }
 
     [Fact]
-    public void Hachura_segue_a_aliquota()
+    public void Vazado_segue_a_aliquota()
     {
-        bool Hachurado(string periodo, Camada camada) => G.Barras.Single(b => b.Periodo == periodo).Pedacos.Single(p => p.Camada == camada).Hachurado;
-        Assert.False(Hachurado("2027-03", Camada.Cbs));
-        Assert.True(Hachurado("2028", Camada.Cbs));
-        Assert.False(Hachurado("2028", Camada.Ibs));
-        Assert.True(Hachurado("2029", Camada.Ibs));
-        Assert.False(Hachurado("2032", Camada.ImpostosDeHoje));
+        bool Vazado(string periodo, Camada camada) => G.Colunas.Single(b => b.Periodo == periodo).Faixas.Single(p => p.Camada == camada).Vazado;
+        Assert.False(Vazado("2027-03", Camada.Cbs));
+        Assert.True(Vazado("2028", Camada.Cbs));
+        Assert.False(Vazado("2028", Camada.Ibs));
+        Assert.True(Vazado("2029", Camada.Ibs));
+        Assert.False(Vazado("2032", Camada.ImpostosDeHoje));
     }
+
+    [Fact]
+    public void Legenda_diz_ponto_vazado()
+    {
+        Assert.Equal("cada ponto vale R$ 2,00 · ponto vazado é projeção · linha tracejada é hoje", G.Legenda);
+        var svg = Exportacao.ReguaSvg(R, "Venda");
+        Assert.Contains(G.Legenda, svg);
+        Assert.Contains("fill-rule=\"evenodd\"", svg);
+        Assert.DoesNotContain("istrado", svg);
+        Assert.DoesNotContain("Seletivo", svg);
+    }
+
+    [Fact]
+    public void Sem_imposto_nenhum_nao_ha_pontos()
+    {
+        var zero = R with { Hoje = Zerar(R.Hoje), Periodos = [.. R.Periodos.Select(Zerar)] };
+        var g = ReguaNoPapel.Montar(zero, new(0, 20, 900, 192), 6);
+        Assert.All(g.Colunas, c => Assert.Empty(c.Faixas));
+        Assert.Equal((null, "linha tracejada é hoje"), (g.ValorDoPonto, g.Legenda));
+    }
+
+    private static Apuracao Zerar(Apuracao a) => a with { PrecoFinal = a.PrecoLiquido, Tributos = new Dictionary<Tributo, decimal>() };
 }
 
 public class LinhaDeComandoTestes

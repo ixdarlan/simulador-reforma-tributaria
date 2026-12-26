@@ -1,5 +1,18 @@
 # Mudanças
 
+## 2.1.0 (2026-12-26)
+
+Quatro páginas novas no menu. Nenhuma conta de venda mudou, e os arquivos salvos continuam abrindo.
+
+- **Preço para sobrar.** Você diz quanto quer que sobre, e o programa acha o preço de cada período. "Abrir como venda" leva o preço para a página da venda.
+- **Fornecedores.** De duas a quatro propostas, cada uma com o regime de quem vende. Mostra o custo depois do crédito e o preço em que cada uma empata com a melhor.
+- **Simples.** Pagar CBS e IBS dentro ou por fora do DAS: a diferença por mês e o crédito que o seu cliente ganha.
+- **Comparar.** Duas vendas lado a lado, com a lista do que é diferente. B pode ter outro regime, produto, estado, preço ou hipótese. Salva e abre as duas em um arquivo só.
+- As quatro têm gráfico, tabela, conta com a norma de cada número, planilha e imagem.
+- O relatório em PDF usa o gráfico em pontos da tela: cheio é lei, vazado é projeção. Antes mostrava o preço em barras; agora mostra os impostos.
+- Ícone novo.
+- O leitor de tela diz de qual campo se trata também nos campos que se repetem em uma lista.
+
 ## 2.0.0 (2026-12-25)
 
 Janela nova e três correções de conta. **Se você usou uma versão anterior em algum dos casos abaixo, refaça a simulação.** Os arquivos salvos continuam abrindo.

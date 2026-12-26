@@ -8,10 +8,10 @@
 
 [![Verificação](https://github.com/ixdarlan/simulador-reforma-tributaria/actions/workflows/ci.yml/badge.svg)](https://github.com/ixdarlan/simulador-reforma-tributaria/actions/workflows/ci.yml)
 [![Calculadora oficial](https://github.com/ixdarlan/simulador-reforma-tributaria/actions/workflows/oraculo.yml/badge.svg)](https://github.com/ixdarlan/simulador-reforma-tributaria/actions/workflows/oraculo.yml)
-[![Versão](https://img.shields.io/github/v/release/ixdarlan/simulador-reforma-tributaria?label=vers%C3%A3o)](https://github.com/ixdarlan/simulador-reforma-tributaria/releases/latest)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
-[**Baixar para Windows**](https://github.com/ixdarlan/simulador-reforma-tributaria/releases/latest) · [Metodologia](docs/metodologia.md) · [O que a lei ainda não resolveu](docs/pontos-em-aberto.md) · [English](#in-english)
+[**Baixar para Windows**](https://github.com/ixdarlan/simulador-reforma-tributaria/releases/latest)
+
+[Metodologia](docs/metodologia.md) · [O que a lei ainda não resolveu](docs/pontos-em-aberto.md) · [English](#in-english)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/mercadoria-escuro.png">
@@ -29,6 +29,10 @@ Você descreve **uma venda**. O programa calcula os impostos de hoje e os de cad
 - **O preço sobe ou cai?** Em cada período, repassando todo o imposto.
 - **E se eu segurar o preço?** Quanto sobra para quem vende.
 - **Quanto custa para quem compra?** Depois dos créditos.
+- **Por quanto vender para sobrar o mesmo?** O preço de cada período.
+- **Qual fornecedor sai mais barato?** De duas a quatro propostas, depois do crédito, e o preço em que cada uma empata.
+- **No Simples, vale pagar CBS e IBS por fora do DAS?** O que muda por mês, para você e para o seu cliente.
+- **E se fosse outro regime, estado ou produto?** Duas vendas lado a lado, em um arquivo só.
 - **De onde saiu este número?** A conta, a norma e o link.
 - **Isso já é lei?** O que é projeção aparece em pontos vazados, sempre com o nome escrito.
 
@@ -37,6 +41,20 @@ Você descreve **uma venda**. O programa calcula os impostos de hoje e os de cad
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/memoria-escuro.png">
   <img src="docs/imagens/memoria-claro.png" alt="Aba A conta: o ICMS de 180,50 aberto, com a conta 1.002,78 × 18% e os links das normas" width="100%">
+</picture>
+
+**Qual fornecedor sai mais barato, depois do crédito**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/fornecedores-escuro.png">
+  <img src="docs/imagens/fornecedores-claro.png" alt="Página Fornecedores: a proposta A, de R$ 1.000,00, custa 742,08 depois do crédito; a B, do Simples, de R$ 900,00, custa 868,29" width="100%">
+</picture>
+
+**Duas vendas lado a lado**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/comparar-escuro.png">
+  <img src="docs/imagens/comparar-claro.png" alt="Página Comparar: a mesma venda no Lucro Real e no Lucro Presumido, com a diferença de imposto em cada período" width="100%">
 </picture>
 
 **O que a lei não resolveu, em reais**
@@ -93,7 +111,8 @@ São 17 exemplos prontos no menu do alto. **Ctrl+K** acha qualquer coisa pelo no
 ## Limites
 
 - Explica e estima. **Não substitui o contador nem a legislação.**
-- Calcula uma venda, não o imposto do mês. Ainda não lê SPED.
+- Calcula uma venda, não o imposto do mês da empresa. Ainda não lê SPED.
+- Não recomenda regime: isso depende da folha e do lucro, que ele não vê.
 - Não calcula substituição tributária, combustíveis, bancos e seguros, apostas, ônibus e metrô na cidade, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
 - O ICMS sugerido é o padrão do estado. Confira o do seu produto.
 - Retrato da lei em **25/12/2026**. São [34 pontos em aberto](docs/pontos-em-aberto.md).
@@ -127,7 +146,7 @@ dotnet run --project src/Simulador.Cli -- simular exemplos/servico.json
 
 ## In English
 
-A Windows app that computes the consumption taxes on a single sale in Brazil, today and at each step of the 2026–2033 tax reform, when five taxes (PIS, Cofins, most of IPI, ICMS, ISS) give way to a dual VAT (CBS and IBS) and an excise tax. Every figure shows its formula and its legal source, and estimates are visibly told apart from enacted rates. CBS, IBS and excise results are checked to the cent against the Brazilian tax authority's open-source calculator. Built with C#, .NET 10 and WPF, with no third-party libraries in the app.
+A Windows app that computes the consumption taxes on a sale in Brazil, compares two sales, suppliers and tax regimes, today and at each step of the 2026–2033 tax reform, when five taxes (PIS, Cofins, most of IPI, ICMS, ISS) give way to a dual VAT (CBS and IBS) and an excise tax. Every figure shows its formula and its legal source, and estimates are visibly told apart from enacted rates. CBS, IBS and excise results are checked to the cent against the Brazilian tax authority's open-source calculator. Built with C#, .NET 10 and WPF, with no third-party libraries in the app.
 
 ## Licença
 

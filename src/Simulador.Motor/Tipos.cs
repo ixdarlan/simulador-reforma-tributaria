@@ -116,7 +116,7 @@ public sealed record Apuracao
     public required decimal PrecoFinal { get; init; }
     public required IReadOnlyDictionary<Tributo, decimal> Tributos { get; init; }
 
-    /// <summary>A situação da alíquota de cada tributo. É ela que a hachura do gráfico segue.</summary>
+    /// <summary>A situação da alíquota de cada tributo. É ela que o ponto vazado do gráfico segue.</summary>
     public required IReadOnlyDictionary<Tributo, Situacao> Situacoes { get; init; }
     public required IReadOnlyList<LinhaDeMemoria> Memoria { get; init; }
     public required Situacao Situacao { get; init; }

@@ -3,7 +3,7 @@ using Simulador.Motor;
 namespace Simulador.Relatorio;
 
 /// <summary>De baixo para cima na barra.</summary>
-public enum Camada { PrecoLiquido, ImpostosDeHoje, Cbs, Ibs, Seletivo }
+public enum Camada { ImpostosDeHoje, Cbs, Ibs, Seletivo }
 
 /// <summary>Um pedaço de coluna. Projeção é desenhada vazada.</summary>
 public sealed record ParteDaBarra(Camada Camada, decimal Valor, bool Projecao);
@@ -30,20 +30,18 @@ public static class Camadas
 
     public static string Nome(this Camada camada) => camada switch
     {
-        Camada.PrecoLiquido => "Preço líquido",
         Camada.ImpostosDeHoje => "Impostos de hoje",
         Camada.Cbs => "CBS",
         Camada.Ibs => "IBS",
         _ => "Seletivo",
     };
 
-    /// <summary>As cores do papel.</summary>
+    /// <summary>As cores do papel, iguais às do tema claro.</summary>
     public static string Cor(this Camada camada) => camada switch
     {
-        Camada.PrecoLiquido => "#C3C9D1",
-        Camada.ImpostosDeHoje => "#C8501A",
-        Camada.Cbs => "#1F6FD0",
-        Camada.Ibs => "#008F74",
-        _ => "#6A4CE2",
+        Camada.ImpostosDeHoje => "#6F6E77",
+        Camada.Cbs => "#5B35C6",
+        Camada.Ibs => "#897AE1",
+        _ => "#B3316D",
     };
 }
