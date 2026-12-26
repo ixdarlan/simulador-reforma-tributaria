@@ -60,20 +60,30 @@ internal static class ContasGuardadas
             guardadas.AddOrUpdate(original, [new(condicao, linhas[i]), .. antes.Where(g => g.Condicao != condicao).Take(Condicoes - 1)]);
         }
 
-        if (faltam.Count <= PoucasContas)
+        Dividir(faltam, Fazer, faltam.Count);
+        return linhas;
+    }
+
+    /// <summary>Faz cada um, dividindo entre os processadores quando a lista é grande.</summary>
+    /// <param name="linhas">O tamanho da lista que cada um percorre.</param>
+    public static void Dividir(IEnumerable<int> quais, Action<int> fazer, int linhas)
+    {
+        if (linhas <= PoucasContas)
         {
-            faltam.ForEach(Fazer);
-            return linhas;
+            foreach (var i in quais)
+            {
+                fazer(i);
+            }
+            return;
         }
         try
         {
-            Parallel.ForEach(faltam, Fazer);
+            Parallel.ForEach(quais, fazer);
         }
         catch (AggregateException erros)
         {
             // Quem abre um arquivo trata o erro pelo tipo dele.
             ExceptionDispatchInfo.Throw(erros.InnerExceptions[0]);
         }
-        return linhas;
     }
 }

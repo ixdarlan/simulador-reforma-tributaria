@@ -38,7 +38,9 @@ public static class CalculoDaEmpresa
                 linhas[i].Add(contas[i]);
             }
         }
-        MesDaEmpresa[] meses = [.. periodos.Select((p, i) => Fechar(p, linhas[i], e, h, t))];
+        // Um período não depende do outro.
+        var meses = new MesDaEmpresa[periodos.Length];
+        ContasGuardadas.Dividir(Enumerable.Range(0, periodos.Length), i => meses[i] = Fechar(periodos[i], linhas[i], e, h, t), comConta.Count);
 
         if (comConta.Any(g => g.DaConta.FaltaResponder && g.DaConta.Area != Area.Vendas))
         {
@@ -213,21 +215,20 @@ public static class CalculoDaEmpresa
 
         // O que se vende e se compra hoje é o que a pessoa digitou. Só o preço de depois depende de imposto.
         var (doPreco, deOnde) = p is null ? (Situacao.Informado, (IReadOnlyList<Fonte>)[t.Norma("usuario")]) : (pior, metodo);
-        var vendas = m.Somar("vendas", "Vendas do mês", Parcelar(vendidas, l => l.Preco), "nenhuma venda", doPreco, deOnde);
-        var compras = m.Somar("compras", "Compras e despesas do mês", Parcelar(compradas, l => l.Preco), "nenhuma compra", doPreco, deOnde);
+        var vendas = m.Somar("vendas", "Vendas do mês", Parcelar(vendidas, n => vendidas[n].Preco), "nenhuma venda", doPreco, deOnde);
+        var compras = m.Somar("compras", "Compras e despesas do mês", Parcelar(compradas, n => compradas[n].Preco), "nenhuma compra", doPreco, deOnde);
 
+        var (dasVendidas, dasCompradas) = (PorImposto(vendidas), PorImposto(compradas));
         var impostos = new SortedDictionary<Imposto, ImpostoDoMes>();
         foreach (var i in Enum.GetValues<Imposto>())
         {
-            var debitos = Do(vendidas, i);
-            var creditos = Do(compradas, i);
-            if (debitos.Count + creditos.Count == 0)
+            var (debitos, creditos) = (dasVendidas[(int)i], dasCompradas[(int)i]);
+            if (debitos is null && creditos is null)
             {
                 continue;
             }
-            decimal Valor(Linha l) => l.Impostos.Where(x => x.Imposto == i).Sum(x => x.Valor);
-            var situacao = debitos.Concat(creditos).Max(x => x.Situacao);
-            var mes = i == Imposto.Das ? Das(p, vendas, e, h, t) : new(debitos.Sum(x => x.Valor), creditos.Sum(x => x.Valor), situacao);
+            var situacao = (Situacao)Math.Max((int)(debitos?.Situacao ?? default), (int)(creditos?.Situacao ?? default));
+            var mes = i == Imposto.Das ? Das(p, vendas, e, h, t) : new(debitos?.Soma ?? 0, creditos?.Soma ?? 0, situacao);
             impostos[i] = mes;
 
             var id = IdDe(i);
@@ -237,8 +238,8 @@ public static class CalculoDaEmpresa
             }
             else
             {
-                m.Somar($"{id}.debito", $"{Nome(i)} das vendas", Parcelar(vendidas, Valor), "nenhum", situacao, LeiDe(i));
-                m.Somar($"{id}.credito", $"Crédito de {Nome(i)} das compras", Parcelar(compradas, Valor), "nenhum", situacao, LeiDe(i));
+                m.Somar($"{id}.debito", $"{Nome(i)} das vendas", Parcelar(vendidas, n => debitos?.Valores[n] ?? 0), "nenhum", situacao, LeiDe(i));
+                m.Somar($"{id}.credito", $"Crédito de {Nome(i)} das compras", Parcelar(compradas, n => creditos?.Valores[n] ?? 0), "nenhum", situacao, LeiDe(i));
             }
             m.Registrar($"{id}.aRecolher", $"{Nome(i)} a recolher", mes.SaldoCredor > 0 ? "{0} − {1}, e o que passa vira saldo credor" : mes.Credito == 0 ? "{0}" : "{0} − {1}",
                 [Reais("débito", mes.Debito), Reais("crédito", mes.Credito)], mes.ARecolher, mes.Situacao, LeiDe(i));
@@ -278,8 +279,9 @@ public static class CalculoDaEmpresa
             vendas - compras - aRecolher + saldo, pior, metodo);
         var dasVendas = m.Somar("debitos", "Impostos das vendas", impostos.Select(x => Reais(Nome(x.Key), x.Value.Debito)), "nenhum imposto", pior, metodo);
         m.Registrar("vendaSemImpostos", "Venda sem impostos", "{0} − {1}", [Reais("vendas", vendas), Reais("impostos das vendas", dasVendas)], vendas - dasVendas, pior, metodo);
-        m.Somar("semCredito", "Compras que não dão crédito", Parcelar([.. compradas.Where(l => l.Impostos.Sum(x => x.Valor) == 0)], l => l.Preco), "nenhuma", pior, metodo);
-        m.Somar("clientes.credito", "Crédito que as vendas dão aos clientes", Parcelar(vendidas, l => l.CreditoDoCliente), "nenhum cliente toma crédito", pior, metodo);
+        List<Linha> semCredito = [.. compradas.Where(l => l.Impostos.Sum(x => x.Valor) == 0)];
+        m.Somar("semCredito", "Compras que não dão crédito", Parcelar(semCredito, n => semCredito[n].Preco), "nenhuma", pior, metodo);
+        m.Somar("clientes.credito", "Crédito que as vendas dão aos clientes", Parcelar(vendidas, n => vendidas[n].CreditoDoCliente), "nenhum cliente toma crédito", pior, metodo);
         if (e.OutrasDespesas > 0)
         {
             m.Registrar("outrasDespesas", "Pessoal, juros e outras despesas", "{0}", [Reais("outras despesas", e.OutrasDespesas)], e.OutrasDespesas, Situacao.Informado, [t.Norma("usuario")]);
@@ -288,17 +290,70 @@ public static class CalculoDaEmpresa
         return new(p?.Id ?? CalculoHoje.Id, vendas, compras, impostos, custo, sobra, pior, m.Linhas);
     }
 
-    private static List<Parcela> Do(List<Linha> linhas, Imposto i) => [.. linhas.SelectMany(l => l.Impostos).Where(x => x.Imposto == i)];
-
-    private static IEnumerable<Operando> Parcelar(List<Linha> linhas, Func<Linha, decimal> valor)
+    /// <summary>Um imposto em uma lista de linhas: o valor de cada uma, a soma e a situação mais fraca.</summary>
+    private sealed class DoImposto(int linhas)
     {
-        Operando[] partes = [.. linhas.Select(l => Reais(l.Grupo.Nome, valor(l))).Where(o => o.Valor != 0)];
-        if (partes.Length <= ParcelasNaConta)
+        public decimal[] Valores { get; } = new decimal[linhas];
+
+        public decimal Soma { get; set; }
+
+        public Situacao Situacao { get; set; }
+    }
+
+    /// <summary>Todos os impostos em uma passada só. Nulo no que nenhuma linha tem.</summary>
+    private static DoImposto?[] PorImposto(List<Linha> linhas)
+    {
+        var impostos = new DoImposto?[Enum.GetValues<Imposto>().Length];
+        for (var n = 0; n < linhas.Count; n++)
         {
-            return partes;
+            foreach (var x in linhas[n].Impostos)
+            {
+                var dele = impostos[(int)x.Imposto] ??= new(linhas.Count);
+                dele.Valores[n] += x.Valor;
+                dele.Soma += x.Valor;
+                dele.Situacao = x.Situacao > dele.Situacao ? x.Situacao : dele.Situacao;
+            }
         }
-        Operando[] maiores = [.. partes.OrderByDescending(o => Math.Abs(o.Valor)).Take(ParcelasNaConta - 1)];
-        return [.. maiores, Reais($"outros {partes.Length - maiores.Length}", partes.Sum(o => o.Valor) - maiores.Sum(o => o.Valor))];
+        return impostos;
+    }
+
+    /// <summary>
+    /// Uma parcela por linha que tem valor. Passando do limite, ficam os maiores, com o empate na ordem da lista, e o resto junto.
+    /// Com milhares de linhas, só as que aparecem viram parcela.
+    /// </summary>
+    private static Operando[] Parcelar(List<Linha> linhas, Func<int, decimal> valor)
+    {
+        var maiores = new List<(int Linha, decimal Valor)>(ParcelasNaConta + 1);
+        var (quantas, total) = (0, 0m);
+        for (var n = 0; n < linhas.Count; n++)
+        {
+            var v = valor(n);
+            if (v == 0)
+            {
+                continue;
+            }
+            quantas++;
+            total += v;
+            var lugar = maiores.Count;
+            while (lugar > 0 && Math.Abs(maiores[lugar - 1].Valor) < Math.Abs(v))
+            {
+                lugar--;
+            }
+            if (lugar < ParcelasNaConta)
+            {
+                maiores.Insert(lugar, (n, v));
+                if (maiores.Count > ParcelasNaConta)
+                {
+                    maiores.RemoveAt(ParcelasNaConta);
+                }
+            }
+        }
+        if (quantas <= ParcelasNaConta)
+        {
+            return [.. maiores.OrderBy(x => x.Linha).Select(x => Reais(linhas[x.Linha].Grupo.Nome, x.Valor))];
+        }
+        maiores.RemoveAt(ParcelasNaConta - 1);
+        return [.. maiores.Select(x => Reais(linhas[x.Linha].Grupo.Nome, x.Valor)), Reais($"outros {quantas - maiores.Count}", total - maiores.Sum(x => x.Valor))];
     }
 
     internal static string IdDe(Imposto i) => i.ToString() is var nome ? char.ToLowerInvariant(nome[0]) + nome[1..] : "";

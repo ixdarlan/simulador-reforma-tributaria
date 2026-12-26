@@ -63,6 +63,20 @@ public sealed class ContaGuardadaTestes
         Assert.Equal(Escrito(CalculoDaEmpresa.Calcular(Copia(antes), h, new Contadas())), Escrito(CalculoDaEmpresa.Calcular(antes, h, tabelas)));
     }
 
+    [Fact]
+    public void Na_conta_do_mes_ficam_os_onze_maiores_na_ordem_e_o_resto_junto()
+    {
+        // Os dois de 500 empatam: vale a ordem da lista.
+        decimal[] valores = [100, 500, 0.5m, 500, 900, 300, 200, 700, 400, 600, 800, 50, 40, 30, 20];
+        var empresa = Loja.Presumido with { Grupos = [.. valores.Select((v, i) => Loja.Venda(v, $"v{i}") with { Nome = $"P{i}" })] };
+
+        var linha = CalculoDaEmpresa.Calcular(empresa, H, Casos.Tabelas).Hoje.Memoria.Single(l => l.Id == "vendas");
+
+        Assert.Equal(["P4", "P10", "P7", "P9", "P1", "P3", "P8", "P5", "P6", "P0", "P11", "outros 4"], linha.Operandos.Select(o => o.Nome));
+        Assert.Equal(90.5m, linha.Operandos[^1].Valor);
+        Assert.Equal(valores.Sum(), linha.Valor);
+    }
+
     /// <summary>A abertura de arquivo trata o erro pelo tipo: a conta dividida entre os processadores não pode embrulhá-lo.</summary>
     [Fact]
     public void Erro_em_lista_grande_chega_com_o_mesmo_tipo()
