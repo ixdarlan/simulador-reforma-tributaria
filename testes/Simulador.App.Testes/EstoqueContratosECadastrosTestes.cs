@@ -268,6 +268,19 @@ public sealed class EstoqueContratosECadastrosTestes
     });
 
     [Fact]
+    public void Cadastros_copiado_nao_leva_formula() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        vm.Cadastros.Colar("Produto\tNCM\n=1+1\t39241000");
+
+        // Act
+        var copiado = vm.Cadastros.TabelaParaColar();
+
+        // Assert
+        Assert.Contains("\r\n'=1+1\t3924.10.00\t", copiado);
+    });
+
+    [Fact]
     public void Cadastros_dos_produtos_da_empresa_aberta() => Palco.Abrir(1280, (vm, janela) =>
     {
         NaLoja(vm, Pagina.Cadastros);

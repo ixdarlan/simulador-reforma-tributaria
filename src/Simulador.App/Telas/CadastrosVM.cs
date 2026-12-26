@@ -145,7 +145,7 @@ public sealed class CadastrosVM : Observavel
         var texto = new StringBuilder("Produto\tNCM ou NBS\tcClassTrib\tRegra\tBase legal\r\n");
         foreach (var l in _todas)
         {
-            texto.AppendJoin('\t', l.Nome, l.Codigo, l.Classificacao, l.Regra, l.Lei).Append("\r\n");
+            texto.AppendJoin('\t', FerramentaVM.ParaCelula(l.Nome), FerramentaVM.ParaCelula(l.Codigo), l.Classificacao, l.Regra, l.Lei).Append("\r\n");
         }
         return texto.ToString();
     }
