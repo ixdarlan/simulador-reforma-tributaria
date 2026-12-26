@@ -57,7 +57,8 @@ public static class Programa
         try
         {
             using var doc = JsonDocument.Parse(texto);
-            return doc.RootElement.TryGetProperty("tipo", out var tipo)
+            return doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("tipo", out var tipo)
                 && tipo.ValueKind == JsonValueKind.String
                 && tipo.GetString() == "empresa";
         }
