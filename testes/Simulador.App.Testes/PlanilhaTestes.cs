@@ -55,7 +55,7 @@ public sealed class PlanilhaTestes : IDisposable
     {
         var p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha());
         Assert.True(p.NasColunas);
-        Assert.Equal(["A: Descrição", "C: Valor total", "B: NCM", "D: Alíq. ICMS"], p.Campos.Select(c => c.Opcoes.First(o => o.Valor == c.Coluna).Nome));
+        Assert.Equal(["A: Descrição", "C: Valor total", "B: NCM", "D: Alíq. ICMS", "Não tem"], p.Campos.Select(c => c.Opcoes.First(o => o.Valor == c.Coluna).Nome));
         Esperar(p.Seguir());
         Assert.Equal("2 produtos, R$ 1.500,00.", Limpo(p.Resposta));
         Assert.Equal(("Trazer 2 produtos", "4", "3", "1"), (p.TextoDoBotao, p.QuantasTodas, p.QuantasEntram, p.QuantasDeFora));
