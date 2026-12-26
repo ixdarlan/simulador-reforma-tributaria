@@ -67,7 +67,7 @@ irpara;tema;Ações: Tema claro
 irpara;escuro;Ações: Tema escuro
 irpara;2033;Períodos: 2033
 irpara;arroz;Produtos: Arroz branco ou parboilizado
-irpara;10063021;Produtos: Arroz semibranqueado ou branqueado…: polido ou brunido
+irpara;10063021;Produtos: Arroz semibranqueado ou branqueado…: não parboilizado: polido ou brunido
 irpara;cbs;Hipóteses: CBS e IBS somados, de 2029 a 2033
 irpara;ibs;Hipóteses: CBS e IBS somados, de 2029 a 2033
 irpara;split;Em aberto: Como ficam o Simples, o cashback e o split payment em janeiro e fevereiro de 2027
