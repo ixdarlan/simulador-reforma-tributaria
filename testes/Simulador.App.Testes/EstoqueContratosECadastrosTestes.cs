@@ -178,7 +178,7 @@ public sealed class EstoqueContratosECadastrosTestes
         var salva = vm.Empresa.ParaSalvar();
         k.Fim = "12/2020";
         EmDia(vm);
-        Assert.Equal(("O fim vem depois do começo.", true), (k.ErroDasDatas, vm.Desatualizado));
+        Assert.Equal(("O fim precisa ser igual ou posterior ao começo. Corrija o mês final.", true), (k.ErroDasDatas, vm.Desatualizado));
         Assert.Equal(["Datas de Manutenção"], vm.Empresa.CamposErrados);
         k.Fim = "13/2030";
         Assert.StartsWith("Escreva o mês e o ano", k.ErroDasDatas);
