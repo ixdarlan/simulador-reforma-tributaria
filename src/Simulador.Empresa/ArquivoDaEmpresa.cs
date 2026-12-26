@@ -40,7 +40,8 @@ public static class ArquivoDaEmpresa
             || e.Inventario is null || e.Inventario.Any(i => i?.Nome is null || i.Valor is < 0 or > MaiorValor)
             || (e.Regime == RegimeVendedor.SimplesNacional) != (e.Simples is not null)
             || e.RepasseDosFornecedores is < 0 or > 100 || e.OutrasDespesas is < 0 or > MaiorValor || e.Estoque is < 0 or > MaiorValor
-            || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650)
+            || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650
+            || (e.ApropriacaoDoEstoque is { } pedido && !EstoqueDeAbertura.NoPrazo(pedido)))
         {
             return false;
         }

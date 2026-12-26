@@ -62,6 +62,7 @@ public sealed class EmpresaVM : Observavel
     private Dictionary<string, string> _erros = [];
     private DocumentoDaEmpresa _documento = new();
     private RegimeVendedor _regime;
+    private DateOnly? _apropriacao;
     private AnexoSimples _anexo;
     private string _uf = "SP", _campo = "";
     private bool _porFora, _mexeu, _certa = true, _usando;
@@ -175,6 +176,29 @@ public sealed class EmpresaVM : Observavel
 
     public string NotaDoEstoque => TemInventario ? "É a soma da lista em Estoque e máquinas" : "";
 
+    public static IReadOnlyList<Opcao<DateOnly>> MesesDoPedido { get; } =
+        [.. new[] { "janeiro", "fevereiro", "março", "abril", "maio", "junho" }.Select((nome, i) => new Opcao<DateOnly>(new(2027, i + 1, 1), $"{nome} de 2027"))];
+
+    /// <summary>Só o Lucro Presumido pede o crédito do estoque.</summary>
+    public bool PedeCreditoDoEstoque => Regime == RegimeVendedor.LucroPresumido;
+
+    /// <summary>O mês à vista: o escolhido ou, sem escolha, o primeiro de cobrança.</summary>
+    public DateOnly? ApropriacaoDoEstoque
+    {
+        get => _apropriacao ?? EstoqueDeAbertura.PedidoPadrao(Hipoteses.Atual);
+        set
+        {
+            // A lista, ao sair da tela, devolve nulo. E o mês que já está à vista não é uma escolha.
+            if (value is not null && value != ApropriacaoDoEstoque)
+            {
+                Escolher(ref _apropriacao, value);
+            }
+        }
+    }
+
+    public string NotaDoPedido => (_apropriacao is null ? "Mês suposto, que você pode trocar. " : "")
+        + "A primeira parcela vem no mês seguinte ao do pedido, que pode ser feito de janeiro a junho de 2027.";
+
     public string DiasParaReceber { get => Texto(); set => Digitar(value); }
 
     public string OutrasDespesas { get => Texto(); set => Digitar(value); }
@@ -211,6 +235,7 @@ public sealed class EmpresaVM : Observavel
         [nameof(Receita12Meses)] = "Receita em 12 meses",
         [nameof(Repasse)] = "Fornecedores repassam",
         [nameof(Estoque)] = "Estoque",
+        [nameof(ApropriacaoDoEstoque)] = "Mês do pedido",
         [nameof(DiasParaReceber)] = "Clientes pagam em",
         [nameof(OutrasDespesas)] = "Outras despesas",
     };
@@ -273,6 +298,7 @@ public sealed class EmpresaVM : Observavel
                 Nome = antes.Nome,
                 PorForaDoDas = antes.PorForaDoDas,
                 RepasseDosFornecedores = antes.RepasseDosFornecedores,
+                ApropriacaoDoEstoque = antes.ApropriacaoDoEstoque,
                 Inventario = nova.Inventario.Count > 0 ? nova.Inventario : antes.Inventario,
                 Grupos = [.. nova.Grupos.Where(g => !ficam.Exists(f => EhOMesmoDado(f, g))), .. ficam],
             };
@@ -450,6 +476,10 @@ public sealed class EmpresaVM : Observavel
             _erros[nameof(DiasParaReceber)] = "Use dias inteiros.";
         }
         var outras = Ler(nameof(OutrasDespesas), MaiorValor, grande);
+        if (_apropriacao is { } pedido && !EstoqueDeAbertura.NoPrazo(pedido))
+        {
+            _erros[nameof(ApropriacaoDoEstoque)] = EstoqueDeAbertura.ForaDoPrazo;
+        }
         // Todas guardam o que está certo, mesmo que uma delas tenha erro.
         var guardou = Listas.Select(l => l.Guardar(Hipoteses.Atual)).ToList();
         if (_erros.Count > 0 || guardou.Contains(false))
@@ -466,6 +496,7 @@ public sealed class EmpresaVM : Observavel
             PorForaDoDas = NoSimples && PorForaDoDas,
             RepasseDosFornecedores = repasse,
             Estoque = TemInventario ? EstoqueComCredito : estoque,
+            ApropriacaoDoEstoque = _apropriacao,
             DiasParaReceber = (int)dias,
             OutrasDespesas = outras,
             Inventario = [.. Inventario.Select(i => i.Item)],
@@ -496,6 +527,7 @@ public sealed class EmpresaVM : Observavel
             var e = salva.Empresa;
             Hipoteses.Atual = salva.Hipoteses;
             (_regime, _uf, _porFora, _anexo) = (e.Regime, e.Uf, e.PorForaDoDas, e.Simples?.Anexo ?? AnexoSimples.I);
+            _apropriacao = e.ApropriacaoDoEstoque;
             _textos[nameof(Nome)] = e.Nome;
             _textos[nameof(Receita12Meses)] = FormatoBr.Numero(e.Simples?.Receita12Meses ?? 600_000);
             _textos[nameof(Repasse)] = FormatoBr.Aliquota(e.RepasseDosFornecedores);

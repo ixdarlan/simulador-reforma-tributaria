@@ -54,6 +54,9 @@ public sealed record DadosDaEmpresa
     public IReadOnlyList<ItemDoInventario> Inventario { get; init; } = [];
 
     public decimal EstoqueComCredito => Inventario.Count == 0 ? Estoque : EstoqueDeAbertura.ComDireito(Inventario);
+
+    /// <summary>O mês do pedido do crédito do estoque. Nulo enquanto a pessoa não escolhe: segue o início da cobrança.</summary>
+    public DateOnly? ApropriacaoDoEstoque { get; init; }
     public int DiasParaReceber { get; init; }
     public int DiasParaPagar { get; init; }
 
@@ -65,6 +68,7 @@ public sealed record DadosDaEmpresa
         outra is not null
         && (Nome, Cnpj, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Cnpj, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
+        && ApropriacaoDoEstoque == outra.ApropriacaoDoEstoque
         && Inventario.SequenceEqual(outra.Inventario)
         && Grupos.SequenceEqual(outra.Grupos);
 

@@ -247,7 +247,12 @@ Cada produto vendido, cada compra e cada despesa é uma operação das seções 
 
 **Caixa.** Hoje, do meio do mês da venda até o vencimento passam cerca de 45 dias. Quando o banco separar CBS e IBS no pagamento, esse dinheiro deixa de girar: `−(CBS + IBS das vendas) × (45 − dias que o cliente leva para pagar) ÷ 30`. É uma vez só, e é estimativa.
 
-**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque voltam como crédito contra a CBS: `estoque × 9,25% ÷ 12` por mês, em 2027. Item com alíquota zero ou isento não entra. Sem a lista de itens, a conta é sobre o estoque inteiro. A parcela não entra na sobra do mês, porque acaba.
+**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque de 31/12/2026 voltam como crédito contra a CBS, em 12 parcelas iguais. Item com alíquota zero ou isento não entra. Sem a lista de itens, a conta é sobre o estoque inteiro.
+
+- **Conta**, como na [Nota Técnica EFD-Contribuições 13/2026](https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-contribuicoes/documentos-tecnicos/nota-tecnica-013_2026-alteracoes-efd-contribuicoes-para-rtc-2027.pdf/@@display-file/file): `base = estoque ÷ 12`, `PIS = base × 1,65%`, `Cofins = base × 7,6%`, `parcela = PIS + Cofins` e `total = parcela × 12`. Cada passo é arredondado em 2 casas, com o meio para cima: é uma convenção do programa, porque a nota não define o arredondamento.
+- **Quando.** O crédito é pedido de janeiro a junho de 2027. A primeira parcela vem no mês seguinte ao do pedido, e a última, 12 meses depois dele. Sem escolha, o programa usa o primeiro mês de cobrança da CBS, e o número sai como interpretação. Com o mês escolhido, sai como informado.
+- **Limite.** A parcela é usada antes dos créditos das compras (LC 214, art. 382) e abate o débito de CBS das vendas. O que passa do débito do mês, ou cai em mês sem CBS, aparece como não abatido neste mês: não é somado ao seguinte (A40).
+- **Fora da sobra.** A parcela não entra na sobra do mês nem no a recolher da Visão geral, porque acaba. Cada período é um mês típico: a tela diz quantas parcelas caem em cada ano.
 
 **Máquinas.** O crédito de CBS e IBS vem inteiro na compra: `custo = preço − CBS − IBS`. O de ICMS vem em 48 parcelas e aparece à parte. No Lucro Real, hoje, o PIS e a Cofins também voltam. Para quem está no Lucro Presumido, uma máquina de R$ 10.000,00:
 

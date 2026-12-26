@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Simulador.App.Controles;
@@ -66,7 +67,7 @@ public sealed class EstoqueContratosECadastrosTestes
         EmDia(vm);
         Assert.False(entrada.Total.IsVisible);
         Assert.Equal("2 itens, R$ 100.000,00 com direito ao crédito. 1 fora.", Limpo(entrada.Resumo.Text));
-        Assert.StartsWith("O estoque de 31/12/2026 dá R$ 9.250,00", Resposta(vm));
+        Assert.StartsWith("O estoque de 31/12/2026 dá R$ 9.249,96", Resposta(vm));
         var marcas = Palco.Dentro<CheckBox>(entrada.Itens).ToList();
         Assert.Equal([true, false], marcas.Select(m => m.IsChecked));
         marcas[1].IsChecked = true;
@@ -78,6 +79,38 @@ public sealed class EstoqueContratosECadastrosTestes
         // Texto que não é uma lista não apaga nada.
         Assert.StartsWith("Copie as linhas", vm.Empresa.ColarEstoque(""));
         Assert.Equal("120.000,00", vm.Empresa.Estoque);
+    });
+
+    [Fact]
+    public void Mes_do_pedido_segue_a_cobranca_ate_a_pessoa_escolher_e_desfaz() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        NaLoja(vm, Pagina.Estoque);
+        ComboBox Lista() => Palco.Dentro<EntradaDoEstoque>(janela.Conteudo).Single().MesDoPedido;
+        Assert.Equal(("Mês do pedido do crédito do estoque", 6), (AutomationProperties.GetName(Lista()), Lista().Items.Count));
+        Assert.Equal(new DateOnly(2027, 3, 1), Lista().SelectedValue);
+        vm.Empresa.Hipoteses.EmJaneiro = true;
+        EmDia(vm);
+        Assert.Equal((new DateOnly(2027, 1, 1), false), ((DateOnly)Lista().SelectedValue, vm.Empresa.ParaSalvar().Contains("apropriacaoDoEstoque", StringComparison.Ordinal)));
+        vm.Empresa.Hipoteses.EmMarco = true;
+        EmDia(vm);
+        var antes = vm.Empresa.ParaSalvar();
+
+        // Act
+        Lista().SelectedValue = new DateOnly(2027, 6, 1);
+        EmDia(vm);
+
+        // Assert
+        Assert.Contains("\"apropriacaoDoEstoque\": \"2027-06-01\"", vm.Empresa.ParaSalvar());
+        Assert.Contains("6 em 2028", Limpo(vm.Ferramenta!.Complemento));
+        vm.Desfazer();
+        Palco.Assentar();
+        Assert.Equal(antes, vm.Empresa.ParaSalvar());
+        Assert.Equal(new DateOnly(2027, 3, 1), Lista().SelectedValue);
+        // Fora da faixa, a tela diz o motivo e a conta anterior fica.
+        vm.Empresa.ApropriacaoDoEstoque = new DateOnly(2027, 7, 1);
+        EmDia(vm);
+        Assert.Equal("O crédito precisa ser pedido entre janeiro e junho de 2027", vm.Empresa.Erros[nameof(EmpresaVM.ApropriacaoDoEstoque)]);
     });
 
     [Fact]

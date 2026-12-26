@@ -70,7 +70,7 @@ public static partial class PaginasDaEmpresa
         }
         Area("Fiscal", "aRecolher", nada ? "Ainda valem os impostos de hoje" : PorQueDoFiscal(c, m));
         SoAgora("Caixa", "split.maximo", "Sai no recebimento, quando o split chegar");
-        SoAgora("Estoque", "estoque.parcela", "Crédito de abertura, em 12 parcelas");
+        SoAgora("Estoque", "estoque.parcela", PorQueDoEstoque(c, m));
         Area("Resultado", "sobra", "Antes de folha, IRPJ e CSLL");
 
         return new(resposta, CondicaoDoPreco(c, periodo), Avisar(c, Estimativa), IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
@@ -336,6 +336,19 @@ public static partial class PaginasDaEmpresa
             2 => $"{ganham[0]} e {ComMinuscula(ganham[1])} dão crédito",
             var n => $"{n} despesas dão crédito",
         };
+    }
+
+    /// <summary>Cada período é um mês típico: quem lê precisa saber que não são doze no ano.</summary>
+    private static string PorQueDoEstoque(ContasDaEmpresa c, MesDaEmpresa m)
+    {
+        var naoAbatido = m.Valor("estoque.naoAbatido");
+        if (naoAbatido > 0)
+        {
+            return $"{Reais(naoAbatido)} não abatido neste mês";
+        }
+        var ano = c.Periodo(m.Periodo)!.Inicio.Year;
+        var quantas = EstoqueDeAbertura.PorAno(EstoqueDeAbertura.Pedido(c.Empresa, c.Hipoteses)).FirstOrDefault(a => a.Ano == ano).Parcelas;
+        return $"{quantas} das {EstoqueDeAbertura.Parcelas} parcelas {(quantas == 1 ? "cai" : "caem")} em {ano}";
     }
 
     private static string PorQueDoFiscal(ContasDaEmpresa c, MesDaEmpresa m)

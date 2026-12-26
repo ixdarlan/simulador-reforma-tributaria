@@ -48,6 +48,10 @@ public static class CalculoDaEmpresa
         {
             avisos.Add(new("saldo-credor", "Em algum período o crédito passa do débito. O que sobra vira saldo credor, a devolver no prazo da lei, e está na sobra do mês."));
         }
+        if (meses.Any(m => m.Valor("estoque.naoAbatido") > 0))
+        {
+            avisos.Add(new("estoque-nao-abatido", "Em algum período a CBS das vendas do mês não alcança a parcela do estoque. A diferença fica como não abatida no mês."));
+        }
         if (e.Simples is { } s && s.Receita12Meses > SimplesNacional.Sublimite)
         {
             avisos.Add(new("sublimite", "Nessa faixa, ICMS, ISS e IBS não entram no DAS. Esta conta mostra só a parte de dentro."));
@@ -267,11 +271,9 @@ public static class CalculoDaEmpresa
             m.Registrar("split.giro", "O que deixa de girar no caixa, uma vez", $"−{{0}} × ({GiroDoSplit.DiasAteOVencimento} − {e.DiasParaReceber} dias) ÷ 30", [Reais("CBS e IBS das vendas", cbs.Debito + ibs.Debito)],
                 GiroDoSplit.Estimar(cbs.Debito + ibs.Debito, e.DiasParaReceber), Situacao.Interpretacao, metodo);
         }
-        if (p is { EhTeste: false } && p.Inicio.Year == 2027 && e.EstoqueComCredito > 0 && EstoqueDeAbertura.Calcular(e.EstoqueComCredito, e.Regime) is { } doEstoque)
+        if (p is not null && e.EstoqueComCredito > 0 && e.Regime == RegimeVendedor.LucroPresumido && EstoqueDeAbertura.CaiNo(EstoqueDeAbertura.Pedido(e, h), p))
         {
-            // São doze parcelas, e acaba: não entra na sobra do mês.
-            m.Registrar("estoque.parcela", "Crédito do estoque de abertura, por mês", "{0} × {1} ÷ 12", [Reais("estoque", e.EstoqueComCredito), Porcento("crédito", EstoqueDeAbertura.Porcentagem)],
-                EstoqueDeAbertura.Parcela(doEstoque), Situacao.Oficial, [t.Norma("dec12955.estoque")]);
+            DoEstoque(m, p, impostos.GetValueOrDefault(Imposto.Cbs), e, t);
         }
         var sobra = m.Registrar("sobra", "Sobra do mês", saldo == 0 ? "{0} − {1} − {2}" : "{0} − {1} − {2} + {3}",
             [Reais("vendas", vendas), Reais("compras", compras), Reais("impostos a recolher", aRecolher), Reais("saldo credor", saldo)],
@@ -286,6 +288,41 @@ public static class CalculoDaEmpresa
             m.Registrar("antesDoIrpj", "Antes de IRPJ e CSLL", "{0} − {1}", [Reais("sobra do mês", sobra), Reais("outras despesas", e.OutrasDespesas)], sobra - e.OutrasDespesas, pior, metodo);
         }
         return new(p?.Id ?? CalculoHoje.Id, vendas, compras, impostos, custo, sobra, pior, m.Linhas);
+    }
+
+    /// <summary>São doze parcelas, e acaba: não entra na sobra nem no que se recolhe. A conta mostra o que a parcela faz com a CBS do mês.</summary>
+    private static void DoEstoque(Memoria m, Periodo p, ImpostoDoMes? cbs, DadosDaEmpresa e, ITabelas t)
+    {
+        var x = EstoqueDeAbertura.Mensal(e.EstoqueComCredito);
+        // O mês do pedido é suposição até a pessoa escolher.
+        var doMes = e.ApropriacaoDoEstoque is null ? Situacao.Interpretacao : Situacao.Informado;
+        IReadOnlyList<Fonte> conta = [t.Norma("dec12955.estoque"), t.Norma("nt013")], uso = [t.Norma("lc214.381"), t.Norma("dec12955.estoque")];
+        m.Registrar("estoque.base", "Estoque com direito, em 12 partes", "{0} ÷ 12", [Reais("estoque", e.EstoqueComCredito)], x.Base, Situacao.Oficial, conta);
+        m.Registrar("estoque.pis", "PIS sobre uma parte", "{0} × {1}", [Reais("parte do estoque", x.Base), Porcento("PIS", EstoqueDeAbertura.Pis)], x.Pis, Situacao.Oficial, conta);
+        m.Registrar("estoque.cofins", "Cofins sobre uma parte", "{0} × {1}", [Reais("parte do estoque", x.Base), Porcento("Cofins", EstoqueDeAbertura.Cofins)], x.Cofins, Situacao.Oficial, conta);
+        m.Registrar("estoque.parcela", "Crédito do estoque de abertura, por mês", "{0} + {1}", [Reais("PIS", x.Pis), Reais("Cofins", x.Cofins)], x.Parcela, doMes, conta);
+
+        // Antes da cobrança, a CBS é só de teste: não há o que abater.
+        var antes = cbs is null || p.EhTeste ? new ImpostoDoMes(0, 0, doMes) : cbs;
+        var depois = EstoqueDeAbertura.Usar(x.Parcela, antes);
+        var situacao = antes.Situacao > doMes ? antes.Situacao : doMes;
+        m.Registrar("estoque.abatido", "Parcela que abate a CBS das vendas", "o menor entre {0} e {1}", [Reais("parcela", x.Parcela), Reais("débito de CBS", antes.Debito)], depois.Abatido, situacao, uso);
+        if (depois.NaoAbatido > 0)
+        {
+            m.Registrar("estoque.naoAbatido", "Não abatido neste mês", "{0} − {1}", [Reais("parcela", x.Parcela), Reais("abatido", depois.Abatido)], depois.NaoAbatido, situacao, uso);
+        }
+        if (depois.Abatido == 0)
+        {
+            return;
+        }
+        var (debito, credito, sobra) = (depois.Cbs.Debito, depois.Cbs.Credito, depois.Cbs.SaldoCredor);
+        m.Registrar("estoque.debito", "Débito de CBS depois da parcela", "{0} − {1}", [Reais("débito de CBS", antes.Debito), Reais("parcela abatida", depois.Abatido)], debito, situacao, uso);
+        m.Registrar("estoque.aRecolher", "CBS a recolher, com a parcela", sobra > 0 ? "{0} − {1}, e o que passa vira saldo credor" : "{0} − {1}",
+            [Reais("débito depois da parcela", debito), Reais("crédito das compras", credito)], depois.Cbs.ARecolher, situacao, uso);
+        if (sobra > 0)
+        {
+            m.Registrar("estoque.saldoCredor", "Saldo credor de CBS, com a parcela", "{0} − {1}", [Reais("crédito das compras", credito), Reais("débito depois da parcela", debito)], sobra, situacao, uso);
+        }
     }
 
     private static List<Parcela> Do(List<Linha> linhas, Imposto i) => [.. linhas.SelectMany(l => l.Impostos).Where(x => x.Imposto == i)];

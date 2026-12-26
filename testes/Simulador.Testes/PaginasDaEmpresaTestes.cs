@@ -35,7 +35,7 @@ public class PaginasDaEmpresaTestes
             ["Despesas", "7.000,00", "6.682,44", "−4,5%", "Energia e serviços dão crédito"],
             ["Fiscal", "10.193,00", "11.305,66", "+10,9%", "ICMS maior: CBS e IBS entram na base dele"],
             ["Caixa", "—", "8.295,73", "", "Sai no recebimento, quando o split chegar"],
-            ["Estoque", "—", "925,00", "", "Crédito de abertura, em 12 parcelas"],
+            ["Estoque", "—", "925,00", "", "9 das 12 parcelas caem em 2027"],
             ["Resultado", "22.807,00", "27.675,56", "+21,3%", "Antes de folha, IRPJ e CSLL"],
         ], Linhas(p));
         Assert.Equal([("A recolher", 11305.66m), ("Sobra do mês", 27675.56m), ("Créditos", 16154.08m)], p.Numeros.Take(3).Select(n => (n.Titulo, n.Valor)));
