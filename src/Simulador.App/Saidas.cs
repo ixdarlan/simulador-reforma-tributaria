@@ -29,6 +29,15 @@ internal static class Saidas
         }
     }
 
+    public static void Importar(Window dona, ImportarVM importar)
+    {
+        var caixa = new OpenFileDialog { Filter = "SPED (*.txt)|*.txt|Todos os arquivos|*.*", Title = "Importar a ECD" };
+        if (caixa.ShowDialog(dona) == true)
+        {
+            _ = importar.Ler(caixa.FileName);
+        }
+    }
+
     /// <summary>O que está na tela: em Comparar, as duas vendas. Falso quando não salvou.</summary>
     public static bool Salvar(Window dona, JanelaVM vm) => vm.NaEmpresa ? SalvarEmpresa(dona, vm) : vm.Pagina == Pagina.Comparar ? SalvarComparacao(dona, vm) : SalvarVenda(dona, vm.Arquivo);
 

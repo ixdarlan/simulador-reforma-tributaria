@@ -13,7 +13,7 @@ public partial class RegrasDaCasa
         {
             var texto = File.ReadAllText(arquivo);
             Assert.False(texto.Contains("System.Net"), $"{arquivo} usa a rede");
-            if (arquivo.Contains("Simulador.Motor") || arquivo.Contains("Simulador.Parametros") || arquivo.Contains("Simulador.Empresa"))
+            if (arquivo.Contains("Simulador.Motor") || arquivo.Contains("Simulador.Parametros") || arquivo.Contains("Simulador.Empresa") || arquivo.Contains("Simulador.Sped"))
             {
                 Assert.False(PontoFlutuante().IsMatch(texto), $"{arquivo} usa ponto flutuante");
             }

@@ -1,4 +1,6 @@
+using System.Windows;
 using System.Windows.Controls;
+using Simulador.App.Telas;
 
 namespace Simulador.App.Paginas;
 
@@ -6,4 +8,6 @@ namespace Simulador.App.Paginas;
 public partial class EntradaDaEmpresa : UserControl
 {
     public EntradaDaEmpresa() => InitializeComponent();
+
+    private void Responder(object quem, RoutedEventArgs e) => ((JanelaVM)Window.GetWindow(this)!.DataContext).IrAPagina(Pagina.Importar);
 }

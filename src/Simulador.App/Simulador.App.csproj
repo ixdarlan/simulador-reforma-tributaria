@@ -17,10 +17,12 @@
     <ProjectReference Include="..\Simulador.Motor\Simulador.Motor.csproj" />
     <ProjectReference Include="..\Simulador.Parametros\Simulador.Parametros.csproj" />
     <ProjectReference Include="..\Simulador.Relatorio\Simulador.Relatorio.csproj" />
+    <ProjectReference Include="..\Simulador.Sped\Simulador.Sped.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\exemplos\*.json" LogicalName="exemplos/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\exemplos\empresa\*.json" LogicalName="exemplos/empresa/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\exemplos\sped\*.txt" LogicalName="exemplos/sped/%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="Simulador.App.Testes" />
   </ItemGroup>
 </Project>

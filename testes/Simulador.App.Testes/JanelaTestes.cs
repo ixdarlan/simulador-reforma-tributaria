@@ -27,7 +27,8 @@ public sealed class JanelaTestes
     [Fact]
     public void Menu_so_tem_pagina_que_existe() => Palco.Abrir(1280, (vm, janela) =>
     {
-        Assert.Equal(Enum.GetValues<Pagina>(), vm.Menu.Select(i => i.Pagina).Order());
+        // Importar abre pelo menu do alto, pelo Ctrl+I e soltando o arquivo.
+        Assert.Equal(Enum.GetValues<Pagina>().Where(p => p != Pagina.Importar), vm.Menu.Select(i => i.Pagina).Order());
         foreach (var item in vm.Menu)
         {
             var antes = vm.Pagina;

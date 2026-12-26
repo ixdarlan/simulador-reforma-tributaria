@@ -24,6 +24,7 @@
         <KeyBinding Gesture="Ctrl+S" Command="{Binding ComandoSalvar, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding ComandoSalvarComo, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="Ctrl+E" Command="{Binding ComandoExportar, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <KeyBinding Gesture="Ctrl+I" Command="{Binding ComandoImportar, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="Ctrl+H" Command="{Binding ComandoHipoteses, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="F1" Command="{Binding ComandoSobre, RelativeSource={RelativeSource AncestorType=Window}}" />
         <KeyBinding Gesture="F6" Command="{Binding ComandoParteSeguinte, RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -69,6 +70,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type t:TabelasVM}">
             <p:PaginaDasTabelas />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:ImportarVM}">
+            <p:PaginaImportar />
         </DataTemplate>
 
         <Style x:Key="ItemRecente" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
@@ -148,6 +152,7 @@
                                 <MenuItem Header="Nova venda" InputGestureText="Ctrl+N" Click="Nova" />
                                 <MenuItem Header="Nova empresa" Click="NovaEmpresa" />
                                 <MenuItem Header="Abrir…" InputGestureText="Ctrl+O" Click="Abrir" />
+                                <MenuItem Header="Importar SPED" InputGestureText="Ctrl+I" Click="Importar" />
                                 <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
                                 <MenuItem x:Name="Exemplos" Header="Exemplos" ItemsSource="{x:Static t:Exemplo.Todos}" ItemContainerStyle="{StaticResource ItemDeExemplo}" />
                                 <MenuItem Header="Empresa de exemplo" Click="AbrirEmpresaDeExemplo" />

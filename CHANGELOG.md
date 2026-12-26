@@ -1,5 +1,18 @@
 # Mudanças
 
+## 2.3.0 (2026-12-26)
+
+A contabilidade monta a empresa. Nenhuma conta mudou, e os arquivos salvos continuam abrindo.
+
+- **Importar a ECD.** Solte o arquivo na janela ou aperte Ctrl+I. O programa monta receita, compras, despesas, estoque e prazos, e diz de onde veio cada número.
+- **Pergunta o que o arquivo não diz,** começando pela resposta que mais muda a conta. Dá para pular todas.
+- **Confere com o arquivo:** ICMS, PIS, Cofins e resultado, na conta do programa e na contabilidade.
+- **Importar de novo não apaga o que você corrigiu.** Arquivo de outro CNPJ abre uma empresa nova.
+- O programa não guarda o arquivo e não lê os lançamentos. [O que é lido, e o que não é](docs/sped.md).
+- Uma ECD inventada vai dentro do programa, para testar.
+
+As duas EFD ainda não são lidas. A leitura foi testada só com arquivos inventados: confira os números antes de decidir.
+
 ## 2.2.0 (2026-12-26)
 
 O mês da empresa inteira. Nenhuma conta de venda mudou, e os arquivos salvos continuam abrindo.

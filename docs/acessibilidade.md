@@ -20,6 +20,7 @@ Percorrido na janela de verdade, com teclas de verdade e sem mouse, no Windows 1
 | Ctrl+K, Ctrl+H, Ctrl+E, F1 | Ir para, Hipóteses, Exportar, Sobre | Funcionou |
 | Ctrl+Z, Ctrl+Y | Desfazer e refazer | Funcionou |
 | Ctrl+N | Nova venda | Funcionou |
+| Ctrl+I | Importar SPED | Só nos testes automáticos |
 | Ctrl +, Ctrl −, Ctrl 0 | Zoom | Funcionou |
 | Ctrl+O, Ctrl+S, Ctrl+Shift+S | Abrir, salvar, salvar como | Só nos testes automáticos, sem abrir a caixa do Windows |
 

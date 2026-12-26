@@ -25,6 +25,9 @@ public sealed record Grupo(string Id, string Nome, Area Area, Operacao Operacao)
 public sealed record DadosDaEmpresa
 {
     public required string Nome { get; init; }
+
+    /// <summary>Só quando veio de um arquivo do SPED, para não misturar duas empresas.</summary>
+    public string? Cnpj { get; init; }
     public required RegimeVendedor Regime { get; init; }
     public required string Uf { get; init; }
     public DadosDoSimples? Simples { get; init; }
@@ -46,7 +49,7 @@ public sealed record DadosDaEmpresa
     /// <summary>Com os mesmos grupos na mesma ordem: a igualdade que o record dá compararia as listas, e não o que há nelas.</summary>
     public bool Equals(DadosDaEmpresa? outra) =>
         outra is not null
-        && (Nome, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
+        && (Nome, Cnpj, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Cnpj, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
         && Grupos.SequenceEqual(outra.Grupos);
 

@@ -1,0 +1,313 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaImportar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="PorGrupo" Source="{Binding Linhas}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Grupo" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+
+        <Style x:Key="NomeDoPasso" TargetType="TextBlock" BasedOn="{StaticResource Suave}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="{StaticResource Depois8}" />
+        </Style>
+
+        <DataTemplate x:Key="ItemConferido">
+            <StackPanel Margin="{StaticResource Acima8}">
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Text="{Binding NaConta}" />
+                    <TextBlock Style="{StaticResource Suave}" Text="Na conta" />
+                </DockPanel>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Text="{Binding NoArquivo}" />
+                    <TextBlock Style="{StaticResource Suave}" Text="No arquivo" />
+                </DockPanel>
+                <TextBlock Style="{StaticResource Suave}" Text="{Binding Resultado}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="LinhaDaImportacao">
+            <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="{StaticResource RespiroDaBarra}" AutomationProperties.Name="{Binding Leitura}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource ColunaDoItem}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDoValor}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDeOnde}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDoComo}" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Valor}" TextAlignment="Right" Margin="{StaticResource Depois24}" />
+                    <StackPanel Grid.Column="2" Margin="{StaticResource Depois8}">
+                        <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding DeOnde}" />
+                        <TextBlock Style="{StaticResource Suave}" Text="{Binding Motivo}" Visibility="{Binding TemMotivo, Converter={StaticResource Ver}}" />
+                        <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Visibility="{Binding Pergunta, Converter={StaticResource Ver}}">
+                            <Button Style="{StaticResource Ligacao}" Content="Dá crédito" Click="DaCredito" AutomationProperties.Name="{Binding Nome, StringFormat='{}{0} dá crédito'}" />
+                            <Button Style="{StaticResource Ligacao}" Content="Não dá" Click="NaoDa" AutomationProperties.Name="{Binding Nome, StringFormat='{}{0} não dá crédito'}" />
+                        </c:Pilha>
+                        <Button Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="Mudar a resposta" Click="Mudar" Visibility="{Binding Respondida, Converter={StaticResource Ver}}" AutomationProperties.Name="{Binding Nome, StringFormat='Mudar a resposta de {0}'}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top">
+                        <ContentControl Content="{Binding Icone, Converter={StaticResource PeloNome}}" ContentTemplate="{StaticResource Desenho}" Foreground="{DynamicResource Apoio}" Focusable="False" Margin="{StaticResource Depois6}" />
+                        <TextBlock x:Name="como" Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Como}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Falta}" Value="True">
+                    <Setter TargetName="como" Property="Foreground" Value="{DynamicResource Texto}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="LinhaDaImportacaoEmpilhada">
+            <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="{StaticResource RespiroDaBarra}" AutomationProperties.Name="{Binding Leitura}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
+                    <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Valor}" />
+                    <TextBlock Style="{StaticResource Suave}"><Run Text="{Binding Como, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding DeOnde, Mode=OneWay}" /></TextBlock>
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding Motivo}" Visibility="{Binding TemMotivo, Converter={StaticResource Ver}}" />
+                    <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Visibility="{Binding Pergunta, Converter={StaticResource Ver}}">
+                        <Button Style="{StaticResource Ligacao}" Content="Dá crédito" Click="DaCredito" AutomationProperties.Name="{Binding Nome, StringFormat='{}{0} dá crédito'}" />
+                        <Button Style="{StaticResource Ligacao}" Content="Não dá" Click="NaoDa" AutomationProperties.Name="{Binding Nome, StringFormat='{}{0} não dá crédito'}" />
+                    </c:Pilha>
+                    <Button Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="Mudar a resposta" Click="Mudar" Visibility="{Binding Respondida, Converter={StaticResource Ver}}" AutomationProperties.Name="{Binding Nome, StringFormat='Mudar a resposta de {0}'}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- Lado a lado, cada parte tem a rolagem dela. Empilhada, só esta rola -->
+    <ScrollViewer x:Name="Rolagem" Margin="{StaticResource ForaDaRolagem}" Padding="{StaticResource DentroDaRolagem}">
+        <ScrollViewer.Style>
+            <Style TargetType="ScrollViewer" BasedOn="{StaticResource RolagemNoRespiro}">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+                <Style.Triggers>
+                    <Trigger Property="b:Grade.Empilhada" Value="True">
+                        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ScrollViewer.Style>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition>
+                    <RowDefinition.Style>
+                        <Style TargetType="RowDefinition">
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="Height" Value="Auto" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </RowDefinition.Style>
+                </RowDefinition>
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- À esquerda: o arquivo, o que fica no computador e se confere -->
+            <ScrollViewer Focusable="False">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Setter Property="Width" Value="{StaticResource LarguraDaEntrada}" />
+                        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                        <Style.Triggers>
+                            <Trigger Property="b:Grade.Estreita" Value="True">
+                                <Setter Property="Width" Value="{StaticResource LarguraDaEntradaEstreita}" />
+                            </Trigger>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="Width" Value="Auto" />
+                                <Setter Property="Grid.Row" Value="1" />
+                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                                <Setter Property="Margin" Value="{StaticResource Acima12}" />
+                                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+                <StackPanel>
+                    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock x:Name="Situacao" DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Situacao, Mode=OneWay}" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource Titulo}" Text="ECD" AutomationProperties.HeadingLevel="Level2" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Suave}" Text="{Binding Nome, Mode=OneWay}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nome, Mode=OneWay}" Visibility="{Binding TemNome, Converter={StaticResource Ver}}" />
+                            <TextBlock Style="{StaticResource Suave}" Text="{Binding Resumo, Mode=OneWay}" />
+                            <ProgressBar Margin="{StaticResource Acima8}" Maximum="1" Value="{Binding Progresso, Mode=OneWay}" Visibility="{Binding Lendo, Converter={StaticResource Ver}}" AutomationProperties.Name="Quanto do arquivo já foi lido" />
+                            <ItemsControl ItemsSource="{Binding Avisos}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima8}" Text="{Binding Mode=OneWay}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}" Margin="{StaticResource Acima12}" Visibility="{Binding TemConferencias, Converter={StaticResource Ver}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Titulo}" Text="Confere com o arquivo?" AutomationProperties.HeadingLevel="Level2" />
+                            <ItemsControl x:Name="ListaDeConferencias" ItemsSource="{Binding Conferencias}" ItemTemplate="{StaticResource ItemConferido}" Focusable="False" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}" Margin="{StaticResource Acima12}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Titulo}" Text="O que fica neste computador" AutomationProperties.HeadingLevel="Level2" />
+                            <TextBlock Style="{StaticResource Suave}" Text="Tudo. O programa não usa a internet, não guarda o arquivo e não lê os históricos dos lançamentos." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Padding="{StaticResource RespiroDoPainel}">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource Moldura}">
+                        <Setter Property="Grid.Column" Value="1" />
+                        <Setter Property="Margin" Value="{StaticResource Antes12}" />
+                        <Style.Triggers>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="Grid.Column" Value="0" />
+                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                                <Setter Property="Margin" Value="0" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource Abaixo8}" AutomationProperties.Name="Passos">
+                        <TextBlock Text="1 Escolher">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource NomeDoPasso}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Escolhendo}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="2 Ler">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource NomeDoPasso}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Lendo}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="3 Conferir">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource NomeDoPasso}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Conferindo}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </WrapPanel>
+
+                    <!-- Escolher -->
+                    <StackPanel x:Name="ParteEscolher" DockPanel.Dock="Top" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Visibility="{Binding Escolhendo, Converter={StaticResource Ver}}">
+                        <TextBlock Style="{StaticResource Frase}" Text="Solte aqui a ECD, ou escolha o arquivo." />
+                        <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima4}" Text="É o .txt que o sistema contábil gerou e o validador da Receita aceitou. Quem não tem pede ao contador. Empresa do Simples não costuma ter." />
+                        <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima4}" Text="Importar não é obrigatório: tudo também se digita ou se cola do Excel." />
+                        <TextBlock x:Name="Problema" Style="{StaticResource Problema}" Margin="{StaticResource Acima8}" Text="{Binding Erro, Mode=OneWay}" />
+                        <WrapPanel Margin="{StaticResource Acima12}">
+                            <Button x:Name="BotaoEscolher" Style="{StaticResource Decisao}" Margin="{StaticResource EntreBotoes}" Content="Escolher arquivo" Click="Escolher" />
+                            <Button x:Name="BotaoExemplo" Margin="{StaticResource EntreBotoes}" Content="Testar com o arquivo de exemplo" Click="Exemplo" />
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Ler -->
+                    <StackPanel x:Name="ParteLer" DockPanel.Dock="Top" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Visibility="{Binding Lendo, Converter={StaticResource Ver}}">
+                        <TextBlock Style="{StaticResource Frase}" Text="{Binding Situacao, Mode=OneWay}" />
+                        <Button Margin="{StaticResource Acima12}" HorizontalAlignment="Left" Content="Cancelar" Click="Cancelar" />
+                    </StackPanel>
+
+                    <!-- Conferir -->
+                    <DockPanel x:Name="ParteConferir" Visibility="{Binding Conferindo, Converter={StaticResource Ver}}">
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="{StaticResource Acima12}">
+                            <c:Segmento Margin="{StaticResource EntreBotoes}" Visibility="{Binding PodeAtualizar, Converter={StaticResource Ver}}" AutomationProperties.Name="O que fazer com a empresa aberta">
+                                <RadioButton Content="Criar uma empresa" IsChecked="{Binding CriarNova}" ToolTip="A empresa aberta sai da tela. Dá para desfazer." />
+                                <RadioButton Content="{Binding NomeDaAberta, Mode=OneWay}" IsChecked="{Binding Atualizar}" ToolTip="Troca o que veio de arquivo. O que você digitou fica." />
+                            </c:Segmento>
+                            <Button x:Name="BotaoUsar" Style="{StaticResource Decisao}" Margin="{StaticResource EntreBotoes}" Content="Usar estes números" Click="Usar" ToolTip="Vale mesmo com resposta faltando. Dá para desfazer." />
+                            <Button Margin="{StaticResource EntreBotoes}" Content="Cancelar" Click="Cancelar" />
+                        </WrapPanel>
+                        <TextBlock x:Name="OutraEmpresa" DockPanel.Dock="Bottom" Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="{Binding OutraEmpresa, Mode=OneWay}" Visibility="{Binding EhOutraEmpresa, Converter={StaticResource Ver}}" />
+                        <WrapPanel DockPanel.Dock="Top">
+                            <TextBlock Style="{StaticResource Titulo}" Text="{Binding Titulo, Mode=OneWay}" VerticalAlignment="Center" Margin="{StaticResource EntreBotoes}" AutomationProperties.HeadingLevel="Level2" />
+                            <c:Segmento Margin="{StaticResource EntreBotoes}" AutomationProperties.Name="Que linhas mostrar">
+                                <RadioButton Content="Tudo" IsChecked="{Binding Tudo}" />
+                                <RadioButton Content="Falta responder" c:Segmento.Contagem="{Binding Faltam, Mode=OneWay}" IsChecked="{Binding SoFalta}" />
+                            </c:Segmento>
+                            <Button Style="{StaticResource Ligacao}" VerticalAlignment="Center" Content="Rever as perguntas" Click="PerguntarDeNovo" Visibility="{Binding PodePerguntarDeNovo, Converter={StaticResource Ver}}" />
+                        </WrapPanel>
+                        <Border x:Name="PainelDaPergunta" DockPanel.Dock="Top" Margin="{StaticResource Abaixo8}" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="{StaticResource RespiroDaCaixa}" Visibility="{Binding TemPergunta, Converter={StaticResource Ver}}">
+                            <StackPanel>
+                                <TextBlock x:Name="TextoDaPergunta" Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Pergunta.Texto, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock Style="{StaticResource Suave}" Text="{Binding Efeito, Mode=OneWay}" />
+                                <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima8}">
+                                    <TextBox x:Name="CampoDaResposta" Style="{StaticResource Numero}" Width="{StaticResource LarguraDoNomeCurto}" c:Campo.Unidade="%" c:Campo.Dica="0" Text="{Binding Resposta, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="TeclaNaResposta" AutomationProperties.Name="{Binding Pergunta.Texto, Mode=OneWay}" AutomationProperties.HelpText="{Binding ErroDaResposta, Mode=OneWay}" />
+                                    <Button Content="Responder" Click="Responder" />
+                                    <Button Style="{StaticResource Discreto}" Content="Pular" Click="Pular" />
+                                </c:Pilha>
+                                <TextBlock Style="{StaticResource Problema}" Text="{Binding ErroDaResposta, Mode=OneWay}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Corpo}" Text="Nada falta responder." Visibility="{Binding NadaFalta, Converter={StaticResource Ver}}" />
+                        <ItemsControl x:Name="Tabela" ItemsSource="{Binding Source={StaticResource PorGrupo}}" Focusable="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.CanContentScroll="True" AutomationProperties.Name="O que foi lido">
+                            <ItemsControl.Template>
+                                <ControlTemplate TargetType="ItemsControl">
+                                    <ScrollViewer x:Name="RolagemDaTabela" VerticalScrollBarVisibility="Auto" CanContentScroll="True" Focusable="True" FocusVisualStyle="{StaticResource FocoPorDentro}" AutomationProperties.Name="O que foi lido">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.Style>
+                                <Style TargetType="ItemsControl">
+                                    <Setter Property="ItemTemplate" Value="{StaticResource LinhaDaImportacao}" />
+                                    <Style.Triggers>
+                                        <Trigger Property="b:Grade.Empilhada" Value="True">
+                                            <Setter Property="ItemTemplate" Value="{StaticResource LinhaDaImportacaoEmpilhada}" />
+                                            <Setter Property="MaxHeight" Value="{StaticResource AlturaDaLista}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ItemsControl.Style>
+                            <ItemsControl.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Style="{StaticResource Titulo}" Text="{Binding Name}" Margin="{StaticResource EntreGruposDaTabela}" AutomationProperties.HeadingLevel="Level3" />
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ItemsControl.GroupStyle>
+                        </ItemsControl>
+                    </DockPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

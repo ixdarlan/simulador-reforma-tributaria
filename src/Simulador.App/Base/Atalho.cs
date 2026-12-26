@@ -11,6 +11,7 @@ public sealed record Atalho(string Teclas, string Faz)
         new("Ctrl+S", "Salvar"),
         new("Ctrl+Shift+S", "Salvar como"),
         new("Ctrl+E", "Exportar"),
+        new("Ctrl+I", "Importar SPED"),
         new("Ctrl+Z, Ctrl+Y", "Desfazer, refazer"),
         new("Ctrl+H", "Hipóteses"),
         new("Ctrl +, Ctrl −, Ctrl 0", "Aumentar, diminuir, voltar a 100%"),

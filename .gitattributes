@@ -5,3 +5,5 @@
 *.gz binary
 *.exe binary
 *.ico binary
+# No SPED, o fim de linha faz parte do formato.
+exemplos/sped/*.txt -text

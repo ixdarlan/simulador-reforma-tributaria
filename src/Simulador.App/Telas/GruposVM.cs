@@ -245,7 +245,7 @@ public sealed class GruposVM : Observavel
         }
         _mexeu = false;
         // Os créditos não estão no formulário da venda.
-        g.Grupo = g.Grupo with { Operacao = op with { Creditos = g.Grupo.Operacao.Creditos } };
+        g.Grupo = Informado(g.Grupo, g.Grupo with { Operacao = op with { Creditos = g.Grupo.Operacao.Creditos } });
         return true;
     }
 
@@ -299,11 +299,14 @@ public sealed class GruposVM : Observavel
     {
         if (Escolhido is { } g && como(g.Grupo) is var novo && novo != g.Grupo)
         {
-            g.Grupo = novo;
+            g.Grupo = Informado(g.Grupo, novo);
             _empresa.Mexer(campo.Length > 0 ? $"{novo.Id}/{campo}" : "");
             Avisar();
         }
     }
+
+    // O que a pessoa corrigiu passa a ser dela: importar de novo não troca.
+    private static Grupo Informado(Grupo antes, Grupo novo) => novo == antes ? antes : novo with { Origem = OrigemDoDado.Informado, DeOnde = null };
 
     private void Carregar()
     {

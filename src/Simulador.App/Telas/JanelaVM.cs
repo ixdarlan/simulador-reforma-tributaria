@@ -8,7 +8,7 @@ using Simulador.Relatorio;
 namespace Simulador.App.Telas;
 
 /// <summary>As páginas do programa. Cada uma entra aqui junto com a tela dela.</summary>
-public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas, VisaoGeral, Vendas, Compras, Fiscal, Caixa, Resultado }
+public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas, VisaoGeral, Vendas, Compras, Fiscal, Caixa, Resultado, Importar }
 
 /// <summary>A parte da página que recebe o foco do teclado quando a pessoa vai direto a alguma coisa.</summary>
 public enum Lugar { Titulo, Produto, Regua, Conta, Hipotese, Ponto }
@@ -112,6 +112,7 @@ public sealed class JanelaVM : Observavel
             new(Pagina.Hipoteses, "Hipóteses", "IconeAjustes"),
             new(Pagina.Tabelas, "Tabelas", "IconeTabela"),
         ];
+        Importar = new(tabelas, Empresa);
         Comparar = new(Venda, tabelas);
         _ferramentas = new Dictionary<Pagina, FerramentaVM>
         {
@@ -148,6 +149,13 @@ public sealed class JanelaVM : Observavel
                 IrAPagina(Pagina.VisaoGeral);
             }
         };
+        Arquivo.AchouSped += caminho =>
+        {
+            IrAPagina(Pagina.Importar);
+            _ = Importar.Ler(caminho);
+        };
+        Importar.Usou += () => IrAPagina(Pagina.VisaoGeral);
+        Importar.Contou += recado => Arquivo.Recado = recado;
         Arquivo.PropertyChanged += (_, _) => AcompanharOArquivo();
         Empresa.PropertyChanged += (_, _) => AcompanharOArquivo();
         Empresa.Calculou += () => (Ferramenta as AreaVM)?.Atualizar();
@@ -219,15 +227,17 @@ public sealed class JanelaVM : Observavel
     public bool Desatualizado => Ferramenta?.Desatualizado ?? Venda.Desatualizado;
 
     /// <summary>O Desfazer é da venda: em uma ferramenta, ele mexeria no que não está na tela.</summary>
-    public bool PodeDesfazer => Ferramenta is AreaVM ? Empresa.PodeDesfazer : !NaFerramenta && Arquivo.PodeDesfazer;
+    public bool PodeDesfazer => Ferramenta is AreaVM ? Empresa.PodeDesfazer : !NaFerramenta && Pagina != Pagina.Importar && Arquivo.PodeDesfazer;
 
-    public bool PodeRefazer => Ferramenta is AreaVM ? Empresa.PodeRefazer : !NaFerramenta && Arquivo.PodeRefazer;
+    public bool PodeRefazer => Ferramenta is AreaVM ? Empresa.PodeRefazer : !NaFerramenta && Pagina != Pagina.Importar && Arquivo.PodeRefazer;
 
     public string Situacao => NaEmpresa ? (Empresa.TemMudancas ? "Alterações não salvas" : "")
         : Pagina != Pagina.Comparar ? Arquivo.Situacao : Comparar.FaltaSalvar ? "Alterações não salvas" : "";
 
     public string DicaDeSalvar => NaEmpresa ? (Empresa.NomeDoArquivo.Length > 0 ? $"Salvar em {Empresa.NomeDoArquivo} (Ctrl+S)" : "Salvar esta empresa (Ctrl+S)") : Pagina != Pagina.Comparar ? Arquivo.DicaDeSalvar
         : Comparar.Caminho is { } caminho ? $"Salvar em {Path.GetFileName(caminho)} (Ctrl+S)" : "Salvar as duas vendas (Ctrl+S)";
+
+    public ImportarVM Importar { get; }
 
     public PontosVM Pontos { get; }
 
@@ -242,13 +252,14 @@ public sealed class JanelaVM : Observavel
     {
         Pagina.EmAberto => Pontos,
         Pagina.Tabelas => Tabelas,
+        Pagina.Importar => Importar,
         _ => (object?)Ferramenta ?? Venda,
     };
 
     /// <summary>"Uma venda / ", apagado, antes do título.</summary>
     public string Caminho => Empilhada ? "" : NaVenda ? "Uma venda / " : NaEmpresa ? $"{Empresa.Dados!.Nome} / " : "";
 
-    public string Titulo => NaVenda ? Textos.NomeDaVenda(Venda.Operacao!) : Menu.First(i => i.Pagina == Pagina).Nome;
+    public string Titulo => NaVenda ? Textos.NomeDaVenda(Venda.Operacao!) : Pagina == Pagina.Importar ? "Importar SPED" : Menu.First(i => i.Pagina == Pagina).Nome;
 
     public bool NaVenda => Pagina == Pagina.UmaVenda;
 
@@ -300,8 +311,8 @@ public sealed class JanelaVM : Observavel
         Hipoteses.Aberta = hipoteses && !Hipoteses.Aberta;
         if (hipoteses)
         {
-            // Nas tabelas, nenhuma hipótese muda nada: a conta volta junto.
-            pagina = Hipoteses.Aberta && Pagina == Pagina.Tabelas ? Pagina.UmaVenda : Pagina;
+            // Nas tabelas e em Importar, nenhuma hipótese muda nada: a conta volta junto.
+            pagina = Hipoteses.Aberta && Pagina is Pagina.Tabelas or Pagina.Importar ? Pagina.UmaVenda : Pagina;
         }
         if (pagina != Pagina)
         {

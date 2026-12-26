@@ -8,6 +8,10 @@
     <Border Style="{StaticResource Moldura}">
         <ScrollViewer x:Name="RolagemDoFormulario" Style="{StaticResource RolagemNoRespiro}">
             <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
+                <StackPanel x:Name="Pendencia" Margin="{StaticResource Abaixo8}" Visibility="{Binding TemPendencia, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Pendencia, Mode=OneWay}" />
+                    <Button Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="Responder em Importar" Click="Responder" />
+                </StackPanel>
                 <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="A empresa" />
                 <c:Campo Nome="Nome" Erro="{Binding Erros[Nome]}">
                     <TextBox x:Name="CampoNome" MaxLength="80" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nome da empresa" />

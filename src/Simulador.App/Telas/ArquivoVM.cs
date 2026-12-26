@@ -21,7 +21,6 @@ public sealed record Estado(Caso Caso, Documento Documento);
 public sealed class ArquivoVM : Observavel
 {
     public const string NaoGravou = "Não consegui gravar o arquivo. Veja se ele está aberto em outro programa.";
-    public const string AindaNaoLeSped = "Este arquivo é um SPED, e o programa ainda não lê SPED. A simulação atual foi mantida.";
 
     /// <summary>Uma simulação tem 1 mil letras. Acima disto, o arquivo é outra coisa.</summary>
     private const long MaiorArquivo = 20_000_000;
@@ -124,6 +123,9 @@ public sealed class ArquivoVM : Observavel
     /// <summary>O arquivo era de uma empresa, que já está aberta.</summary>
     public event Action? AbriuEmpresa;
 
+    /// <summary>O arquivo é um SPED: quem lê é a página Importar.</summary>
+    public event Action<string>? AchouSped;
+
     /// <summary>O arquivo tinha duas vendas. A primeira já é a da tela, e esta é a outra.</summary>
     public event Action<Caso, string>? AbriuComparacao;
 
@@ -134,9 +136,15 @@ public sealed class ArquivoVM : Observavel
         try
         {
             caminho = Path.GetFullPath(caminho);
-            if (EhSped(caminho) || new FileInfo(caminho).Length > MaiorArquivo)
+            if (EhSped(caminho))
             {
-                Recado = EhSped(caminho) ? AindaNaoLeSped : ArquivoDeCaso.NaoAbriu;
+                // Não entra nos recentes: o programa não guarda nada do SPED, nem onde ele está.
+                AchouSped?.Invoke(caminho);
+                return true;
+            }
+            if (new FileInfo(caminho).Length > MaiorArquivo)
+            {
+                Recado = ArquivoDeCaso.NaoAbriu;
                 return false;
             }
             json = File.ReadAllText(caminho);

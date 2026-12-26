@@ -36,6 +36,7 @@ public partial class JanelaPrincipal : Window
         ComandoSalvarComo = new Comando(_ => SalvarComo(this, new()));
         ComandoExportar = new Comando(_ => Exportar(this, new()));
         ComandoHipoteses = new Comando(_ => Ir(Pagina.Hipoteses));
+        ComandoImportar = new Comando(_ => Ir(Pagina.Importar));
         ComandoSobre = new Comando(_ => AbrirSobre(this, new()));
         ComandoParteSeguinte = new Comando(_ => MudarDeParte(1));
         ComandoParteAnterior = new Comando(_ => MudarDeParte(-1));
@@ -126,6 +127,8 @@ public partial class JanelaPrincipal : Window
 
     public ICommand ComandoHipoteses { get; }
 
+    public ICommand ComandoImportar { get; }
+
     public ICommand ComandoSobre { get; }
 
     public ICommand ComandoParteSeguinte { get; }
@@ -168,6 +171,7 @@ public partial class JanelaPrincipal : Window
         base.OnClosed(e);
         _espera.Stop();
         _protecao.Stop();
+        _vm.Importar.Cancelar();
         if (!_semPerguntar)
         {
             _vm.Arquivo.Fechar();
@@ -220,6 +224,8 @@ public partial class JanelaPrincipal : Window
             Ir(item.Pagina);
         }
     }
+
+    private void Importar(object quem, RoutedEventArgs e) => Ir(Pagina.Importar);
 
     private void AbrirTabelas(object quem, RoutedEventArgs e) => Ir(Pagina.Tabelas);
 

@@ -35,6 +35,8 @@ public partial class ResultadoDaFerramenta : UserControl
 
     private void NovaEmpresa(object quem, RoutedEventArgs e) => Janela.NovaEmpresa();
 
+    private void Importar(object quem, RoutedEventArgs e) => Janela.IrAPagina(Pagina.Importar);
+
     private void AbrirExemplo(object quem, RoutedEventArgs e) => Janela.Arquivo.Abrir(Exemplo.Loja);
 
     private void AbrirArquivo(object quem, RoutedEventArgs e) => Saidas.Abrir(Window.GetWindow(this)!, Janela.Arquivo);

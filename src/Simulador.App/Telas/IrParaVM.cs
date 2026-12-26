@@ -111,6 +111,7 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
         var daPagina = janela.Hipoteses;
         yield return Destino.Acao("Nova venda", "Ctrl+N", arquivo.Nova, "começar limpar");
         yield return Destino.Acao("Nova empresa", null, janela.NovaEmpresa, "começar loja");
+        yield return Destino.Acao("Importar SPED", "Ctrl+I", () => janela.IrAPagina(Pagina.Importar), "ecd contabilidade balanço arquivo empresa");
         if (janela.PodeDesfazer)
         {
             yield return Destino.Acao("Desfazer", "Ctrl+Z", janela.Desfazer, "voltar");

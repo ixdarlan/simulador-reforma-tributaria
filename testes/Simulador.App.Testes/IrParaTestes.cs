@@ -421,7 +421,7 @@ public sealed class IrParaTestes
         var escritos = Atalho.Todos.SelectMany(a => a.Teclas.Split(", ")).ToHashSet();
         var teclas = janela.InputBindings.OfType<KeyBinding>().Select(k => ((KeyGesture)k.Gesture).GetDisplayStringForCulture(System.Globalization.CultureInfo.InvariantCulture)).ToList();
         Assert.All(teclas, t => Assert.Contains(t, escritos));
-        Assert.All(new[] { "Ctrl+K", "Ctrl+N", "Ctrl+O", "Ctrl+S", "Ctrl+Shift+S", "Ctrl+E", "Ctrl+H", "F1", "F6", "Shift+F6" }, t => Assert.Contains(t, teclas));
+        Assert.All(new[] { "Ctrl+K", "Ctrl+N", "Ctrl+O", "Ctrl+S", "Ctrl+Shift+S", "Ctrl+E", "Ctrl+I", "Ctrl+H", "F1", "F6", "Shift+F6" }, t => Assert.Contains(t, teclas));
         var sobre = new JanelaSobre(DateOnly.FromDateTime(DateTime.Today));
         Assert.Equal(Atalho.Todos, sobre.Teclado.ItemsSource);
     });

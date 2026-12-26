@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Simulador.Empresa\Simulador.Empresa.csproj" />
+    <ProjectReference Include="..\Simulador.Parametros\Simulador.Parametros.csproj" />
+  </ItemGroup>
+</Project>

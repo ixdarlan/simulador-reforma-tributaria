@@ -92,8 +92,6 @@ public sealed class ExemplosTestes
         }
         var vm = Nova();
         var antes = vm.Venda.Caso;
-        vm.Arquivo.Soltar([Novo("ECD.txt", "|0000|LECD|01012025|31122025|Loja Inventada|\r\n")]);
-        Assert.Equal("Este arquivo é um SPED, e o programa ainda não lê SPED. A simulação atual foi mantida.", vm.Arquivo.Recado);
         vm.Arquivo.Soltar([Novo("foto.png", "não é")]);
         Assert.Equal(ArquivoDeCaso.NaoAbriu, vm.Arquivo.Recado);
         vm.Arquivo.Recado = "";

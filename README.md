@@ -58,6 +58,13 @@ Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os imp
   <img src="docs/imagens/fornecedores-claro.png" alt="Página Fornecedores: a proposta A, de R$ 1.000,00, custa 742,08 depois do crédito; a B, do Simples, de R$ 900,00, custa 868,29" width="100%">
 </picture>
 
+**A empresa montada a partir da ECD**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/importar-escuro.png">
+  <img src="docs/imagens/importar-claro.png" alt="Página Importar: cada número lido da contabilidade, de onde ele veio, o que falta responder e se confere com o arquivo" width="100%">
+</picture>
+
 **Duas vendas lado a lado**
 
 <picture>
@@ -119,7 +126,7 @@ São 17 vendas prontas e uma empresa de exemplo no menu do alto. **Ctrl+K** acha
 ## Limites
 
 - Explica e estima. **Não substitui o contador nem a legislação.**
-- A empresa é **estimativa para decidir. Não serve para pagar imposto.** Os números são digitados ou colados do Excel: ainda não lê SPED.
+- A empresa é **estimativa para decidir. Não serve para pagar imposto.** Os números são digitados, colados do Excel ou lidos da ECD, que foi testada só com arquivos inventados. As EFD ainda não são lidas.
 - Não recomenda regime: isso depende da folha e do lucro, que ele não vê.
 - Não calcula substituição tributária, combustíveis, bancos e seguros, apostas, ônibus e metrô na cidade, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
 - O ICMS sugerido é o padrão do estado. Confira o do seu produto.
@@ -148,6 +155,7 @@ dotnet run --project src/Simulador.Cli -- simular exemplos/servico.json
 | [Pontos em aberto](docs/pontos-em-aberto.md) | O que ainda não está definido |
 | [Alíquotas](docs/gerado/aliquotas.md) | Todos os valores usados, com fonte |
 | [Validação](docs/validacao.md) | Como as contas são provadas |
+| [Importar o SPED](docs/sped.md) | O que é lido da ECD, e o que não é guardado |
 | [Acessibilidade](docs/acessibilidade.md) | O que funciona com teclado, zoom e leitor de tela |
 | [Arquitetura](docs/arquitetura.md) | Como o código é dividido, e por quê |
 | [Como contribuir](CONTRIBUTING.md) | Como propor uma correção |

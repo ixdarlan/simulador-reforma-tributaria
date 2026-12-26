@@ -14,6 +14,9 @@ public sealed class DocumentoDaEmpresa(string? caminho = null)
     public string? Caminho { get; set; } = caminho;
 
     public EmpresaSalva? Salvo { get; set; }
+
+    /// <summary>Quantas linhas da importação ficaram sem resposta. Não vai para o arquivo.</summary>
+    public int Faltam { get; init; }
 }
 
 /// <summary>O que o Desfazer guarda. Sem empresa aberta, a parte dela é nula.</summary>
@@ -71,6 +74,11 @@ public sealed class EmpresaVM : Observavel
     public bool Aberta => Dados is not null;
 
     public string? Caminho => _documento.Caminho;
+
+    /// <summary>O que veio de arquivo e ainda espera a pessoa.</summary>
+    public string Pendencia => _documento.Faltam switch { 0 => "", 1 => "1 item da importação espera você.", var n => $"{n} itens da importação esperam você." };
+
+    public bool TemPendencia => _documento.Faltam > 0;
 
     public string NomeDoArquivo => Path.GetFileName(Caminho) ?? "";
 
@@ -162,6 +170,36 @@ public sealed class EmpresaVM : Observavel
         Usar(empresa, new(caminho));
         Terminou("");
     }
+
+    /// <summary>Abre a empresa que veio do SPED. Atualizar troca só o que é de arquivo: o que a pessoa digitou fica.</summary>
+    internal void Importar(DadosDaEmpresa nova, bool atualizar, int faltam)
+    {
+        EmDia();
+        var salvo = _documento.Salvo;
+        if (atualizar && Dados is { } antes)
+        {
+            var ficam = antes.Grupos.Where(g => g.Origem == OrigemDoDado.Informado).ToList();
+            var dela = ficam.Select(g => Familia(g.Id)).ToHashSet();
+            nova = nova with
+            {
+                Nome = antes.Nome,
+                PorForaDoDas = antes.PorForaDoDas,
+                RepasseDosFornecedores = antes.RepasseDosFornecedores,
+                Grupos = [.. nova.Grupos.Where(g => !dela.Contains(Familia(g.Id))), .. ficam],
+            };
+            Usar(new(nova, Hipoteses.Atual), new(Caminho) { Salvo = salvo, Faltam = faltam });
+        }
+        else
+        {
+            Usar(new(nova, new()), new() { Faltam = faltam });
+        }
+        Terminou("");
+    }
+
+    // A importação divide um mesmo dado em partes: "ecd:d:3.3.03" e "ecd:d:3.3.03:pf". Quem mexeu em uma fica com o dado inteiro.
+    private static string Familia(string id) => !id.StartsWith("ecd:", StringComparison.Ordinal) ? id
+        : id.StartsWith("ecd:c:", StringComparison.Ordinal) ? "ecd:c"
+        : id.EndsWith(":pf", StringComparison.Ordinal) ? id[..^3] : id.EndsWith(":e", StringComparison.Ordinal) ? id[..^2] : id;
 
     public string ParaSalvar()
     {

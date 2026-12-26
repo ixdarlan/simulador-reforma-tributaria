@@ -80,11 +80,12 @@
         </StackPanel>
 
         <!-- Sem empresa aberta, ou sem o que calcular: aqui, o que dá para fazer -->
-        <c:Pilha x:Name="Comeco" Grid.Row="1" Orientation="Horizontal" Vao="{StaticResource Vao8}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{StaticResource Acima12}" Visibility="{Binding SemEmpresa, Converter={StaticResource Ver}}">
-            <Button Style="{StaticResource Decisao}" Content="Digitar uma empresa" Click="NovaEmpresa" />
-            <Button Content="Ver a de exemplo" Click="AbrirExemplo" />
-            <Button Content="Abrir um arquivo" Click="AbrirArquivo" />
-        </c:Pilha>
+        <WrapPanel x:Name="Comeco" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{StaticResource Acima12}" Visibility="{Binding SemEmpresa, Converter={StaticResource Ver}}">
+            <Button Style="{StaticResource Decisao}" Margin="{StaticResource EntreBotoes}" Content="Digitar uma empresa" Click="NovaEmpresa" />
+            <Button Margin="{StaticResource EntreBotoes}" Content="Importar a ECD" Click="Importar" />
+            <Button Margin="{StaticResource EntreBotoes}" Content="Ver a de exemplo" Click="AbrirExemplo" />
+            <Button Margin="{StaticResource EntreBotoes}" Content="Abrir um arquivo" Click="AbrirArquivo" />
+        </WrapPanel>
         <Button x:Name="Convite" Grid.Row="1" Style="{StaticResource Decisao}" Content="{Binding Convite}" Click="Comecar" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{StaticResource Acima12}" Visibility="{Binding TemConvite, Converter={StaticResource Ver}}" />
 
         <Grid x:Name="Partes" Grid.Row="1" Style="{StaticResource DaConta}">

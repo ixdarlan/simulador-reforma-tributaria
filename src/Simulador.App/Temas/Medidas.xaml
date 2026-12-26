@@ -50,6 +50,7 @@
     <Thickness x:Key="Depois24">0,0,24,0</Thickness>
     <Thickness x:Key="Lados4">4,0</Thickness>
     <Thickness x:Key="Lados8">8,0</Thickness>
+    <Thickness x:Key="EntreBotoes">0,0,8,8</Thickness>
     <Thickness x:Key="PontasDaRolagem">0,8</Thickness>
     <Thickness x:Key="Lados12">12,0</Thickness>
 
@@ -122,6 +123,11 @@
     <GridLength x:Key="ColunaDaAliquota">90</GridLength>
     <GridLength x:Key="ColunaDaVigencia">196</GridLength>
     <GridLength x:Key="ColunaDaSituacao">112</GridLength>
+    <!-- As da página Importar -->
+    <GridLength x:Key="ColunaDoItem">5*</GridLength>
+    <GridLength x:Key="ColunaDoValor">3*</GridLength>
+    <GridLength x:Key="ColunaDeOnde">5*</GridLength>
+    <GridLength x:Key="ColunaDoComo">128</GridLength>
     <!-- As da página Em aberto -->
     <GridLength x:Key="ColunaDaDuvida">5*</GridLength>
     <GridLength x:Key="ColunaDoEnquantoIsso">4*</GridLength>

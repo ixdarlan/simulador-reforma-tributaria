@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -14,7 +15,7 @@ namespace Simulador.App;
 /// <summary>Passa por todas as telas nos dois temas e guarda uma imagem de cada. As do README saem daqui.</summary>
 internal static class Capturas
 {
-    private sealed record Tela(string Nome, string? Exemplo = null, string? Periodo = null, Pagina Pagina = Pagina.UmaVenda, Aba Aba = Aba.Impostos, Action<JanelaVM, JanelaPrincipal>? Ajustar = null, bool DepoisDeUmaQueda = false, int Zoom = Ampliacao.Normal);
+    private sealed record Tela(string Nome, string? Exemplo = null, string? Periodo = null, Pagina Pagina = Pagina.UmaVenda, Aba Aba = Aba.Impostos, Action<JanelaVM, JanelaPrincipal>? Ajustar = null, bool DepoisDeUmaQueda = false, int Zoom = Ampliacao.Normal, bool Ler = false, string? Texto = null);
 
     private static readonly Tela[] Telas =
     [
@@ -83,6 +84,25 @@ internal static class Capturas
         new("empresa-erro", "empresa/loja", Pagina: Pagina.VisaoGeral, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => ((AreaVM)f).Empresa.Repasse = "120")),
         new("empresa-vazia", "mercadoria", Pagina: Pagina.VisaoGeral),
         new("empresa-nova", "mercadoria", Pagina: Pagina.Vendas, Ajustar: (vm, _) => vm.Empresa.Nova()),
+        new("importar", "mercadoria", Pagina: Pagina.Importar),
+        new("importar-conferir", "mercadoria", Pagina: Pagina.Importar, Ler: true),
+        new("importar-falta", "mercadoria", Pagina: Pagina.Importar, Ler: true, Ajustar: (vm, _) =>
+        {
+            vm.Importar.Resposta = "120";
+            vm.Importar.Responder();
+            vm.Importar.SoFalta = true;
+        }),
+        new("importar-atualizar", "empresa/loja", Pagina: Pagina.Importar, Ler: true, Ajustar: (vm, _) =>
+        {
+            while (vm.Importar.TemPergunta)
+            {
+                vm.Importar.Pular();
+            }
+        }),
+        new("importar-usada", "mercadoria", Pagina: Pagina.Importar, Ler: true, Ajustar: (vm, _) => vm.Importar.Usar()),
+        new("importar-erro", "mercadoria", Pagina: Pagina.Importar, Texto: "|0000|020|0|01112026|30112026|Empresa|"),
+        new("zoom-200-importar", "mercadoria", Pagina: Pagina.Importar, Ler: true, Zoom: 200),
+        new("zoom-200-importar-fim", "mercadoria", Pagina: Pagina.Importar, Ler: true, Zoom: 200, Ajustar: (_, janela) => Rolar(janela, 1)),
         new("zoom-200-empresa", "empresa/loja", Pagina: Pagina.Vendas, Zoom: 200),
         new("zoom-80", "mercadoria", Zoom: 80),
         new("zoom-110", "mercadoria-para-revenda", Zoom: 110),
@@ -290,6 +310,11 @@ internal static class Capturas
         if (vm.ParaSalvar() != salvo)
         {
             throw new InvalidDataException($"A janela mudou a venda do exemplo {tela.Exemplo} ao abrir.");
+        }
+        if (tela.Ler || tela.Texto is not null)
+        {
+            await (tela.Texto is { } texto ? janelaVm.Importar.Ler("efd.txt", () => new MemoryStream(Encoding.Latin1.GetBytes(texto))) : janelaVm.Importar.LerExemplo());
+            await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         }
         tela.Ajustar?.Invoke(janelaVm, janela);
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);

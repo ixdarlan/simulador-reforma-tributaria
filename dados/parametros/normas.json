@@ -307,6 +307,12 @@
       "lidoEm": "2026-12-24"
     },
     {
+      "id": "tabelasEcf",
+      "norma": "Tabelas da ECF, leiaute 12 (Receita Federal)",
+      "url": "https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/ecf/manuais-e-documentos-tecnicos/tabelas-dinamicas-e-planos-de-contas-referenciais-leiaute-12-atualizacao-28-05-2026",
+      "lidoEm": "2026-12-26"
+    },
+    {
       "id": "metodo",
       "norma": "Método do simulador",
       "url": "https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md",

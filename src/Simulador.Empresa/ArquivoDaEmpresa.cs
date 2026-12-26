@@ -27,7 +27,7 @@ public static class ArquivoDaEmpresa
 
     /// <summary>Para mandar a alguém: os números ficam, quem é a empresa e de quem ela compra, não.</summary>
     private static DadosDaEmpresa SemNomes(DadosDaEmpresa e) =>
-        e with { Nome = "Empresa", Grupos = [.. e.Grupos.Select(g => g with { Fornecedor = null, DeOnde = null })] };
+        e with { Nome = "Empresa", Cnpj = null, Grupos = [.. e.Grupos.Select(g => g with { Fornecedor = null, DeOnde = null })] };
 
     private static bool Serve(DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
