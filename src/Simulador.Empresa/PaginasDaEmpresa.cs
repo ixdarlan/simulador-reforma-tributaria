@@ -16,7 +16,11 @@ public sealed record LinhaDaPagina(string Titulo, IReadOnlyList<Celula> Celulas,
 public sealed record TabelaDaPagina(string Titulo, IReadOnlyList<string> Colunas, IReadOnlyList<LinhaDaPagina> Linhas, string TituloDoTexto = "");
 
 /// <summary>Uma área da empresa, pronta para mostrar: a resposta, a condição dela, os números e uma tabela.</summary>
-public sealed record PaginaDaEmpresa(string Resposta, string Complemento, string Limite, IReadOnlyList<Indicador> Numeros, TabelaDaPagina Tabela);
+public sealed record PaginaDaEmpresa(string Resposta, string Complemento, string Limite, IReadOnlyList<Indicador> Numeros, TabelaDaPagina Tabela)
+{
+    /// <summary>O que a conta avisa e a página ainda não diz. Já estão na frente do limite; a planilha os leva à parte.</summary>
+    public IReadOnlyList<string> Avisos { get; init; } = [];
+}
 
 /// <summary>O que cada página da empresa diz. Só texto e conta, sem desenho.</summary>
 public static partial class PaginasDaEmpresa
@@ -73,8 +77,8 @@ public static partial class PaginasDaEmpresa
         SoAgora("Estoque", "estoque.parcela", "Crédito de abertura, em 12 parcelas");
         Area("Resultado", "sobra", "Antes de folha, IRPJ e CSLL");
 
-        return new(resposta, CondicaoDoPreco(c, periodo), Avisar(c, Estimativa), IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
-            new("Área", [Textos.NaRegua(CalculoHoje.Id), Textos.NaRegua(periodo), "Diferença"], linhas, "O que mexe"));
+        return Avisar(c, new(resposta, CondicaoDoPreco(c, periodo), Estimativa, IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
+            new("Área", [Textos.NaRegua(CalculoHoje.Id), Textos.NaRegua(periodo), "Diferença"], linhas, "O que mexe")));
     }
 
     public static PaginaDaEmpresa Vendas(ContasDaEmpresa c, string periodo, int maximo = LinhasNaTela)
@@ -116,13 +120,13 @@ public static partial class PaginasDaEmpresa
         }
         linhas.Add(new("Total", [Do(hoje, "vendas"), c.Segura ? new(Numero(repassando.Vendas)) : Do(m, "vendas"), new(Variacao(hoje.Vendas, repassando.Vendas)), new(""), new("")], Forte: true));
 
-        return new(resposta, complemento, Avisar(c, "A conta é por produto, com a mesma quantidade vendida. Ela não prevê quem deixa de comprar."),
+        return Avisar(c, new(resposta, complemento, "A conta é por produto, com a mesma quantidade vendida. Ela não prevê quem deixa de comprar.",
             [
                 IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.Vendas, "Vendas", x => x.Vendas),
                 IndicadoresDaEmpresa.DosImpostos(c.Resultado, periodo, Medida.Debitos, "Impostos das vendas", i => i.Debito),
                 IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.CreditoDosClientes, "Crédito dos clientes", x => x.Valor("clientes.credito")),
             ],
-            new("Produto", ["Hoje", "Repassando", "Diferença", "Para sobrar igual", "Diferença"], linhas));
+            new("Produto", ["Hoje", "Repassando", "Diferença", "Para sobrar igual", "Diferença"], linhas)));
     }
 
     public static PaginaDaEmpresa Compras(ContasDaEmpresa c, string periodo, int maximo = LinhasNaTela)
@@ -162,14 +166,14 @@ public static partial class PaginasDaEmpresa
         }
         linhas.Add(new("Total", [Do(hoje, "custo"), Do(m, "compras"), Do(m, "creditos"), Do(m, "custo"), new(Variacao(hoje.CustoDepoisDoCredito, m.CustoDepoisDoCredito))], Forte: true));
 
-        return new(resposta, complemento, Avisar(c, "Salário não dá crédito. Juros de empréstimo, só na parte acima da Selic: ficam fora daqui."),
+        return Avisar(c, new(resposta, complemento, "Salário não dá crédito. Juros de empréstimo, só na parte acima da Selic: ficam fora daqui.",
             [
                 IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.CustoDepoisDoCredito, "Custo depois do crédito", x => x.CustoDepoisDoCredito),
                 IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.NaNota, "Na nota", x => x.Compras),
                 IndicadoresDaEmpresa.Creditos(c.Resultado, periodo),
                 IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.SemCredito, "Sem crédito", x => x.Valor("semCredito")),
             ],
-            new("Compra", ["Custo hoje", "Na nota", "Crédito", "Custo", "Diferença"], linhas));
+            new("Compra", ["Custo hoje", "Na nota", "Crédito", "Custo", "Diferença"], linhas)));
     }
 
     public static PaginaDaEmpresa Fiscal(ContasDaEmpresa c, string periodo)
@@ -179,9 +183,10 @@ public static partial class PaginasDaEmpresa
         var mudou = m.ARecolher - hoje.ARecolher;
         var resposta = $"Você recolhe {Reais(m.ARecolher)} por mês em {Quando(m)}: {(Igual(mudou) ? "o mesmo de hoje" : AMais(mudou))}.";
         var oIcms = Recolhe(m, Imposto.Icms) - Recolhe(hoje, Imposto.Icms);
+        var doSaldo = $"Além disso, sobram {Reais(m.SaldoCredor)} de crédito, a devolver no prazo da lei.";
         var complemento = p.EhTeste ? "Os impostos de hoje continuam valendo."
             : oIcms > 0.02m && c.Hipoteses.NovosNaBaseDoIcmsEIss ? $"O ICMS sobe {Reais(oIcms)}, porque CBS e IBS entram na base dele. Esse ponto ainda está em aberto."
-            : m.SaldoCredor > 0 ? $"Além disso, sobram {Reais(m.SaldoCredor)} de crédito, a devolver no prazo da lei."
+            : m.SaldoCredor > 0 ? doSaldo
             : c.Empresa.Regime == RegimeVendedor.SimplesNacional && !c.Empresa.PorForaDoDas ? "No Simples, CBS e IBS vão dentro do DAS." : "";
 
         List<LinhaDaPagina> linhas = [];
@@ -215,8 +220,8 @@ public static partial class PaginasDaEmpresa
         {
             numeros.Add(IndicadoresDaEmpresa.DosImpostos(c.Resultado, periodo, Medida.SaldoCredor, "Saldo credor", i => i.SaldoCredor));
         }
-        return new(resposta, complemento, Avisar(c, "O vencimento é o do primeiro mês do período. Feriado do estado ou da cidade pode adiantar o dia."), numeros,
-            new("Imposto", ["Hoje", "Débito", "Crédito", "A recolher"], linhas, "Vence"));
+        return Avisar(c, new(resposta, complemento, "O vencimento é o do primeiro mês do período. Feriado do estado ou da cidade pode adiantar o dia.", numeros,
+            new("Imposto", ["Hoje", "Débito", "Crédito", "A recolher"], linhas, "Vence")), dizOSaldo: complemento == doSaldo);
     }
 
     public static PaginaDaEmpresa Caixa(ContasDaEmpresa c, string periodo)
@@ -236,7 +241,8 @@ public static partial class PaginasDaEmpresa
             new(titulo, [Do(hoje, id), Do(m, id), new(ComSinal(m.Valor(id) - hoje.Valor(id)), m.Periodo, id)], Forte: forte);
         LinhaDaPagina SoAgora(string titulo, string id) => new(titulo, [new(Nada), Do(m, id), new("")]);
         List<LinhaDaPagina> linhas = [Linha("Entra das vendas", "vendas"), Linha("Sai para fornecedores e despesas", "compras"), Linha("Sai para impostos", "aRecolher")];
-        if (hoje.SaldoCredor + m.SaldoCredor > 0)
+        var voltaSaldo = hoje.SaldoCredor + m.SaldoCredor > 0;
+        if (voltaSaldo)
         {
             linhas.Add(Linha("Volta como saldo credor", "saldoCredor"));
         }
@@ -256,8 +262,8 @@ public static partial class PaginasDaEmpresa
         {
             numeros.Add(IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.SplitNoMaximo, "Split, no máximo", x => x.Valor("split.maximo")));
         }
-        return new(resposta, complemento, Avisar(c, "O giro é uma estimativa simples: o imposto do mês pelos dias que ele fica no caixa hoje, 45 em média."), numeros,
-            new("No mês", ["Hoje", Textos.NaRegua(periodo), "Diferença"], linhas));
+        return Avisar(c, new(resposta, complemento, "O giro é uma estimativa simples: o imposto do mês pelos dias que ele fica no caixa hoje, 45 em média.", numeros,
+            new("No mês", ["Hoje", Textos.NaRegua(periodo), "Diferença"], linhas)), dizOSaldo: voltaSaldo);
     }
 
     public static PaginaDaEmpresa Resultado(ContasDaEmpresa c, string periodo)
@@ -284,7 +290,7 @@ public static partial class PaginasDaEmpresa
             linhas.Add(Linha("Antes de IRPJ e CSLL", "antesDoIrpj", forte: true));
             numeros.Add(IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.AntesDoIrpj, "Antes de IRPJ e CSLL", x => x.Valor("antesDoIrpj")));
         }
-        return new(resposta, complemento, Avisar(c, "O programa não calcula IRPJ nem CSLL."), numeros, new("No mês", [.. meses.Select(x => Textos.NaRegua(x.Periodo))], linhas));
+        return Avisar(c, new(resposta, complemento, "O programa não calcula IRPJ nem CSLL.", numeros, new("No mês", [.. meses.Select(x => Textos.NaRegua(x.Periodo))], linhas)));
     }
 
     private static string CondicaoDoPreco(ContasDaEmpresa c, string periodo)
@@ -351,12 +357,33 @@ public static partial class PaginasDaEmpresa
             : "A CBS toma o lugar do PIS e da Cofins";
     }
 
-    /// <summary>O que ficou fora da conta vem antes do limite da página: o total não é da empresa inteira.</summary>
-    private static string Avisar(ContasDaEmpresa c, string limite)
+    /// <summary>
+    /// O que a conta avisa vem antes do limite da página: primeiro o que muda o total, depois o que explica.
+    /// Quem já fala do saldo credor com as próprias palavras não repete.
+    /// </summary>
+    private static PaginaDaEmpresa Avisar(ContasDaEmpresa c, PaginaDaEmpresa pagina, bool dizOSaldo = false)
     {
         var fora = c.Resultado.ForaDaConta;
-        return fora.Count == 0 ? limite
-            : $"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês. {limite}";
+        List<string> avisos = [];
+        if (fora.Count > 0)
+        {
+            avisos.Add($"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês.");
+        }
+        void Levar(string codigo, string antes = "")
+        {
+            if (c.Resultado.Avisos.FirstOrDefault(a => a.Codigo == codigo) is { } aviso)
+            {
+                avisos.Add(antes + aviso.Texto);
+            }
+        }
+        // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
+        Levar("sublimite", "Receita em 12 meses acima do sublimite do Simples. ");
+        Levar("falta-responder");
+        if (!dizOSaldo)
+        {
+            Levar("saldo-credor");
+        }
+        return pagina with { Limite = string.Join(' ', [.. avisos, pagina.Limite]), Avisos = avisos };
     }
 
     private static string Mudam(List<decimal> mudancas)

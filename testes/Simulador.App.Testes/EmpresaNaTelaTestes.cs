@@ -331,6 +331,62 @@ public sealed class EmpresaNaTelaTestes
         Assert.Equal(1 + 12, ComALoja(vm, Pagina.Vendas).Csv().Split("\r\n").TakeWhile(l => l.Length > 0).Count(l => !l.StartsWith("Total", StringComparison.Ordinal)));
     });
 
+    /// <summary>Acima do sublimite, com compra sem resposta, crédito sobrando e um item sem conta.</summary>
+    private static void ComTodosOsAvisos(JanelaVM vm)
+    {
+        vm.Arquivo.Abrir(Exemplo.Loja);
+        var (loja, t) = (vm.Empresa.Dados!, Simulador.Parametros.TabelasEmbutidas.Carregar());
+        var venda = loja.Grupos.First(g => g.Area == Area.Vendas);
+        var compra = loja.Grupos.First(g => g.Area == Area.Compras);
+        var gas = compra with { Id = "gas", Nome = "Gás de cozinha", Operacao = compra.Operacao with { Produto = "27111910", Classificacao = t.ClassificacoesDoProduto("27111910").First(k => !k.TemConta).Codigo } };
+        var empresa = loja with
+        {
+            Regime = RegimeVendedor.SimplesNacional,
+            PorForaDoDas = true,
+            Simples = new(AnexoSimples.I, 4_000_000, 50_000),
+            Grupos = [venda with { Operacao = venda.Operacao with { Valor = 1_000 } }, compra with { Operacao = compra.Operacao with { Valor = 60_000 } }, compra with { Id = "aberta", Nome = "Sem resposta", FaltaResponder = true }, gas],
+        };
+        var pasta = Directory.CreateTempSubdirectory("simulador-").FullName;
+        var arquivo = Path.Combine(pasta, "avisos.json");
+        File.WriteAllText(arquivo, ArquivoDaEmpresa.Escrever(new(empresa, new())));
+        vm.Arquivo.Abrir(arquivo);
+        Directory.Delete(pasta, recursive: true);
+    }
+
+    [Theory]
+    [InlineData(1280, 100)]
+    [InlineData(1024, 100)]
+    [InlineData(1280, 200)]
+    [InlineData(1024, 200)]
+    public void Avisos_da_empresa_aparecem_inteiros(double largura, int zoom) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        vm.Preferencias.Zoom = zoom;
+        ComTodosOsAvisos(vm);
+        foreach (var pagina in new[] { Pagina.VisaoGeral, Pagina.Vendas, Pagina.Compras, Pagina.Fiscal, Pagina.Caixa, Pagina.Resultado })
+        {
+            var area = Ir(vm, pagina);
+            var limite = Palco.Dentro<TextBlock>(Resultado(janela)).Single(x => x.Text == area.Limite);
+            Assert.Contains("sublimite", limite.Text);
+            Assert.Equal((true, TextWrapping.Wrap, TextTrimming.None), (limite.IsVisible, limite.TextWrapping, limite.TextTrimming));
+            Assert.Empty(Cortes.Em(janela.Raiz));
+        }
+    });
+
+    [Fact]
+    public void Csv_leva_os_avisos_da_pagina() => Palco.Abrir(1280, (vm, _) =>
+    {
+        ComTodosOsAvisos(vm);
+
+        var linhas = Ir(vm, Pagina.VisaoGeral).Csv().Split("\r\n");
+
+        foreach (var trecho in new[] { "fora da conta", "sublimite", "pergunta em aberto", "saldo credor" })
+        {
+            Assert.Contains(linhas, l => l.Contains(trecho, StringComparison.Ordinal));
+        }
+        var colunas = linhas[0].Split(';').Length;
+        Assert.All(linhas.TakeWhile(l => l.Length > 0), l => Assert.Equal(colunas, l.Split(';').Length));
+    });
+
     /// <summary>O texto cede, e os números não saem do lugar. Ao alargar a janela, ele aparece mais.</summary>
     [Theory]
     [InlineData(1280)]

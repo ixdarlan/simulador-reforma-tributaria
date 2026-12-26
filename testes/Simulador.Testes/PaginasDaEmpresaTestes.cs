@@ -253,6 +253,78 @@ public class PaginasDaEmpresaTestes
         Assert.DoesNotContain(PaginasDaEmpresa.Compras(c, Marco).Tabela.Linhas, l => l.Titulo == "Gás de cozinha");
     }
 
+    private static PaginaDaEmpresa[] ComAviso(ContasDaEmpresa c) =>
+    [
+        PaginasDaEmpresa.VisaoGeral(c, Marco), PaginasDaEmpresa.Vendas(c, Marco), PaginasDaEmpresa.Compras(c, Marco),
+        PaginasDaEmpresa.Fiscal(c, Marco), PaginasDaEmpresa.Caixa(c, Marco), PaginasDaEmpresa.Resultado(c, Marco),
+    ];
+
+    [Theory]
+    [InlineData(360_000_000, false)]
+    [InlineData(360_000_001, true)]
+    public void Receita_acima_do_sublimite_e_avisada_em_toda_pagina(long receitaEmCentavos, bool avisa)
+    {
+        var c = Contas(Loja.NoSimples with { Simples = new(AnexoSimples.I, receitaEmCentavos / 100m, 50_000) });
+
+        var paginas = ComAviso(c);
+
+        Assert.All(paginas, p => Assert.Equal(avisa, p.Limite.Contains("sublimite", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Compra_com_pergunta_em_aberto_e_avisada_ate_responder()
+    {
+        const string aviso = "Compra com pergunta em aberto entrou sem crédito.";
+        var aberta = Loja.Presumido with { Grupos = [Loja.Venda(100_000), Loja.Mercadoria(60_000) with { FaltaResponder = true }] };
+        var respondida = aberta with { Grupos = [.. aberta.Grupos.Select(g => g with { FaltaResponder = false })] };
+
+        var (antes, depois) = (ComAviso(Contas(aberta)), ComAviso(Contas(respondida)));
+
+        Assert.All(antes, p => Assert.Contains(aviso, p.Limite));
+        Assert.All(depois, p => Assert.DoesNotContain(aviso, p.Limite));
+    }
+
+    /// <summary>Fiscal e Caixa já dizem do saldo com as palavras delas. Onde não dizem, o aviso entra.</summary>
+    [Fact]
+    public void Saldo_credor_e_avisado_uma_vez_em_cada_pagina()
+    {
+        var c = Contas(Loja.Presumido with { Grupos = [Loja.Venda(1_000), Loja.Mercadoria(60_000)] });
+        static int Vezes(PaginaDaEmpresa p) =>
+            new[] { p.Complemento, p.Limite }.Concat(p.Tabela.Linhas.Select(l => l.Titulo))
+                .Count(t => t.Contains("saldo credor", StringComparison.Ordinal) || t.Contains("de crédito, a devolver", StringComparison.Ordinal));
+
+        var paginas = ComAviso(c);
+
+        Assert.All(paginas, p => Assert.Equal(1, Vezes(p)));
+        // Em 2026 a Fiscal fala de outra coisa, e o aviso volta.
+        Assert.Contains("saldo credor", PaginasDaEmpresa.Fiscal(c, "2026").Limite);
+    }
+
+    [Fact]
+    public void Sem_saldo_credor_nao_ha_aviso_dele() => Assert.All(ComAviso(Contas()), p => Assert.DoesNotContain("saldo credor", p.Limite));
+
+    [Fact]
+    public void Avisos_vem_em_ordem_e_antes_do_limite_da_pagina()
+    {
+        var gas = Loja.Mercadoria(3_000, "gas") with { Nome = "Gás de cozinha" };
+        gas = gas with { Operacao = gas.Operacao with { Classificacao = T.ClassificacoesDoProduto("27111910").First(k => !k.TemConta).Codigo, Produto = "27111910" } };
+        var c = Contas(Loja.NoSimples with
+        {
+            PorForaDoDas = true,
+            Simples = new(AnexoSimples.I, 4_000_000, 50_000),
+            Grupos = [Loja.Venda(1_000), Loja.Mercadoria(60_000), Loja.Energia(1_000) with { FaltaResponder = true }, gas],
+        });
+
+        var p = PaginasDaEmpresa.VisaoGeral(c, Marco);
+
+        string[] trechos = ["fora da conta", "sublimite", "pergunta em aberto", "saldo credor", PaginasDaEmpresa.Estimativa];
+        var lugares = trechos.Select(t => p.Limite.IndexOf(t, StringComparison.Ordinal)).ToList();
+        Assert.DoesNotContain(-1, lugares);
+        Assert.Equal(lugares.Order(), lugares);
+        Assert.Equal(4, p.Avisos.Count);
+        Assert.Equal(string.Join(' ', p.Avisos.Append(PaginasDaEmpresa.Estimativa)), p.Limite);
+    }
+
     // O calendário do Ato Conjunto RFB/CGIBS 15/2026, e a regra que vem depois dele.
     [Theory]
     [InlineData("2027-03-01", "2027-05-31", "2027-04-30")]
