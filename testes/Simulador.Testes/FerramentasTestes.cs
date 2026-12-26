@@ -173,6 +173,11 @@ public class FerramentasTestes
         Assert.Equal(d.Debito - d.Credito, d.PorFora);
     }
 
+    /// <summary>A16: pagar por fora depende de interpretação, mesmo quando as alíquotas já são oficiais.</summary>
+    [Fact]
+    public void Por_fora_nunca_e_dado_como_oficial() =>
+        Assert.All(SimplesForaDoDas.Calcular(Pequena, [new(40_000, 18)], H, T), d => Assert.True(d.Situacao >= Situacao.Interpretacao, d.Periodo));
+
     [Fact]
     public void Credito_a_mais_dos_clientes() => Assert.Equal(4079.47m, SimplesForaDoDas.Calcular(Pequena, [new(40_000, 18)], H, T)[0].CreditoDosClientes);
 

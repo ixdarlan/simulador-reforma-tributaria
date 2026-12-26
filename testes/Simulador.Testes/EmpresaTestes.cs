@@ -365,6 +365,20 @@ public class RepasseEEmpateTestes
     }
 
     [Fact]
+    public void Mudar_de_estado_leva_o_que_e_de_dentro_e_o_ICMS_de_la()
+    {
+        var digitada = Loja.Venda(100, "digitada") with { Operacao = Casos.Mercadoria() with { Hoje = new() { Icms = 12 } } };
+        var deFora = Loja.Mercadoria(50, "de fora") with { Operacao = Casos.Mercadoria() with { Origem = "PR" } };
+        var rio = (Loja.Presumido with { Grupos = [Loja.Venda(1000), digitada, deFora, Loja.Servicos(10)] }).ComEstado("RJ", T);
+        Assert.Equal("RJ", rio.Uf);
+        Assert.Equal([("RJ", "RJ"), ("RJ", "RJ"), ("PR", "RJ"), ("RJ", "RJ")], rio.Grupos.Select(g => (g.Operacao.Origem, g.Operacao.Destino)));
+        var doRio = (T.IcmsInterno("RJ").Valor, T.Fcp("RJ").Valor);
+        Assert.Equal([doRio, (12m, 0m), doRio, (0m, 0m)], rio.Grupos.Select(g => (g.Operacao.Hoje.Icms, g.Operacao.Hoje.Fcp)));
+        Assert.Equal(5, rio.Grupos[3].Operacao.Hoje.Iss);
+        Assert.Same(rio, rio.ComEstado("RJ", T));
+    }
+
+    [Fact]
     public void E8_doze_produtos()
     {
         decimal[] vendas = [18000, 15000, 12000, 10500, 9000, 8000, 7000, 6000, 5000, 4500, 3000, 2000];
