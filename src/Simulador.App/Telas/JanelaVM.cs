@@ -474,6 +474,18 @@ public sealed class JanelaVM : Observavel
         }
     }
 
+    /// <summary>A lista da página aberta que recebe planilha. Nula nas outras páginas e sem empresa aberta.</summary>
+    public ListaDaPlanilha? ListaDaPlanilha() => Pagina == Pagina.Cadastros ? Cadastros.DaPlanilha()
+        : !Empresa.Aberta ? null
+        : Pagina switch
+        {
+            Pagina.Vendas => Empresa.Vendas.DaPlanilha(),
+            Pagina.Compras => Empresa.Compras.DaPlanilha(),
+            Pagina.Estoque => ((EstoqueVM)Ferramenta!).NasMaquinas ? Empresa.Bens.DaPlanilha() : Empresa.EstoqueDaPlanilha(),
+            Pagina.Contratos => Empresa.Contratos.DaPlanilha(),
+            _ => null,
+        };
+
     /// <summary>Leva ao campo do produto, para a pessoa escolher outro.</summary>
     public void IrAoCampoDoProduto()
     {

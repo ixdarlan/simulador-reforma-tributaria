@@ -113,6 +113,7 @@ public class ColagemTestes
     [InlineData("Código | Produto | Valor\n1006.30.21 | Arroz | 100,00\nTotal |  | 100,00", "Arroz;10063021;100,00;\nA linha 3 é um total, e ficou de fora.")]
     [InlineData("Produto | Valor\nArroz | 100,00\nPanela | 200,00\n | 300,00", "Arroz;;100,00;\nPanela;;200,00;\nA linha 4 é um total, e ficou de fora.")]
     [InlineData("Produto | Valor\nTotal Flex óleo | 100,00\nSomas de madeira | 20,00", "Total Flex óleo;;100,00;\nSomas de madeira;;20,00;")]
+    [InlineData("Produto | Valor\nTotal Flex do mês | 100,00\nTotal do mês | 100,00", "Total Flex do mês;;100,00;\nA linha 3 é um total, e ficou de fora.")]
     [InlineData("Código | Descrição | Valor\n101 | Arroz | 100,00", "Arroz;;100,00;\nNão usei a coluna \"Código\": não parece NCM nem NBS.")]
     [InlineData("Produto | Qtd | Valor unitário\nArroz | 100 | 5,00", "\"Valor unitário\" parece o valor de uma unidade. Copie também a coluna do valor total.")]
     [InlineData("Produto | Qtd | Preço\nArroz | 100 | 5,00", "\"Preço\" parece o valor de uma unidade. Copie também a coluna do valor total.")]

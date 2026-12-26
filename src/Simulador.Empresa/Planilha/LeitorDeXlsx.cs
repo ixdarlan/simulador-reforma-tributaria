@@ -32,7 +32,7 @@ internal sealed class LeitorDeXlsx : ArquivoDePlanilha
 
     public override IReadOnlyList<string> Abas => [.. _abas.Select(a => a.Nome)];
 
-    public override Aba Ler(int aba, IProgress<int>? progresso = null, CancellationToken cancelar = default) => Tentar(zip =>
+    public override AbaLida Ler(int aba, IProgress<int>? progresso = null, CancellationToken cancelar = default) => Tentar(zip =>
     {
         _textos ??= LerTextos(zip, cancelar);
         _formatos ??= LerFormatos(zip);
@@ -224,7 +224,7 @@ internal sealed class LeitorDeXlsx : ArquivoDePlanilha
             : limpo.IndexOfAny(['d', 'y']) < 0 ? Formato.Numero : Formato.Data;
     }
 
-    private Aba LerAba(ZipArchive zip, string parte, IProgress<int>? progresso, CancellationToken cancelar)
+    private AbaLida LerAba(ZipArchive zip, string parte, IProgress<int>? progresso, CancellationToken cancelar)
     {
         List<LinhaDaPlanilha> linhas = [];
         List<string> celulas = [];

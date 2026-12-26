@@ -51,6 +51,7 @@
                 <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima4}" Text="{Binding Complemento, Mode=OneWay}" />
             </StackPanel>
             <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource Acima12}">
+                <Button x:Name="BotaoPlanilha" Margin="{StaticResource EntreBotoes}" Content="Abrir planilha" Click="AbrirPlanilha" ToolTip="Excel ou CSV. Você escolhe as colunas e confere antes" />
                 <Button x:Name="BotaoColar" Margin="{StaticResource EntreBotoes}" Content="Colar do Excel" Click="Colar" ToolTip="Copie no Excel as colunas do nome e do código da mercadoria. As outras não atrapalham" />
                 <Button x:Name="BotaoDaEmpresa" Margin="{StaticResource EntreBotoes}" Content="Usar os da empresa aberta" Click="DaEmpresa" Visibility="{Binding TemDaEmpresa, Converter={StaticResource Ver}}" />
                 <c:Segmento Margin="{StaticResource EntreBotoes}" Visibility="{Binding TemLista, Converter={StaticResource Ver}}" AutomationProperties.Name="Que produtos mostrar">

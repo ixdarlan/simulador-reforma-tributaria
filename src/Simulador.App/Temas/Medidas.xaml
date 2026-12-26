@@ -109,6 +109,10 @@
     <s:Double x:Key="LarguraDaDica">360</s:Double>
     <s:Double x:Key="LarguraDaMensagem">420</s:Double>
     <s:Double x:Key="LarguraDaBusca">320</s:Double>
+    <!-- Na janela da planilha -->
+    <s:Double x:Key="LarguraDaPrevia">176</s:Double>
+    <s:Double x:Key="LarguraMinimaDaPrevia">64</s:Double>
+    <s:Double x:Key="LarguraDoNumeroDaLinha">48</s:Double>
     <s:Double x:Key="ColunaDasTeclas">128</s:Double>
     <!-- Na lista do Ctrl+K -->
     <s:Double x:Key="ColunaDoGrupo">72</s:Double>

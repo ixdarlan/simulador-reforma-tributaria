@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -29,22 +28,15 @@ public partial class EntradaDosGrupos : UserControl
         IrAoNome();
     }
 
+    private void AbrirPlanilha(object quem, RoutedEventArgs e)
+    {
+        ((JanelaPrincipal)Window.GetWindow(this)!).AbrirPlanilha(Grupos.DaPlanilha());
+        MostrarEscolhido();
+    }
+
     private void Colar(object quem, RoutedEventArgs e)
     {
-        string texto;
-        try
-        {
-            texto = Clipboard.GetText();
-        }
-        catch (COMException)
-        {
-            Janela.Arquivo.Recado = "Outro programa está usando a área de transferência. Tente de novo.";
-            return;
-        }
-        var recado = Grupos.Colar(texto);
-        // A conta refeita apaga o recado: primeiro ela.
-        Janela.Empresa.EmDia();
-        Janela.Arquivo.Recado = recado;
+        ((JanelaPrincipal)Window.GetWindow(this)!).Colar(Grupos.DaPlanilha());
         MostrarEscolhido();
     }
 

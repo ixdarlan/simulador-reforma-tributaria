@@ -29,6 +29,32 @@ internal static class Saidas
         }
     }
 
+    /// <summary>Qual planilha abrir. Nulo quando a pessoa desiste.</summary>
+    public static string? EscolherPlanilha(Window dona, ArquivoVM arquivo)
+    {
+        var caixa = new OpenFileDialog { Filter = "Planilha (*.xlsx;*.xlsm;*.csv;*.txt)|*.xlsx;*.xlsm;*.csv;*.txt|Todos os arquivos|*.*", Title = "Abrir planilha", InitialDirectory = PastaInicial(arquivo) };
+        if (caixa.ShowDialog(dona) != true)
+        {
+            return null;
+        }
+        arquivo.Preferencias.UltimaPasta = Path.GetDirectoryName(caixa.FileName);
+        return caixa.FileName;
+    }
+
+    /// <summary>O que a pessoa copiou. Nulo, com o recado, quando outro programa não deixa ler.</summary>
+    public static string? Copiado(ArquivoVM arquivo)
+    {
+        try
+        {
+            return Clipboard.GetText();
+        }
+        catch (COMException)
+        {
+            arquivo.Recado = "Outro programa está usando a área de transferência. Tente de novo.";
+            return null;
+        }
+    }
+
     public static void Importar(Window dona, ImportarVM importar)
     {
         var caixa = new OpenFileDialog { Filter = "SPED (*.txt)|*.txt|Todos os arquivos|*.*", Title = "Importar a ECD e as EFD", Multiselect = true };

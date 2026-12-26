@@ -6,7 +6,10 @@ namespace Simulador.App.Base;
 /// <summary>Sobre, Preferências e a pergunta de fechar. Crescem com o zoom até o tamanho da tela, e daí o que está dentro rola.</summary>
 public class JanelaPequena : Window
 {
-    private double _largura;
+    /// <summary>A janela tem altura própria, e quem rola é o miolo dela: os botões do fim ficam sempre à vista.</summary>
+    public static readonly DependencyProperty RolaPorDentroProperty = DependencyProperty.Register(nameof(RolaPorDentro), typeof(bool), typeof(JanelaPequena), new(false));
+
+    private double _largura, _altura;
 
     public JanelaPequena()
     {
@@ -15,11 +18,17 @@ public class JanelaPequena : Window
         (ResizeMode, SizeToContent) = (ResizeMode.NoResize, SizeToContent.Height);
     }
 
+    public bool RolaPorDentro { get => (bool)GetValue(RolaPorDentroProperty); set => SetValue(RolaPorDentroProperty, value); }
+
     protected override void OnInitialized(EventArgs e)
     {
         base.OnInitialized(e);
-        // O XAML diz a largura a 100%.
-        _largura = Width;
+        // O XAML diz o tamanho a 100%.
+        (_largura, _altura) = (Width, Height);
+        if (RolaPorDentro)
+        {
+            (ResizeMode, SizeToContent) = (ResizeMode.CanResize, SizeToContent.Manual);
+        }
         Caber();
     }
 
@@ -50,6 +59,10 @@ public class JanelaPequena : Window
         var tela = SystemParameters.WorkArea;
         var inteira = _largura * Ampliacao.Atual;
         (Width, MaxHeight) = (Math.Min(inteira, tela.Width), tela.Height);
+        if (RolaPorDentro)
+        {
+            Height = Math.Min(_altura * Ampliacao.Atual, tela.Height);
+        }
         Grade.SetEmpilhada(this, inteira > tela.Width);
     }
 

@@ -43,6 +43,7 @@ public sealed class ArquivoVM : Observavel
     {
         (_venda, _empresa, _tabelas, _relogio, Preferencias) = (venda, empresa, tabelas, relogio, preferencias);
         Recentes = new(pasta, preferencias);
+        Colunas = new(pasta, preferencias);
         _recuperacao = new(pasta);
         _inicial = venda.Caso;
         _documento.Salvo = venda.Caso;
@@ -68,6 +69,8 @@ public sealed class ArquivoVM : Observavel
     internal Func<Trabalho, bool> PodeTrocar { get; set; } = _ => true;
 
     public Recentes Recentes { get; }
+
+    public ColunasLembradas Colunas { get; }
 
     public string? Caminho => _documento.Caminho;
 
@@ -132,6 +135,9 @@ public sealed class ArquivoVM : Observavel
     /// <summary>São arquivos do SPED: quem lê é a página Importar.</summary>
     public event Action<IReadOnlyList<string>>? AchouSped;
 
+    /// <summary>É uma planilha: a janela sabe que lista a recebe.</summary>
+    public event Action<string>? AchouPlanilha;
+
     /// <summary>O arquivo tinha duas vendas. A primeira já é a da tela, e esta é a outra.</summary>
     public event Action<Caso, string>? AbriuComparacao;
 
@@ -140,7 +146,7 @@ public sealed class ArquivoVM : Observavel
         var nome = Path.GetFileName(caminho);
         if (EhPlanilha(caminho))
         {
-            Recado = "É uma planilha. No Excel, copie as linhas, e aqui use Colar do Excel, em Vendas ou em Cadastros.";
+            AchouPlanilha?.Invoke(caminho);
             return false;
         }
         string json;
@@ -403,6 +409,7 @@ public sealed class ArquivoVM : Observavel
         }
         _recuperacao.Apagar();
         Recentes.Apagar();
+        Colunas.Apagar();
         Preferencias.Apagar();
     }
 

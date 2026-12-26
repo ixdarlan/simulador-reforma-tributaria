@@ -968,10 +968,15 @@
             <Setter.Value>
                 <ControlTemplate TargetType="b:JanelaPequena">
                     <Border Background="{DynamicResource Painel}">
-                        <ScrollViewer b:Ampliacao.Aqui="True" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ScrollViewer x:Name="rolagem" b:Ampliacao.Aqui="True" VerticalScrollBarVisibility="Auto" Focusable="False">
                             <ContentPresenter />
                         </ScrollViewer>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="RolaPorDentro" Value="True">
+                            <Setter TargetName="rolagem" Property="VerticalScrollBarVisibility" Value="Disabled" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

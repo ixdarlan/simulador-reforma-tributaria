@@ -311,15 +311,30 @@ public sealed class EmpresaVM : Observavel
     public string ColarEstoque(string texto)
     {
         var (linhas, avisos) = Colagem.Ler(texto, OndeColar.Estoque);
-        if (linhas.Count == 0)
-        {
-            return avisos.Count > 0 ? avisos[0] : "Copie as linhas no Excel antes: nome, código e custo de cada item.";
-        }
-        var cabem = linhas.Take(GruposVM.Maximo).ToList();
+        return linhas.Count > 0 ? Colagem.Juntar(TrazerEstoque(linhas, trocar: true), avisos)
+            : avisos.Count > 0 ? avisos[0] : "Copie as linhas no Excel antes: nome, código e custo de cada item.";
+    }
+
+    /// <summary>O que a janela da planilha precisa saber do estoque. O código não muda o crédito.</summary>
+    public ListaDaPlanilha EstoqueDaPlanilha() => new(OndeColar.Estoque, "Estoque da planilha", "item", "itens", Inventario.Count, (linhas, trocar) =>
+    {
+        EmDia();
+        var recado = TrazerEstoque(linhas, trocar);
+        EmDia();
+        return recado;
+    })
+    {
+        Colar = ColarEstoque,
+    };
+
+    private string TrazerEstoque(IReadOnlyList<LinhaColada> linhas, bool trocar)
+    {
+        var ficam = trocar ? [] : Inventario.Select(i => i.Item).ToList();
+        var cabem = linhas.Take(GruposVM.Maximo - ficam.Count).ToList();
         // Na planilha do estoque, a alíquota é a de PIS e Cofins: zero quer dizer que não há o que devolver.
-        TrocarInventario([.. cabem.Select(l => new ItemDoInventario(l.Nome.Length > 0 ? l.Nome : l.Codigo ?? "Sem nome", l.Codigo, l.Valor, l.Aliquota == 0))]);
+        TrocarInventario([.. ficam, .. cabem.Select(l => new ItemDoInventario(l.Nome.Length > 0 ? l.Nome : l.Codigo ?? "Sem nome", l.Codigo, l.Valor, l.Aliquota == 0))]);
         var recado = Colagem.Recado(cabem.Count, cabem.Sum(l => l.Valor));
-        return Colagem.Juntar(linhas.Count > cabem.Count ? $"{recado} As outras {linhas.Count - cabem.Count} não couberam: o limite é {GruposVM.Maximo}." : recado, avisos);
+        return linhas.Count > cabem.Count ? $"{recado} As outras {linhas.Count - cabem.Count} não couberam: o limite é {GruposVM.Maximo}." : recado;
     }
 
     /// <summary>Volta a valer o total, que passa a ser o da lista.</summary>

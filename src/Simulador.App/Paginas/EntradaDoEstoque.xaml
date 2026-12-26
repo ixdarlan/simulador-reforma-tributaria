@@ -15,10 +15,11 @@
                     <c:Campo x:Name="Total" DockPanel.Dock="Top" Visibility="{Binding SemInventario, Converter={StaticResource Ver}}" Nome="Valor" Erro="{Binding Erros[Estoque]}" Nota="Pelo custo, sem o que tem alíquota zero ou é isento">
                         <TextBox x:Name="CampoEstoque" Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Estoque em 31 de dezembro de 2026, em reais" />
                     </c:Campo>
-                    <c:Pilha DockPanel.Dock="Top" Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima8}">
-                        <Button x:Name="BotaoColar" Content="Colar do Excel" Click="Colar" ToolTip="Copie com os títulos: nome, código e custo de cada item. Se houver a alíquota de PIS e Cofins, o item com zero já sai da conta" />
-                        <Button x:Name="BotaoTotal" Style="{StaticResource Discreto}" Content="Usar só o total" Click="SoOTotal" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}" />
-                    </c:Pilha>
+                    <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}">
+                        <Button x:Name="BotaoPlanilha" Margin="{StaticResource EntreBotoes}" Content="Abrir planilha" Click="AbrirPlanilha" ToolTip="Excel ou CSV. Você escolhe as colunas e confere antes" />
+                        <Button x:Name="BotaoColar" Margin="{StaticResource EntreBotoes}" Content="Colar do Excel" Click="Colar" ToolTip="Copie com os títulos: nome, código e custo de cada item. Se houver a alíquota de PIS e Cofins, o item com zero já sai da conta" />
+                        <Button x:Name="BotaoTotal" Style="{StaticResource Discreto}" Content="Usar só o total" Click="SoOTotal" Margin="{StaticResource EntreBotoes}" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}" />
+                    </WrapPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}">
                         <TextBlock x:Name="Resumo" Style="{StaticResource Corpo}" Text="{Binding ResumoDoInventario, Mode=OneWay}" />
                         <TextBlock Style="{StaticResource Suave}" Text="Desmarque o que tem alíquota zero ou é isento." />

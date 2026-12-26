@@ -21,7 +21,7 @@ public sealed class ErroDaPlanilha(string texto, bool ehSped = false) : Exceptio
 }
 
 /// <param name="Cortada">Passou do limite, e o resto ficou de fora.</param>
-public sealed record Aba(IReadOnlyList<LinhaDaPlanilha> Linhas, bool Cortada = false)
+public sealed record AbaLida(IReadOnlyList<LinhaDaPlanilha> Linhas, bool Cortada = false)
 {
     public int Ocultas => Linhas.Count(l => l.Oculta);
 }
@@ -38,7 +38,7 @@ public abstract class ArquivoDePlanilha
     public abstract IReadOnlyList<string> Abas { get; }
 
     /// <summary>Lê uma aba inteira. Avisa quantas linhas já leu.</summary>
-    public abstract Aba Ler(int aba, IProgress<int>? progresso = null, CancellationToken cancelar = default);
+    public abstract AbaLida Ler(int aba, IProgress<int>? progresso = null, CancellationToken cancelar = default);
 
     /// <summary>O começo do arquivo diz o que ele é. O nome e a extensão não contam.</summary>
     /// <exception cref="ErroDaPlanilha">Com o que dizer à pessoa.</exception>
@@ -107,7 +107,7 @@ internal sealed partial class LeitorDeCsv(string texto) : ArquivoDePlanilha
 
     public override IReadOnlyList<string> Abas { get; } = [""];
 
-    public override Aba Ler(int aba, IProgress<int>? progresso = null, CancellationToken cancelar = default)
+    public override AbaLida Ler(int aba, IProgress<int>? progresso = null, CancellationToken cancelar = default)
     {
         // O Excel aceita dizer o separador na primeira linha, e não a mostra.
         var declarado = texto.StartsWith("sep=", StringComparison.OrdinalIgnoreCase) && texto.Length > 4 ? texto[4] : (char?)null;

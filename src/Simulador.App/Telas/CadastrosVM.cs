@@ -1,6 +1,7 @@
 using System.Text;
 using Simulador.App.Base;
 using Simulador.Empresa;
+using Simulador.Empresa.Planilha;
 using Simulador.Motor;
 using Simulador.Parametros;
 using Simulador.Relatorio;
@@ -113,6 +114,21 @@ public sealed class CadastrosVM : Observavel
         Usar(itens);
     }
 
+    /// <summary>O que a janela da planilha precisa saber desta lista.</summary>
+    public ListaDaPlanilha DaPlanilha() => new(OndeColar.Cadastros, "Produtos da planilha", "produto", "produtos", _todas.Count, (linhas, trocar) =>
+    {
+        Usar([.. linhas.Select(l => new ItemDoCadastro(l.Nome, l.Codigo))], trocar ? [] : _todas);
+        return Recado;
+    })
+    {
+        Colar = texto =>
+        {
+            Colar(texto);
+            // O problema aparece na própria página, embaixo dos botões.
+            return "";
+        },
+    };
+
     public void UsarDaEmpresa()
     {
         _empresa.EmDia();
@@ -135,10 +151,13 @@ public sealed class CadastrosVM : Observavel
 
     private static bool SemNcmCerto(LinhaDoCadastro l) => l.Produto.Situacao is SituacaoDoCadastro.SemCodigo or SituacaoDoCadastro.CodigoNaoExiste;
 
-    private void Usar(IReadOnlyList<ItemDoCadastro> itens)
+    // As que ficam guardam o que a pessoa já escolheu.
+    private void Usar(IReadOnlyList<ItemDoCadastro> itens, IReadOnlyList<LinhaDoCadastro>? ficam = null)
     {
-        _todas = [.. ClassificacaoEmLote.Classificar(itens.Take(Maximo), _tabelas.Busca).Select(p => new LinhaDoCadastro(p, Uso(p), Escolheu))];
-        Recado = itens.Count > Maximo ? $"Os outros {itens.Count - Maximo} não couberam: são {Maximo} por vez." : "";
+        ficam ??= [];
+        var cabem = Maximo - ficam.Count;
+        _todas = [.. ficam, .. ClassificacaoEmLote.Classificar(itens.Take(cabem), _tabelas.Busca).Select(p => new LinhaDoCadastro(p, Uso(p), Escolheu))];
+        Recado = itens.Count > cabem ? $"Os outros {itens.Count - cabem} não couberam: são {Maximo} por vez." : "";
         _mostra = LinhasDoCadastro.Todos;
         Filtrar();
         Avisar();

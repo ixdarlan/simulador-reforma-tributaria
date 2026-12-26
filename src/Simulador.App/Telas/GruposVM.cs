@@ -237,11 +237,36 @@ public sealed class GruposVM : Observavel
     public string Colar(string texto)
     {
         var (linhas, avisos) = Colagem.Ler(texto, Onde);
-        if (linhas.Count == 0)
+        return linhas.Count > 0 ? Colagem.Juntar(Trazer(linhas, trocar: false, out var problemas), [.. problemas, .. avisos])
+            : avisos.Count > 0 ? avisos[0] : "Copie as linhas no Excel antes: nome, código, valor e alíquota, em qualquer ordem.";
+    }
+
+    /// <summary>O que a janela da planilha precisa saber desta lista.</summary>
+    public ListaDaPlanilha DaPlanilha()
+    {
+        var (titulo, um, varios) = _area switch
         {
-            return avisos.Count > 0 ? avisos[0] : "Copie as linhas no Excel antes: nome, código, valor e alíquota, em qualquer ordem.";
-        }
-        var cabem = linhas.Take(Maximo - Itens.Count).ToList();
+            Area.Vendas => ("Vendas da planilha", "produto", "produtos"),
+            Area.Bens => ("Máquinas da planilha", "máquina", "máquinas"),
+            Area.ContratosDeVenda => ("Contratos da planilha", "contrato", "contratos"),
+            _ => ("Compras e despesas da planilha", "item", "itens"),
+        };
+        return new(Onde, titulo, um, varios, Itens.Count, (linhas, trocar) =>
+        {
+            // O que estava pela metade vira uma mudança à parte: Desfazer tira só o que veio da planilha.
+            _empresa.EmDia();
+            var recado = Trazer(linhas, trocar, out var problemas);
+            _empresa.EmDia();
+            return Colagem.Juntar(recado, problemas);
+        }, codigo => _tabelas.Busca.PorCodigo(codigo, null) is not null)
+        {
+            Colar = Colar,
+        };
+    }
+
+    private string Trazer(IReadOnlyList<LinhaColada> linhas, bool trocar, out IReadOnlyList<string> oQueHouve)
+    {
+        var cabem = linhas.Take(Maximo - (trocar ? 0 : Itens.Count)).ToList();
         var formulario = Novo();
         var ids = NovosIds();
         List<Grupo> novos = [];
@@ -281,6 +306,11 @@ public sealed class GruposVM : Observavel
                 novos.Add(grupo with { Area = l.Despesa ? Area.Despesas : grupo.Area, Vigencia = l.Vigencia ?? grupo.Vigencia });
             }
         }
+        if (trocar && novos.Count > 0)
+        {
+            _mexeu = false;
+            Itens.Clear();
+        }
         Por(novos);
         var recado = Colagem.Recado(novos.Count, novos.Sum(g => g.Operacao.ValorDaOperacao));
         if (cabem.Count < linhas.Count)
@@ -299,7 +329,8 @@ public sealed class GruposVM : Observavel
         {
             problemas.Add(semPrazo == 1 ? "Um contrato veio sem datas: ficou de 01/2027 a 12/2033." : $"{semPrazo} contratos vieram sem datas: ficaram de 01/2027 a 12/2033.");
         }
-        return Colagem.Juntar(recado, [.. problemas, .. avisos]);
+        oQueHouve = problemas;
+        return recado;
     }
 
     private OndeColar Onde => _area switch { Area.Vendas => OndeColar.Vendas, Area.Bens => OndeColar.Bens, Area.ContratosDeVenda => OndeColar.Contratos, _ => OndeColar.Compras };

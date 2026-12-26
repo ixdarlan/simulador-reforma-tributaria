@@ -26,9 +26,12 @@ public partial class JanelaPrincipal : Window
         Perguntar = pergunta =>
         {
             var janela = new JanelaPergunta(pergunta);
-            Mostrar(janela);
+            Abrir(janela);
             return janela.Resposta;
         };
+        Mostrar = janela => janela.ShowDialog();
+        EscolherPlanilha = dona => Saidas.EscolherPlanilha(dona, vm.Arquivo);
+        vm.Arquivo.AchouPlanilha += Receber;
         vm.Arquivo.PodeTrocar = oQue => !Desistiu(oQue, "trocar");
         ComandoIrPara = new Comando(_ => AbrirIrPara(this, new()));
         ComandoNova = new Comando(_ => Nova(this, new()));
@@ -113,6 +116,11 @@ public partial class JanelaPrincipal : Window
 
     /// <summary>Pergunta se salva antes de fechar ou de trocar. Quem fotografa ou testa a janela responde sem abrir outra.</summary>
     internal Func<string, bool?> Perguntar { get; set; }
+
+    /// <summary>Mostra uma janela pequena e espera. Quem testa olha dentro dela sem parar ali.</summary>
+    internal Action<JanelaPequena> Mostrar { get; set; }
+
+    internal Func<Window, string?> EscolherPlanilha { get; set; }
 
     public ICommand ComandoIrPara { get; }
 
@@ -311,10 +319,26 @@ public partial class JanelaPrincipal : Window
         Destino.Acao("Abrir…", "Ctrl+O", () => Saidas.Abrir(this, _vm.Arquivo), "arquivo carregar"),
         Destino.Acao("Salvar", "Ctrl+S", () => Saidas.Salvar(this, _vm), "gravar guardar"),
         Destino.Acao("Salvar como…", "Ctrl+Shift+S", () => Saidas.SalvarComo(this, _vm), "gravar guardar copia"),
+        .. DaLista(),
         .. DaConta(),
         Destino.Acao("Preferências", null, () => AbrirPreferencias(this, new()), "opções configurações tema zoom recentes recuperação"),
         Destino.Acao("Sobre o programa", "F1", () => AbrirSobre(this, new()), "ajuda atalhos teclado versão licença"),
     ];
+
+    // Vale para a lista da página aberta. Fora delas, leva a uma que recebe planilha.
+    private IEnumerable<Destino> DaLista()
+    {
+        void Na(Action<ListaDaPlanilha> fazer)
+        {
+            if (_vm.ListaDaPlanilha() is null)
+            {
+                _vm.IrAPagina(_vm.Empresa.Aberta ? Pagina.Vendas : Pagina.Cadastros);
+            }
+            fazer(_vm.ListaDaPlanilha()!);
+        }
+        yield return Destino.Acao("Abrir planilha", null, () => Na(AbrirPlanilha), "excel csv xlsx importar colunas lista produtos");
+        yield return Destino.Acao("Colar do Excel", null, () => Na(Colar), "planilha copiar lista produtos colunas");
+    }
 
     // Nas páginas sem conta, o que sai é a venda aberta.
     private IEnumerable<Destino> DaConta()
@@ -343,15 +367,76 @@ public partial class JanelaPrincipal : Window
         Descer(Empresa);
     }
 
-    private void AbrirSobre(object quem, RoutedEventArgs e) => Mostrar(new JanelaSobre(_vm.Tabelas.Data));
+    private void AbrirSobre(object quem, RoutedEventArgs e) => Abrir(new JanelaSobre(_vm.Tabelas.Data));
 
-    private void AbrirPreferencias(object quem, RoutedEventArgs e) => Mostrar(new JanelaPreferencias(_vm.Arquivo));
+    private void AbrirPreferencias(object quem, RoutedEventArgs e) => Abrir(new JanelaPreferencias(_vm.Arquivo));
 
-    internal void Mostrar(JanelaPequena janela)
+    private void Abrir(JanelaPequena janela)
     {
         janela.Owner = this;
         Ampliacao.PorTeclas(janela, _vm.Preferencias);
-        janela.ShowDialog();
+        Mostrar(janela);
+    }
+
+    /// <summary>Pergunta qual é a planilha e abre a janela de escolher as colunas.</summary>
+    internal void AbrirPlanilha(ListaDaPlanilha lista)
+    {
+        if (EscolherPlanilha(this) is { } caminho)
+        {
+            AbrirPlanilha(lista, vm => vm.Abrir(caminho));
+        }
+    }
+
+    /// <summary>Com alguma dúvida, ou com itens na lista, a pessoa confere antes. Sem nenhuma, entra direto.</summary>
+    internal void Colar(ListaDaPlanilha lista)
+    {
+        if (Saidas.Copiado(_vm.Arquivo) is { } texto)
+        {
+            Colar(lista, texto);
+        }
+    }
+
+    internal void Colar(ListaDaPlanilha lista, string texto)
+    {
+        if (PlanilhaVM.PedeConferir(lista, texto))
+        {
+            AbrirPlanilha(lista, vm => vm.Colar(texto));
+            return;
+        }
+        var recado = lista.Colar(texto);
+        // A conta refeita apaga o recado: primeiro ela.
+        _vm.Empresa.EmDia();
+        _vm.Arquivo.Recado = recado;
+    }
+
+    // Um arquivo solto na janela, ou aberto por Abrir.
+    private void Receber(string caminho)
+    {
+        if (_vm.ListaDaPlanilha() is { } lista)
+        {
+            AbrirPlanilha(lista, vm => vm.Abrir(caminho));
+        }
+        else
+        {
+            _vm.Arquivo.Recado = "É uma planilha. Abra antes a página que vai recebê-la: Vendas, Compras, Estoque, Contratos ou Cadastros.";
+        }
+    }
+
+    private void AbrirPlanilha(ListaDaPlanilha lista, Func<PlanilhaVM, Task> comecar)
+    {
+        var vm = new PlanilhaVM(lista, _vm.Arquivo.Colunas);
+        // Depois que a janela fechar: a página muda.
+        vm.PediuSped += () => Dispatcher.BeginInvoke(() =>
+        {
+            _vm.IrAPagina(Pagina.Importar);
+            _ = _vm.Importar.Ler([vm.Caminho]);
+        });
+        _ = comecar(vm);
+        Abrir(new JanelaPlanilha(vm, EscolherPlanilha));
+        if (vm.Recado.Length > 0)
+        {
+            _vm.Arquivo.Recado = vm.Recado;
+        }
     }
 
     private void Desfazer(object quem, RoutedEventArgs e) => _vm.Desfazer();

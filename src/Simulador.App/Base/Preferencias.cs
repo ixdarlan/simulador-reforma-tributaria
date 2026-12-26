@@ -30,6 +30,8 @@ public sealed class Preferencias : Observavel
         public bool GuardarRecentes { get; init; } = true;
 
         public bool GuardarRecuperacao { get; init; } = true;
+
+        public bool GuardarColunas { get; init; } = true;
     }
 
     public TemaEscolhido Tema { get => _c.Tema; set => Trocar(c => c with { Tema = value }); }
@@ -54,6 +56,8 @@ public sealed class Preferencias : Observavel
     }
 
     public bool GuardarRecuperacao { get => _c.GuardarRecuperacao; set => Trocar(c => c with { GuardarRecuperacao = value }); }
+
+    public bool GuardarColunas { get => _c.GuardarColunas; set => Trocar(c => c with { GuardarColunas = value }); }
 
     /// <summary>Por que nada fica guardado. Vazio quando está tudo certo.</summary>
     public string Motivo => _pasta.Motivo;

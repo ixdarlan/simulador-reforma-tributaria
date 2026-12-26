@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -13,23 +12,9 @@ public partial class EntradaDoEstoque : UserControl
 
     private JanelaVM Janela => (JanelaVM)Window.GetWindow(this)!.DataContext;
 
-    private void Colar(object quem, RoutedEventArgs e)
-    {
-        string texto;
-        try
-        {
-            texto = Clipboard.GetText();
-        }
-        catch (COMException)
-        {
-            Janela.Arquivo.Recado = "Outro programa está usando a área de transferência. Tente de novo.";
-            return;
-        }
-        var recado = Janela.Empresa.ColarEstoque(texto);
-        // A conta refeita apaga o recado: primeiro ela.
-        Janela.Empresa.EmDia();
-        Janela.Arquivo.Recado = recado;
-    }
+    private void AbrirPlanilha(object quem, RoutedEventArgs e) => ((JanelaPrincipal)Window.GetWindow(this)!).AbrirPlanilha(Janela.Empresa.EstoqueDaPlanilha());
+
+    private void Colar(object quem, RoutedEventArgs e) => ((JanelaPrincipal)Window.GetWindow(this)!).Colar(Janela.Empresa.EstoqueDaPlanilha());
 
     private void SoOTotal(object quem, RoutedEventArgs e)
     {

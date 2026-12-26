@@ -23,10 +23,11 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-                <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima8}">
-                    <Button x:Name="BotaoAdicionar" Content="Adicionar" Click="Adicionar" />
-                    <Button Content="Colar do Excel" Click="Colar" ToolTip="Copie no Excel as linhas com os títulos das colunas: nome, código, valor e alíquota, em qualquer ordem" />
-                </c:Pilha>
+                <WrapPanel Margin="{StaticResource Acima8}">
+                    <Button x:Name="BotaoAdicionar" Margin="{StaticResource EntreBotoes}" Content="Adicionar" Click="Adicionar" />
+                    <Button x:Name="BotaoPlanilha" Margin="{StaticResource EntreBotoes}" Content="Abrir planilha" Click="AbrirPlanilha" ToolTip="Excel ou CSV. Você escolhe as colunas e confere antes" />
+                    <Button x:Name="BotaoColar" Margin="{StaticResource EntreBotoes}" Content="Colar do Excel" Click="Colar" ToolTip="Copie no Excel as linhas com os títulos das colunas: nome, código, valor e alíquota, em qualquer ordem" />
+                </WrapPanel>
                 <StackPanel Margin="{StaticResource Acima8}" Visibility="{Binding TemEscolhido, Converter={StaticResource Ver}}">
                     <c:Campo Nome="Nome">
                         <TextBox x:Name="CampoNome" MaxLength="80" c:Campo.Dica="Como você chama" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding DicaDoNome}" AutomationProperties.Name="Nome do item escolhido" />

@@ -214,7 +214,7 @@ public sealed class TrocarTestes : IDisposable
     [InlineData("empresa.json", "{\"formato\": 9, \"tipo\": \"empresa\"}", "Este arquivo é de uma versão mais nova. Atualize o programa.")]
     [InlineData("torta.json", "{\"formato\": \"x\"}", "Não consegui abrir este arquivo. A simulação atual foi mantida.")]
     [InlineData("lista.json", "[1]", "Não consegui abrir este arquivo. A simulação atual foi mantida.")]
-    [InlineData("produtos.XLSX", "PK", "É uma planilha. No Excel, copie as linhas, e aqui use Colar do Excel, em Vendas ou em Cadastros.")]
+    [InlineData("produtos.XLSX", "PK", "É uma planilha. Abra antes a página que vai recebê-la: Vendas, Compras, Estoque, Contratos ou Cadastros.")]
     public void O_arquivo_que_nao_abre_diz_o_motivo(string nome, string texto, string recado) => Palco.Abrir(1280, (vm, _) =>
     {
         Assert.False(vm.Arquivo.Abrir(Arquivo(nome, texto)));

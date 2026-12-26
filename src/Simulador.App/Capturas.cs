@@ -179,9 +179,9 @@ internal static class Capturas
             {
                 Tema.Aplicar(Tema.Ler(escuro));
                 var tema = escuro ? "escuro" : "claro";
-                foreach (var (nome, janela) in Pequenas(tabelas).Where(p => so is null || so == p.Nome))
+                foreach (var (nome, janela, preparar) in Pequenas(tabelas).Where(p => so is null || so == p.Nome))
                 {
-                    await FotografarPequena(janela(), Path.Combine(pasta, $"{nome}-{tema}.png"));
+                    await FotografarPequena(janela(), preparar, Path.Combine(pasta, $"{nome}-{tema}.png"));
                 }
                 if (so is null or "menu")
                 {
@@ -218,15 +218,42 @@ internal static class Capturas
         janela.Close();
     }
 
-    private static (string Nome, Func<Window> Abrir)[] Pequenas(TabelasEmbutidas tabelas) =>
+    private static (string Nome, Func<Window> Abrir, Func<Window, Task>? Preparar)[] Pequenas(TabelasEmbutidas tabelas) =>
     [
-        ("sobre", () => new JanelaSobre(new TabelasVM(tabelas).Data)),
-        ("preferencias", () => new JanelaPreferencias(new JanelaVM(tabelas, new(Path.Combine(Path.GetTempPath(), "SimuladorReforma"))).Arquivo)),
+        ("sobre", () => new JanelaSobre(new TabelasVM(tabelas).Data), null),
+        ("preferencias", () => new JanelaPreferencias(new JanelaVM(tabelas, new(Path.Combine(Path.GetTempPath(), "SimuladorReforma"))).Arquivo), null),
         // Um arquivo no lugar da pasta: o Windows não deixa gravar ali.
-        ("preferencias-sem-pasta", () => new JanelaPreferencias(new JanelaVM(tabelas, new(Path.Combine(Environment.SystemDirectory, "notepad.exe"))).Arquivo)),
-        ("zoom-200-sobre", () => Com(200, () => new JanelaSobre(new TabelasVM(tabelas).Data))),
-        ("pergunta", () => new JanelaPergunta("Salvar as mudanças em Venda para a Padaria Central.json?")),
+        ("preferencias-sem-pasta", () => new JanelaPreferencias(new JanelaVM(tabelas, new(Path.Combine(Environment.SystemDirectory, "notepad.exe"))).Arquivo), null),
+        ("zoom-200-sobre", () => Com(200, () => new JanelaSobre(new TabelasVM(tabelas).Data)), null),
+        ("pergunta", () => new JanelaPergunta("Salvar as mudanças em Venda para a Padaria Central.json?"), null),
+        ("planilha-colunas", () => Planilha(tabelas), janela => Abrir(janela, PlanilhaDeExemplo)),
+        ("planilha-conferir", () => Planilha(tabelas), janela => Abrir(janela, PlanilhaDeExemplo, conferir: true)),
+        ("planilha-erro", () => Planilha(tabelas), janela => Abrir(janela, "%PDF-1.7")),
+        ("zoom-200-planilha-colunas", () => Com(200, () => Planilha(tabelas)), janela => Abrir(janela, PlanilhaDeExemplo)),
+        ("zoom-200-planilha-conferir", () => Com(200, () => Planilha(tabelas)), janela => Abrir(janela, PlanilhaDeExemplo, conferir: true)),
     ];
+
+    private const string PlanilhaDeExemplo = "Loja de exemplo;Vendas de novembro;;;;\nData;Descrição;NCM;Qtde;Valor total;Alíq. ICMS\n"
+        + "03/11/2026;Panela de pressão;7323.93.00;40;12.800,00;18%\n04/11/2026;Tigela de plástico;3924.10.00;120;3.600,00;18%\n05/11/2026;Arroz branco 5 kg;1006.30.21;200;5.980,00;7%\n"
+        + "10/11/2026;Tigela de plástico;3924.10.00;80;2.400,00;18%\n12/11/2026;Sabonete em barra;3401.11.90;300;1.050,00;18%\n18/11/2026;Caixa organizadora;9999.99.99;25;1.875,00;18%\n"
+        + "22/11/2026;Frigideira;7615.10.00;15;a combinar;18%\n;TOTAL;;;27.705,00;\n";
+
+    private static JanelaPlanilha Planilha(TabelasEmbutidas tabelas)
+    {
+        var vm = new JanelaVM(tabelas);
+        vm.Arquivo.Carregar(Exemplo.Ler("empresa/loja"));
+        return new(new(vm.Empresa.Vendas.DaPlanilha(), vm.Arquivo.Colunas), _ => null);
+    }
+
+    private static async Task Abrir(Window janela, string texto, bool conferir = false)
+    {
+        var vm = (PlanilhaVM)janela.DataContext;
+        await vm.Abrir("vendas-novembro.csv", () => new MemoryStream(Encoding.UTF8.GetBytes(texto)));
+        if (conferir)
+        {
+            await vm.Seguir();
+        }
+    }
 
     private static T Com<T>(int zoom, Func<T> abrir)
     {
@@ -234,9 +261,13 @@ internal static class Capturas
         return abrir();
     }
 
-    private static async Task FotografarPequena(Window janela, string arquivo)
+    private static async Task FotografarPequena(Window janela, Func<Window, Task>? preparar, string arquivo)
     {
         Ampliada(ForaDaTela.Levar(janela), 2).Show();
+        if (preparar is not null)
+        {
+            await preparar(janela);
+        }
         await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         var raiz = (FrameworkElement)VisualTreeHelper.GetChild(janela, 0);
         await File.WriteAllBytesAsync(arquivo, Saidas.Png(raiz, raiz.ActualWidth, raiz.ActualHeight, 2));

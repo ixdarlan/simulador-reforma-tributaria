@@ -7,9 +7,9 @@ namespace Simulador.Testes.Planilha;
 
 public class LeitorTestes
 {
-    private static Aba Ler(Xlsx x, int aba = 0) => ArquivoDePlanilha.Abrir(x.Gravar()).Ler(aba);
+    private static AbaLida Ler(Xlsx x, int aba = 0) => ArquivoDePlanilha.Abrir(x.Gravar()).Ler(aba);
 
-    private static string Escrita(Aba a) => string.Join(" / ", a.Linhas.Select(l => $"{l.Numero}: {string.Join('|', l.Celulas)}"));
+    private static string Escrita(AbaLida a) => string.Join(" / ", a.Linhas.Select(l => $"{l.Numero}: {string.Join('|', l.Celulas)}"));
 
     private static ArquivoDePlanilha Csv(string texto, Encoding? letras = null) => ArquivoDePlanilha.Abrir(new MemoryStream([.. (letras ?? new UTF8Encoding(false)).GetPreamble(), .. (letras ?? new UTF8Encoding(false)).GetBytes(texto)]));
 
