@@ -29,12 +29,23 @@
                 </c:Pilha>
                 <StackPanel Margin="{StaticResource Acima8}" Visibility="{Binding TemEscolhido, Converter={StaticResource Ver}}">
                     <c:Campo Nome="Nome">
-                        <TextBox x:Name="CampoNome" MaxLength="80" c:Campo.Dica="Como você chama" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" ToolTip="Com o mesmo nome em Vendas e em Compras, o programa mostra o preço que deixa sobrar o mesmo" AutomationProperties.Name="Nome do item escolhido" />
+                        <TextBox x:Name="CampoNome" MaxLength="80" c:Campo.Dica="Como você chama" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding DicaDoNome}" AutomationProperties.Name="Nome do item escolhido" />
                     </c:Campo>
-                    <StackPanel Visibility="{Binding SaoCompras, Converter={StaticResource Ver}}">
-                        <c:Campo Nome="É">
-                            <ComboBox ItemsSource="{x:Static t:GruposVM.Tipos}" SelectedValue="{Binding Tipo}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Mercadoria ou despesa" />
+                    <c:Campo Nome="É" Visibility="{Binding TemTipo, Converter={StaticResource Ver}}">
+                        <ComboBox x:Name="CampoTipo" ItemsSource="{Binding Tipos}" SelectedValue="{Binding Tipo}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="{Binding NomeDoTipo}" />
+                    </c:Campo>
+                    <StackPanel Visibility="{Binding SaoContratos, Converter={StaticResource Ver}}">
+                        <c:Campo Nome="Começa em">
+                            <TextBox x:Name="CampoInicio" MaxLength="7" c:Campo.Dica="mm/aaaa" Text="{Binding Inicio, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Mês em que o contrato começa" />
                         </c:Campo>
+                        <c:Campo Nome="Acaba em" Erro="{Binding ErroDasDatas, Mode=OneWay}">
+                            <TextBox x:Name="CampoFim" MaxLength="7" c:Campo.Dica="mm/aaaa" Text="{Binding Fim, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Mês em que o contrato acaba" />
+                        </c:Campo>
+                        <c:Campo Nome="Preço">
+                            <ComboBox ItemsSource="{x:Static t:GruposVM.Precos}" SelectedValue="{Binding Preco}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="O que o contrato diz do imposto" />
+                        </c:Campo>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding TemCredito, Converter={StaticResource Ver}}">
                         <c:Campo Nome="Crédito">
                             <ComboBox ItemsSource="{Binding Creditos}" SelectedValue="{Binding Credito}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Crédito que esta compra dá" />
                         </c:Campo>

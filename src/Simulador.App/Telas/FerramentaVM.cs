@@ -109,6 +109,12 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
 
     public bool TemNumeros => Numeros.Count > 0;
 
+    /// <summary>Repassar ou segurar o preço muda alguma coisa nesta página.</summary>
+    public virtual bool EscolhePreco => TemNumeros;
+
+    /// <summary>A página tem um relatório só dela.</summary>
+    public virtual bool TemPdf => false;
+
     /// <summary>Qual dos números está no gráfico.</summary>
     public Medida Medida
     {

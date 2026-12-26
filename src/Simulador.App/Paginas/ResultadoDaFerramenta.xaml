@@ -57,7 +57,7 @@
                         </Style>
                     </Button.Style>
                 </Button>
-                <c:Segmento x:Name="Preco" VerticalAlignment="Top" Visibility="{Binding TemNumeros, Converter={StaticResource Ver}}" AutomationProperties.Name="Quem fica com a diferença de imposto">
+                <c:Segmento x:Name="Preco" VerticalAlignment="Top" Visibility="{Binding EscolhePreco, Converter={StaticResource Ver}}" AutomationProperties.Name="Quem fica com a diferença de imposto">
                     <c:Segmento.Style>
                         <Style TargetType="c:Segmento" BasedOn="{StaticResource {x:Type c:Segmento}}">
                             <Setter Property="DockPanel.Dock" Value="Right" />

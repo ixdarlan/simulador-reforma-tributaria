@@ -227,6 +227,12 @@
       "duvida": "Se CBS e IBS entram na base do IRPJ e da CSLL no Lucro Presumido",
       "enquantoIsso": "Não calcula IRPJ nem CSLL.",
       "decide": "Receita, Justiça"
+    },
+    {
+      "codigo": "A39",
+      "duvida": "Se um contrato entre particulares pode ser revisto por causa da reforma",
+      "enquantoIsso": "Mostra o tamanho da diferença, sem dizer que há direito.",
+      "decide": "Justiça"
     }
   ]
 }

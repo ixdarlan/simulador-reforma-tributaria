@@ -96,7 +96,8 @@
       "simulador.empresa": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Relatorio": "[2.2.0, )"
+          "Simulador.Parametros": "[2.4.0, )",
+          "Simulador.Relatorio": "[2.4.0, )"
         }
       },
       "simulador.motor": {
@@ -105,30 +106,30 @@
       "simulador.parametros": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.2.0, )"
+          "Simulador.Motor": "[2.4.0, )"
         }
       },
       "simulador.relatorio": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.2.0, )"
+          "Simulador.Motor": "[2.4.0, )"
         }
       },
       "simulador.sped": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Empresa": "[2.2.0, )",
-          "Simulador.Parametros": "[2.2.0, )"
+          "Simulador.Empresa": "[2.4.0, )",
+          "Simulador.Parametros": "[2.4.0, )"
         }
       },
       "SimuladorReforma": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Empresa": "[2.2.0, )",
-          "Simulador.Motor": "[2.2.0, )",
-          "Simulador.Parametros": "[2.2.0, )",
-          "Simulador.Relatorio": "[2.2.0, )",
-          "Simulador.Sped": "[2.2.0, )"
+          "Simulador.Empresa": "[2.4.0, )",
+          "Simulador.Motor": "[2.4.0, )",
+          "Simulador.Parametros": "[2.4.0, )",
+          "Simulador.Relatorio": "[2.4.0, )",
+          "Simulador.Sped": "[2.4.0, )"
         }
       }
     }

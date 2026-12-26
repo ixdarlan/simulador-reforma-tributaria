@@ -27,12 +27,14 @@ public static class ArquivoDaEmpresa
 
     /// <summary>Para mandar a alguém: os números ficam, quem é a empresa e de quem ela compra, não.</summary>
     private static DadosDaEmpresa SemNomes(DadosDaEmpresa e) =>
-        e with { Nome = "Empresa", Cnpj = null, Grupos = [.. e.Grupos.Select(g => g with { Fornecedor = null, DeOnde = null })] };
+        e with { Nome = "Empresa", Cnpj = null, Grupos = [.. e.Grupos.Select(g => g with { Nome = g.Vigencia is null ? g.Nome : "Contrato", Fornecedor = null, DeOnde = null })] };
 
     private static bool Serve(DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
         if (string.IsNullOrWhiteSpace(e.Nome) || e.Grupos is null || e.Grupos.Any(g => g?.Operacao?.Hoje is null || string.IsNullOrEmpty(g.Id) || g.Nome is null)
             || e.Grupos.Select(g => g.Id).Distinct().Count() != e.Grupos.Count
+            || e.Grupos.Any(g => (g.Area is Area.ContratosDeVenda or Area.ContratosDeCompra) != (g.Vigencia is not null) || (g.Vigencia is { } v && v.Fim < v.Inicio))
+            || e.Inventario is null || e.Inventario.Any(i => i?.Nome is null || i.Valor is < 0 or > MaiorValor)
             || (e.Regime == RegimeVendedor.SimplesNacional) != (e.Simples is not null)
             || e.RepasseDosFornecedores is < 0 or > 100 || e.OutrasDespesas is < 0 or > MaiorValor || e.Estoque is < 0 or > MaiorValor
             || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650)
@@ -51,6 +53,11 @@ public static class ArquivoDaEmpresa
         }
         // Classificação ou cenário desconhecido só aparece ao calcular.
         CalculoDaEmpresa.Calcular(e, h, t);
+        var contas = new ContasDaEmpresa(e, h, t);
+        foreach (var g in e.Grupos.Where(g => g.Operacao.ValorDaOperacao != 0))
+        {
+            _ = g.Area == Area.Bens ? contas.Bem(g.Id) : g.Vigencia is null ? null : (object?)contas.Contrato(g.Id);
+        }
         return true;
     }
 }

@@ -8,7 +8,7 @@ using Simulador.Relatorio;
 namespace Simulador.App.Telas;
 
 /// <summary>As páginas do programa. Cada uma entra aqui junto com a tela dela.</summary>
-public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas, VisaoGeral, Vendas, Compras, Fiscal, Caixa, Resultado, Importar }
+public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas, VisaoGeral, Vendas, Compras, Fiscal, Caixa, Resultado, Importar, Estoque, Contratos, Cadastros }
 
 /// <summary>A parte da página que recebe o foco do teclado quando a pessoa vai direto a alguma coisa.</summary>
 public enum Lugar { Titulo, Produto, Regua, Conta, Hipotese, Ponto }
@@ -105,6 +105,9 @@ public sealed class JanelaVM : Observavel
             new(Pagina.Fiscal, "Fiscal", "IconeBanco"),
             new(Pagina.Caixa, "Caixa", "IconeCarteira"),
             new(Pagina.Resultado, "Resultado", "IconeBarras"),
+            new(Pagina.Estoque, "Estoque e máquinas", "IconeCamadas"),
+            new(Pagina.Contratos, "Contratos", "IconePapel"),
+            new(Pagina.Cadastros, "Cadastros", "IconeCodigo"),
             new(Pagina.Preco, "Preço para sobrar", "IconeAlvo", "Ferramentas"),
             new(Pagina.Fornecedores, "Fornecedores", "IconeLista"),
             new(Pagina.Simples, "Simples", "IconeBifurca"),
@@ -113,6 +116,7 @@ public sealed class JanelaVM : Observavel
             new(Pagina.Tabelas, "Tabelas", "IconeTabela"),
         ];
         Importar = new(tabelas, Empresa);
+        Cadastros = new(tabelas, Empresa);
         Comparar = new(Venda, tabelas);
         _ferramentas = new Dictionary<Pagina, FerramentaVM>
         {
@@ -126,6 +130,8 @@ public sealed class JanelaVM : Observavel
             [Pagina.Fiscal] = new FiscalVM(Venda, tabelas, Empresa),
             [Pagina.Caixa] = new CaixaVM(Venda, tabelas, Empresa),
             [Pagina.Resultado] = new ResultadoVM(Venda, tabelas, Empresa),
+            [Pagina.Estoque] = new EstoqueVM(Venda, tabelas, Empresa),
+            [Pagina.Contratos] = new ContratosVM(Venda, tabelas, Empresa),
         };
         IrPara = new(this, tabelas);
         // Quem abre um arquivo quer ver a venda dele.
@@ -156,6 +162,7 @@ public sealed class JanelaVM : Observavel
         };
         Importar.Usou += () => IrAPagina(Pagina.VisaoGeral);
         Importar.Contou += recado => Arquivo.Recado = recado;
+        Cadastros.PropertyChanged += (_, _) => Avisar(nameof(TemOQueExportar));
         Arquivo.PropertyChanged += (_, _) => AcompanharOArquivo();
         Empresa.PropertyChanged += (_, _) => AcompanharOArquivo();
         Empresa.Calculou += () => (Ferramenta as AreaVM)?.Atualizar();
@@ -227,9 +234,9 @@ public sealed class JanelaVM : Observavel
     public bool Desatualizado => Ferramenta?.Desatualizado ?? Venda.Desatualizado;
 
     /// <summary>O Desfazer é da venda: em uma ferramenta, ele mexeria no que não está na tela.</summary>
-    public bool PodeDesfazer => Ferramenta is AreaVM ? Empresa.PodeDesfazer : !NaFerramenta && Pagina != Pagina.Importar && Arquivo.PodeDesfazer;
+    public bool PodeDesfazer => Ferramenta is AreaVM ? Empresa.PodeDesfazer : !NaFerramenta && Pagina is not (Pagina.Importar or Pagina.Cadastros) && Arquivo.PodeDesfazer;
 
-    public bool PodeRefazer => Ferramenta is AreaVM ? Empresa.PodeRefazer : !NaFerramenta && Pagina != Pagina.Importar && Arquivo.PodeRefazer;
+    public bool PodeRefazer => Ferramenta is AreaVM ? Empresa.PodeRefazer : !NaFerramenta && Pagina is not (Pagina.Importar or Pagina.Cadastros) && Arquivo.PodeRefazer;
 
     public string Situacao => NaEmpresa ? (Empresa.TemMudancas ? "Alterações não salvas" : "")
         : Pagina != Pagina.Comparar ? Arquivo.Situacao : Comparar.FaltaSalvar ? "Alterações não salvas" : "";
@@ -238,6 +245,8 @@ public sealed class JanelaVM : Observavel
         : Comparar.Caminho is { } caminho ? $"Salvar em {Path.GetFileName(caminho)} (Ctrl+S)" : "Salvar as duas vendas (Ctrl+S)";
 
     public ImportarVM Importar { get; }
+
+    public CadastrosVM Cadastros { get; }
 
     public PontosVM Pontos { get; }
 
@@ -253,6 +262,7 @@ public sealed class JanelaVM : Observavel
         Pagina.EmAberto => Pontos,
         Pagina.Tabelas => Tabelas,
         Pagina.Importar => Importar,
+        Pagina.Cadastros => Cadastros,
         _ => (object?)Ferramenta ?? Venda,
     };
 
@@ -263,9 +273,11 @@ public sealed class JanelaVM : Observavel
 
     public bool NaVenda => Pagina == Pagina.UmaVenda;
 
-    public bool TemOQueExportar => Ferramenta?.TemConta ?? (NaVenda && Venda.TemConta);
+    public bool TemOQueExportar => Ferramenta?.TemConta ?? (Pagina == Pagina.Cadastros ? Cadastros.TemLista : NaVenda && Venda.TemConta);
 
-    public bool TemGrafico => Ferramenta?.TemGrafico ?? true;
+    public bool TemPdf => Ferramenta?.TemPdf ?? NaVenda;
+
+    public bool TemGrafico => Ferramenta?.TemGrafico ?? Pagina != Pagina.Cadastros;
 
     /// <summary>A da janela, dividida pelo zoom.</summary>
     public double Largura { get => _largura; set => Medir(value, Altura); }
@@ -311,8 +323,8 @@ public sealed class JanelaVM : Observavel
         Hipoteses.Aberta = hipoteses && !Hipoteses.Aberta;
         if (hipoteses)
         {
-            // Nas tabelas e em Importar, nenhuma hipótese muda nada: a conta volta junto.
-            pagina = Hipoteses.Aberta && Pagina is Pagina.Tabelas or Pagina.Importar ? Pagina.UmaVenda : Pagina;
+            // Nas tabelas, em Importar e em Cadastros, nenhuma hipótese muda nada: a conta volta junto.
+            pagina = Hipoteses.Aberta && Pagina is Pagina.Tabelas or Pagina.Importar or Pagina.Cadastros ? Pagina.UmaVenda : Pagina;
         }
         if (pagina != Pagina)
         {
@@ -493,6 +505,7 @@ public sealed class JanelaVM : Observavel
         Avisar(nameof(Caminho));
         Avisar(nameof(Titulo));
         Avisar(nameof(TemOQueExportar));
+        Avisar(nameof(TemPdf));
         Avisar(nameof(TemGrafico));
         Avisar(nameof(Resposta));
         Avisar(nameof(Complemento));

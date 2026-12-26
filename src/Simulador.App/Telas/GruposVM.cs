@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using Simulador.App.Base;
 using Simulador.Empresa;
 using Simulador.Motor;
@@ -38,7 +39,10 @@ public sealed class GrupoVM(Grupo grupo) : Observavel
 /// <summary>O que a compra dá de crédito hoje, quando a regra geral não serve.</summary>
 public enum CreditoDoGrupo { PelaRegra, SemIcms, Nenhum, DoArquivo }
 
-/// <summary>O que a empresa vende, ou o que ela compra: a lista, e o formulário do escolhido.</summary>
+/// <summary>O que o contrato diz do imposto.</summary>
+public enum PrecoDoContrato { Travado, MaisImpostos }
+
+/// <summary>O que a empresa vende, compra, tem de máquina ou combinou por contrato: a lista, e o formulário do escolhido.</summary>
 public sealed class GruposVM : Observavel
 {
     /// <summary>Acima disto, o Windows demora a desenhar e ninguém confere linha por linha.</summary>
@@ -48,13 +52,15 @@ public sealed class GruposVM : Observavel
 
     private readonly EmpresaVM _empresa;
     private readonly TabelasEmbutidas _tabelas;
-    private readonly bool _vendas;
+    private readonly Area _area;
+    private readonly Dictionary<string, string> _datas = [];
     private GrupoVM? _escolhido;
     private bool _mexeu, _carregando;
 
-    internal GruposVM(EmpresaVM empresa, TabelasEmbutidas tabelas, bool vendas)
+    /// <param name="area">A do grupo novo. As outras que a lista aceita são as de <see cref="Tipos"/>.</param>
+    internal GruposVM(EmpresaVM empresa, TabelasEmbutidas tabelas, Area area)
     {
-        (_empresa, _tabelas, _vendas) = (empresa, tabelas, vendas);
+        (_empresa, _tabelas, _area) = (empresa, tabelas, area);
         Formulario = Novo();
         Formulario.Mudou += campo =>
         {
@@ -66,8 +72,17 @@ public sealed class GruposVM : Observavel
         };
     }
 
-    public static IReadOnlyList<Opcao<Area>> Tipos { get; } =
+    private static readonly Opcao<Area>[] TiposDeCompra =
         [new(Area.Compras, "Mercadoria ou insumo", "Vai revender ou usar na produção"), new(Area.Despesas, "Despesa", "Energia, serviços, aluguel")];
+
+    private static readonly Opcao<Area>[] TiposDeContrato =
+        [new(Area.ContratosDeVenda, "Venda", "A empresa entrega e recebe"), new(Area.ContratosDeCompra, "Compra", "A empresa recebe e paga")];
+
+    /// <summary>Outro item da lista está no formulário.</summary>
+    internal event Action? Escolheu;
+
+    public static IReadOnlyList<Opcao<PrecoDoContrato>> Precos { get; } =
+        [new(PrecoDoContrato.Travado, "Travado", "Preço cheio, ou o contrato não fala de imposto"), new(PrecoDoContrato.MaisImpostos, "Mais impostos", "O contrato manda somar os impostos")];
 
     private static readonly Opcao<CreditoDoGrupo>[] CreditosDaTela =
     [
@@ -78,11 +93,34 @@ public sealed class GruposVM : Observavel
 
     public FormularioVM Formulario { get; }
 
-    public bool SaoCompras => !_vendas;
+    public IReadOnlyList<Opcao<Area>> Tipos => SaoContratos ? TiposDeContrato : TiposDeCompra;
 
-    public string Titulo => _vendas ? "O que a empresa vende em um mês" : "O que a empresa compra em um mês";
+    /// <summary>As áreas dos grupos desta lista.</summary>
+    internal Area[] Areas => SaoContratos || SaoCompras ? [.. Tipos.Select(t => t.Valor)] : [_area];
 
-    public string NomeDaLista => _vendas ? "Produtos e serviços vendidos" : "Compras e despesas";
+    public bool SaoCompras => _area == Area.Compras;
+
+    public bool SaoContratos => _area == Area.ContratosDeVenda;
+
+    public bool SaoBens => _area == Area.Bens;
+
+    public bool TemTipo => SaoCompras || SaoContratos;
+
+    public bool TemCredito => SaoCompras || SaoBens;
+
+    public string Titulo => _area switch
+    {
+        Area.Vendas => "O que a empresa vende em um mês",
+        Area.Bens => "Máquinas e outros bens",
+        Area.ContratosDeVenda => "Contratos com preço combinado",
+        _ => "O que a empresa compra em um mês",
+    };
+
+    public string NomeDaLista => _area switch { Area.Vendas => "Produtos e serviços vendidos", Area.Bens => "Máquinas e bens", Area.ContratosDeVenda => "Contratos", _ => "Compras e despesas" };
+
+    public string NomeDoTipo => SaoContratos ? "Venda ou compra" : "Mercadoria ou despesa";
+
+    public string DicaDoNome => SaoContratos || SaoBens ? "" : "Com o mesmo nome em Vendas e em Compras, o programa mostra o preço que deixa sobrar o mesmo";
 
     public bool Vazia => Itens.Count == 0;
 
@@ -109,6 +147,7 @@ public sealed class GruposVM : Observavel
                     _empresa.Mexer("");
                 }
                 Avisar();
+                Escolheu?.Invoke();
             }
         }
     }
@@ -119,7 +158,36 @@ public sealed class GruposVM : Observavel
         set => Trocar(g => g with { Nome = value }, "Nome");
     }
 
-    public Area Tipo { get => Escolhido?.Grupo.Area ?? Area.Compras; set => Trocar(g => g with { Area = value }); }
+    public Area Tipo
+    {
+        get => Escolhido?.Grupo.Area ?? _area;
+        set
+        {
+            if (SaoContratos && value != Tipo)
+            {
+                // O que já foi digitado vale para os dois lados.
+                _empresa.EmDia();
+            }
+            Trocar(g => g with { Area = value });
+            if (SaoContratos)
+            {
+                Recarregar();
+            }
+        }
+    }
+
+    /// <summary>Mês e ano, como "03/2027".</summary>
+    public string Inicio { get => _datas.GetValueOrDefault(nameof(Inicio), ""); set => MudarData(value); }
+
+    public string Fim { get => _datas.GetValueOrDefault(nameof(Fim), ""); set => MudarData(value); }
+
+    public string ErroDasDatas { get; private set; } = "";
+
+    public PrecoDoContrato Preco
+    {
+        get => Escolhido?.Grupo.Vigencia is { PrecoTravado: false } ? PrecoDoContrato.MaisImpostos : PrecoDoContrato.Travado;
+        set => Trocar(g => g.Vigencia is { } v ? g with { Vigencia = v with { PrecoTravado = value == PrecoDoContrato.Travado } } : g);
+    }
 
     public CreditoDoGrupo Credito
     {
@@ -138,16 +206,15 @@ public sealed class GruposVM : Observavel
     public IReadOnlyList<Opcao<CreditoDoGrupo>> Creditos =>
         Credito == CreditoDoGrupo.DoArquivo ? [.. CreditosDaTela, new(CreditoDoGrupo.DoArquivo, "Como no arquivo")] : CreditosDaTela;
 
-    internal IEnumerable<string> CamposErrados => _mexeu && Escolhido is { } g ? Formulario.Erros.Campos.Select(c => $"{c} de {g.Nome}") : [];
-
-    private Area AreaNova => _vendas ? Area.Vendas : Area.Compras;
+    internal IEnumerable<string> CamposErrados => _mexeu && Escolhido is { } g
+        ? Formulario.Erros.Campos.Concat(ErroDasDatas.Length > 0 ? ["Datas"] : Array.Empty<string>()).Select(c => $"{c} de {g.Nome}") : [];
 
     /// <summary>Um grupo novo, já escolhido, para a pessoa preencher.</summary>
     public void Adicionar()
     {
         if (Itens.Count < Maximo)
         {
-            Por([new(NovoId(), "", AreaNova, Modelo())]);
+            Por([Novo(NovoId(), "", Modelo())]);
         }
     }
 
@@ -201,7 +268,7 @@ public sealed class GruposVM : Observavel
             // Alíquota que o programa não aceita não derruba a linha: fica a do estado.
             if ((formulario.Montar(_empresa.Hipoteses.Atual) ?? antes) is { } op)
             {
-                novos.Add(new(ids(), l.Nome.Length > 0 ? l.Nome : formulario.Produto?.Nome ?? "", AreaNova, op));
+                novos.Add(Novo(ids(), l.Nome.Length > 0 ? l.Nome : formulario.Produto?.Nome ?? "", op));
             }
         }
         Por(novos);
@@ -239,13 +306,14 @@ public sealed class GruposVM : Observavel
         {
             return true;
         }
-        if (Formulario.Montar(h) is not { } op)
+        var vigencia = g.Grupo.Vigencia is null ? null : LerDatas(g.Grupo.Vigencia);
+        if (Formulario.Montar(h) is not { } op || (vigencia is null) != (g.Grupo.Vigencia is null))
         {
             return false;
         }
         _mexeu = false;
         // Os créditos não estão no formulário da venda.
-        g.Grupo = Informado(g.Grupo, g.Grupo with { Operacao = op with { Creditos = g.Grupo.Operacao.Creditos } });
+        g.Grupo = Informado(g.Grupo, g.Grupo with { Operacao = op with { Creditos = g.Grupo.Operacao.Creditos }, Vigencia = vigencia });
         return true;
     }
 
@@ -258,9 +326,16 @@ public sealed class GruposVM : Observavel
         }
     }
 
-    private FormularioVM Novo() => _vendas
-        ? new(_tabelas, "Venda do mês", pede: Lados.QuemCompra)
-        : new(_tabelas, "Compra do mês", "O que a empresa compra", Lados.QuemVende);
+    private FormularioVM Novo() => _area switch
+    {
+        Area.Vendas => new(_tabelas, "Venda do mês", pede: Lados.QuemCompra),
+        Area.Bens => new(_tabelas, "Preço da máquina", "O que a empresa compra", Lados.QuemVende),
+        Area.ContratosDeVenda => new(_tabelas, "Valor do mês", "O que é o contrato", Lados.QuemCompra),
+        _ => new(_tabelas, "Compra do mês", "O que a empresa compra", Lados.QuemVende),
+    };
+
+    private Grupo Novo(string id, string nome, Operacao op) =>
+        new(id, nome, _area, op) { Vigencia = SaoContratos ? new(new(2027, 1, 1), new(2033, 12, 31)) : null };
 
     private Operacao Modelo()
     {
@@ -270,14 +345,19 @@ public sealed class GruposVM : Observavel
         {
             Tipo = TipoOperacao.Mercadoria,
             Valor = 1000,
-            Vendedor = _vendas ? e.Regime : RegimeVendedor.LucroReal,
-            Comprador = TipoComprador.ConsumidorFinal,
-            CompradorRevende = !_vendas,
+            Vendedor = _area is Area.Vendas or Area.ContratosDeVenda ? e.Regime : RegimeVendedor.LucroReal,
+            Comprador = SaoContratos ? TipoComprador.LucroReal : TipoComprador.ConsumidorFinal,
+            CompradorRevende = SaoCompras,
             Origem = e.Uf,
             Destino = e.Uf,
             Hoje = new() { Icms = icms, Fcp = _tabelas.Fcp(e.Uf).Valor },
         };
-        return CalculoDaEmpresa.DaEmpresa(new("", "", AreaNova, op), e).Operacao;
+        if (SaoContratos)
+        {
+            // Contrato de anos é, quase sempre, de serviço.
+            op = op with { Tipo = TipoOperacao.Servico, Hoje = new() { Iss = 5 } };
+        }
+        return CalculoDaEmpresa.DaEmpresa(new("", "", _area, op), e).Operacao;
     }
 
     private void Por(IReadOnlyList<Grupo> novos)
@@ -313,12 +393,48 @@ public sealed class GruposVM : Observavel
         if (Escolhido is { } g && _empresa.Dados is { } e)
         {
             _carregando = true;
+            if (SaoContratos)
+            {
+                // Na venda, a empresa é quem vende, e se pergunta do cliente. Na compra, do fornecedor.
+                Formulario.Pede = g.Grupo.Area == Area.ContratosDeVenda ? Lados.QuemCompra : Lados.QuemVende;
+            }
+            if (g.Grupo.Vigencia is { } v)
+            {
+                (_datas[nameof(Inicio)], _datas[nameof(Fim)], ErroDasDatas) = (MesEAno(v.Inicio), MesEAno(v.Fim), "");
+            }
             Formulario.Carregar(CalculoDaEmpresa.DaEmpresa(g.Grupo, e).Operacao);
             // Os erros do que estava antes não são deste.
             Formulario.Montar(_empresa.Hipoteses.Atual);
             _carregando = false;
         }
     }
+
+    private void MudarData(string valor, [CallerMemberName] string campo = "")
+    {
+        if (valor != _datas.GetValueOrDefault(campo, "") && Escolhido is { } g)
+        {
+            _datas[campo] = valor;
+            _mexeu = true;
+            LerDatas(g.Grupo.Vigencia!);
+            Avisar(campo);
+            _empresa.Mexer($"{g.Grupo.Id}/{campo}");
+        }
+    }
+
+    /// <summary>Nulo com data que não dá para entender, ou com o fim antes do começo.</summary>
+    private Vigencia? LerDatas(Vigencia antes)
+    {
+        var (de, ate) = (LerMes(Inicio), LerMes(Fim));
+        ErroDasDatas = de is null || ate is null ? "Escreva o mês e o ano, como 03/2027." : ate < de ? "O fim vem depois do começo." : "";
+        Avisar(nameof(ErroDasDatas));
+        return ErroDasDatas.Length > 0 ? null : antes with { Inicio = de!.Value, Fim = ate!.Value.AddMonths(1).AddDays(-1) };
+    }
+
+    private static DateOnly? LerMes(string texto) =>
+        texto.Trim().Split('/', '-') is [var mes, var ano] && int.TryParse(mes, out var m) && int.TryParse(ano, out var a) && m is >= 1 and <= 12
+            && (a < 100 ? a + 2000 : a) is >= 2000 and <= 2100 and var inteiro ? new DateOnly(inteiro, m, 1) : null;
+
+    private static string MesEAno(DateOnly dia) => $"{dia.Month:00}/{dia.Year}";
 
     private string NovoId() => NovosIds()();
 

@@ -8,6 +8,7 @@ flowchart TD
   APP --> SPED["Simulador.Sped<br>lê a ECD e as EFD"]
   SPED --> EMP
   EMP --> REL["Simulador.Relatorio<br>PDF, CSV, arquivo salvo"]
+  EMP --> TAB
   APP --> REL
   CLI["Simulador.Cli<br>linha de comando"] --> REL
   APP --> TAB["Simulador.Parametros<br>tabelas embutidas"]
@@ -26,7 +27,7 @@ flowchart TD
 | `src/Simulador.Motor` | Fórmulas, comparação e memória de cálculo | Ler arquivo, relógio ou rede |
 | `src/Simulador.Parametros` | Lê e confere as tabelas; busca produto | Calcular imposto |
 | `src/Simulador.Relatorio` | PDF, CSV, textos, geometria do gráfico, abrir e salvar | Decidir regra |
-| `src/Simulador.Empresa` | Soma vendas, compras e despesas de um mês; caixa, agenda e arquivo da empresa | Ter fórmula de imposto, salvo a soma do DAS |
+| `src/Simulador.Empresa` | Soma vendas, compras e despesas de um mês; caixa, agenda, estoque, máquinas, contratos e arquivo da empresa; classifica uma lista de produtos | Ter fórmula de imposto, salvo a soma do DAS |
 | `src/Simulador.Sped` | Reconhece e lê os três arquivos do SPED, e monta a empresa | Guardar o arquivo, ler lançamento |
 | `src/Simulador.Cli` | `simular`, `verificar`, `tabelas`, `tudo` | Ter fórmula de imposto |
 | `src/Simulador.App` | A janela | Ter fórmula de imposto |

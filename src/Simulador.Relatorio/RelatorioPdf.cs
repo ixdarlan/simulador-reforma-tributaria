@@ -7,6 +7,11 @@ namespace Simulador.Relatorio;
 /// <summary>O que vai no rodapé: para saber, anos depois, de onde o número saiu.</summary>
 public sealed record Identificacao(string VersaoDoPrograma, string VersaoDasTabelas, DateTime GeradoEm);
 
+/// <summary>Uma tabela com o que dizer antes e depois dela, para caber em uma página.</summary>
+/// <param name="Linhas">O título e uma célula por coluna. As fortes são as dos totais.</param>
+public sealed record FolhaDeTabela(string Titulo, string Descricao, string Resposta, string Complemento, IReadOnlyList<string> Colunas,
+    IReadOnlyList<(string Titulo, IReadOnlyList<string> Celulas, bool Forte)> Linhas, IReadOnlyList<(string Titulo, IReadOnlyList<string> Textos)> Notas);
+
 /// <summary>Três páginas A4: a resposta, a conta do período e tudo o que a sustenta.</summary>
 public sealed class RelatorioPdf
 {
@@ -40,6 +45,56 @@ public sealed class RelatorioPdf
         pdf.Memoria(r, periodo);
         pdf.Sustentacao(op, h, r);
         return pdf._doc.Gerar("Simulador da Reforma Tributária: " + Textos.DescreverVenda(op), "Simulador da Reforma Tributária " + id.VersaoDoPrograma, id.GeradoEm);
+    }
+
+    /// <summary>Uma folha só, para anexar a um pedido ou levar a uma conversa.</summary>
+    public static byte[] Gerar(FolhaDeTabela folha, Identificacao id, byte[] normal, byte[] forte)
+    {
+        var pdf = new RelatorioPdf(normal, forte, id);
+        pdf.NovaPagina(folha.Titulo);
+        pdf.Paragrafo(folha.Descricao, pdf._normal, 10.5, Apoio);
+        pdf._y += 6;
+        pdf.Paragrafo(folha.Resposta, pdf._forte, 14, Tinta);
+        if (folha.Complemento.Length > 0)
+        {
+            pdf.Paragrafo(folha.Complemento, pdf._normal, 10.5, Tinta);
+        }
+        pdf._y += 18;
+        pdf.Tabela(folha);
+        foreach (var (titulo, textos) in folha.Notas)
+        {
+            pdf._y += 10;
+            pdf.Titulo(titulo);
+            foreach (var texto in textos)
+            {
+                pdf.Paragrafo(texto, pdf._normal, 9.5, Tinta);
+            }
+        }
+        return pdf._doc.Gerar("Simulador da Reforma Tributária: " + folha.Titulo, "Simulador da Reforma Tributária " + id.VersaoDoPrograma, id.GeradoEm);
+    }
+
+    private void Tabela(FolhaDeTabela folha)
+    {
+        const double tamanho = 9.5, primeira = 92, passo = tamanho * 1.75;
+        var coluna = (Util - primeira) / folha.Colunas.Count;
+        void Linha(string titulo, IReadOnlyList<string> celulas, FonteTtf fonte)
+        {
+            Garantir(passo);
+            _pagina.Texto(fonte, tamanho, Margem, _y, titulo, Tinta);
+            for (var c = 0; c < celulas.Count; c++)
+            {
+                Direita(fonte, tamanho, Margem + primeira + coluna * (c + 1), _y, celulas[c], Tinta);
+            }
+        }
+        Linha("", folha.Colunas, _forte);
+        _y += 5;
+        _pagina.Linha(Margem, _y, Margem + Util, _y, 0.6, Fio);
+        _y += passo - 3;
+        foreach (var (titulo, celulas, forte) in folha.Linhas)
+        {
+            Linha(titulo, celulas, forte ? _forte : _normal);
+            _y += passo;
+        }
     }
 
     private void Resposta(Operacao op, Hipoteses h, Resultado r, string periodo)

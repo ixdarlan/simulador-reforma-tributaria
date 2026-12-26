@@ -70,6 +70,12 @@
                     <DataTemplate DataType="{x:Type t:ResultadoVM}">
                         <p:EntradaDaEmpresa DataContext="{Binding Empresa}" />
                     </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:EstoqueVM}">
+                        <p:EntradaDoEstoque />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:ContratosVM}">
+                        <p:EntradaDosGrupos DataContext="{Binding Grupos}" />
+                    </DataTemplate>
                 </ContentControl.Resources>
                 <ContentControl.Style>
                     <Style TargetType="FrameworkElement" BasedOn="{StaticResource ColunaDaEntrada}">
@@ -127,6 +133,12 @@
                         <p:ResultadoDaFerramenta />
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type t:ResultadoVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:EstoqueVM}">
+                        <p:ResultadoDaFerramenta />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type t:ContratosVM}">
                         <p:ResultadoDaFerramenta />
                     </DataTemplate>
                 </ContentControl.Resources>

@@ -55,6 +55,7 @@ public sealed class FormularioVM : Observavel
 
     /// <summary>O imposto que o Simples esconde continua no formulário: a empresa pode mudar de regime, e ele volta à conta.</summary>
     private readonly bool _guardaTudo;
+    private Lados _pede;
     private readonly TabelasEmbutidas _tabelas;
     private readonly BuscaDeProdutos _busca;
     private readonly Dictionary<string, string> _textos = new()
@@ -95,7 +96,7 @@ public sealed class FormularioVM : Observavel
     /// <param name="pede">Na empresa, um dos lados é ela mesma, e não se pergunta de novo.</param>
     public FormularioVM(TabelasEmbutidas tabelas, string nomeDoValor = "Valor", string titulo = "O que você vende", Lados pede = Lados.Ambos)
     {
-        (Pede, _guardaTudo) = (pede, pede == Lados.QuemCompra);
+        (_pede, _guardaTudo) = (pede, pede == Lados.QuemCompra);
         (NomeDoValor, Titulo) = (nomeDoValor, titulo);
         _tabelas = tabelas;
         _busca = tabelas.Busca;
@@ -261,7 +262,17 @@ public sealed class FormularioVM : Observavel
 
     public bool ForaDoSimples => !NoSimples;
 
-    public Lados Pede { get; }
+    public Lados Pede
+    {
+        get => _pede;
+        internal set
+        {
+            if (Mudar(ref _pede, value))
+            {
+                Avisar();
+            }
+        }
+    }
 
     public bool PedeQuemVende => Pede != Lados.QuemCompra;
 

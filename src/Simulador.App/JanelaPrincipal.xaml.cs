@@ -312,11 +312,11 @@ public partial class JanelaPrincipal : Window
     // Nas páginas sem conta, o que sai é a venda aberta.
     private IEnumerable<Destino> DaConta()
     {
-        if (_vm.Ferramenta is null && _vm.Venda.TemConta)
+        if (_vm.Ferramenta is { } f ? f.TemPdf : _vm.Venda.TemConta && _vm.Pagina != Pagina.Cadastros)
         {
             yield return Destino.Acao("Relatório em PDF", null, () => Saidas.Pdf(this, _vm), "exportar imprimir");
         }
-        if (_vm.Ferramenta?.TemConta ?? _vm.Venda.TemConta)
+        if (_vm.Ferramenta?.TemConta ?? (_vm.Pagina == Pagina.Cadastros ? _vm.Cadastros.TemLista : _vm.Venda.TemConta))
         {
             yield return Destino.Acao("Planilha em CSV", null, () => Saidas.Csv(this, _vm), "exportar excel");
             if (_vm.TemGrafico)

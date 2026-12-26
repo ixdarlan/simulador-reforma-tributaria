@@ -34,6 +34,9 @@ Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os imp
 - **No Simples, vale pagar CBS e IBS por fora do DAS?** O que muda por mês, para você e para o seu cliente.
 - **E se fosse outro regime, estado ou produto?** Duas vendas lado a lado, em um arquivo só.
 - **E a empresa inteira?** Vendas, compras, imposto a recolher, caixa e o que sobra no mês. Os produtos entram um a um ou colados do Excel.
+- **O contrato aguenta até 2033?** Quanto sobra a menos com o preço travado, em um PDF de uma página.
+- **O estoque e as máquinas dão crédito?** Quanto, e até quando pedir.
+- **Que código vai na nota?** O cClassTrib de uma lista inteira de produtos, com o artigo da lei.
 - **De onde saiu este número?** A conta, a norma e o link.
 - **Isso já é lei?** O que é projeção aparece em pontos vazados, sempre com o nome escrito.
 
@@ -63,6 +66,20 @@ Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os imp
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/importar-escuro.png">
   <img src="docs/imagens/importar-claro.png" alt="Página Importar: a ECD e as duas EFD lidas, as vendas de cada produto, de onde veio cada número, o que falta responder e se confere com os arquivos" width="100%">
+</picture>
+
+**Um contrato com o preço travado**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/contratos-escuro.png">
+  <img src="docs/imagens/contratos-claro.png" alt="Página Contratos: um serviço de R$ 10.000,00 por mês até 12/2033 deixa sobrar R$ 60.347,88 a menos com o preço travado, com a conta de cada período" width="100%">
+</picture>
+
+**O código de cada produto para a nota fiscal**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/cadastros-escuro.png">
+  <img src="docs/imagens/cadastros-claro.png" alt="Página Cadastros: oito produtos com o cClassTrib, o desconto e o artigo da lei; um pede escolha, um está sem NCM e um tem NCM que não existe" width="100%">
 </picture>
 
 **Duas vendas lado a lado**
@@ -129,8 +146,9 @@ São 17 vendas prontas e uma empresa de exemplo no menu do alto. **Ctrl+K** acha
 - A empresa é **estimativa para decidir. Não serve para pagar imposto.** Os números são digitados, colados do Excel ou lidos do SPED (ECD, EFD-Contribuições e EFD ICMS/IPI), em uma leitura testada só com arquivos inventados.
 - Não recomenda regime: isso depende da folha e do lucro, que ele não vê.
 - Não calcula substituição tributária, combustíveis, bancos e seguros, apostas, ônibus e metrô na cidade, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
+- O cClassTrib sugerido vem do NCM. A lei dá a regra ao produto, e não só ao código: a classificação final é da empresa.
 - O ICMS sugerido é o padrão do estado. Confira o do seu produto.
-- Retrato da lei em **26/12/2026**. São [38 pontos em aberto](docs/pontos-em-aberto.md).
+- Retrato da lei em **26/12/2026**. São [39 pontos em aberto](docs/pontos-em-aberto.md).
 
 ## Para desenvolver
 
@@ -162,7 +180,7 @@ dotnet run --project src/Simulador.Cli -- simular exemplos/servico.json
 
 ## In English
 
-A Windows app that computes the consumption taxes on a sale in Brazil, or on a company's whole month, and compares two sales, suppliers and tax regimes, today and at each step of the 2026–2033 tax reform, when five taxes (PIS, Cofins, most of IPI, ICMS, ISS) give way to a dual VAT (CBS and IBS) and an excise tax. Every figure shows its formula and its legal source, and estimates are visibly told apart from enacted rates. CBS, IBS and excise results are checked to the cent against the Brazilian tax authority's open-source calculator. Built with C#, .NET 10 and WPF, with no third-party libraries in the app.
+A Windows app that computes the consumption taxes on a sale in Brazil, or on a company's whole month, and compares two sales, suppliers, contracts and tax regimes, today and at each step of the 2026–2033 tax reform, when five taxes (PIS, Cofins, most of IPI, ICMS, ISS) give way to a dual VAT (CBS and IBS) and an excise tax. Every figure shows its formula and its legal source, and estimates are visibly told apart from enacted rates. CBS, IBS and excise results are checked to the cent against the Brazilian tax authority's open-source calculator. Built with C#, .NET 10 and WPF, with no third-party libraries in the app.
 
 ## Licença
 

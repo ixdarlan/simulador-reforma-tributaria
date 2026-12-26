@@ -6,7 +6,7 @@ O programa lê três arquivos e monta a empresa na média do mês. **Um só já 
 |---|---|
 | **ECD** | O tamanho da empresa: receita, custo, despesas, estoque e prazos do ano |
 | **EFD-Contribuições** | O que se vende, produto a produto, com o PIS e a Cofins de cada um |
-| **EFD ICMS/IPI** | O que se compra, de quem, o ICMS das notas, a energia, o frete e o inventário |
+| **EFD ICMS/IPI** | O que se compra, de quem, o ICMS das notas, a energia, o frete e o inventário, item por item |
 
 Das EFD, quantos meses quiser: vale a média. Do mesmo mês fica a retificadora, ou a última. Filiais do mesmo CNPJ se somam. Arquivo de outra empresa é recusado.
 

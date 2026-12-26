@@ -154,6 +154,14 @@ Na tarifa de conta em banco, no fretamento, no cruzeiro e no táxi vale a regra 
 - **Fornecedor do Simples:** o crédito é só o que foi pago no DAS (art. 47, § 9º).
 - **Sem crédito para o comprador:** bares e restaurantes (art. 276), hotéis e parques (art. 283), transporte urbano (art. 285), planos de saúde, funerário e de animal (arts. 236, 238 e 243), uso e consumo pessoal (art. 57). A exceção é o plano de saúde dado aos empregados por acordo coletivo, que esta conta não considera.
 
+**Estoque, bens e contratos na virada**
+- **Estoque de 31/12/2026** de quem está no Lucro Presumido: crédito de 9,25% do custo, em 12 parcelas, só contra a CBS. É preciso pedir até o fim de junho de 2027 (Decreto 12.955/2026, arts. 605 a 613).
+- **Máquina nova:** crédito de CBS e IBS inteiro, na compra (LC 214, arts. 108 a 111).
+- **Bem comprado até 31/12/2026** com crédito pela depreciação, no Lucro Real: o crédito continua, contra a CBS, e para se o bem for vendido (Decreto 12.955/2026, art. 604). O programa não calcula.
+- **Venda de bem usado** comprado até essa data: CBS zero até o valor líquido de compra (Decreto 12.955/2026, art. 614). O programa não calcula.
+- **Saldo de ICMS no fim de 2032:** vira crédito de IBS em 240 parcelas; o de máquinas segue o prazo que faltava (ADCT, art. 134). O programa não calcula.
+- **Contrato com o governo:** direito a reequilíbrio, pedido durante o contrato e decidido em 90 dias, que podem dobrar (LC 214, arts. 373 a 377). Entre particulares, a lei não dá esse direito (A39).
+
 ### 3.6 Split payment (arts. 31 a 35)
 O valor do tributo é separado no pagamento. Há um modo padrão e um simplificado, com entrada gradual por ato conjunto da Receita e do CGIBS. Não muda o valor do imposto, muda **quando** o dinheiro sai. Por isso o programa não calcula o split payment.
 

@@ -34,16 +34,21 @@ public abstract class AreaVM : FerramentaVM
     public override string Limite => _limite;
 
     /// <summary>O que falta para esta página ter conta.</summary>
-    public override string Convite => SemEmpresa || TemGrupos ? "" : Grupos is { SaoCompras: true } ? "Adicionar uma compra" : "Adicionar uma venda";
+    public override string Convite => SemEmpresa || TemOQueCalcular ? "" : Grupos is { SaoCompras: true } ? "Adicionar uma compra" : "Adicionar uma venda";
 
     protected override IReadOnlyList<string> CamposErrados => Empresa.CamposErrados;
 
-    protected override IReadOnlyList<string> PeriodosDaConta => Empresa.Contas is { } c && TemGrupos ? [.. c.Resultado.Periodos.Select(p => p.Periodo)] : [];
+    protected override IReadOnlyList<string> PeriodosDaConta => Empresa.Contas is { } c && TemOQueCalcular ? [.. c.Resultado.Periodos.Select(p => p.Periodo)] : [];
 
     protected override IReadOnlyList<(string Id, string Nome)> DonasDaConta =>
         _grupo.Length > 0 && Empresa.Dados?.Grupos.FirstOrDefault(g => g.Id == _grupo) is { } grupo ? [("", "O mês"), (grupo.Id, grupo.Nome.Length > 0 ? grupo.Nome : "Sem nome")] : [];
 
-    private bool TemGrupos => Empresa.Contas is { } c && c.Resultado.Grupos.Count > 0 && (Grupos is null || !Grupos.Vazia);
+    protected virtual bool TemOQueCalcular => Empresa.Contas is { } c && c.Resultado.Grupos.Count > 0 && (Grupos is null || !Grupos.Vazia);
+
+    /// <summary>O que dizer a quem ainda não tem o que calcular aqui.</summary>
+    protected virtual Mostrado Falta => Grupos is { SaoCompras: true }
+        ? new("Falta dizer o que a empresa compra.", "Mercadorias, energia, serviços e aluguel: é daí que sai o crédito.")
+        : new("Falta dizer o que a empresa vende.", "Um produto por linha, ou um grupo de produtos com o mesmo imposto, com a venda de um mês.");
 
     /// <summary>A empresa é outra, ou a mesma desfeita. Quando a conta partiu daqui, já está feita.</summary>
     internal void Atualizar()
@@ -109,15 +114,13 @@ public abstract class AreaVM : FerramentaVM
         {
             return new("Nenhuma empresa aberta.", "Some o que ela vende e compra em um mês e veja o que muda em cada área.");
         }
-        if (!TemGrupos)
+        if (!TemOQueCalcular)
         {
-            return Grupos is { SaoCompras: true }
-                ? new("Falta dizer o que a empresa compra.", "Mercadorias, energia, serviços e aluguel: é daí que sai o crédito.")
-                : new("Falta dizer o que a empresa vende.", "Um produto por linha, ou um grupo de produtos com o mesmo imposto, com a venda de um mês.");
+            return Falta;
         }
         var p = _pagina(Empresa.Contas!, Periodo, PaginasDaEmpresa.LinhasNaTela);
         _limite = p.Limite;
-        return new(p.Resposta, p.Complemento, ParaQuadro(p.Tabela), Numeros: p.Numeros);
+        return new(p.Resposta, p.Complemento, p.Tabela.Linhas.Count == 0 ? null : ParaQuadro(p.Tabela), Numeros: p.Numeros);
     }
 
     private static Quadro ParaQuadro(TabelaDaPagina t) => new(
@@ -161,3 +164,83 @@ public sealed class CaixaVM(SimuladorVM venda, TabelasEmbutidas tabelas, Empresa
 
 public sealed class ResultadoVM(SimuladorVM venda, TabelasEmbutidas tabelas, EmpresaVM empresa)
     : AreaVM(venda, tabelas, empresa, (c, p, _) => PaginasDaEmpresa.Resultado(c, p));
+
+/// <summary>O crédito do estoque de 31/12/2026 e as máquinas novas.</summary>
+public sealed class EstoqueVM : AreaVM
+{
+    private bool _nasMaquinas;
+
+    public EstoqueVM(SimuladorVM venda, TabelasEmbutidas tabelas, EmpresaVM empresa)
+        : base(venda, tabelas, empresa, PaginasDaEmpresa.Estoque)
+    {
+    }
+
+    public override GruposVM Grupos => Empresa.Bens;
+
+    public override string Convite => SemEmpresa || TemOQueCalcular ? "" : "Adicionar uma máquina";
+
+    /// <summary>Máquina se compra repassando: segurar o preço é das vendas.</summary>
+    public override bool EscolhePreco => false;
+
+    public bool NasMaquinas { get => _nasMaquinas; set => Escolher(value); }
+
+    public bool NoEstoque { get => !_nasMaquinas; set => Escolher(!value); }
+
+    // Só com máquina também tem conta, e só com estoque também.
+    protected override bool TemOQueCalcular => Empresa.Contas is { } c && (c.Empresa.EstoqueComCredito > 0 || c.Empresa.Inventario.Count > 0 || c.Bens.Any());
+
+    protected override Mostrado Falta => new("Falta o estoque ou uma máquina.", "Quem está no Lucro Presumido recebe de volta parte do PIS e da Cofins do estoque de 31/12/2026. Máquina nova passa a dar crédito de uma vez.");
+
+    protected override IReadOnlyList<(string Id, string Nome)> DonasDaConta =>
+        base.DonasDaConta is { Count: > 0 } donas && Empresa.Contas?.Bem(donas[^1].Id) is not null ? donas : [];
+
+    private void Escolher(bool nasMaquinas)
+    {
+        if (nasMaquinas != _nasMaquinas)
+        {
+            _nasMaquinas = nasMaquinas;
+            Avisar(nameof(NasMaquinas));
+            Avisar(nameof(NoEstoque));
+        }
+    }
+}
+
+/// <summary>O preço combinado, até o fim do contrato escolhido na lista.</summary>
+public sealed class ContratosVM : AreaVM
+{
+    public ContratosVM(SimuladorVM venda, TabelasEmbutidas tabelas, EmpresaVM empresa)
+        : base(venda, tabelas, empresa, (c, p, _) => PaginasDaEmpresa.Contrato(c, Id(empresa), p))
+    {
+        empresa.Contratos.Escolheu += Atualizar;
+    }
+
+    public override GruposVM Grupos => Empresa.Contratos;
+
+    public override string Convite => SemEmpresa || TemOQueCalcular ? "" : "Adicionar um contrato";
+
+    /// <summary>A página já mostra as duas coisas lado a lado.</summary>
+    public override bool EscolhePreco => false;
+
+    public override bool TemPdf => TemConta;
+
+    // O contrato acabado de adicionar ainda não está na conta.
+    protected override bool TemOQueCalcular => Empresa.Contas is { } c && Empresa.Contratos.Escolhido is { } k && c.Empresa.Grupos.Any(g => g.Id == k.Grupo.Id);
+
+    protected override Mostrado Falta => new("Falta um contrato.", "Um aluguel, uma manutenção, um fornecimento: o valor de um mês e até quando vai.");
+
+    protected override IReadOnlyList<(string Id, string Nome)> DonasDaConta => TemOQueCalcular && Empresa.Contas!.Contrato(Id(Empresa)) is not null
+        ? [(Id(Empresa), "O contrato"), (PaginasDaEmpresa.Repassando(Id(Empresa)), "Para sobrar o mesmo"), (PaginasDaEmpresa.Travado(Id(Empresa)), "Preço travado")]
+        : [];
+
+    public byte[] Pdf(DateTime agora, byte[] normal, byte[] forte)
+    {
+        var c = Empresa.Contas!;
+        var p = PaginasDaEmpresa.Contrato(c, Id(Empresa), Periodo);
+        return RelatorioDoContrato.Gerar(c.Contrato(Id(Empresa))!, p, c.Hipoteses, new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora), normal, forte);
+    }
+
+    protected override IReadOnlyList<LinhaDeMemoria> MemoriaDe(string periodo, string dona) =>
+        dona.Length == 0 ? [] : Empresa.Contas!.MemoriaDoContrato(periodo, dona);
+
+    private static string Id(EmpresaVM empresa) => empresa.Contratos.Escolhido!.Grupo.Id;
+}

@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-São **38 pontos** que as normas não resolviam em 26/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
+São **39 pontos** que as normas não resolviam em 26/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
 
 ## 1. O que já dá para afirmar
 
@@ -85,6 +85,7 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A36** | Se PIS e Cofins continuam em janeiro e fevereiro de 2027 | O acordo do STF leva a CBS para março. A Nota Técnica 013 da EFD-Contribuições e o ato dos vencimentos tratam a CBS como devida desde janeiro | Segue o acordo: a regra antiga vale até fevereiro | STF, Receita |
 | **A37** | Como CBS e IBS entram na contabilidade de 2027 | Não foi achado leiaute novo da ECD nem contas próprias. A orientação do CFC, lida em fonte secundária, é que não fazem parte da receita | Mostra os dois fora da venda sem impostos | CFC, Receita |
 | **A38** | Se CBS e IBS entram na base do IRPJ e da CSLL no Lucro Presumido | Não foi achada posição oficial. Há [quem diga que não](https://www.conjur.com.br/2026-jul-18/ibs-e-cbs-nao-compoem-a-base-do-irpj-e-da-csll-no-lucro-presumido/), e o STJ manteve o ICMS nessa base (Tema 1.008) | Não calcula IRPJ nem CSLL, e explica | Receita, Justiça |
+| **A39** | Se um contrato entre particulares pode ser revisto por causa da reforma | A LC 214 (arts. 373 a 377) só dá reequilíbrio aos contratos com o governo. Para os outros resta o Código Civil, caso a caso | Mostra o tamanho da diferença, sem dizer que há direito | Justiça |
 
 ## 7. Como o programa mostra a incerteza
 

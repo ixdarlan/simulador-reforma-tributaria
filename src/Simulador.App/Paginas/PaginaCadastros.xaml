@@ -1,0 +1,113 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaCadastros"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Escolha">
+            <ComboBox ItemsSource="{Binding Opcoes}" SelectedValue="{Binding Escolhida}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="{Binding Nome, StringFormat='O que é {0}'}" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="Linha">
+            <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="{StaticResource RespiroDaBarra}" AutomationProperties.Name="{Binding Leitura}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource ColunaDoItem}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDoValor}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDeOnde}" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="{StaticResource Depois8}">
+                        <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Escolha}" Focusable="False" Visibility="{Binding TemOpcoes, Converter={StaticResource Ver}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Codigo}" Margin="{StaticResource Depois8}" />
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource Corpo}"><Run FontWeight="SemiBold" Text="{Binding CodigoDaRegra, Mode=OneWay}" /><Run Text="{Binding Regra, Mode=OneWay}" /></TextBlock>
+                        <TextBlock Style="{StaticResource Suave}" Text="{Binding Lei}" />
+                        <TextBlock Style="{StaticResource Suave}" Text="{Binding Detalhe}" Visibility="{Binding TemDetalhe, Converter={StaticResource Ver}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="LinhaEmpilhada">
+            <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="{StaticResource RespiroDaBarra}" AutomationProperties.Name="{Binding Leitura}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding Codigo}" />
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Escolha}" Focusable="False" Visibility="{Binding TemOpcoes, Converter={StaticResource Ver}}" />
+                    <TextBlock Style="{StaticResource Corpo}"><Run FontWeight="SemiBold" Text="{Binding CodigoDaRegra, Mode=OneWay}" /><Run Text="{Binding Regra, Mode=OneWay}" /></TextBlock>
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding Lei}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left">
+                <TextBlock x:Name="Frase" Style="{StaticResource Frase}" Text="{Binding Resposta, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima4}" Text="{Binding Complemento, Mode=OneWay}" />
+            </StackPanel>
+            <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource Acima12}">
+                <Button x:Name="BotaoColar" Margin="{StaticResource EntreBotoes}" Content="Colar do Excel" Click="Colar" ToolTip="Copie no Excel as colunas de nome e NCM. As outras não atrapalham" />
+                <Button x:Name="BotaoDaEmpresa" Margin="{StaticResource EntreBotoes}" Content="Usar os da empresa aberta" Click="DaEmpresa" Visibility="{Binding TemDaEmpresa, Converter={StaticResource Ver}}" />
+                <c:Segmento Margin="{StaticResource EntreBotoes}" Visibility="{Binding TemLista, Converter={StaticResource Ver}}" AutomationProperties.Name="Que produtos mostrar">
+                    <RadioButton Content="Todos" IsChecked="{Binding Todos}" />
+                    <RadioButton Content="Pedem escolha" c:Segmento.Contagem="{Binding QuantosPedem, Mode=OneWay}" IsChecked="{Binding PedemEscolha}" />
+                    <RadioButton Content="Sem NCM certo" c:Segmento.Contagem="{Binding QuantosSemNcm, Mode=OneWay}" IsChecked="{Binding SemNcm}" />
+                </c:Segmento>
+            </WrapPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Problema}" Text="{Binding Recado, Mode=OneWay}" />
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Corpo}" Text="Nenhum produto nesta situação." Visibility="{Binding NadaAqui, Converter={StaticResource Ver}}" />
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Suave}" Margin="{StaticResource Acima8}" Text="A lista não é guardada. Exportar grava uma planilha para o sistema da empresa." Visibility="{Binding TemLista, Converter={StaticResource Ver}}" />
+            <Border DockPanel.Dock="Top" Padding="{StaticResource RespiroDaBarra}">
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="{Binding TemLista, Converter={StaticResource Ver}}" />
+                            <Style.Triggers>
+                                <Trigger Property="b:Grade.Empilhada" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource ColunaDoItem}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDoValor}" />
+                        <ColumnDefinition Width="{StaticResource ColunaDeOnde}" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Suave}" Text="Produto" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource Suave}" Text="NCM ou NBS" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Suave}" Text="cClassTrib e regra" />
+                </Grid>
+            </Border>
+            <ItemsControl x:Name="Tabela" ItemsSource="{Binding Linhas}" Focusable="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.CanContentScroll="True" AutomationProperties.Name="Produtos classificados" Visibility="{Binding TemLista, Converter={StaticResource Ver}}">
+                <ItemsControl.Template>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True" Focusable="True" FocusVisualStyle="{StaticResource FocoPorDentro}" AutomationProperties.Name="Produtos classificados">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ItemsControl.Template>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.Style>
+                    <Style TargetType="ItemsControl">
+                        <Setter Property="ItemTemplate" Value="{StaticResource Linha}" />
+                        <Style.Triggers>
+                            <Trigger Property="b:Grade.Empilhada" Value="True">
+                                <Setter Property="ItemTemplate" Value="{StaticResource LinhaEmpilhada}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ItemsControl.Style>
+            </ItemsControl>
+        </DockPanel>
+    </Border>
+</UserControl>

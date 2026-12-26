@@ -247,7 +247,22 @@ Cada produto vendido, cada compra e cada despesa é uma operação das seções 
 
 **Caixa.** Hoje, do meio do mês da venda até o vencimento passam cerca de 45 dias. Quando o banco separar CBS e IBS no pagamento, esse dinheiro deixa de girar: `−(CBS + IBS das vendas) × (45 − dias que o cliente leva para pagar) ÷ 30`. É uma vez só, e é estimativa.
 
-**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque voltam como crédito contra a CBS: `estoque × 9,25% ÷ 12` por mês, em 2027. A conta é sobre o estoque inteiro. Item com alíquota zero ou isento não entra, e a parcela não entra na sobra do mês.
+**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque voltam como crédito contra a CBS: `estoque × 9,25% ÷ 12` por mês, em 2027. Item com alíquota zero ou isento não entra. Sem a lista de itens, a conta é sobre o estoque inteiro. A parcela não entra na sobra do mês, porque acaba.
+
+**Máquinas.** O crédito de CBS e IBS vem inteiro na compra: `custo = preço − CBS − IBS`. O de ICMS vem em 48 parcelas e aparece à parte. No Lucro Real, hoje, o PIS e a Cofins também voltam. Para quem está no Lucro Presumido, uma máquina de R$ 10.000,00:
+
+| | Hoje | mar–dez/27 | 2029 | 2031 | 2033 |
+|---|--:|--:|--:|--:|--:|
+| Preço | 10.000,00 | 10.027,88 | 9.863,99 | 9.776,11 | 9.518,42 |
+| Crédito na hora | — | 781,36 | 824,52 | 1.102,82 | 2.076,92 |
+| **Custo** | **10.000,00** | **9.246,52** | **9.039,47** | **8.673,29** | **7.441,50** |
+
+**Contratos.** Cada mês usa a regra do período em que começa. Depois de 2033, vale a de 2033.
+
+- `a cobrar a mais = Σ meses × (preço para sobrar o mesmo − preço de hoje)`
+- `a menos de sobra = Σ meses × (sobra de hoje − sobra com o preço travado)`
+
+São contas diferentes: a primeira inclui o imposto sobre o próprio reajuste. Um serviço de R$ 10.000,00 por mês no Lucro Presumido, de janeiro de 2027 a dezembro de 2033, precisa cobrar R$ 72.755,50 a mais, ou deixa de sobrar R$ 60.347,88. Na compra, a conta é a do fornecedor.
 
 **Exemplo.** Loja no Lucro Presumido, em São Paulo: vende R$ 100.000,00 em mercadorias, compra R$ 60.000,00 em mercadorias, R$ 5.000,00 em serviços e R$ 2.000,00 de energia, que não dá crédito de ICMS.
 

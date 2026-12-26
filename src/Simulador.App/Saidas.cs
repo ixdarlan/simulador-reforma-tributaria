@@ -69,10 +69,11 @@ internal static class Saidas
         return caixa.ShowDialog(dona) == true ? caixa.FileName : null;
     }
 
-    public static void Pdf(Window dona, JanelaVM vm) => Exportar(dona, vm, "simulacao.pdf", "PDF (*.pdf)|*.pdf", () =>
+    public static void Pdf(Window dona, JanelaVM vm) => Exportar(dona, vm, vm.Ferramenta is ContratosVM ? "contrato.pdf" : "simulacao.pdf", "PDF (*.pdf)|*.pdf", () =>
     {
         var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
-        return vm.Venda.Pdf(DateTime.Now, File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
+        var (normal, forte) = (File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
+        return vm.Ferramenta is ContratosVM contratos ? contratos.Pdf(DateTime.Now, normal, forte) : vm.Venda.Pdf(DateTime.Now, normal, forte);
     });
 
     // O CSV leva a marca de UTF-8: sem ela o Excel erra os acentos.
@@ -89,12 +90,17 @@ internal static class Saidas
             Pagina.Fiscal => "fiscal.csv",
             Pagina.Caixa => "caixa.csv",
             Pagina.Resultado => "resultado.csv",
+            Pagina.Estoque => "estoque-e-maquinas.csv",
+            Pagina.Contratos => "contrato.csv",
+            Pagina.Cadastros => "classificacao.csv",
             _ => "simulacao.csv",
-        }, "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes((vm.Ferramenta?.Csv() ?? Exportacao.Csv(vm.Venda.Resultado!)).TrimStart('\uFEFF'))]);
+        }, "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes((vm.Ferramenta?.Csv() ?? DoCadastro(vm)?.Csv() ?? Exportacao.Csv(vm.Venda.Resultado!)).TrimStart('\uFEFF'))]);
 
     public static void Imagem(Window dona, JanelaVM vm) => Exportar(dona, vm, "grafico.png", "Imagem (*.png)|*.png", () => Grafico(vm, 2));
 
-    public static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Ferramenta is { } f ? f.TabelaParaColar : vm.Venda.TabelaParaColar, "Tabela copiada.");
+    public static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Ferramenta is { } f ? f.TabelaParaColar : DoCadastro(vm) is { } c ? c.TabelaParaColar : vm.Venda.TabelaParaColar, "Tabela copiada.");
+
+    private static CadastrosVM? DoCadastro(JanelaVM vm) => vm.Pagina == Pagina.Cadastros ? vm.Cadastros : null;
 
     public static void CopiarConta(JanelaVM vm) => Copiar(vm, vm.Ferramenta is { } f ? f.ContaParaColar : vm.Venda.ContaParaColar, "Conta copiada.");
 

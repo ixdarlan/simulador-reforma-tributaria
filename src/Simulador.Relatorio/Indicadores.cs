@@ -7,7 +7,7 @@ public enum Medida
 {
     Impostos, PrecoFinal, Sobra, CustoDoComprador,
     ARecolher, SobraDoMes, Creditos, VendasQueEmpatam, Vendas, CreditoDosClientes, NaNota, CustoDepoisDoCredito, SemCredito, Debitos, SaldoCredor,
-    Fica, SplitNoMaximo, VendaSemImpostos, AntesDoIrpj, CreditoDoEstoque, DiferencaDoContrato,
+    Fica, SplitNoMaximo, VendaSemImpostos, AntesDoIrpj, CreditoDoEstoque, CbsARecolher, CreditoDosBens, CustoDosBens, PrecoDoContrato, SobraDoContrato,
 }
 
 /// <summary>Com o que os números do gráfico se comparam, em cada lugar em que isso é dito.</summary>

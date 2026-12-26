@@ -16,7 +16,7 @@ namespace Simulador.App.Testes;
 /// <summary>A empresa inteira na janela de verdade: preencher, conferir, salvar e desfazer.</summary>
 public sealed class EmpresaNaTelaTestes
 {
-    private static readonly Pagina[] Areas = [Pagina.VisaoGeral, Pagina.Vendas, Pagina.Compras, Pagina.Fiscal, Pagina.Caixa, Pagina.Resultado];
+    private static readonly Pagina[] Areas = [Pagina.VisaoGeral, Pagina.Vendas, Pagina.Compras, Pagina.Fiscal, Pagina.Caixa, Pagina.Resultado, Pagina.Estoque];
 
     public static TheoryData<Pagina> Todas => [.. Areas];
 

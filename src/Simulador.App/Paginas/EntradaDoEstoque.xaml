@@ -1,0 +1,43 @@
+<UserControl x:Class="Simulador.App.Paginas.EntradaDoEstoque"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:p="clr-namespace:Simulador.App.Paginas">
+    <DockPanel>
+        <c:Segmento DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="{StaticResource Abaixo8}" AutomationProperties.Name="O que informar">
+            <RadioButton x:Name="AbaEstoque" Content="Estoque" IsChecked="{Binding NoEstoque}" />
+            <RadioButton x:Name="AbaMaquinas" Content="Máquinas" IsChecked="{Binding NasMaquinas}" />
+        </c:Segmento>
+        <Grid>
+            <Border Style="{StaticResource Moldura}" VerticalAlignment="Top" DataContext="{Binding Empresa}" Visibility="{Binding DataContext.NoEstoque, RelativeSource={RelativeSource AncestorType=p:EntradaDoEstoque}, Converter={StaticResource Ver}}">
+                <DockPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="O estoque em 31/12/2026" />
+                    <c:Campo x:Name="Total" DockPanel.Dock="Top" Visibility="{Binding SemInventario, Converter={StaticResource Ver}}" Nome="Valor" Erro="{Binding Erros[Estoque]}" Nota="Pelo custo, sem o que tem alíquota zero ou é isento">
+                        <TextBox x:Name="CampoEstoque" Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Estoque em 31 de dezembro de 2026, em reais" />
+                    </c:Campo>
+                    <c:Pilha DockPanel.Dock="Top" Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima8}">
+                        <Button x:Name="BotaoColar" Content="Colar do Excel" Click="Colar" ToolTip="Nome, código e custo de cada item. Se houver a alíquota de PIS e Cofins, o item com zero já sai da conta" />
+                        <Button x:Name="BotaoTotal" Style="{StaticResource Discreto}" Content="Usar só o total" Click="SoOTotal" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}" />
+                    </c:Pilha>
+                    <StackPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}">
+                        <TextBlock x:Name="Resumo" Style="{StaticResource Corpo}" Text="{Binding ResumoDoInventario, Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource Suave}" Text="Desmarque o que tem alíquota zero ou é isento." />
+                        <ListBox x:Name="Itens" ItemsSource="{Binding Inventario}" MaxHeight="{StaticResource AlturaDaLista}" Margin="{StaticResource Acima8}" ItemContainerStyle="{StaticResource LinhaDaConta}" KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="Itens do estoque">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Valor}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" />
+                                        <CheckBox IsChecked="{Binding Dentro}" Margin="0" AutomationProperties.Name="{Binding Leitura}">
+                                            <TextBlock Text="{Binding Item.Nome}" ToolTip="{Binding Item.Nome}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                        </CheckBox>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <p:EntradaDosGrupos x:Name="Maquinas" DataContext="{Binding Grupos}" Visibility="{Binding DataContext.NasMaquinas, RelativeSource={RelativeSource AncestorType=p:EntradaDoEstoque}, Converter={StaticResource Ver}}" />
+        </Grid>
+    </DockPanel>
+</UserControl>

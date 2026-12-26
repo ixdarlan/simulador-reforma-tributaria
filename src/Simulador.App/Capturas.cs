@@ -81,6 +81,27 @@ internal static class Capturas
             vm.Ferramenta!.AbrirConta(vm.Ferramenta.Tabela!.Linhas.SelectMany(l => l.Contas).First(c => c is not null)!);
             vm.Ferramenta.Aba = AbaDaFerramenta.Conta;
         }),
+        new("estoque", "empresa/loja", Pagina: Pagina.Estoque),
+        new("estoque-lista", "empresa/loja", Pagina: Pagina.Estoque, Ajustar: (vm, _) => ComEstoque(vm)),
+        new("maquinas", "empresa/loja", Pagina: Pagina.Estoque, Ajustar: (vm, _) => ComMaquina(vm)),
+        new("contratos", "empresa/loja", Pagina: Pagina.Contratos, Ajustar: (vm, _) => ComContrato(vm)),
+        new("contratos-erro", "empresa/loja", Pagina: Pagina.Contratos, Ajustar: (vm, _) =>
+        {
+            ComContrato(vm);
+            vm.Empresa.Contratos.Fim = "12/2020";
+        }),
+        new("contratos-conta", "empresa/loja", Pagina: Pagina.Contratos, Ajustar: (vm, _) =>
+        {
+            ComContrato(vm);
+            vm.Ferramenta!.AbrirConta(vm.Ferramenta.Tabela!.Linhas[^1].Contas.Last(c => c is not null)!);
+            vm.Ferramenta.Aba = AbaDaFerramenta.Conta;
+        }),
+        new("contratos-vazio", "empresa/loja", Pagina: Pagina.Contratos),
+        new("cadastros", "mercadoria", Pagina: Pagina.Cadastros, Ajustar: (vm, _) => vm.Cadastros.Colar(CadastroDeExemplo)),
+        new("cadastros-vazio", "empresa/loja", Pagina: Pagina.Cadastros),
+        new("zoom-200-estoque", "empresa/loja", Pagina: Pagina.Estoque, Zoom: 200, Ajustar: (vm, _) => ComEstoque(vm)),
+        new("zoom-200-contratos", "empresa/loja", Pagina: Pagina.Contratos, Zoom: 200, Ajustar: (vm, _) => ComContrato(vm)),
+        new("zoom-200-cadastros", "mercadoria", Pagina: Pagina.Cadastros, Zoom: 200, Ajustar: (vm, _) => vm.Cadastros.Colar(CadastroDeExemplo)),
         new("empresa-erro", "empresa/loja", Pagina: Pagina.VisaoGeral, Ajustar: (vm, _) => Digitar(vm.Ferramenta!, f => ((AreaVM)f).Empresa.Repasse = "120")),
         new("empresa-vazia", "mercadoria", Pagina: Pagina.VisaoGeral),
         new("empresa-nova", "mercadoria", Pagina: Pagina.Vendas, Ajustar: (vm, _) => vm.Empresa.Nova()),
@@ -118,6 +139,29 @@ internal static class Capturas
         new("zoom-200-fornecedores", "mercadoria", Pagina: Pagina.Fornecedores, Zoom: 200),
         new("zoom-200-tabelas", "mercadoria", Pagina: Pagina.Tabelas, Zoom: 200),
     ];
+
+    internal const string CadastroDeExemplo = "Produto\tNCM\nTigela de plástico\t3924.10.00\nSabonete em barra\t3401.11.90\nPacote de higiene\t9619.00.00\nLivro infantil\t4901.99.00\nCerveja em lata\t2203.00.00\nArroz branco 5 kg\t1006.30.21\nCaixa organizadora\t\nFeijão do fornecedor novo\t9999.99.99";
+
+    private static void ComEstoque(JanelaVM vm)
+    {
+        vm.Empresa.ColarEstoque("Item\tNCM\tCusto\tPIS e Cofins\nPanela\t7323.93.00\t48.000,00\t\nArroz branco 5 kg\t1006.30.21\t12.000,00\t0\nTigela de plástico\t3924.10.00\t60.000,00\t".Replace("PIS e Cofins", "Alíquota"));
+        vm.Empresa.EmDia();
+    }
+
+    private static void ComMaquina(JanelaVM vm)
+    {
+        ((EstoqueVM)vm.Ferramenta!).NasMaquinas = true;
+        vm.Empresa.Bens.Adicionar();
+        (vm.Empresa.Bens.Nome, vm.Empresa.Bens.Formulario.Valor) = ("Geladeira de exposição", "10.000,00");
+        vm.Empresa.EmDia();
+    }
+
+    private static void ComContrato(JanelaVM vm)
+    {
+        vm.Empresa.Contratos.Adicionar();
+        (vm.Empresa.Contratos.Nome, vm.Empresa.Contratos.Formulario.Valor) = ("Manutenção predial", "10.000,00");
+        vm.Empresa.EmDia();
+    }
 
     /// <summary>Com um nome, só a tela dele: serve para olhar de novo o que mudou.</summary>
     public static async Task<int> Fazer(string pasta, string? so = null)

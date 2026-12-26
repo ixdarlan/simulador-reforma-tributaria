@@ -9,6 +9,8 @@ public sealed class ContasDaEmpresa
     private readonly Lazy<IReadOnlyList<ReajusteDeEmpate>> _empate;
     private readonly Lazy<Dictionary<(string Periodo, string Grupo), GrupoNoPeriodo>> _grupos, _repassados;
     private readonly Dictionary<string, IReadOnlyDictionary<string, decimal>> _precos = [];
+    private readonly Dictionary<string, IReadOnlyList<BemNoPeriodo>?> _bens = [];
+    private readonly Dictionary<string, ContaDoContrato?> _contratos = [];
 
     public ContasDaEmpresa(DadosDaEmpresa empresa, Hipoteses hipoteses, ITabelas tabelas)
     {
@@ -62,8 +64,44 @@ public sealed class ContasDaEmpresa
         return precos;
     }
 
+    /// <summary>Os bens com valor, na ordem em que estão na empresa.</summary>
+    public IEnumerable<Grupo> Bens => Empresa.Grupos.Where(g => g.Area == Area.Bens && g.Operacao.ValorDaOperacao != 0);
+
+    /// <summary>Hoje e cada período. Nulo quando o programa não calcula este bem.</summary>
+    public IReadOnlyList<BemNoPeriodo>? Bem(string id) => Uma(_bens, id, g => BensDoAtivo.Calcular(g, Empresa, Hipoteses, Tabelas));
+
+    /// <summary>Nulo quando o programa não calcula este contrato.</summary>
+    public ContaDoContrato? Contrato(string id) => Uma(_contratos, id, g => ContaDoContrato.Calcular(g, Empresa, Hipoteses, Tabelas));
+
+    /// <param name="dona">O id do contrato, com o sufixo de <see cref="PaginasDaEmpresa.Repassando"/> ou <see cref="PaginasDaEmpresa.Travado"/>, ou só ele.</param>
+    public IReadOnlyList<LinhaDeMemoria> MemoriaDoContrato(string periodo, string dona)
+    {
+        var partes = dona.Split('#');
+        var k = Contrato(partes[0])!;
+        return partes.Length == 1 ? k.MemoriaDoTotal() : k.MemoriaDoMes(periodo, PaginasDaEmpresa.Travado(partes[0]) == dona);
+    }
+
+    public string? MotivoSemConta(Grupo g) => Comparador.MotivoSemConta(CalculoDaEmpresa.DaEmpresa(g, Empresa).Operacao, Hipoteses, Tabelas);
+
     /// <summary>A conta do mês ou, com o grupo, só a dele.</summary>
-    public IReadOnlyList<LinhaDeMemoria> Memoria(string periodo, string grupo = "") => grupo.Length == 0
-        ? Mes(periodo).Memoria
-        : CalculoDaEmpresa.ContaDoGrupo(Empresa.Grupos.First(g => g.Id == grupo), periodo, Empresa, Hipoteses, Tabelas);
+    public IReadOnlyList<LinhaDeMemoria> Memoria(string periodo, string grupo = "")
+    {
+        if (grupo.Length == 0)
+        {
+            return Mes(periodo).Memoria;
+        }
+        var g = Empresa.Grupos.First(x => x.Id == grupo);
+        return g.Area == Area.Bens ? Bem(grupo)!.First(b => b.Periodo == periodo).Memoria : CalculoDaEmpresa.ContaDoGrupo(g, periodo, Empresa, Hipoteses, Tabelas);
+    }
+
+    private T? Uma<T>(Dictionary<string, T?> feitas, string id, Func<Grupo, T> como)
+        where T : class
+    {
+        if (!feitas.TryGetValue(id, out var conta))
+        {
+            var g = Empresa.Grupos.First(x => x.Id == id);
+            feitas[id] = conta = MotivoSemConta(g) is null ? como(g) : null;
+        }
+        return conta;
+    }
 }

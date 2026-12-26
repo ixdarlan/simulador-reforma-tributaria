@@ -22,6 +22,9 @@ public static class RascunhoDaEmpresa
     /// <summary>Acima disto, os menores viram uma linha só: ninguém confere mais que isto na tela.</summary>
     public const int MaximoDeProdutos = 200;
 
+    /// <summary>O mesmo limite da lista colada do Excel.</summary>
+    public const int MaximoDoInventario = 5000;
+
     /// <summary>Até aqui, dois arquivos dizem a mesma coisa.</summary>
     private const decimal Folga = 0.02m;
 
@@ -246,6 +249,7 @@ public static class RascunhoDaEmpresa
                 Uf = Uf,
                 AnoDosDados = Ano(r),
                 Estoque = Centavos(DoInventario ?? Estoque),
+                Inventario = ItemPorItem,
                 DiasParaReceber = Dias(Papel.Clientes, Bruta),
                 DiasParaPagar = Dias(Papel.Fornecedores, Compras(r)),
                 OutrasDespesas = Math.Max(0, Outras(r)),
@@ -255,6 +259,23 @@ public static class RascunhoDaEmpresa
 
         /// <summary>O inventário de 31/12, se não for mais velho que a ECD.</summary>
         private decimal? DoInventario => Detalhe.Inventarios is [{ Data: { Month: 12, Day: 31 } dia }, ..] todos && (!_temEcd || dia >= _ecd.Fim) ? todos.Sum(i => i.Valor) : null;
+
+        /// <summary>O estoque de cada produto. O que as notas de venda já trazem sem PIS e Cofins não dá o crédito de abertura.</summary>
+        private IReadOnlyList<Empresa.ItemDoInventario> ItemPorItem
+        {
+            get
+            {
+                if (DoInventario is null)
+                {
+                    return [];
+                }
+                var semPisCofins = Detalhe.SemPisCofins;
+                var itens = Detalhe.Inventarios.SelectMany(i => i.Itens).GroupBy(i => i.Codigo).Select(g => g.First() with { Valor = Centavos(g.Sum(i => i.Valor)) })
+                    .Where(i => i.Valor > 0).OrderByDescending(i => i.Valor).ToList();
+                // Pela metade, a lista daria um crédito menor: acima do limite, fica só o total.
+                return itens.Count > MaximoDoInventario ? [] : [.. itens.Select(i => new Empresa.ItemDoInventario(i.Nome.Length > 0 ? i.Nome : i.Codigo, i.Ncm.Length > 0 ? i.Ncm : null, i.Valor, semPisCofins.Contains(i.Ncm)))];
+            }
+        }
 
         /// <summary>O que não dá crédito, mais o que ninguém respondeu, menos as outras receitas. IRPJ e CSLL ficam de fora.</summary>
         private decimal Outras(IReadOnlyDictionary<string, decimal> r) => Centavos(

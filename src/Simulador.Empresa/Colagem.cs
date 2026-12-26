@@ -21,7 +21,7 @@ public static partial class Colagem
     [
         (Coluna.Codigo, ["ncm", "nbs", "codigo", "cod"]),
         (Coluna.Aliquota, ["aliquota", "icms", "iss", "%"]),
-        (Coluna.Valor, ["valor", "venda", "compra", "total", "faturamento", "receita", "r$"]),
+        (Coluna.Valor, ["valor", "custo", "venda", "compra", "total", "faturamento", "receita", "r$"]),
         (Coluna.Nome, ["nome", "produto", "descricao", "item", "servico", "despesa", "mercadoria"]),
     ];
 
@@ -77,6 +77,49 @@ public static partial class Colagem
             lidas.Add(new(nome, Codigo(Na(Coluna.Codigo), Problema), decimal.Round(valor, 2, MidpointRounding.ToEven), aliquota));
         }
         return (lidas, problemas);
+    }
+
+    /// <summary>Só o nome e o código, para classificar. O código que não dá para entender vem como está: quem lê diz que ele não existe.</summary>
+    public static IReadOnlyList<ItemDoCadastro> LerCadastro(string texto)
+    {
+        var separador = texto.Contains('\t', StringComparison.Ordinal) ? '\t' : ';';
+        var linhas = texto.Split('\n').Select(l => l.Split(separador).Select(Limpar).ToArray()).Where(l => l.Any(c => c.Length > 0)).ToList();
+        if (linhas.Count == 0)
+        {
+            return [];
+        }
+        var largura = linhas.Max(l => l.Length);
+        var titulos = linhas[0].Select(SemAcento).ToList();
+        bool Parece(string celula) => ComPontos().IsMatch(celula) || Corrido().IsMatch(celula);
+        // Com título, "código" pode ser o da loja: NCM e NBS mandam. Sem título, é a coluna com mais códigos.
+        var doCodigo = titulos.FindIndex(t => t.StartsWith("ncm", StringComparison.Ordinal) || t.StartsWith("nbs", StringComparison.Ordinal));
+        var temTitulo = doCodigo >= 0 || (!linhas[0].Any(Parece) && titulos.Exists(t => Cabecalhos.Any(c => c.Palavras.Any(p => t.StartsWith(p, StringComparison.Ordinal)))));
+        var dados = temTitulo ? linhas[1..] : linhas;
+        if (dados.Count == 0)
+        {
+            return [];
+        }
+        if (doCodigo < 0)
+        {
+            var melhor = Enumerable.Range(0, largura).MaxBy(i => dados.Count(l => i < l.Length && Parece(l[i])));
+            doCodigo = dados.Any(l => melhor < l.Length && Parece(l[melhor])) ? melhor : -1;
+        }
+        var doNome = temTitulo ? titulos.FindIndex(t => Cabecalhos[^1].Palavras.Any(p => t.StartsWith(p, StringComparison.Ordinal))) : -1;
+        if (doNome < 0)
+        {
+            doNome = Enumerable.Range(0, largura).Where(i => i != doCodigo).DefaultIfEmpty(-1).MaxBy(i => i < 0 ? 0 : dados.Count(l => i < l.Length && l[i].Any(char.IsLetter)));
+        }
+        return [.. dados.Select(l =>
+        {
+            string Na(int coluna) => coluna >= 0 && coluna < l.Length ? l[coluna] : "";
+            var numeros = SoNumeros(Na(doCodigo));
+            return new ItemDoCadastro(Na(doNome), numeros.Length switch
+            {
+                Ncm or Nbs => numeros,
+                Ncm - 1 => "0" + numeros,
+                _ => Na(doCodigo) is { Length: > 0 } outro ? outro : null,
+            });
+        })];
     }
 
     private static string? Codigo(string celula, Action<string> problema)

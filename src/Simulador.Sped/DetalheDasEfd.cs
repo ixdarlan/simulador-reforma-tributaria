@@ -80,6 +80,10 @@ internal sealed class DetalheDasEfd
     /// <summary>O mais novo, um para cada filial.</summary>
     public IReadOnlyList<Inventario> Inventarios { get; }
 
+    /// <summary>Os códigos que a empresa vende só com PIS e Cofins zerados.</summary>
+    public IReadOnlySet<string> SemPisCofins => _contribuicoes.SelectMany(e => e.Vendas).Where(v => v.Ncm.Length > 0).GroupBy(v => v.Ncm)
+        .Where(g => g.All(v => v.PisCofins == PisCofinsDoProduto.Zero)).Select(g => g.Key).ToHashSet();
+
     public bool TemIcms => _icms.Count > 0;
     public bool TemContribuicoes => _contribuicoes.Count > 0;
     public bool Industria => _icms.Any(e => e.Industria);

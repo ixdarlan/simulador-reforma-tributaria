@@ -19,7 +19,7 @@ public sealed record TabelaDaPagina(string Titulo, IReadOnlyList<string> Colunas
 public sealed record PaginaDaEmpresa(string Resposta, string Complemento, string Limite, IReadOnlyList<Indicador> Numeros, TabelaDaPagina Tabela);
 
 /// <summary>O que cada página da empresa diz. Só texto e conta, sem desenho.</summary>
-public static class PaginasDaEmpresa
+public static partial class PaginasDaEmpresa
 {
     public const string Estimativa = "Estimativa para decidir. Não serve para pagar imposto.";
 

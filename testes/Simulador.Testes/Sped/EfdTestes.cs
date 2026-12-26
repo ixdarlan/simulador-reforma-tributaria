@@ -348,6 +348,24 @@ public class EfdTestes
     }
 
     [Fact]
+    public void Inventario_vai_para_a_empresa_item_por_item()
+    {
+        var g = G with { Inventario = new(2025, 12, 31) };
+        var empresa = Montar(Tres(g)).Empresa;
+        Assert.Equal((12, 120_000m), (empresa.Inventario.Count, empresa.EstoqueComCredito));
+        Assert.Equal(("Potes e pratos de plástico", "39241000", 21_000m), (empresa.Inventario[0].Nome, empresa.Inventario[0].Codigo, empresa.Inventario[0].Valor));
+        // Vendido só com alíquota zero: continua na lista, sem dar crédito.
+        const string Arroz = "|0200|ARROZ|Arroz||||00|10063021||||";
+        var comArroz = Montar(new ArquivosLidos()
+            .Com(Contribuicoes(g with { Mais = "|C180|55|01112026|30112026|ARROZ|10063021||1000,00|\r\n|C181|06|5102|1000,00|0,00||||||" }))
+            .Com(Icms(g with { Mais = Arroz + "\r\n|H010|ARROZ|UN|1,000|700,00|700,00|0||||" }))).Empresa;
+        Assert.True(comArroz.Inventario.Single(i => i.Codigo == "10063021").ForaDoCredito);
+        Assert.Equal((120_700m, 120_000m), (comArroz.Estoque, comArroz.EstoqueComCredito));
+        // Sem inventário de 31/12, vale só o total da ECD.
+        Assert.Empty(Montar(Tres()).Empresa.Inventario);
+    }
+
+    [Fact]
     public void Muitos_produtos_viram_uma_linha_no_fim()
     {
         var muitos = Enumerable.Range(0, 250).Select(i => new ProdutoInventado($"M{i}", $"{10_000_000 + i}", $"Produto {i}", 1_000 - i, 500, 1)).ToList();

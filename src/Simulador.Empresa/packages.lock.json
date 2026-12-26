@@ -5,10 +5,16 @@
       "simulador.motor": {
         "type": "Project"
       },
+      "simulador.parametros": {
+        "type": "Project",
+        "dependencies": {
+          "Simulador.Motor": "[2.4.0, )"
+        }
+      },
       "simulador.relatorio": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.1.0, )"
+          "Simulador.Motor": "[2.4.0, )"
         }
       }
     }

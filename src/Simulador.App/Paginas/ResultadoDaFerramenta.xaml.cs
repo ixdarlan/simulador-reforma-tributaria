@@ -49,6 +49,10 @@ public partial class ResultadoDaFerramenta : UserControl
             grupos = Janela.Empresa.Vendas;
             Janela.IrAPagina(Pagina.Vendas);
         }
+        if (Ferramenta is EstoqueVM estoque)
+        {
+            estoque.NasMaquinas = true;
+        }
         grupos.Adicionar();
         var janela = (JanelaPrincipal)Window.GetWindow(this)!;
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => janela.Conteudo.Dentro<EntradaDosGrupos>().FirstOrDefault()?.IrAoNome());

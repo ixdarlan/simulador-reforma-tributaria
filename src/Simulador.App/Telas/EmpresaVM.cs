@@ -22,6 +22,34 @@ public sealed class DocumentoDaEmpresa(string? caminho = null)
 /// <summary>O que o Desfazer guarda. Sem empresa aberta, a parte dela é nula.</summary>
 public sealed record EstadoDaEmpresa(EmpresaSalva? Empresa, DocumentoDaEmpresa Documento);
 
+/// <summary>Um item do estoque, com a marca de quem não dá crédito.</summary>
+public sealed class ItemDoEstoqueVM(ItemDoInventario item, Action mudou) : Observavel
+{
+    public ItemDoInventario Item { get; private set; } = item;
+
+    public bool Fora
+    {
+        get => Item.ForaDoCredito;
+        set
+        {
+            if (value != Fora)
+            {
+                Item = Item with { ForaDoCredito = value };
+                Avisar();
+                mudou();
+            }
+        }
+    }
+
+    public bool Dentro { get => !Fora; set => Fora = !value; }
+
+    public string Valor => FormatoBr.Numero(Item.Valor);
+
+    public string Leitura => $"{Item.Nome}, {Valor}, dá crédito";
+
+    public override string ToString() => Leitura;
+}
+
 /// <summary>A empresa aberta: os dados dela, as hipóteses, o arquivo e o desfazer. As páginas das áreas mostram a mesma.</summary>
 public sealed class EmpresaVM : Observavel
 {
@@ -40,8 +68,10 @@ public sealed class EmpresaVM : Observavel
     public EmpresaVM(TabelasEmbutidas tabelas, Func<DateTimeOffset> relogio)
     {
         (_tabelas, _relogio) = (tabelas, relogio);
-        Vendas = new(this, tabelas, vendas: true);
-        Compras = new(this, tabelas, vendas: false);
+        Vendas = new(this, tabelas, Area.Vendas);
+        Compras = new(this, tabelas, Area.Compras);
+        Bens = new(this, tabelas, Area.Bens);
+        Contratos = new(this, tabelas, Area.ContratosDeVenda);
         Hipoteses.Mudou += campo =>
         {
             if (!_usando)
@@ -65,6 +95,29 @@ public sealed class EmpresaVM : Observavel
     public GruposVM Vendas { get; }
 
     public GruposVM Compras { get; }
+
+    public GruposVM Bens { get; }
+
+    public GruposVM Contratos { get; }
+
+    private GruposVM[] Listas => [Vendas, Compras, Bens, Contratos];
+
+    /// <summary>O estoque item por item. Vazio enquanto só há o total.</summary>
+    public IReadOnlyList<ItemDoEstoqueVM> Inventario { get; private set; } = [];
+
+    public bool TemInventario => Inventario.Count > 0;
+
+    public bool SemInventario => !TemInventario;
+
+    public string ResumoDoInventario
+    {
+        get
+        {
+            var fora = Inventario.Count(i => i.Fora);
+            var itens = Inventario.Count == 1 ? "1 item" : $"{Inventario.Count} itens";
+            return $"{itens}, {FormatoBr.Reais(Inventario.Where(i => !i.Fora).Sum(i => i.Item.Valor))} com direito ao crédito." + (fora == 0 ? "" : fora == 1 ? " 1 fora." : $" {fora} fora.");
+        }
+    }
 
     /// <summary>A última que deu certo. Nula quando não há empresa aberta.</summary>
     public DadosDaEmpresa? Dados { get; private set; }
@@ -134,7 +187,7 @@ public sealed class EmpresaVM : Observavel
     public ErrosDoFormulario Erros => new(_erros);
 
     /// <summary>Os nomes que estão na tela.</summary>
-    internal IReadOnlyList<string> CamposErrados => [.. _erros.Keys.Select(c => NomesDosCampos[c]), .. Vendas.CamposErrados, .. Compras.CamposErrados];
+    internal IReadOnlyList<string> CamposErrados => [.. _erros.Keys.Select(c => NomesDosCampos[c]), .. Listas.SelectMany(l => l.CamposErrados)];
 
     private static readonly IReadOnlyDictionary<string, string> NomesDosCampos = new Dictionary<string, string>
     {
@@ -184,6 +237,7 @@ public sealed class EmpresaVM : Observavel
                 Nome = antes.Nome,
                 PorForaDoDas = antes.PorForaDoDas,
                 RepasseDosFornecedores = antes.RepasseDosFornecedores,
+                Inventario = nova.Inventario.Count > 0 ? nova.Inventario : antes.Inventario,
                 Grupos = [.. nova.Grupos.Where(g => !ficam.Exists(f => EhOMesmoDado(f, g))), .. ficam],
             };
             Usar(new(nova, Hipoteses.Atual), new(Caminho) { Salvo = salvo, Faltam = faltam });
@@ -214,6 +268,35 @@ public sealed class EmpresaVM : Observavel
             return false;
         }
         return dela.Area == Area.Compras || (dela.Operacao.Tipo == novo.Operacao.Tipo && (dela.Area == Area.Vendas || dela.Operacao.Produto == novo.Operacao.Produto));
+    }
+
+    /// <summary>O estoque que veio da planilha toma o lugar do que havia. Devolve o que dizer à pessoa.</summary>
+    public string ColarEstoque(string texto)
+    {
+        var (linhas, problemas) = Colagem.Ler(texto);
+        if (linhas.Count == 0)
+        {
+            return problemas.Count > 0 ? problemas[0] : "Copie as linhas no Excel antes: nome, código e custo de cada item.";
+        }
+        // Na planilha do estoque, a alíquota é a de PIS e Cofins: zero quer dizer que não há o que devolver.
+        TrocarInventario([.. linhas.Take(GruposVM.Maximo).Select(l => new ItemDoInventario(l.Nome.Length > 0 ? l.Nome : l.Codigo ?? "Sem nome", l.Codigo, l.Valor, l.Aliquota == 0))]);
+        var recado = linhas.Count == 1 ? "1 item colado." : $"{Math.Min(linhas.Count, GruposVM.Maximo)} itens colados.";
+        return linhas.Count > GruposVM.Maximo ? $"{recado} Os outros {linhas.Count - GruposVM.Maximo} não couberam." : problemas.Count > 0 ? $"{recado} {problemas[0]}" : recado;
+    }
+
+    /// <summary>Volta a valer o total, que passa a ser o da lista.</summary>
+    public void ApagarInventario()
+    {
+        var total = Inventario.Where(i => !i.Fora).Sum(i => i.Item.Valor);
+        TrocarInventario([]);
+        Estoque = FormatoBr.Numero(total);
+    }
+
+    private void TrocarInventario(IReadOnlyList<ItemDoInventario> itens)
+    {
+        Inventario = [.. itens.Select(i => new ItemDoEstoqueVM(i, () => Mexer("")))];
+        Mexer("");
+        Avisar();
     }
 
     public string ParaSalvar()
@@ -278,7 +361,7 @@ public sealed class EmpresaVM : Observavel
         }
     }
 
-    internal HashSet<string> TodosOsIds() => [.. (Dados?.Grupos ?? []).Concat(Vendas.Itens.Select(i => i.Grupo)).Concat(Compras.Itens.Select(i => i.Grupo)).Select(g => g.Id)];
+    internal HashSet<string> TodosOsIds() => [.. (Dados?.Grupos ?? []).Concat(Listas.SelectMany(l => l.Itens).Select(i => i.Grupo)).Select(g => g.Id)];
 
     private EmpresaSalva? ParaGuardar() => Dados is null ? null : new(Dados, Hipoteses.Atual);
 
@@ -314,8 +397,9 @@ public sealed class EmpresaVM : Observavel
             _erros[nameof(DiasParaReceber)] = "Use dias inteiros.";
         }
         var outras = Ler(nameof(OutrasDespesas), MaiorValor, grande);
-        var (vendas, compras) = (Vendas.Guardar(Hipoteses.Atual), Compras.Guardar(Hipoteses.Atual));
-        if (_erros.Count > 0 || !vendas || !compras)
+        // Todas guardam o que está certo, mesmo que uma delas tenha erro.
+        var guardou = Listas.Select(l => l.Guardar(Hipoteses.Atual)).ToList();
+        if (_erros.Count > 0 || guardou.Contains(false))
         {
             return null;
         }
@@ -331,19 +415,21 @@ public sealed class EmpresaVM : Observavel
             Estoque = estoque,
             DiasParaReceber = (int)dias,
             OutrasDespesas = outras,
-            // Os bens não estão nestas páginas, e continuam.
-            Grupos = [.. Vendas.Itens.Select(i => i.Grupo), .. Compras.Itens.Select(i => i.Grupo), .. antes.Grupos.Where(g => g.Area == Area.Bens)],
+            Inventario = [.. Inventario.Select(i => i.Item)],
+            Grupos = [.. Listas.SelectMany(l => l.Itens).Select(i => i.Grupo)],
         }).ComEstado(Uf, _tabelas);
         if ((nova.Uf, nova.Regime, nova.Simples, nova.PorForaDoDas) != (antes.Uf, antes.Regime, antes.Simples, antes.PorForaDoDas))
         {
             Dados = nova;
             var daEmpresa = nova.Grupos.ToDictionary(g => g.Id);
-            foreach (var item in Vendas.Itens.Concat(Compras.Itens))
+            foreach (var item in Listas.SelectMany(l => l.Itens))
             {
                 item.Grupo = daEmpresa[item.Grupo.Id];
             }
-            Vendas.Recarregar();
-            Compras.Recarregar();
+            foreach (var lista in Listas)
+            {
+                lista.Recarregar();
+            }
         }
         return nova;
     }
@@ -364,8 +450,11 @@ public sealed class EmpresaVM : Observavel
             _textos[nameof(DiasParaReceber)] = e.DiasParaReceber == 0 ? "" : $"{e.DiasParaReceber}";
             _textos[nameof(OutrasDespesas)] = e.OutrasDespesas == 0 ? "" : FormatoBr.Numero(e.OutrasDespesas);
         }
-        Vendas.Usar(salva?.Empresa.Grupos.Where(g => g.Area == Area.Vendas) ?? []);
-        Compras.Usar(salva?.Empresa.Grupos.Where(g => g.Area is Area.Compras or Area.Despesas) ?? []);
+        Inventario = [.. (salva?.Empresa.Inventario ?? []).Select(i => new ItemDoEstoqueVM(i, () => Mexer("")))];
+        foreach (var lista in Listas)
+        {
+            lista.Usar(salva?.Empresa.Grupos.Where(g => lista.Areas.Contains(g.Area)) ?? []);
+        }
         _usando = false;
     }
 

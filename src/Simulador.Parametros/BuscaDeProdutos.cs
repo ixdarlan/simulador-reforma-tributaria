@@ -73,6 +73,7 @@ public sealed class BuscaDeProdutos
 
     private readonly TabelasEmbutidas _tabelas;
     private readonly Lazy<List<Item>> _itens;
+    private readonly Lazy<ILookup<string, Item>> _porCodigo;
     private readonly Lazy<HashSet<string>> _palavras;
     private readonly List<(string Palavra, string[] Oficial)> _sinonimos;
 
@@ -87,6 +88,7 @@ public sealed class BuscaDeProdutos
             return (Produto: (a.Codigo, a.Classificacao), Atalho: new Atalho(i, a.Nome, chaves, [.. chaves.SelectMany(c => c), .. (a.Extras ?? []).Append(a.Nome).SelectMany(Palavras)]));
         }).ToDictionary(x => x.Produto, x => x.Atalho);
         _itens = new(() => [.. Indexar(tabelas.Ncm, servico: false, atalhos), .. Indexar(tabelas.Nbs, servico: true, atalhos)]);
+        _porCodigo = new(() => _itens.Value.ToLookup(i => i.Codigo));
         _palavras = new(() => [.. _itens.Value.SelectMany(i => i.Palavras), .. _sinonimos.Select(s => s.Palavra)]);
     }
 
@@ -159,6 +161,10 @@ public sealed class BuscaDeProdutos
             ?? opcoes.Find(o => o.Seletivo?.Id == categoria)
             ?? opcoes.FirstOrDefault();
     }
+
+    /// <summary>O que o código pode ser: "Fralda" e "Absorvente higiênico" têm o mesmo. Vazio se ele não está nas tabelas.</summary>
+    public IReadOnlyList<ProdutoEncontrado> Opcoes(string codigo) =>
+        [.. _porCodigo.Value[codigo].SelectMany(Principais).DistinctBy(p => (p.Classificacao.Codigo, p.Seletivo?.Id))];
 
     /// <summary>O produto com a tributação principal. Quando o Seletivo depende do tipo, um resultado para cada.</summary>
     private IEnumerable<ProdutoEncontrado> Principais(Item item)

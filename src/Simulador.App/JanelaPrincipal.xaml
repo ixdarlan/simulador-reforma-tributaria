@@ -65,6 +65,15 @@
         <DataTemplate DataType="{x:Type t:ResultadoVM}">
             <p:PaginaDaConta />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type t:EstoqueVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:ContratosVM}">
+            <p:PaginaDaConta />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type t:CadastrosVM}">
+            <p:PaginaCadastros />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type t:PontosVM}">
             <p:PaginaDosPontos />
         </DataTemplate>
@@ -180,10 +189,10 @@
                     <Button x:Name="BotaoRefazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeRefazer}" Click="Refazer" IsEnabled="{Binding PodeRefazer, Mode=OneWay}" ToolTip="Refazer (Ctrl+Y)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Refazer" />
                     <Button Style="{StaticResource BotaoDoTopo}" Content="Abrir" Click="Abrir" ToolTip="Abrir uma simulação salva (Ctrl+O). Também dá para soltar o arquivo na janela" />
                     <Button Style="{StaticResource BotaoDoTopo}" Content="Salvar" Click="Salvar" ToolTip="{Binding DicaDeSalvar, Mode=OneWay}" />
-                    <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="Planilha, imagem ou área de transferência. Em Uma venda, também PDF (Ctrl+E)" Visibility="{Binding TemOQueExportar, Converter={StaticResource Ver}}">
+                    <Button x:Name="BotaoExportar" Style="{StaticResource BotaoPrincipal}" Content="Exportar" Click="Exportar" ToolTip="Planilha, imagem ou área de transferência. Em Uma venda e em Contratos, também PDF (Ctrl+E)" Visibility="{Binding TemOQueExportar, Converter={StaticResource Ver}}">
                         <Button.ContextMenu>
                             <ContextMenu AutomationProperties.Name="Exportar">
-                                <MenuItem Header="Relatório em PDF" Click="ExportarPdf" Visibility="{Binding NaVenda, Converter={StaticResource Ver}}" />
+                                <MenuItem Header="Relatório em PDF" Click="ExportarPdf" Visibility="{Binding TemPdf, Converter={StaticResource Ver}}" />
                                 <MenuItem Header="Planilha em CSV" Click="ExportarCsv" />
                                 <MenuItem Header="Imagem do gráfico" Click="ExportarImagem" Visibility="{Binding TemGrafico, Converter={StaticResource Ver}}" />
                                 <MenuItem Header="Copiar a tabela" Click="CopiarTabela" />

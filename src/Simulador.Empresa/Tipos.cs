@@ -2,8 +2,8 @@ using Simulador.Motor;
 
 namespace Simulador.Empresa;
 
-/// <summary>Bens são compras que não se repetem todo mês: ficam fora da soma do mês.</summary>
-public enum Area { Vendas, Compras, Despesas, Bens }
+/// <summary>Só as três primeiras somam no mês. Bem não se compra todo mês, e a venda de um contrato já está em Vendas.</summary>
+public enum Area { Vendas, Compras, Despesas, Bens, ContratosDeVenda, ContratosDeCompra }
 
 public enum OrigemDoDado { Lido, Deduzido, Informado }
 
@@ -19,7 +19,16 @@ public sealed record Grupo(string Id, string Nome, Area Area, Operacao Operacao)
     public string? DeOnde { get; init; }
     public string? Fornecedor { get; init; }
     public bool FaltaResponder { get; init; }
+
+    /// <summary>Só nos contratos: de quando a quando, e o que ele diz do imposto.</summary>
+    public Vigencia? Vigencia { get; init; }
 }
+
+/// <param name="PrecoTravado">Falso quando o contrato manda somar os impostos ao preço.</param>
+public sealed record Vigencia(DateOnly Inicio, DateOnly Fim, bool PrecoTravado = true);
+
+/// <param name="ForaDoCredito">Alíquota zero, isento, usado, de uso próprio ou comprado de pessoa física.</param>
+public sealed record ItemDoInventario(string Nome, string? Codigo, decimal Valor, bool ForaDoCredito = false);
 
 /// <summary>Um mês médio da empresa.</summary>
 public sealed record DadosDaEmpresa
@@ -40,6 +49,11 @@ public sealed record DadosDaEmpresa
     /// <summary>Pessoal, juros e o mais que não muda com a reforma.</summary>
     public decimal OutrasDespesas { get; init; }
     public decimal Estoque { get; init; }
+
+    /// <summary>O estoque item por item. Com ele, só conta o que dá direito ao crédito.</summary>
+    public IReadOnlyList<ItemDoInventario> Inventario { get; init; } = [];
+
+    public decimal EstoqueComCredito => Inventario.Count == 0 ? Estoque : EstoqueDeAbertura.ComDireito(Inventario);
     public int DiasParaReceber { get; init; }
     public int DiasParaPagar { get; init; }
 
@@ -51,6 +65,7 @@ public sealed record DadosDaEmpresa
         outra is not null
         && (Nome, Cnpj, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Cnpj, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
+        && Inventario.SequenceEqual(outra.Inventario)
         && Grupos.SequenceEqual(outra.Grupos);
 
     public override int GetHashCode() => HashCode.Combine(Nome, Regime, Uf, Grupos.Count, OutrasDespesas, Estoque);

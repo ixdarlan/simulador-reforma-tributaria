@@ -1,0 +1,287 @@
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using Simulador.App.Controles;
+using Simulador.App.Paginas;
+using Simulador.App.Telas;
+using Simulador.Empresa;
+using Simulador.Motor;
+
+namespace Simulador.App.Testes;
+
+/// <summary>As três páginas da 2.5.0 na janela de verdade.</summary>
+public sealed class EstoqueContratosECadastrosTestes
+{
+    private const string Estoque = "Item\tNCM\tCusto\tAlíquota\nPanela\t7323.93.00\t100.000,00\t9,25\nArroz\t1006.30.21\t20.000,00\t0";
+
+    private static void Clicar(ButtonBase botao)
+    {
+        botao.RaiseEvent(new(ButtonBase.ClickEvent));
+        Palco.Assentar();
+    }
+
+    private static ResultadoDaFerramenta Resultado(JanelaPrincipal janela) => Palco.Dentro<ResultadoDaFerramenta>(janela.Conteudo).Single();
+
+    private static void NaLoja(JanelaVM vm, Pagina pagina)
+    {
+        vm.Arquivo.Abrir(Exemplo.Loja);
+        vm.IrAPagina(pagina);
+        Palco.Assentar();
+    }
+
+    private static string Limpo(string texto) => texto.Replace("\u2060", "").Replace('\u00A0', ' ');
+
+    private static string Resposta(JanelaVM vm) => Limpo(vm.Resposta);
+
+    private static void EmDia(JanelaVM vm)
+    {
+        vm.Ferramenta!.Calcular();
+        Palco.Assentar();
+    }
+
+    private static GruposVM ComContrato(JanelaVM vm, JanelaPrincipal janela)
+    {
+        NaLoja(vm, Pagina.Contratos);
+        Assert.Equal("Falta um contrato.", Resposta(vm));
+        Clicar(Resultado(janela).Convite);
+        var k = vm.Empresa.Contratos;
+        (k.Nome, k.Formulario.Valor) = ("Manutenção", "10.000,00");
+        EmDia(vm);
+        return k;
+    }
+
+    [Fact]
+    public void Estoque_pelo_total_e_item_por_item() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        NaLoja(vm, Pagina.Estoque);
+        var entrada = Palco.Dentro<EntradaDoEstoque>(janela.Conteudo).Single();
+        Assert.True(entrada.Total.IsVisible);
+        entrada.CampoEstoque.Text = "120.000,00";
+        EmDia(vm);
+        Assert.Equal("O estoque de 31/12/2026 dá R$ 11.100,00 de crédito, em 12 parcelas de R$ 925,00.", Resposta(vm));
+        Assert.Equal("2 itens colados.", vm.Empresa.ColarEstoque(Estoque));
+        EmDia(vm);
+        Assert.False(entrada.Total.IsVisible);
+        Assert.Equal("2 itens, R$ 100.000,00 com direito ao crédito. 1 fora.", Limpo(entrada.Resumo.Text));
+        Assert.StartsWith("O estoque de 31/12/2026 dá R$ 9.250,00", Resposta(vm));
+        var marcas = Palco.Dentro<CheckBox>(entrada.Itens).ToList();
+        Assert.Equal([true, false], marcas.Select(m => m.IsChecked));
+        marcas[1].IsChecked = true;
+        EmDia(vm);
+        Assert.StartsWith("O estoque de 31/12/2026 dá R$ 11.100,00", Resposta(vm));
+        Clicar(entrada.BotaoTotal);
+        EmDia(vm);
+        Assert.Equal((true, "120.000,00"), (entrada.Total.IsVisible, entrada.CampoEstoque.Text));
+        // Texto que não é uma lista não apaga nada.
+        Assert.StartsWith("Copie as linhas", vm.Empresa.ColarEstoque(""));
+        Assert.Equal("120.000,00", vm.Empresa.Estoque);
+    });
+
+    [Fact]
+    public void Estoque_contrato_e_maquina_vao_ao_arquivo_e_voltam_com_o_Desfazer() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        NaLoja(vm, Pagina.Estoque);
+        var antes = vm.Empresa.ParaSalvar();
+        vm.Empresa.ColarEstoque(Estoque);
+        EmDia(vm);
+        var comEstoque = vm.Empresa.ParaSalvar();
+        vm.Empresa.Bens.Adicionar();
+        vm.Empresa.Bens.Formulario.Valor = "10.000,00";
+        EmDia(vm);
+        vm.Empresa.Contratos.Adicionar();
+        vm.Empresa.Contratos.Formulario.Valor = "500,00";
+        EmDia(vm);
+        var tudo = vm.Empresa.ParaSalvar();
+        var lida = ArquivoDaEmpresa.Ler(tudo, Simulador.Parametros.TabelasEmbutidas.Carregar())!.Empresa;
+        Assert.Equal((2, 1, 1), (lida.Inventario.Count, lida.Grupos.Count(g => g.Area == Area.Bens), lida.Grupos.Count(g => g.Area == Area.ContratosDeVenda)));
+        // Olhar as outras páginas não perde nada.
+        foreach (var pagina in new[] { Pagina.Vendas, Pagina.VisaoGeral, Pagina.Contratos, Pagina.Estoque })
+        {
+            vm.IrAPagina(pagina);
+            EmDia(vm);
+            Assert.Equal(tudo, vm.Empresa.ParaSalvar());
+        }
+        // Desfazer mais uma vez fecharia a loja.
+        for (var passo = 0; vm.Empresa.ParaSalvar() != antes; passo++)
+        {
+            Assert.InRange(passo, 0, 9);
+            vm.Desfazer();
+            Palco.Assentar();
+        }
+        Assert.False(vm.Empresa.TemInventario);
+        while (vm.PodeRefazer)
+        {
+            vm.Refazer();
+            Palco.Assentar();
+        }
+        Assert.Equal(tudo, vm.Empresa.ParaSalvar());
+        Assert.NotEqual(tudo, comEstoque);
+    });
+
+    [Fact]
+    public void Maquina_da_o_credito_de_uma_vez() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        NaLoja(vm, Pagina.Estoque);
+        var sobra = vm.Empresa.Contas!.Mes("2027-03").Sobra;
+        var entrada = Palco.Dentro<EntradaDoEstoque>(janela.Conteudo).Single();
+        Assert.False(entrada.Maquinas.IsVisible);
+        entrada.AbaMaquinas.IsChecked = true;
+        Palco.Assentar();
+        Assert.True(entrada.Maquinas.IsVisible);
+        Clicar(entrada.Maquinas.BotaoAdicionar);
+        (vm.Empresa.Bens.Nome, vm.Empresa.Bens.Formulario.Valor) = ("Geladeira", "10.000,00");
+        EmDia(vm);
+        vm.Ferramenta!.Periodo = "2027-03";
+        Palco.Assentar();
+        Assert.EndsWith("Geladeira custa R$ 9.246,52 em março de 2027, depois do crédito: R$ 753,48 a menos que hoje.", Limpo(vm.Ferramenta.Complemento));
+        Assert.False(Resultado(janela).Preco.IsVisible);
+        // Máquina não é despesa do mês.
+        Assert.Equal(sobra, vm.Empresa.Contas!.Mes("2027-03").Sobra);
+    });
+
+    [Fact]
+    public void Contrato_do_convite_a_conta() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var k = ComContrato(vm, janela);
+        Assert.Equal(("01/2027", "12/2033", PrecoDoContrato.Travado, Lados.QuemCompra), (k.Inicio, k.Fim, k.Preco, k.Formulario.Pede));
+        Assert.Equal("Com o preço travado, sobram R$ 60.347,88 a menos até 12/2033.", Resposta(vm));
+        var pagina = Resultado(janela);
+        Assert.Equal((false, true, true), (pagina.Preco.IsVisible, vm.TemPdf, vm.TemOQueExportar));
+        // O total abre a conta que soma os períodos; o preço de um mês, a do mês.
+        foreach (var (linha, dona) in new[] { (^1, 0), (1, 1) }.Select(x => ((Index)x.Item1, x.Item2)))
+        {
+            vm.Ferramenta!.Aba = AbaDaFerramenta.Tabela;
+            Palco.Assentar();
+            var conta = vm.Ferramenta.Tabela!.Linhas[linha].Contas.First(c => c is not null)!;
+            vm.Ferramenta.AbrirConta(conta);
+            Palco.Assentar();
+            Assert.Contains(vm.Ferramenta.LinhaDaConta, conta.Ids);
+            Assert.Equal(dona, vm.Ferramenta.Donas.ToList().FindIndex(d => d.Marcada));
+        }
+        k.Preco = PrecoDoContrato.MaisImpostos;
+        EmDia(vm);
+        Assert.StartsWith("Com os impostos somados ao preço, o cliente paga R$ 72.755,50 a mais", Resposta(vm));
+    });
+
+    [Fact]
+    public void Data_que_nao_da_para_entender_e_dita_ao_lado_do_campo() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var k = ComContrato(vm, janela);
+        var salva = vm.Empresa.ParaSalvar();
+        k.Fim = "12/2020";
+        EmDia(vm);
+        Assert.Equal(("O fim vem depois do começo.", true), (k.ErroDasDatas, vm.Desatualizado));
+        Assert.Equal(["Datas de Manutenção"], vm.Empresa.CamposErrados);
+        k.Fim = "13/2030";
+        Assert.StartsWith("Escreva o mês e o ano", k.ErroDasDatas);
+        k.Fim = "6/30";
+        EmDia(vm);
+        Assert.Equal(("", new DateOnly(2030, 6, 30), false), (k.ErroDasDatas, k.Escolhido!.Grupo.Vigencia!.Fim, vm.Desatualizado));
+        k.Fim = "12/2033";
+        EmDia(vm);
+        Assert.Equal(salva, vm.Empresa.ParaSalvar());
+    });
+
+    [Fact]
+    public void Contrato_de_compra_pergunta_do_fornecedor_e_guarda_o_que_ja_foi_digitado() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var k = ComContrato(vm, janela);
+        k.Formulario.Valor = "8.000,00";
+        k.Tipo = Area.ContratosDeCompra;
+        Palco.Assentar();
+        Assert.Equal((Lados.QuemVende, "8.000,00"), (k.Formulario.Pede, k.Formulario.Valor));
+        k.Formulario.Vendedor = RegimeVendedor.LucroPresumido;
+        EmDia(vm);
+        Assert.StartsWith("Com o preço travado, sobram para o fornecedor R$ 48.", Resposta(vm));
+        // Dois contratos: a página é a do escolhido.
+        k.Adicionar();
+        (k.Nome, k.Formulario.Valor) = ("Suporte", "1.000,00");
+        EmDia(vm);
+        Assert.StartsWith("Com o preço travado, sobram R$ 6.0", Resposta(vm));
+        k.Escolhido = k.Itens[0];
+        Palco.Assentar();
+        Assert.StartsWith("Com o preço travado, sobram para o fornecedor R$ 48.", Resposta(vm));
+        while (!k.Vazia)
+        {
+            k.Tirar();
+        }
+        EmDia(vm);
+        Assert.Equal("Falta um contrato.", Resposta(vm));
+    });
+
+    [Fact]
+    public void PDF_do_contrato_cabe_em_uma_pagina() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        ComContrato(vm, janela);
+        var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+        var pdf = Encoding.Latin1.GetString(((ContratosVM)vm.Ferramenta!).Pdf(new(2026, 12, 26), File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf"))));
+        Assert.StartsWith("%PDF", pdf);
+        Assert.Contains("/Count 1", pdf);
+        if (Environment.GetEnvironmentVariable("GRAVAR_PDF") is { Length: > 0 } onde)
+        {
+            File.WriteAllBytes(onde, Encoding.Latin1.GetBytes(pdf));
+        }
+    });
+
+    [Fact]
+    public void Cadastros_da_lista_colada_a_planilha() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.IrAPagina(Pagina.Cadastros);
+        Palco.Assentar();
+        var pagina = Palco.Dentro<PaginaCadastros>(janela.Conteudo).Single();
+        Assert.Equal((false, false, false), (vm.TemOQueExportar, pagina.BotaoDaEmpresa.IsVisible, vm.TemPdf));
+        vm.Cadastros.Colar("");
+        Assert.StartsWith("Copie as linhas", vm.Cadastros.Recado);
+        vm.Cadastros.Colar(Capturas.CadastroDeExemplo);
+        Palco.Assentar();
+        Assert.Equal("8 produtos: 5 prontos, 1 pede escolha, 1 sem NCM, 1 com NCM que não existe.", pagina.Frase.Text);
+        Assert.Equal((true, false), (vm.TemOQueExportar, vm.TemGrafico));
+        vm.Cadastros.PedemEscolha = true;
+        Palco.Assentar();
+        var linha = Assert.Single(vm.Cadastros.Linhas);
+        var escolha = Palco.Dentro<ComboBox>(pagina.Tabela).Single(c => c.IsVisible);
+        Assert.Null(escolha.SelectedValue);
+        escolha.SelectedIndex = 1;
+        Palco.Assentar();
+        Assert.Equal(("200013", "Alíquota zero", "0"), (linha.Classificacao, linha.Regra, vm.Cadastros.QuantosPedem));
+        // A linha escolhida só sai da lista quando a pessoa muda de lista.
+        Assert.Single(vm.Cadastros.Linhas);
+        vm.Cadastros.Todos = true;
+        Palco.Assentar();
+        Assert.Equal("200013", linha.Classificacao);
+        Assert.Contains("Pacote de higiene;9619.00.00;200013;100;100;não;", vm.Cadastros.Csv());
+        vm.Cadastros.SemNcm = true;
+        Assert.Equal(["Caixa organizadora", "Feijão do fornecedor novo"], vm.Cadastros.Linhas.Select(l => l.Nome));
+    });
+
+    [Fact]
+    public void Cadastros_dos_produtos_da_empresa_aberta() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        NaLoja(vm, Pagina.Cadastros);
+        var salva = vm.Empresa.ParaSalvar();
+        Clicar(Palco.Dentro<PaginaCadastros>(janela.Conteudo).Single().BotaoDaEmpresa);
+        Assert.Equal(vm.Empresa.Vendas.Itens.Select(i => i.Nome), vm.Cadastros.Linhas.Select(l => l.Nome));
+        Assert.StartsWith("12 produtos: ", vm.Cadastros.Resposta);
+        Assert.Equal((salva, false), (vm.Empresa.ParaSalvar(), vm.Empresa.TemMudancas));
+    });
+
+    [Fact]
+    public void Lista_de_cinco_mil_produtos_rola_sem_perder_a_escolha() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.IrAPagina(Pagina.Cadastros);
+        vm.Cadastros.Colar(string.Join('\n', Enumerable.Range(1, 5_001).Select(i => $"Pacote {i}\t96190000")));
+        Palco.Assentar();
+        Assert.StartsWith("Os outros 1 não", vm.Cadastros.Recado);
+        var tabela = Palco.Dentro<PaginaCadastros>(janela.Conteudo).Single().Tabela;
+        Assert.InRange(Palco.Dentro<ComboBox>(tabela).Count(), 1, 60);
+        vm.Cadastros.Linhas[0].Escolhida = vm.Cadastros.Linhas[0].Opcoes[0].Valor;
+        var rolagem = Palco.Dentro<ScrollViewer>(tabela).First();
+        rolagem.ScrollToEnd();
+        Palco.Assentar();
+        rolagem.ScrollToHome();
+        Palco.Assentar();
+        Assert.Equal(("200035", "4999"), (vm.Cadastros.Linhas[0].Classificacao, vm.Cadastros.QuantosPedem));
+    });
+}

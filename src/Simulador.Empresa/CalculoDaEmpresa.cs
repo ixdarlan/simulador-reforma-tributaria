@@ -15,7 +15,7 @@ public static class CalculoDaEmpresa
         var comConta = new List<Grupo>();
         var fora = new List<Grupo>();
         var avisos = new List<Aviso>();
-        foreach (var g in e.Grupos.Where(g => g.Area != Area.Bens && g.Operacao.ValorDaOperacao != 0).Select(g => DaEmpresa(g, e)))
+        foreach (var g in e.Grupos.Where(g => g.Area is Area.Vendas or Area.Compras or Area.Despesas && g.Operacao.ValorDaOperacao != 0).Select(g => DaEmpresa(g, e)))
         {
             if (Comparador.MotivoSemConta(g.Operacao, h, t) is { } motivo)
             {
@@ -55,17 +55,22 @@ public static class CalculoDaEmpresa
         return new(meses[0], meses[1..], [.. linhas.SelectMany((ls, i) => ls.Select(l => new GrupoNoPeriodo(meses[i].Periodo, l.Grupo.Id, l.Preco, l.Impostos.Sum(x => x.Valor), l.Situacao)))], fora, avisos);
     }
 
-    private sealed record Linha(Grupo Grupo, decimal Preco, IReadOnlyList<Parcela> Impostos, Situacao Situacao, IReadOnlyList<LinhaDeMemoria> Memoria)
+    internal sealed record Linha(Grupo Grupo, decimal Preco, IReadOnlyList<Parcela> Impostos, Situacao Situacao, IReadOnlyList<LinhaDeMemoria> Memoria)
     {
         public decimal CreditoDoCliente { get; init; }
+
+        /// <summary>O da nota, dê ele crédito ou não.</summary>
+        public decimal Icms { get; init; }
+
+        public decimal Fica => Preco - Impostos.Sum(x => x.Valor);
     }
 
-    private readonly record struct Parcela(Imposto Imposto, decimal Valor, Situacao Situacao);
+    internal readonly record struct Parcela(Imposto Imposto, decimal Valor, Situacao Situacao);
 
     /// <summary>O regime é o da empresa em todas as vendas e em todas as compras, diga a operação o que disser.</summary>
     public static Grupo DaEmpresa(Grupo g, DadosDaEmpresa e)
     {
-        if (g.Area == Area.Vendas)
+        if (g.Area is Area.Vendas or Area.ContratosDeVenda)
         {
             return g with { Operacao = g.Operacao with { Vendedor = e.Regime, Simples = e.Simples, Creditos = null } };
         }
@@ -91,7 +96,8 @@ public static class CalculoDaEmpresa
         return (g.Area == Area.Vendas ? DaVenda(g, e, h, t) : DaCompra(g, e, h, t))[i].Memoria;
     }
 
-    private static List<Linha> DaVenda(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    /// <summary>Hoje e depois cada período.</summary>
+    internal static List<Linha> DaVenda(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
         var hoje = CalculoHoje.Calcular(g.Operacao, h, t);
         List<Linha> linhas = [Vendida(g, hoje, true, t)];
@@ -131,7 +137,7 @@ public static class CalculoDaEmpresa
         };
 
     /// <summary>O preço de compra anda com o imposto do fornecedor, na medida do repasse, mesmo quando a empresa segura o dela.</summary>
-    private static List<Linha> DaCompra(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    internal static List<Linha> DaCompra(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
         h = h with { Preco = HipoteseDePreco.RepassarTudo };
         var hoje = CalculoHoje.Calcular(g.Operacao, h, t);
@@ -154,7 +160,7 @@ public static class CalculoDaEmpresa
     private static Linha Comprada(Grupo g, Apuracao a, bool sistemaDeHoje, ITabelas t)
     {
         var custo = CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t);
-        return new(g, a.PrecoFinal, Parcelas(custo.PorTributo, a, false), a.Situacao, [.. a.Memoria, .. custo.Memoria]);
+        return new(g, a.PrecoFinal, Parcelas(custo.PorTributo, a, false), a.Situacao, [.. a.Memoria, .. custo.Memoria]) { Icms = a.Valor(Tributo.Icms) };
     }
 
     private static Parcela[] Parcelas(IReadOnlyDictionary<Tributo, decimal> tributos, Apuracao a, bool simples) =>
@@ -261,10 +267,10 @@ public static class CalculoDaEmpresa
             m.Registrar("split.giro", "O que deixa de girar no caixa, uma vez", $"−{{0}} × ({GiroDoSplit.DiasAteOVencimento} − {e.DiasParaReceber} dias) ÷ 30", [Reais("CBS e IBS das vendas", cbs.Debito + ibs.Debito)],
                 GiroDoSplit.Estimar(cbs.Debito + ibs.Debito, e.DiasParaReceber), Situacao.Interpretacao, metodo);
         }
-        if (p is { EhTeste: false } && p.Inicio.Year == 2027 && e.Estoque > 0 && EstoqueDeAbertura.Calcular(e.Estoque, e.Regime) is { } doEstoque)
+        if (p is { EhTeste: false } && p.Inicio.Year == 2027 && e.EstoqueComCredito > 0 && EstoqueDeAbertura.Calcular(e.EstoqueComCredito, e.Regime) is { } doEstoque)
         {
             // São doze parcelas, e acaba: não entra na sobra do mês.
-            m.Registrar("estoque.parcela", "Crédito do estoque de abertura, por mês", "{0} × {1} ÷ 12", [Reais("estoque", e.Estoque), Porcento("crédito", EstoqueDeAbertura.Porcentagem)],
+            m.Registrar("estoque.parcela", "Crédito do estoque de abertura, por mês", "{0} × {1} ÷ 12", [Reais("estoque", e.EstoqueComCredito), Porcento("crédito", EstoqueDeAbertura.Porcentagem)],
                 EstoqueDeAbertura.Parcela(doEstoque), Situacao.Oficial, [t.Norma("dec12955.estoque")]);
         }
         var sobra = m.Registrar("sobra", "Sobra do mês", saldo == 0 ? "{0} − {1} − {2}" : "{0} − {1} − {2} + {3}",

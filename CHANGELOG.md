@@ -1,5 +1,16 @@
 # Mudanças
 
+## 2.5.0 (2026-12-26)
+
+O que tem data para acabar, e os códigos da nota fiscal. Nenhuma conta de venda mudou, e os arquivos salvos continuam abrindo.
+
+- **Estoque e máquinas.** Quanto o estoque de 31/12/2026 dá de crédito, item por item: do inventário da EFD, colado do Excel ou só o total. E quanto custa uma máquina em cada período, depois do crédito.
+- **Contratos.** Com o preço travado, quanto sobra a menos até o fim. Com o preço livre, quanto cobrar para sobrar o mesmo. A conta sai em um PDF de uma página, para levar à conversa.
+- **Cadastros.** Cole a lista de produtos e receba o cClassTrib de cada um, com o desconto e o artigo da lei. O programa pergunta quando o NCM tem mais de uma regra, e diz quais não existem. Exporta em CSV.
+- Empresa salva com máquina ou contrato só abre da 2.5.0 em diante.
+
+Estoque, máquinas e contratos não entram na sobra do mês, porque acabam.
+
 ## 2.4.0 (2026-12-26)
 
 Agora com produtos. Nenhuma conta de venda mudou, e os arquivos salvos continuam abrindo.
