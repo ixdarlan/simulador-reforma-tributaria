@@ -62,7 +62,7 @@ public sealed class EstoqueContratosECadastrosTestes
         entrada.CampoEstoque.Text = "120.000,00";
         EmDia(vm);
         Assert.Equal("O estoque de 31/12/2026 dá R$ 11.100,00 de crédito, em 12 parcelas de R$ 925,00.", Resposta(vm));
-        Assert.Equal("2 itens colados.", vm.Empresa.ColarEstoque(Estoque));
+        Assert.Equal("2 linhas, R$ 120.000,00.", Limpo(vm.Empresa.ColarEstoque(Estoque)));
         EmDia(vm);
         Assert.False(entrada.Total.IsVisible);
         Assert.Equal("2 itens, R$ 100.000,00 com direito ao crédito. 1 fora.", Limpo(entrada.Resumo.Text));

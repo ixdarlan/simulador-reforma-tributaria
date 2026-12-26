@@ -14,6 +14,12 @@ public static class ArquivoDeCaso
     public const int Formato = 1;
     public const string NaoAbriu = "Não consegui abrir este arquivo. A simulação atual foi mantida.";
 
+    public const string VersaoNova = "Este arquivo é de uma versão mais nova. Atualize o programa.";
+
+    /// <summary>O motivo, para quem tentou ler e não conseguiu.</summary>
+    public static string PorQueNao(string json) =>
+        Tentar(() => JsonDocument.Parse(json).RootElement.TryGetProperty("formato", out var f) && f.GetInt32() > Formato ? VersaoNova : null) ?? NaoAbriu;
+
     /// <summary>O jeito de todos os arquivos do programa: número como texto, nomes em português, sem campo vazio.</summary>
     public static JsonSerializerOptions Opcoes { get; } = new(JsonSerializerDefaults.Web)
     {
@@ -77,7 +83,7 @@ public static class ArquivoDeCaso
         {
             return ler();
         }
-        catch (Exception e) when (e is JsonException or ArgumentException or KeyNotFoundException or InvalidOperationException or OverflowException or NullReferenceException)
+        catch (Exception e) when (e is JsonException or ArgumentException or KeyNotFoundException or InvalidOperationException or OverflowException or NullReferenceException or FormatException)
         {
             return null;
         }

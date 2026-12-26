@@ -29,6 +29,7 @@ public partial class JanelaPrincipal : Window
             Mostrar(janela);
             return janela.Resposta;
         };
+        vm.Arquivo.PodeTrocar = oQue => !Desistiu(oQue, "trocar");
         ComandoIrPara = new Comando(_ => AbrirIrPara(this, new()));
         ComandoNova = new Comando(_ => Nova(this, new()));
         ComandoAbrir = new Comando(_ => Abrir(this, new()));
@@ -110,7 +111,7 @@ public partial class JanelaPrincipal : Window
         };
     }
 
-    /// <summary>Pergunta se salva antes de fechar. Quem fotografa ou testa a janela responde sem abrir outra.</summary>
+    /// <summary>Pergunta se salva antes de fechar ou de trocar. Quem fotografa ou testa a janela responde sem abrir outra.</summary>
     internal Func<string, bool?> Perguntar { get; set; }
 
     public ICommand ComandoIrPara { get; }
@@ -153,10 +154,15 @@ public partial class JanelaPrincipal : Window
         {
             return;
         }
-        e.Cancel = (_vm.Arquivo.TemMudancas && Desistiu(_vm.Arquivo.Nome, "Salvar esta venda antes de fechar?", () => Saidas.SalvarVenda(this, _vm.Arquivo)))
-            || (_vm.Comparar.FaltaSalvar && Desistiu(Path.GetFileName(_vm.Comparar.Caminho) ?? "", "Salvar a comparação antes de fechar?", () => Saidas.SalvarComparacao(this, _vm)))
-            || (_vm.Empresa.TemMudancas && Desistiu(_vm.Empresa.NomeDoArquivo, "Salvar esta empresa antes de fechar?", () => Saidas.SalvarEmpresa(this, _vm)));
+        e.Cancel = Enum.GetValues<Trabalho>().Any(t => Desistiu(t, "fechar"));
     }
+
+    private bool Desistiu(Trabalho oQue, string antesDe) => oQue switch
+    {
+        Trabalho.Venda => _vm.Arquivo.TemMudancas && Desistiu(_vm.Arquivo.Nome, $"Salvar esta venda antes de {antesDe}?", () => Saidas.SalvarVenda(this, _vm.Arquivo)),
+        Trabalho.Comparacao => _vm.Comparar.FaltaSalvar && Desistiu(Path.GetFileName(_vm.Comparar.Caminho) ?? "", $"Salvar a comparação antes de {antesDe}?", () => Saidas.SalvarComparacao(this, _vm)),
+        _ => _vm.Empresa.TemMudancas && Desistiu(_vm.Empresa.NomeDoArquivo, $"Salvar esta empresa antes de {antesDe}?", () => Saidas.SalvarEmpresa(this, _vm)),
+    };
 
     // Cancelou, ou disse que sim e não salvou.
     private bool Desistiu(string nome, string semNome, Func<bool> salvar) => Perguntar(nome.Length > 0 ? $"Salvar as mudanças em {nome}?" : semNome) switch
@@ -209,8 +215,9 @@ public partial class JanelaPrincipal : Window
     {
         if (e.Data.GetData(DataFormats.FileDrop) is string[] arquivos)
         {
-            _vm.Arquivo.Soltar(arquivos);
             Activate();
+            // Uma pergunta aberta aqui dentro travaria a pasta de onde o arquivo veio.
+            Dispatcher.BeginInvoke(() => _vm.Arquivo.Soltar(arquivos));
             e.Handled = true;
         }
         base.OnPreviewDrop(e);
@@ -316,7 +323,7 @@ public partial class JanelaPrincipal : Window
         {
             yield return Destino.Acao("Relatório em PDF", null, () => Saidas.Pdf(this, _vm), "exportar imprimir");
         }
-        if (_vm.Ferramenta?.TemConta ?? (_vm.Pagina == Pagina.Cadastros ? _vm.Cadastros.TemLista : _vm.Venda.TemConta))
+        if (_vm.TemOQueSair)
         {
             yield return Destino.Acao("Planilha em CSV", null, () => Saidas.Csv(this, _vm), "exportar excel");
             if (_vm.TemGrafico)

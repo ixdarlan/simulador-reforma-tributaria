@@ -146,7 +146,7 @@ public sealed class EmpresaNaTelaTestes
         Assert.Equal(("Potes", 18_000m, Area.Vendas), (grupo.Nome, grupo.Operacao.ValorDaOperacao, grupo.Area));
         Assert.Equal("Potes, 18.000,00 por mês", AutomationProperties.GetName((ListBoxItem)entrada.Lista.ItemContainerGenerator.ContainerFromIndex(0)));
         Assert.True(Resultado(janela).Partes.IsVisible);
-        Assert.Equal((true, "Alterações não salvas"), (vm.PodeDesfazer, vm.Situacao));
+        Assert.Equal((true, "Alterações não salvas na empresa"), (vm.PodeDesfazer, vm.Situacao));
     });
 
     [Fact]
@@ -239,7 +239,7 @@ public sealed class EmpresaNaTelaTestes
         Ir(vm, Pagina.Vendas);
         var recado = vm.Empresa.Vendas.Colar("Produto\tNCM\tValor\tICMS\r\nPotes\t39241000\t18.000,00\t12\r\nEstranho\t99999999\t500,00\t\r\n");
         vm.Empresa.EmDia();
-        Assert.Equal("2 linhas coladas. Não achei o código 99999999: ficou com a tributação integral.", recado);
+        Assert.Equal("2 linhas, R$ 18.500,00. Não achei o código 99999999: ficou com a tributação integral.", recado.Replace("\u2060", "").Replace('\u00A0', ' '));
         var grupos = vm.Empresa.Dados!.Grupos;
         Assert.Equal([("Potes", 18_000m, 12m), ("Estranho", 500m, 18m)], grupos.Select(g => (g.Nome, g.Operacao.ValorDaOperacao, g.Operacao.Hoje.Icms)));
         Assert.Equal("39241000", grupos[0].Operacao.Produto);

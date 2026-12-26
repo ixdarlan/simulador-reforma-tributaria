@@ -17,6 +17,9 @@ public sealed class Documento(string? caminho = null)
 /// <summary>O que o Desfazer guarda: a simulação e o arquivo dela. Assim, abrir outro arquivo também se desfaz.</summary>
 public sealed record Estado(Caso Caso, Documento Documento);
 
+/// <summary>O que a pessoa pode perder ao abrir outra coisa.</summary>
+public enum Trabalho { Venda, Comparacao, Empresa }
+
 /// <summary>O arquivo aberto: o que mudou nele, desfazer e refazer, os recentes e o que volta depois de uma queda.</summary>
 public sealed class ArquivoVM : Observavel
 {
@@ -60,6 +63,9 @@ public sealed class ArquivoVM : Observavel
     private sealed record Guardado(string? Arquivo, DateTimeOffset Quando, string? Venda, string? Empresa = null, string? ArquivoDaEmpresa = null);
 
     public Preferencias Preferencias { get; }
+
+    /// <summary>A janela pergunta se salva o que mudou. Falso quando a pessoa desiste, e tudo continua como está.</summary>
+    internal Func<Trabalho, bool> PodeTrocar { get; set; } = _ => true;
 
     public Recentes Recentes { get; }
 
@@ -132,6 +138,11 @@ public sealed class ArquivoVM : Observavel
     public bool Abrir(string caminho)
     {
         var nome = Path.GetFileName(caminho);
+        if (EhPlanilha(caminho))
+        {
+            Recado = "É uma planilha. No Excel, copie as linhas, e aqui use Colar do Excel, em Vendas ou em Cadastros.";
+            return false;
+        }
         string json;
         try
         {
@@ -182,8 +193,10 @@ public sealed class ArquivoVM : Observavel
 
     public void Abrir(Exemplo exemplo)
     {
-        Carregar(exemplo.Ler());
-        Recado = $"Exemplo aberto: {exemplo.Nome}.";
+        if (Carregar(exemplo.Ler()))
+        {
+            Recado = $"Exemplo aberto: {exemplo.Nome}.";
+        }
     }
 
     /// <summary>O que a pessoa soltou na janela. Do SPED, todos. Entre vários outros, o que tem nome de simulação.</summary>
@@ -207,11 +220,16 @@ public sealed class ArquivoVM : Observavel
         }
     }
 
-    /// <summary>Falso quando o texto não é uma simulação que o programa entenda: a da tela continua.</summary>
+    /// <summary>Falso quando o texto não é uma simulação que o programa entenda, ou a pessoa desistiu: a da tela continua.</summary>
     public bool Carregar(string json, string? caminho = null)
     {
         if (ArquivoDaEmpresa.Ler(json, _tabelas) is { } empresa)
         {
+            _empresa.EmDia();
+            if (!PodeTrocar(Trabalho.Empresa))
+            {
+                return false;
+            }
             _empresa.Abrir(empresa, caminho);
             AbriuEmpresa?.Invoke();
             return true;
@@ -219,10 +237,14 @@ public sealed class ArquivoVM : Observavel
         var comparacao = caminho is null ? null : ArquivoDeCaso.LerComparacao(json, _tabelas);
         if ((comparacao?.A ?? ArquivoDeCaso.Ler(json, _tabelas)) is not { } caso)
         {
-            Recado = ArquivoDeCaso.NaoAbriu;
+            Recado = ArquivoDeCaso.PorQueNao(json);
             return false;
         }
         _venda.EmDia();
+        if (!PodeTrocar(Trabalho.Venda) || (comparacao is not null && !PodeTrocar(Trabalho.Comparacao)))
+        {
+            return false;
+        }
         // O arquivo é da comparação, e não da venda A: salvar a venda não pode escrever por cima dele.
         Usar(caso, new(comparacao is null ? caminho : null));
         _documento.Salvo = _venda.Caso;
@@ -238,6 +260,10 @@ public sealed class ArquivoVM : Observavel
     public void Nova()
     {
         _venda.EmDia();
+        if (!PodeTrocar(Trabalho.Venda))
+        {
+            return;
+        }
         if (Caminho is not null || _venda.Caso != _inicial || _venda.Desatualizado)
         {
             Usar(_inicial, new() { Salvo = _inicial });
@@ -340,6 +366,12 @@ public sealed class ArquivoVM : Observavel
     {
         if (_caida is { } c)
         {
+            _venda.EmDia();
+            _empresa.EmDia();
+            if ((c.Caso is not null && !PodeTrocar(Trabalho.Venda)) || (c.Empresa is not null && !PodeTrocar(Trabalho.Empresa)))
+            {
+                return;
+            }
             if (c.Caso is { } caso)
             {
                 Usar(caso, new(c.Dados.Arquivo));
@@ -383,6 +415,8 @@ public sealed class ArquivoVM : Observavel
 
     /// <summary>O programa acaba sem se despedir. O que estava guardado fica.</summary>
     public void Cair() => _recuperacao.Dispose();
+
+    private static bool EhPlanilha(string caminho) => Path.GetExtension(caminho).ToLowerInvariant() is ".xlsx" or ".xlsm" or ".xls" or ".ods" or ".csv";
 
     // Todo SPED começa assim. Pode ter gigabytes: basta ler o começo.
     private static bool PareceSped(string caminho)

@@ -1,130 +1,191 @@
 using System.Text.RegularExpressions;
+using Simulador.Empresa.Planilha;
 using Simulador.Relatorio;
 
 namespace Simulador.Empresa;
 
 /// <param name="Codigo">NCM ou NBS, só os números. Nulo quando a linha não tem.</param>
-/// <param name="Aliquota">A de ICMS ou de ISS, quando veio.</param>
-public sealed record LinhaColada(string Nome, string? Codigo, decimal Valor, decimal? Aliquota);
+/// <param name="Aliquota">A de ICMS ou de ISS, quando veio. No estoque, a de PIS e Cofins.</param>
+public sealed record LinhaColada(string Nome, string? Codigo, decimal Valor, decimal? Aliquota)
+{
+    /// <summary>Só em compras: energia, aluguel e serviços, e não mercadoria.</summary>
+    public bool Despesa { get; init; }
 
-/// <summary>Lê o que a pessoa copiou de uma planilha: nome, código, valor e alíquota, em qualquer ordem.</summary>
+    /// <summary>Só em contratos, quando a planilha diz.</summary>
+    public Vigencia? Vigencia { get; init; }
+}
+
+/// <summary>Lê o que a pessoa copiou de uma planilha. O que fica de fora, ou foi escolhido entre duas possibilidades, é dito.</summary>
 public static partial class Colagem
 {
-    private const string ComAcento = "áàâãéêíóôõúüç", SemEle = "aaaaeeiooouuc";
     private const int Ncm = 8, Nbs = 9;
-    private const decimal MaiorValor = 999_999_999.99m, MaiorAliquota = 40;
+    private const decimal MaiorValor = 999_999_999.99m, MaiorAliquota = 40, Centavos = 0.05m;
 
-    private enum Coluna { Nome, Codigo, Valor, Aliquota }
+    private static readonly string[] DeTotal = ["total", "totais", "subtotal", "subtotais", "soma"];
+    private static readonly string[] DepoisDeTotal = ["de", "do", "da", "dos", "das", "e", "geral", "gerais", "mes", "ano", "periodo", "estoque", "venda", "vendas", "compra", "compras", "produto", "produtos", "itens", "parcial", "r$", "grupo", "despesas", "servicos"];
 
-    // O nome da coluna, sem acento e em minúsculas, começa com uma destas palavras.
-    private static readonly (Coluna Coluna, string[] Palavras)[] Cabecalhos =
-    [
-        (Coluna.Codigo, ["ncm", "nbs", "codigo", "cod"]),
-        (Coluna.Aliquota, ["aliquota", "icms", "iss", "%"]),
-        (Coluna.Valor, ["valor", "custo", "venda", "compra", "total", "faturamento", "receita", "r$"]),
-        (Coluna.Nome, ["nome", "produto", "descricao", "item", "servico", "despesa", "mercadoria"]),
-    ];
+    // Vão em Outras despesas: a reforma não muda o que se paga, e nada disto dá crédito.
+    private static readonly string[] ForaDasCompras =
+        ["salario", "salarios", "folha", "inss", "fgts", "prolabore", "ferias", "rescisao", "rescisoes", "juros", "iptu", "ipva", "das", "darf", "irpj", "csll", "emprestimo", "emprestimos", "financiamento", "financiamentos"];
+    private static readonly string[] Despesas =
+        ["energia", "luz", "aluguel", "alugueis", "condominio", "contador", "contabilidade", "contabil", "contabeis", "internet", "telefone", "telefonia", "honorarios", "consultoria", "publicidade", "marketing"];
+
+    /// <summary>O total deixa a pessoa conferir com o da planilha.</summary>
+    public static string Recado(int linhas, decimal total) => $"{(linhas == 1 ? "1 linha" : $"{linhas} linhas")}, {FormatoBr.Reais(total)}.";
+
+    /// <summary>O recado e os primeiros avisos. Todos não cabem em uma linha.</summary>
+    public static string Juntar(string recado, IReadOnlyList<string> avisos) =>
+        string.Join(' ', [recado, .. avisos.Take(3), .. avisos.Count > 3 ? [avisos.Count == 4 ? "E mais 1 aviso." : $"E mais {avisos.Count - 3} avisos."] : Array.Empty<string>()]);
 
     /// <summary>Linha que não dá para entender fica de fora, e os problemas dizem qual e por quê.</summary>
-    public static (IReadOnlyList<LinhaColada> Linhas, IReadOnlyList<string> Problemas) Ler(string texto)
+    public static (IReadOnlyList<LinhaColada> Linhas, IReadOnlyList<string> Problemas) Ler(string texto, OndeColar onde = OndeColar.Vendas)
     {
-        var separador = texto.Contains('\t', StringComparison.Ordinal) ? '\t' : ';';
-        var linhas = texto.Split('\n').Select((l, i) => (Numero: i + 1, Celulas: l.Split(separador).Select(Limpar).ToArray()))
-            .Where(l => l.Celulas.Any(c => c.Length > 0)).ToList();
+        var linhas = TextoEmLinhas.Ler(texto);
         if (linhas.Count == 0)
         {
             return ([], []);
         }
-        var colunas = PeloCabecalho(linhas[0].Celulas);
-        if (colunas is not null)
-        {
-            linhas.RemoveAt(0);
-        }
-        colunas ??= PeloConteudo([.. linhas.Select(l => l.Celulas)]);
-        if (!colunas.ContainsKey(Coluna.Valor))
+        var palpite = Palpite.De(linhas, onde);
+        if (!palpite.Colunas.ContainsKey(Campo.Valor))
         {
             return ([], ["Não achei a coluna do valor. Copie do Excel ao menos o nome e o valor de cada linha."]);
         }
+        return palpite.Impede.Length > 0 ? ([], [palpite.Impede]) : Ler(linhas, palpite, onde);
+    }
 
+    private static (IReadOnlyList<LinhaColada> Linhas, IReadOnlyList<string> Problemas) Ler(IReadOnlyList<LinhaDaPlanilha> linhas, Palpite palpite, OndeColar onde)
+    {
+        string Na(LinhaDaPlanilha linha, Campo campo) => palpite.Colunas.TryGetValue(campo, out var i) ? linha.Na(i) : "";
+        var dados = linhas.Skip(palpite.Titulo + 1).ToList();
+        var fracao = EmFracao([.. dados.Select(l => Na(l, Campo.Aliquota)).Where(a => a.Length > 0)]);
+        var tudoDespesa = palpite.Titulo >= 0 && Palpite.Palavras(Na(linhas[palpite.Titulo], Campo.Nome)).FirstOrDefault()?.StartsWith("despesa", StringComparison.Ordinal) == true;
         List<LinhaColada> lidas = [];
         List<string> problemas = [];
-        foreach (var (numero, celulas) in linhas)
+        List<int> totais = [];
+        List<(string Nome, decimal Valor)> fora = [];
+        // Para reconhecer o total: a soma de tudo, e a do que veio depois do último subtotal.
+        var (soma, desdeOTotal) = (0m, 0m);
+        foreach (var linha in dados)
         {
-            string Na(Coluna c) => colunas.TryGetValue(c, out var i) && i < celulas.Length ? celulas[i] : "";
-            void Problema(string qual) => problemas.Add($"Linha {numero}: {qual}");
-            var nome = Na(Coluna.Nome);
-            if (SemAcento(nome) is "total" or "total geral" or "soma")
+            void Problema(string qual) => problemas.Add($"Linha {linha.Numero}: {qual}");
+            var (nome, escrito) = (Na(linha, Campo.Nome), Na(linha, Campo.Valor));
+            var valor = FormatoBr.Ler(escrito);
+            if (EhTotal(linha, palpite.Colunas.ContainsKey(Campo.Nome) && nome.Length == 0, Codigo(Na(linha, Campo.Codigo), _ => { }), valor, soma, desdeOTotal))
             {
-                Problema("é o total, e ficou de fora.");
+                totais.Add(linha.Numero);
+                desdeOTotal = 0;
                 continue;
             }
-            if (FormatoBr.Ler(Na(Coluna.Valor)) is not { } valor)
+            if (valor is not { } v)
             {
-                Problema(Na(Coluna.Valor).Length == 0 ? "está sem valor." : $"não entendi o valor \"{Na(Coluna.Valor)}\".");
+                Problema(escrito.Length == 0 ? "está sem valor." : $"não entendi o valor \"{escrito}\".");
                 continue;
             }
-            if (valor is <= 0 or > MaiorValor)
+            if (v is <= 0 or > MaiorValor)
             {
-                Problema(valor <= 0 ? "o valor precisa ser maior que zero." : "o valor passa de R$ 999.999.999,99.");
+                Problema(v <= 0 ? "o valor precisa ser maior que zero." : "o valor passa de R$ 999.999.999,99.");
                 continue;
             }
-            var aliquota = Na(Coluna.Aliquota) is { Length: > 0 } a ? FormatoBr.Ler(a) : null;
-            if (aliquota is < 0 or > MaiorAliquota || (aliquota is null && Na(Coluna.Aliquota).Length > 0))
+            v = decimal.Round(v, 2, MidpointRounding.ToEven);
+            soma += v;
+            desdeOTotal += v;
+            var palavras = Palpite.Palavras(nome);
+            if (onde == OndeColar.Compras && (palavras.Any(ForaDasCompras.Contains) || palavras is ["pro", "labore", ..]))
             {
-                Problema($"não usei a alíquota \"{Na(Coluna.Aliquota)}\".");
+                fora.Add((nome, v));
+                continue;
+            }
+            var daAliquota = Na(linha, Campo.Aliquota);
+            var aliquota = FormatoBr.Ler(daAliquota) * (fracao ? 100 : 1);
+            if (aliquota is < 0 or > MaiorAliquota || (aliquota is null && daAliquota.Length > 0))
+            {
+                Problema($"não usei a alíquota \"{daAliquota}\".");
                 aliquota = null;
             }
-            lidas.Add(new(nome, Codigo(Na(Coluna.Codigo), Problema), decimal.Round(valor, 2, MidpointRounding.ToEven), aliquota));
+            lidas.Add(new(nome, Codigo(Na(linha, Campo.Codigo), Problema), v, aliquota)
+            {
+                Despesa = onde == OndeColar.Compras && EhDespesa(Na(linha, Campo.Tipo), palavras, tudoDespesa),
+                Vigencia = onde == OndeColar.Contratos ? LerVigencia(Na(linha, Campo.Inicio), Na(linha, Campo.Fim), Problema) : null,
+            });
         }
-        return (lidas, problemas);
+        return (lidas, [.. palpite.Avisos, .. Resumidos(fora, totais, fracao), .. problemas]);
+    }
+
+    private static IEnumerable<string> Resumidos(List<(string Nome, decimal Valor)> fora, List<int> totais, bool fracao)
+    {
+        if (fora.Count > 0)
+        {
+            var nomes = string.Join(", ", fora.Take(3).Select(f => f.Nome)) + (fora.Count > 3 ? " e outras" : "");
+            yield return $"Ficou de fora o que não dá crédito, {FormatoBr.Reais(fora.Sum(f => f.Valor))}: {nomes}. Some em Outras despesas, na Visão geral.";
+        }
+        if (totais.Count > 0)
+        {
+            yield return totais.Count == 1 ? $"A linha {totais[0]} é um total, e ficou de fora."
+                : totais.Count <= 5 ? $"As linhas {string.Join(", ", totais[..^1])} e {totais[^1]} são totais, e ficaram de fora." : $"{totais.Count} linhas são totais, e ficaram de fora.";
+        }
+        if (fracao)
+        {
+            yield return "Li as alíquotas como fração: 0,18 é 18%.";
+        }
     }
 
     /// <summary>Só o nome e o código, para classificar. O código que não dá para entender vem como está: quem lê diz que ele não existe.</summary>
     public static IReadOnlyList<ItemDoCadastro> LerCadastro(string texto)
     {
-        var separador = texto.Contains('\t', StringComparison.Ordinal) ? '\t' : ';';
-        var linhas = texto.Split('\n').Select(l => l.Split(separador).Select(Limpar).ToArray()).Where(l => l.Any(c => c.Length > 0)).ToList();
-        if (linhas.Count == 0)
+        var linhas = TextoEmLinhas.Ler(texto);
+        var palpite = Palpite.De(linhas, OndeColar.Cadastros);
+        string Na(LinhaDaPlanilha linha, Campo campo) => palpite.Colunas.TryGetValue(campo, out var i) ? linha.Na(i) : "";
+        return [.. linhas.Skip(palpite.Titulo + 1).Where(l => !SoTotal(l)).Select(l =>
         {
-            return [];
+            var escrito = Na(l, Campo.Codigo);
+            return new ItemDoCadastro(Na(l, Campo.Nome), Codigo(escrito, _ => { }) ?? (escrito.Length > 0 ? escrito : null));
+        }).Where(i => i.Nome.Length > 0 || i.Codigo is not null)];
+    }
+
+    /// <summary>Diz total, ou não tem nome nem código e o valor é a soma do que veio antes.</summary>
+    private static bool EhTotal(LinhaDaPlanilha linha, bool faltaNome, string? codigo, decimal? valor, decimal soma, decimal desdeOTotal)
+    {
+        if (codigo is not null)
+        {
+            return false;
         }
-        var largura = linhas.Max(l => l.Length);
-        var titulos = linhas[0].Select(SemAcento).ToList();
-        bool Parece(string celula) => ComPontos().IsMatch(celula) || Corrido().IsMatch(celula);
-        // Com título, "código" pode ser o da loja: NCM e NBS mandam. Sem título, é a coluna com mais códigos.
-        var doCodigo = titulos.FindIndex(t => t.StartsWith("ncm", StringComparison.Ordinal) || t.StartsWith("nbs", StringComparison.Ordinal));
-        var temTitulo = doCodigo >= 0 || (!linhas[0].Any(Parece) && titulos.Exists(t => Cabecalhos.Any(c => c.Palavras.Any(p => t.StartsWith(p, StringComparison.Ordinal)))));
-        var dados = temTitulo ? linhas[1..] : linhas;
-        if (dados.Count == 0)
+        var fecha = valor is > 0 && soma > 0 && (Math.Abs(valor.Value - soma) <= Centavos || Math.Abs(valor.Value - desdeOTotal) <= Centavos);
+        return SoTotal(linha) || (fecha && (faltaNome || linha.Celulas.Any(ComecaComTotal)));
+    }
+
+    // "Total do mês" é um total. "Total Flex, óleo de motor" é um produto.
+    private static bool SoTotal(LinhaDaPlanilha linha) => linha.Celulas.Any(c => ComecaComTotal(c) && Palpite.Palavras(c).Skip(1).All(p => DepoisDeTotal.Contains(p) || DeTotal.Contains(p)));
+
+    private static bool ComecaComTotal(string celula) => Palpite.Palavras(celula) is [var primeira, .. var resto] && (DeTotal.Contains(primeira) || (primeira is "sub" or "valor" && resto is ["total", ..]));
+
+    /// <summary>O Excel guarda 18% como 0,18, e é assim que a coluna sai quando ninguém pôs o formato.</summary>
+    private static bool EmFracao(List<string> aliquotas)
+    {
+        var numeros = aliquotas.Select(FormatoBr.Ler).Where(a => a is not null and not 0).ToList();
+        return numeros.Count > 0 && numeros.TrueForAll(a => a is > 0 and <= MaiorAliquota / 100) && !aliquotas.Exists(a => a.Contains('%', StringComparison.Ordinal));
+    }
+
+    private static bool EhDespesa(string tipo, string[] nome, bool tudoDespesa) =>
+        Palpite.Palavras(tipo) is { Length: > 0 } t ? t.Any(p => p.StartsWith("despesa", StringComparison.Ordinal) || p.StartsWith("servico", StringComparison.Ordinal)) : tudoDespesa || (nome.Length > 0 && Despesas.Contains(nome[0]));
+
+    private static Vigencia? LerVigencia(string inicio, string fim, Action<string> problema)
+    {
+        if (inicio.Length == 0 && fim.Length == 0)
         {
-            return [];
+            return null;
         }
-        if (doCodigo < 0)
+        if (Datas.LerMes(inicio) is { } de && Datas.LerMes(fim) is { } ate && ate >= de)
         {
-            var melhor = Enumerable.Range(0, largura).MaxBy(i => dados.Count(l => i < l.Length && Parece(l[i])));
-            doCodigo = dados.Any(l => melhor < l.Length && Parece(l[melhor])) ? melhor : -1;
+            return new(de, ate.AddMonths(1).AddDays(-1));
         }
-        var doNome = temTitulo ? titulos.FindIndex(t => Cabecalhos[^1].Palavras.Any(p => t.StartsWith(p, StringComparison.Ordinal))) : -1;
-        if (doNome < 0)
-        {
-            doNome = Enumerable.Range(0, largura).Where(i => i != doCodigo).DefaultIfEmpty(-1).MaxBy(i => i < 0 ? 0 : dados.Count(l => i < l.Length && l[i].Any(char.IsLetter)));
-        }
-        return [.. dados.Select(l =>
-        {
-            string Na(int coluna) => coluna >= 0 && coluna < l.Length ? l[coluna] : "";
-            var numeros = SoNumeros(Na(doCodigo));
-            return new ItemDoCadastro(Na(doNome), numeros.Length switch
-            {
-                Ncm or Nbs => numeros,
-                Ncm - 1 => "0" + numeros,
-                _ => Na(doCodigo) is { Length: > 0 } outro ? outro : null,
-            });
-        })];
+        problema($"não entendi as datas \"{inicio}\" e \"{fim}\".");
+        return null;
     }
 
     private static string? Codigo(string celula, Action<string> problema)
     {
-        var numeros = SoNumeros(celula);
+        // Vindo como número, "10063021.0" ainda é o mesmo código.
+        var numeros = SoNumeros(ZeroDecimal().Replace(celula, ""));
         switch (numeros.Length)
         {
             case Ncm or Nbs:
@@ -141,73 +202,8 @@ public static partial class Colagem
         }
     }
 
-    /// <summary>Nulo quando a primeira linha já é um produto.</summary>
-    private static Dictionary<Coluna, int>? PeloCabecalho(string[] celulas)
-    {
-        if (celulas.Any(c => FormatoBr.Ler(c) is not null))
-        {
-            return null;
-        }
-        var achadas = new Dictionary<Coluna, int>();
-        for (var i = 0; i < celulas.Length; i++)
-        {
-            var titulo = SemAcento(celulas[i]);
-            foreach (var (coluna, palavras) in Cabecalhos)
-            {
-                if (palavras.Any(p => titulo.StartsWith(p, StringComparison.Ordinal)))
-                {
-                    achadas.TryAdd(coluna, i);
-                    break;
-                }
-            }
-        }
-        return achadas.Count > 0 ? achadas : null;
-    }
-
-    private static Dictionary<Coluna, int> PeloConteudo(string[][] linhas)
-    {
-        var achadas = new Dictionary<Coluna, int>();
-        var total = linhas.Max(l => l.Length);
-        List<string> Da(int coluna) => [.. linhas.Where(l => coluna < l.Length && l[coluna].Length > 0).Select(l => l[coluna])];
-        bool Maioria(int coluna, Func<string, bool> serve) => Da(coluna) is { Count: > 0 } c && c.Count(serve) * 2 > c.Count;
-        List<int> Livres() => [.. Enumerable.Range(0, total).Where(i => !achadas.ContainsValue(i))];
-
-        var numericas = Livres().Where(i => Maioria(i, c => FormatoBr.Ler(c) is not null)).ToList();
-        // "7129090" também é um valor: sem ponto, só é código quando há outra coluna para o valor.
-        if (Livres().FindIndex(i => Maioria(i, c => ComPontos().IsMatch(c)) || (numericas.Count > 1 && Maioria(i, c => Corrido().IsMatch(c)))) is >= 0 and var codigo)
-        {
-            achadas[Coluna.Codigo] = codigo;
-            numericas.Remove(codigo);
-        }
-        if (numericas.Count > 1 && numericas.Find(i => Da(i).All(c => FormatoBr.Ler(c) is null or (>= 0 and <= MaiorAliquota))) is var aliquota
-            && Da(aliquota).All(c => FormatoBr.Ler(c) is null or (>= 0 and <= MaiorAliquota)))
-        {
-            achadas[Coluna.Aliquota] = aliquota;
-            numericas.Remove(aliquota);
-        }
-        if (numericas.Count > 0)
-        {
-            achadas[Coluna.Valor] = numericas.MaxBy(i => Da(i).Sum(c => FormatoBr.Ler(c) ?? 0));
-        }
-        if (Livres().Where(i => Maioria(i, c => c.Any(char.IsLetter))).ToList() is { Count: > 0 } nomes)
-        {
-            achadas[Coluna.Nome] = nomes[0];
-        }
-        return achadas;
-    }
-
-    private static string Limpar(string celula) => celula.Replace('\u00a0', ' ').Trim().Trim('"').Trim();
-
     private static string SoNumeros(string texto) => string.Concat(texto.Where(char.IsAsciiDigit));
 
-    // Sem as culturas do Windows, o Normalize não separa o acento da letra.
-    private static string SemAcento(string texto) =>
-        string.Concat(texto.ToLowerInvariant().Select(c => ComAcento.IndexOf(c) is >= 0 and var i ? SemEle[i] : c));
-
-    // NCM: 3924.10.00. NBS: 1.0101.10.00.
-    [GeneratedRegex(@"^(\d{3,4}\.\d{2}\.\d{2}|\d\.\d{4}\.\d{2}\.\d{2})$")]
-    private static partial Regex ComPontos();
-
-    [GeneratedRegex(@"^\d{7,9}$")]
-    private static partial Regex Corrido();
+    [GeneratedRegex(@"(?<=^\d{7,9})[.,]0+$")]
+    private static partial Regex ZeroDecimal();
 }

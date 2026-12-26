@@ -1,3 +1,4 @@
+using System.Text;
 using Simulador.Empresa;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -446,5 +447,27 @@ public class EfdTestes
             Assert.Equal(empresa.Grupos.Count, empresa.Grupos.Select(g => g.Id).Distinct().Count());
             Assert.Equal(empresa, ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(empresa, new())), Casos.Tabelas)!.Empresa);
         }
+    }
+
+    [Theory]
+    [InlineData(2023, true)]
+    [InlineData(2025, false)]
+    [InlineData(2026, false)]
+    [InlineData(2027, true)]
+    public void Anos_distantes_avisam(int ano, bool avisa)
+    {
+        var r = Montar(new ArquivosLidos().Com(Ecd()).Com(Contribuicoes(G with { Inicio = new(ano, 5, 1) })));
+        Assert.Equal(avisa ? [$"A ECD é de 2025, e as EFD, de {ano}: os produtos de um ano dividem as vendas do outro."] : [], r.Avisos.Where(a => a.Codigo == "anos").Select(a => a.Texto));
+    }
+
+    /// <summary>Quem salva o arquivo no Bloco de Notas troca as letras, e "plástico" virava "plÃ¡stico".</summary>
+    [Fact]
+    public void Acento_certo_nas_duas_codificacoes()
+    {
+        var texto = GeradorDeEfd.Exemplo.Contribuicoes();
+        string[] Nomes(Encoding letras) => [.. LeitorDaEfdContribuicoes.Ler(new MemoryStream(letras.GetBytes(texto))).Vendas.Select(v => v.Nome)];
+        Assert.Contains("Potes e pratos de plástico", Nomes(Encoding.Latin1));
+        Assert.Equal(Nomes(Encoding.Latin1), Nomes(new UTF8Encoding(false)));
+        Assert.Equal(Nomes(Encoding.Latin1), Nomes(new UTF8Encoding(true)));
     }
 }

@@ -1,5 +1,28 @@
 # Mudanças
 
+## 2.5.1 (2026-12-26)
+
+Conserta o que uma revisão crítica do programa achou. Nenhuma conta mudou, e os arquivos salvos continuam abrindo.
+
+**Colar do Excel**
+
+- Com as colunas Código e NCM, vale o NCM. Antes valia a primeira, e o arroz pagava como produto comum.
+- Com o valor unitário e o total, vale o total. Só com o unitário, o programa avisa em vez de somar errado.
+- Subtotais e totais ficam de fora, com qualquer nome, e o programa diz quais linhas eram.
+- No estoque, uma coluna de ICMS com zero não tira mais o crédito de PIS e Cofins.
+- Em Compras, salário, juros e impostos ficam de fora, com o valor à vista. Eles não dão crédito: some em Outras despesas.
+- Contratos usam as datas de começo e fim da planilha.
+- Alíquota escrita como 0,18 é lida como 18%. Sem os títulos, uma quantidade não vira mais alíquota.
+- O recado diz o total em reais, para conferir com a planilha.
+
+**Arquivos**
+
+- Abrir, Nova e os exemplos perguntam antes de trocar uma empresa ou uma venda por salvar.
+- Com uma empresa aberta, Ctrl+S salva a empresa em todas as páginas, menos em Uma venda e em Comparar. A dica e o aviso dizem o que é.
+- Cadastros exporta mesmo com uma venda sem conta aberta.
+- Atualizar com um SPED sem movimento não apaga mais o que já estava. Anos distantes entre a ECD e as EFD viram aviso, e o SPED salvo em UTF-8 entra com os acentos certos.
+- Arquivo de uma versão mais nova diz que é preciso atualizar o programa.
+
 ## 2.5.0 (2026-12-26)
 
 O que tem data para acabar, e os códigos da nota fiscal. Nenhuma conta de venda mudou, e os arquivos salvos continuam abrindo.

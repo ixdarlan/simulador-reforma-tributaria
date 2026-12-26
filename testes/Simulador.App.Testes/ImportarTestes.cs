@@ -154,6 +154,25 @@ public sealed class ImportarTestes
         Assert.Equal(depois.Count, depois.Select(g => g.Id).Distinct().Count());
     });
 
+    /// <summary>Uma EFD sem movimento zerava as vendas, sem dizer nada.</summary>
+    [Fact]
+    public void Arquivo_sem_vendas_nao_apaga_as_que_ja_estao() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        Clicar(Abrir(vm, janela).BotaoUsar);
+        var antes = vm.Empresa.Dados!;
+        vm.Importar.Cancelar();
+        const string Vazia = "|0000|006|0|||01112026|30112026|Empresa de exemplo|11222333000181|SP|3550308||00|2|\n|0001|0|\n|0110|2|||9|\n|9999|4|\n";
+        var pagina = Abrir(vm, janela, ler: false);
+        Esperar(vm.Importar.Ler("vazia.txt", () => Texto(Vazia)));
+        Assert.True(vm.Importar.Atualizar, vm.Importar.Erro);
+        Assert.Contains(vm.Importar.Avisos, a => a == "Este arquivo não tem vendas.");
+        Clicar(pagina.BotaoUsar);
+        var depois = vm.Empresa.Dados!;
+        Assert.Equal(antes.Grupos.Select(g => g.Id).Order(), depois.Grupos.Select(g => g.Id).Order());
+        Assert.Equal((antes.Estoque, antes.OutrasDespesas, antes.DiasParaReceber), (depois.Estoque, depois.OutrasDespesas, depois.DiasParaReceber));
+        Assert.Contains("O arquivo não traz vendas, compras, despesas, estoque e outras despesas: ficou o que já estava. Dá para desfazer.", vm.Arquivo.Recado);
+    });
+
     [Fact]
     public void Arquivo_de_outro_CNPJ_nao_atualiza_a_empresa_aberta() => Palco.Abrir(1280, (vm, janela) =>
     {

@@ -19,7 +19,7 @@
         </c:Campo>
         <TextBlock Style="{StaticResource Grupo}" Text="O que o programa lembra" />
         <CheckBox IsChecked="{Binding GuardarRecentes}" Content="Os dez últimos arquivos, para abrir de novo. Só o lugar, nunca o conteúdo" />
-        <CheckBox IsChecked="{Binding GuardarRecuperacao}" Content="A venda que ainda não foi salva, para recuperar se o programa cair" />
+        <CheckBox IsChecked="{Binding GuardarRecuperacao}" Content="A venda e a empresa que ainda não foram salvas, para recuperar se o programa cair" />
         <TextBlock Style="{StaticResource Observacao}" Text="{Binding Onde, Mode=OneWay}" Margin="{StaticResource Acima12}" />
         <TextBlock Style="{StaticResource Problema}" Text="{Binding Motivo, Mode=OneWay}" Margin="{StaticResource Acima12}" />
         <DockPanel Margin="{StaticResource Acima24}">

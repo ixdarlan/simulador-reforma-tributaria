@@ -169,6 +169,15 @@ public static class RascunhoDaEmpresa
             Bruta = Credito(Papel.VendaDeProduto, Papel.VendaDeMercadoria, Papel.VendaDeServico, Papel.VendaDeAluguel);
             Vendas = Math.Max(0, Bruta - Math.Max(0, Debito(Papel.Devolucao)));
             Regime = DizerRegime();
+            // A ECD do ano passado com as EFD deste ano é o normal: ela só sai em junho.
+            if (_temEcd && arquivos.Quantos > 1 && (AnoDasEfd - AnoDaEcd) is < 0 or > 1)
+            {
+                Avisos.Add(new("anos", $"A ECD é de {AnoDaEcd}, e as EFD, de {AnoDasEfd}: os produtos de um ano dividem as vendas do outro."));
+            }
+            if (!VendeAlgo)
+            {
+                Avisos.Add(new("movimento", arquivos.Quantos == 1 ? "Este arquivo não tem vendas." : "Estes arquivos não têm vendas."));
+            }
             if (Uf != ecd.Uf)
             {
                 Avisos.Add(new("uf", $"O arquivo não diz um estado que eu conheça. Usei {Uf}: troque na Visão geral."));

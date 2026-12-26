@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using Simulador.App.Base;
 using Simulador.Empresa;
+using Simulador.Empresa.Planilha;
 using Simulador.Motor;
 using Simulador.Parametros;
 using Simulador.Relatorio;
@@ -235,16 +236,17 @@ public sealed class GruposVM : Observavel
     /// <summary>O que veio da planilha entra no fim da lista. Devolve o que dizer à pessoa.</summary>
     public string Colar(string texto)
     {
-        var (linhas, problemas) = Colagem.Ler(texto);
+        var (linhas, avisos) = Colagem.Ler(texto, Onde);
         if (linhas.Count == 0)
         {
-            return problemas.Count > 0 ? problemas[0] : "Copie as linhas no Excel antes: nome, código, valor e alíquota, em qualquer ordem.";
+            return avisos.Count > 0 ? avisos[0] : "Copie as linhas no Excel antes: nome, código, valor e alíquota, em qualquer ordem.";
         }
         var cabem = linhas.Take(Maximo - Itens.Count).ToList();
         var formulario = Novo();
         var ids = NovosIds();
         List<Grupo> novos = [];
-        List<string> semCodigo = [];
+        List<string> semCodigo = [], semAliquota = [], problemas = [];
+        var semPrazo = 0;
         foreach (var l in cabem)
         {
             formulario.Carregar(Modelo());
@@ -265,24 +267,42 @@ public sealed class GruposVM : Observavel
             {
                 (formulario.Icms, formulario.Iss) = formulario.VerIss ? (formulario.Icms, FormatoBr.Aliquota(aliquota)) : (FormatoBr.Aliquota(aliquota), formulario.Iss);
             }
-            // Alíquota que o programa não aceita não derruba a linha: fica a do estado.
-            if ((formulario.Montar(_empresa.Hipoteses.Atual) ?? antes) is { } op)
+            var nome = l.Nome.Length > 0 ? l.Nome : formulario.Produto?.Nome ?? "";
+            var montada = formulario.Montar(_empresa.Hipoteses.Atual);
+            if (montada is null && antes is not null)
             {
-                novos.Add(Novo(ids(), l.Nome.Length > 0 ? l.Nome : formulario.Produto?.Nome ?? "", op));
+                // Não derruba a linha: fica a alíquota do estado.
+                semAliquota.Add($"{FormatoBr.Aliquota(l.Aliquota ?? 0)}% de {(nome.Length > 0 ? nome : "uma linha sem nome")}");
+            }
+            if ((montada ?? antes) is { } op)
+            {
+                var grupo = Novo(ids(), nome, op);
+                semPrazo += SaoContratos && l.Vigencia is null ? 1 : 0;
+                novos.Add(grupo with { Area = l.Despesa ? Area.Despesas : grupo.Area, Vigencia = l.Vigencia ?? grupo.Vigencia });
             }
         }
         Por(novos);
-        var recado = novos.Count == 1 ? "1 linha colada." : $"{novos.Count} linhas coladas.";
+        var recado = Colagem.Recado(novos.Count, novos.Sum(g => g.Operacao.ValorDaOperacao));
         if (cabem.Count < linhas.Count)
         {
             recado += $" As outras {linhas.Count - cabem.Count} não couberam: o limite é {Maximo}.";
         }
         if (semCodigo.Count > 0)
         {
-            recado += semCodigo.Count == 1 ? $" Não achei o código {semCodigo[0]}: ficou com a tributação integral." : $" Não achei {semCodigo.Count} códigos: ficaram com a tributação integral.";
+            problemas.Add(semCodigo.Count == 1 ? $"Não achei o código {semCodigo[0]}: ficou com a tributação integral." : $"Não achei {semCodigo.Count} códigos: ficaram com a tributação integral.");
         }
-        return problemas.Count switch { 0 => recado, 1 => $"{recado} {problemas[0]}", _ => $"{recado} {problemas[0]} E mais {problemas.Count - 1} avisos." };
+        if (semAliquota.Count > 0)
+        {
+            problemas.Add(semAliquota.Count == 1 ? $"Não usei a alíquota de {semAliquota[0]}: ficou a do estado." : $"Não usei {semAliquota.Count} alíquotas, como {semAliquota[0]}: ficaram as do estado.");
+        }
+        if (semPrazo > 0)
+        {
+            problemas.Add(semPrazo == 1 ? "Um contrato veio sem datas: ficou de 01/2027 a 12/2033." : $"{semPrazo} contratos vieram sem datas: ficaram de 01/2027 a 12/2033.");
+        }
+        return Colagem.Juntar(recado, [.. problemas, .. avisos]);
     }
+
+    private OndeColar Onde => _area switch { Area.Vendas => OndeColar.Vendas, Area.Bens => OndeColar.Bens, Area.ContratosDeVenda => OndeColar.Contratos, _ => OndeColar.Compras };
 
     /// <summary>Põe na lista os grupos da empresa aberta. O escolhido continua, se ainda existir.</summary>
     internal void Usar(IEnumerable<Grupo> grupos)
@@ -424,15 +444,12 @@ public sealed class GruposVM : Observavel
     /// <summary>Nulo com data que não dá para entender, ou com o fim antes do começo.</summary>
     private Vigencia? LerDatas(Vigencia antes)
     {
-        var (de, ate) = (LerMes(Inicio), LerMes(Fim));
-        ErroDasDatas = de is null || ate is null ? "Escreva o mês e o ano, como 03/2027." : ate < de ? "O fim vem depois do começo." : "";
+        var (de, ate) = (Datas.LerMes(Inicio), Datas.LerMes(Fim));
+        ErroDasDatas = Datas.AnoForaDoLimite(Inicio) || Datas.AnoForaDoLimite(Fim) ? $"Use um ano de {Datas.PrimeiroAno} a {Datas.UltimoAno}."
+            : de is null || ate is null ? "Escreva o mês e o ano, como 03/2027." : ate < de ? "O fim vem depois do começo." : "";
         Avisar(nameof(ErroDasDatas));
         return ErroDasDatas.Length > 0 ? null : antes with { Inicio = de!.Value, Fim = ate!.Value.AddMonths(1).AddDays(-1) };
     }
-
-    private static DateOnly? LerMes(string texto) =>
-        texto.Trim().Split('/', '-') is [var mes, var ano] && int.TryParse(mes, out var m) && int.TryParse(ano, out var a) && m is >= 1 and <= 12
-            && (a < 100 ? a + 2000 : a) is >= 2000 and <= 2100 and var inteiro ? new DateOnly(inteiro, m, 1) : null;
 
     private static string MesEAno(DateOnly dia) => $"{dia.Month:00}/{dia.Year}";
 

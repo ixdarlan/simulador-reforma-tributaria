@@ -146,6 +146,9 @@ public sealed class ImportarVM : Observavel
     /// <summary>A empresa montada está aberta.</summary>
     public event Action? Usou;
 
+    /// <summary>A empresa aberta vai dar lugar a outra. Falso quando a pessoa desiste.</summary>
+    internal Func<bool> PodeTrocar { get; set; } = () => true;
+
     public PassoDaImportacao Passo { get; private set; }
 
     public bool Escolhendo => Passo == PassoDaImportacao.Escolher;
@@ -481,10 +484,15 @@ public sealed class ImportarVM : Observavel
         if (_rascunho is { } r)
         {
             var atualizou = Atualizar;
-            _empresa.Importar(r.Empresa, atualizou, Faltam);
+            _empresa.EmDia();
+            if (!atualizou && !PodeTrocar())
+            {
+                return;
+            }
+            var ficou = _empresa.Importar(r.Empresa, atualizou, Faltam);
             _usada = true;
             Usou?.Invoke();
-            Contou?.Invoke($"{(atualizou ? "Empresa atualizada" : "Empresa montada")} com os números de {r.Empresa.AnoDosDados}. Dá para desfazer.");
+            Contou?.Invoke($"{(atualizou ? "Empresa atualizada" : "Empresa montada")} com os números de {r.Empresa.AnoDosDados}. {(ficou.Length > 0 ? $"O arquivo não traz {ficou}: ficou o que já estava. " : "")}Dá para desfazer.");
         }
     }
 

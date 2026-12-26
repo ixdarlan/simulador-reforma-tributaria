@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Unicode;
 
 namespace Simulador.Sped;
 
@@ -32,7 +33,7 @@ public sealed class LeitorDeLinhas
     private readonly IProgress<decimal>? _progresso;
     private readonly CancellationToken _cancelar;
     private readonly byte[] _bloco = new byte[64 * 1024], _linha = new byte[MaiorLinha];
-    private readonly Encoding _letras;
+    private readonly bool _temMarca;
     private readonly long _tamanho;
     private int _pos, _ate, _naLinha;
     private long _lidos;
@@ -47,8 +48,11 @@ public sealed class LeitorDeLinhas
         Encher();
         var temMarca = Encoding.Latin1.GetString(_bloco, 0, Math.Min(_ate, MarcaDeUtf8.Length)) == MarcaDeUtf8;
         _pos = temMarca ? MarcaDeUtf8.Length : 0;
-        _letras = temMarca ? Encoding.UTF8 : Encoding.Latin1;
+        _temMarca = temMarca;
     }
+
+    // O manual pede Latin-1, mas quem salva no Bloco de Notas troca para UTF-8. Texto em Latin-1 com acento não é UTF-8 válido.
+    private Encoding Letras(ReadOnlySpan<byte> linha) => _temMarca || (linha.ContainsAnyInRange((byte)0x80, (byte)0xFF) && Utf8.IsValid(linha)) ? Encoding.UTF8 : Encoding.Latin1;
 
     public string Registro { get; private set; } = "";
 
@@ -69,7 +73,7 @@ public sealed class LeitorDeLinhas
             {
                 continue;
             }
-            _campos = _letras.GetString(_linha, 0, _naLinha).TrimEnd('\r').Split('|');
+            _campos = Letras(_linha.AsSpan(0, _naLinha)).GetString(_linha, 0, _naLinha).TrimEnd('\r').Split('|');
             Registro = _campos[1];
             if (Registro == Fim)
             {

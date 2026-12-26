@@ -116,6 +116,7 @@ public sealed class JanelaVM : Observavel
             new(Pagina.Tabelas, "Tabelas", "IconeTabela"),
         ];
         Importar = new(tabelas, Empresa);
+        Importar.PodeTrocar = () => Arquivo.PodeTrocar(Trabalho.Empresa);
         Cadastros = new(tabelas, Empresa);
         Comparar = new(Venda, tabelas);
         _ferramentas = new Dictionary<Pagina, FerramentaVM>
@@ -208,13 +209,18 @@ public sealed class JanelaVM : Observavel
 
     public EmpresaVM Empresa { get; }
 
-    /// <summary>Uma área, com empresa aberta: Salvar, Desfazer e o título são os dela.</summary>
+    /// <summary>Uma área, com empresa aberta: Desfazer e o título da página são os dela.</summary>
     public bool NaEmpresa => Ferramenta is AreaVM && Empresa.Aberta;
+
+    /// <summary>O que Salvar grava. Com uma empresa no alto do menu, é ela, menos nas duas páginas que têm arquivo próprio.</summary>
+    public Trabalho Salva => Pagina == Pagina.Comparar ? Trabalho.Comparacao : Empresa.Aberta && Pagina != Pagina.UmaVenda ? Trabalho.Empresa : Trabalho.Venda;
 
     /// <summary>O que está escrito no alto do menu.</summary>
     public string Aberto => Empresa.Dados?.Nome ?? "Venda avulsa";
 
-    public string TituloDaJanela => NaEmpresa && Empresa.NomeDoArquivo.Length > 0 ? $"{Empresa.NomeDoArquivo} - Simulador da Reforma Tributária" : Arquivo.TituloDaJanela;
+    public string TituloDaJanela => (NomeDoArquivo.Length > 0 ? $"{NomeDoArquivo} - " : "") + "Simulador da Reforma Tributária";
+
+    private string NomeDoArquivo => Salva switch { Trabalho.Empresa => Empresa.NomeDoArquivo, Trabalho.Comparacao => Path.GetFileName(Comparar.Caminho) ?? "", _ => Arquivo.Nome };
 
     public IEnumerable<FerramentaVM> Ferramentas => _ferramentas.Values;
 
@@ -238,11 +244,22 @@ public sealed class JanelaVM : Observavel
 
     public bool PodeRefazer => Ferramenta is AreaVM ? Empresa.PodeRefazer : !NaFerramenta && Pagina is not (Pagina.Importar or Pagina.Cadastros) && Arquivo.PodeRefazer;
 
-    public string Situacao => NaEmpresa ? (Empresa.TemMudancas ? "Alterações não salvas" : "")
-        : Pagina != Pagina.Comparar ? Arquivo.Situacao : Comparar.FaltaSalvar ? "Alterações não salvas" : "";
+    /// <summary>Com uma empresa aberta há mais de uma coisa para salvar: a frase diz qual falta.</summary>
+    public string Situacao => Salva switch
+    {
+        Trabalho.Empresa => Empresa.TemMudancas ? "Alterações não salvas na empresa" : "",
+        Trabalho.Comparacao => Comparar.FaltaSalvar ? "Alterações não salvas" : "",
+        _ => !Arquivo.TemMudancas ? "" : Empresa.Aberta ? "Alterações não salvas na venda" : "Alterações não salvas",
+    };
 
-    public string DicaDeSalvar => NaEmpresa ? (Empresa.NomeDoArquivo.Length > 0 ? $"Salvar em {Empresa.NomeDoArquivo} (Ctrl+S)" : "Salvar esta empresa (Ctrl+S)") : Pagina != Pagina.Comparar ? Arquivo.DicaDeSalvar
-        : Comparar.Caminho is { } caminho ? $"Salvar em {Path.GetFileName(caminho)} (Ctrl+S)" : "Salvar as duas vendas (Ctrl+S)";
+    public string DicaDeSalvar => (Salva, NomeDoArquivo) switch
+    {
+        (Trabalho.Empresa, { Length: > 0 } nome) => $"Salvar a empresa em {nome} (Ctrl+S)",
+        (Trabalho.Empresa, _) => "Salvar esta empresa (Ctrl+S)",
+        (Trabalho.Comparacao, { Length: 0 }) => "Salvar as duas vendas (Ctrl+S)",
+        (Trabalho.Venda, { Length: 0 }) => "Salvar esta venda (Ctrl+S)",
+        (_, var nome) => $"Salvar em {nome} (Ctrl+S)",
+    };
 
     public ImportarVM Importar { get; }
 
@@ -273,7 +290,10 @@ public sealed class JanelaVM : Observavel
 
     public bool NaVenda => Pagina == Pagina.UmaVenda;
 
-    public bool TemOQueExportar => Ferramenta?.TemConta ?? (Pagina == Pagina.Cadastros ? Cadastros.TemLista : NaVenda && Venda.TemConta);
+    /// <summary>Vale para o botão. Pelo Ir para, as páginas sem conta exportam a venda aberta.</summary>
+    public bool TemOQueExportar => TemOQueSair && (NaFerramenta || NaVenda || Pagina == Pagina.Cadastros);
+
+    public bool TemOQueSair => Ferramenta?.TemConta ?? (Pagina == Pagina.Cadastros ? Cadastros.TemLista : Venda.TemConta);
 
     public bool TemPdf => Ferramenta?.TemPdf ?? NaVenda;
 
@@ -434,6 +454,11 @@ public sealed class JanelaVM : Observavel
     /// <summary>Uma empresa em branco, na página em que se dá o nome dela.</summary>
     public void NovaEmpresa()
     {
+        Empresa.EmDia();
+        if (!Arquivo.PodeTrocar(Trabalho.Empresa))
+        {
+            return;
+        }
         Empresa.Nova();
         IrAPagina(Pagina.VisaoGeral);
     }
@@ -443,8 +468,10 @@ public sealed class JanelaVM : Observavel
     {
         Empresa.EmDia();
         var op = CalculoDaEmpresa.DaEmpresa(grupo.Grupo, Empresa.Dados!).Operacao with { Creditos = null };
-        Arquivo.Carregar(ArquivoDeCaso.Escrever(new(op, Empresa.Hipoteses.Atual)));
-        Arquivo.Recado = $"Aberto como venda: {grupo.Nome}.";
+        if (Arquivo.Carregar(ArquivoDeCaso.Escrever(new(op, Empresa.Hipoteses.Atual))))
+        {
+            Arquivo.Recado = $"Aberto como venda: {grupo.Nome}.";
+        }
     }
 
     /// <summary>Leva ao campo do produto, para a pessoa escolher outro.</summary>

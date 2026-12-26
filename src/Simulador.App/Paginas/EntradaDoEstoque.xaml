@@ -16,7 +16,7 @@
                         <TextBox x:Name="CampoEstoque" Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Estoque em 31 de dezembro de 2026, em reais" />
                     </c:Campo>
                     <c:Pilha DockPanel.Dock="Top" Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima8}">
-                        <Button x:Name="BotaoColar" Content="Colar do Excel" Click="Colar" ToolTip="Nome, código e custo de cada item. Se houver a alíquota de PIS e Cofins, o item com zero já sai da conta" />
+                        <Button x:Name="BotaoColar" Content="Colar do Excel" Click="Colar" ToolTip="Copie com os títulos: nome, código e custo de cada item. Se houver a alíquota de PIS e Cofins, o item com zero já sai da conta" />
                         <Button x:Name="BotaoTotal" Style="{StaticResource Discreto}" Content="Usar só o total" Click="SoOTotal" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}" />
                     </c:Pilha>
                     <StackPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}">

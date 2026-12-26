@@ -25,7 +25,7 @@
                 </ListBox>
                 <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima8}">
                     <Button x:Name="BotaoAdicionar" Content="Adicionar" Click="Adicionar" />
-                    <Button Content="Colar do Excel" Click="Colar" ToolTip="Copie no Excel as colunas de nome, código, valor e alíquota, em qualquer ordem" />
+                    <Button Content="Colar do Excel" Click="Colar" ToolTip="Copie no Excel as linhas com os títulos das colunas: nome, código, valor e alíquota, em qualquer ordem" />
                 </c:Pilha>
                 <StackPanel Margin="{StaticResource Acima8}" Visibility="{Binding TemEscolhido, Converter={StaticResource Ver}}">
                     <c:Campo Nome="Nome">

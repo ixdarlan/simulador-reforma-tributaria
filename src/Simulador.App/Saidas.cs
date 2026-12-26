@@ -39,9 +39,19 @@ internal static class Saidas
     }
 
     /// <summary>O que está na tela: em Comparar, as duas vendas. Falso quando não salvou.</summary>
-    public static bool Salvar(Window dona, JanelaVM vm) => vm.NaEmpresa ? SalvarEmpresa(dona, vm) : vm.Pagina == Pagina.Comparar ? SalvarComparacao(dona, vm) : SalvarVenda(dona, vm.Arquivo);
+    public static bool Salvar(Window dona, JanelaVM vm) => vm.Salva switch
+    {
+        Trabalho.Empresa => SalvarEmpresa(dona, vm),
+        Trabalho.Comparacao => SalvarComparacao(dona, vm),
+        _ => SalvarVenda(dona, vm.Arquivo),
+    };
 
-    public static bool SalvarComo(Window dona, JanelaVM vm) => vm.NaEmpresa ? EmpresaComo(dona, vm) : vm.Pagina == Pagina.Comparar ? ComparacaoComo(dona, vm) : VendaComo(dona, vm.Arquivo);
+    public static bool SalvarComo(Window dona, JanelaVM vm) => vm.Salva switch
+    {
+        Trabalho.Empresa => EmpresaComo(dona, vm),
+        Trabalho.Comparacao => ComparacaoComo(dona, vm),
+        _ => VendaComo(dona, vm.Arquivo),
+    };
 
     /// <summary>Grava no arquivo aberto. Se ainda não houver um, pergunta onde.</summary>
     public static bool SalvarVenda(Window dona, ArquivoVM arquivo) => arquivo.Caminho is null ? VendaComo(dona, arquivo) : arquivo.Salvar();
@@ -98,7 +108,7 @@ internal static class Saidas
 
     public static void Imagem(Window dona, JanelaVM vm) => Exportar(dona, vm, "grafico.png", "Imagem (*.png)|*.png", () => Grafico(vm, 2));
 
-    public static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Ferramenta is { } f ? f.TabelaParaColar : DoCadastro(vm) is { } c ? c.TabelaParaColar : vm.Venda.TabelaParaColar, "Tabela copiada.");
+    internal static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Ferramenta is { } f ? f.TabelaParaColar : DoCadastro(vm) is { } c ? c.TabelaParaColar : vm.Venda.TabelaParaColar, "Tabela copiada.");
 
     private static CadastrosVM? DoCadastro(JanelaVM vm) => vm.Pagina == Pagina.Cadastros ? vm.Cadastros : null;
 
@@ -191,14 +201,14 @@ internal static class Saidas
     // Pasta que não existe mais, a caixa ignora.
     private static string PastaInicial(ArquivoVM arquivo) => arquivo.Preferencias.UltimaPasta ?? "";
 
-    private static bool TemOQueExportar(JanelaVM vm)
+    internal static bool TemOQueExportar(JanelaVM vm)
     {
         vm.Venda.EmDia();
         vm.Ferramenta?.EmDia();
-        var tem = vm.Ferramenta?.TemConta ?? vm.Venda.TemConta;
+        var tem = vm.TemOQueSair;
         if (!tem)
         {
-            vm.Arquivo.Recado = vm.NaFerramenta ? "Não há conta para exportar." : "Esta venda não tem conta para exportar.";
+            vm.Arquivo.Recado = vm.Pagina == Pagina.Cadastros ? "Cole antes a lista de produtos." : vm.NaFerramenta ? "Não há conta para exportar." : "Esta venda não tem conta para exportar.";
         }
         return tem;
     }

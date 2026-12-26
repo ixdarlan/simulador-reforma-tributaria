@@ -2,6 +2,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using Simulador.App.Base;
 using Simulador.Empresa;
+using Simulador.Empresa.Planilha;
 using Simulador.Motor;
 using Simulador.Parametros;
 using Simulador.Relatorio;
@@ -239,16 +240,36 @@ public sealed class EmpresaVM : Observavel
         Terminou("");
     }
 
-    /// <summary>Abre a empresa que veio do SPED. Atualizar troca só o que é de arquivo: o que a pessoa digitou fica.</summary>
-    internal void Importar(DadosDaEmpresa nova, bool atualizar, int faltam)
+    /// <summary>Abre a empresa que veio do SPED. Atualizar troca só o que é de arquivo: o que a pessoa digitou fica, e o que o arquivo não traz também.</summary>
+    /// <returns>O que ficou por não vir no arquivo: "vendas e estoque".</returns>
+    internal string Importar(DadosDaEmpresa nova, bool atualizar, int faltam)
     {
         EmDia();
+        List<string> naoVieram = [];
         var salvo = _documento.Salvo;
         if (atualizar && Dados is { } antes)
         {
             var ficam = antes.Grupos.Where(g => g.Origem == OrigemDoDado.Informado).ToList();
+            // Um arquivo sem movimento não apaga o que outro trouxe.
+            void SeNaoVeio(string nome, bool veio, bool havia, Action ficar)
+            {
+                if (!veio && havia)
+                {
+                    naoVieram.Add(nome);
+                    ficar();
+                }
+            }
+            foreach (var (nome, area) in new[] { ("vendas", Area.Vendas), ("compras", Area.Compras), ("despesas", Area.Despesas) })
+            {
+                var dela = antes.Grupos.Where(g => g.Area == area && g.Origem != OrigemDoDado.Informado).ToList();
+                SeNaoVeio(nome, nova.Grupos.Any(g => g.Area == area), dela.Count > 0, () => ficam.AddRange(dela));
+            }
+            SeNaoVeio("estoque", nova.Estoque != 0 || nova.Inventario.Count > 0, antes.Estoque != 0, () => nova = nova with { Estoque = antes.Estoque });
+            SeNaoVeio("outras despesas", nova.OutrasDespesas != 0, antes.OutrasDespesas != 0, () => nova = nova with { OutrasDespesas = antes.OutrasDespesas });
             nova = nova with
             {
+                DiasParaReceber = nova.DiasParaReceber == 0 ? antes.DiasParaReceber : nova.DiasParaReceber,
+                DiasParaPagar = nova.DiasParaPagar == 0 ? antes.DiasParaPagar : nova.DiasParaPagar,
                 Nome = antes.Nome,
                 PorForaDoDas = antes.PorForaDoDas,
                 RepasseDosFornecedores = antes.RepasseDosFornecedores,
@@ -262,6 +283,7 @@ public sealed class EmpresaVM : Observavel
             Usar(new(nova, new()), new() { Faltam = faltam });
         }
         Terminou("");
+        return naoVieram.Count > 1 ? $"{string.Join(", ", naoVieram[..^1])} e {naoVieram[^1]}" : naoVieram.FirstOrDefault() ?? "";
     }
 
     // A importação divide um mesmo dado em partes: "ecd:d:3.3.03" e "ecd:d:3.3.03:pf". Quem mexeu em uma fica com o dado inteiro.
@@ -288,15 +310,16 @@ public sealed class EmpresaVM : Observavel
     /// <summary>O estoque que veio da planilha toma o lugar do que havia. Devolve o que dizer à pessoa.</summary>
     public string ColarEstoque(string texto)
     {
-        var (linhas, problemas) = Colagem.Ler(texto);
+        var (linhas, avisos) = Colagem.Ler(texto, OndeColar.Estoque);
         if (linhas.Count == 0)
         {
-            return problemas.Count > 0 ? problemas[0] : "Copie as linhas no Excel antes: nome, código e custo de cada item.";
+            return avisos.Count > 0 ? avisos[0] : "Copie as linhas no Excel antes: nome, código e custo de cada item.";
         }
+        var cabem = linhas.Take(GruposVM.Maximo).ToList();
         // Na planilha do estoque, a alíquota é a de PIS e Cofins: zero quer dizer que não há o que devolver.
-        TrocarInventario([.. linhas.Take(GruposVM.Maximo).Select(l => new ItemDoInventario(l.Nome.Length > 0 ? l.Nome : l.Codigo ?? "Sem nome", l.Codigo, l.Valor, l.Aliquota == 0))]);
-        var recado = linhas.Count == 1 ? "1 item colado." : $"{Math.Min(linhas.Count, GruposVM.Maximo)} itens colados.";
-        return linhas.Count > GruposVM.Maximo ? $"{recado} Os outros {linhas.Count - GruposVM.Maximo} não couberam." : problemas.Count > 0 ? $"{recado} {problemas[0]}" : recado;
+        TrocarInventario([.. cabem.Select(l => new ItemDoInventario(l.Nome.Length > 0 ? l.Nome : l.Codigo ?? "Sem nome", l.Codigo, l.Valor, l.Aliquota == 0))]);
+        var recado = Colagem.Recado(cabem.Count, cabem.Sum(l => l.Valor));
+        return Colagem.Juntar(linhas.Count > cabem.Count ? $"{recado} As outras {linhas.Count - cabem.Count} não couberam: o limite é {GruposVM.Maximo}." : recado, avisos);
     }
 
     /// <summary>Volta a valer o total, que passa a ser o da lista.</summary>
