@@ -103,7 +103,11 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
         Avisar(nameof(Escolhido));
     }
 
-    private IEnumerable<Destino> Paginas() => janela.Menu.Select(i => new Destino(i.Nome, "Páginas", null, () => janela.IrAPagina(i.Pagina)));
+    private IEnumerable<Destino> Paginas() => janela.Menu.Select(i => new Destino(i.Nome, "Páginas", null, () => janela.IrAPagina(i.Pagina))
+    {
+        // O que se procura numa página sem saber o nome dela.
+        Nomes = i.Pagina == Pagina.Cadastros ? ["ncm", "nbs", "cclasstrib", "classificação tributária", "código do produto"] : [],
+    });
 
     private IEnumerable<Destino> Acoes()
     {
