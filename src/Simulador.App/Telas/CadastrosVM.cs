@@ -21,6 +21,9 @@ public sealed class LinhaDoCadastro(ProdutoClassificado produto, string conforme
 
     public bool TemOpcoes => Opcoes.Count > 1;
 
+    /// <summary>Por que o NCM sozinho não basta, e por onde escolher. Continua depois da escolha, para ela poder ser conferida.</summary>
+    public string Criterio => TemOpcoes ? $"Este NCM tem {Opcoes.Count} regras. Escolha pelo que o produto é, comparando com a descrição de cada uma." : "";
+
     public string? Escolhida
     {
         get => Produto.Escolhido is { } e ? Chave(e) : null;
@@ -50,7 +53,7 @@ public sealed class LinhaDoCadastro(ProdutoClassificado produto, string conforme
 
     public bool TemDetalhe => Detalhe.Length > 0;
 
-    public string Leitura => string.Join(", ", new[] { Nome, Codigo, Classificacao, Regra, Lei }.Where(t => t.Length > 0));
+    public string Leitura => string.Join(", ", new[] { Nome, Codigo, Classificacao, Regra, Lei, Criterio }.Where(t => t.Length > 0));
 
     public override string ToString() => Leitura;
 
@@ -142,7 +145,7 @@ public sealed class CadastrosVM : Observavel
         var texto = new StringBuilder("Produto\tNCM ou NBS\tcClassTrib\tRegra\tBase legal\r\n");
         foreach (var l in _todas)
         {
-            texto.AppendJoin('\t', l.Nome, l.Codigo, l.Classificacao, l.Regra, l.Lei).Append("\r\n");
+            texto.AppendJoin('\t', FerramentaVM.ParaCelula(l.Nome), FerramentaVM.ParaCelula(l.Codigo), l.Classificacao, l.Regra, l.Lei).Append("\r\n");
         }
         return texto.ToString();
     }

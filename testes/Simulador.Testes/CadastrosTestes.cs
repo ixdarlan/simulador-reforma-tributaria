@@ -10,7 +10,7 @@ public class CadastrosTestes
 
     [Theory]
     [InlineData("39241000", "000001", "Regra geral")]
-    [InlineData("34011190", "200035", "−60%")]
+    [InlineData("34011190", "200035", "Redução de 60% da alíquota")]
     [InlineData("49019900", "410008", "Regra própria")]
     [InlineData("22030000", "000001", "Regra geral e Seletivo")]
     [InlineData("10063021", "200003", "Alíquota zero")]
