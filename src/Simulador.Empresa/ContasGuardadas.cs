@@ -1,0 +1,79 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
+using Simulador.Motor;
+
+namespace Simulador.Empresa;
+
+/// <summary>
+/// A conta de cada grupo em todos os períodos, guardada: com lista grande, mudar um não refaz os outros.
+/// A chave é o próprio objeto do grupo, que não muda depois de criado, e o que a empresa e as hipóteses dizem dele.
+/// A memória não fica: quem a abre faz a conta daquele grupo de novo.
+/// </summary>
+internal static class ContasGuardadas
+{
+    /// <summary>Repassando e segurando, e a anterior de cada uma, para quem volta atrás.</summary>
+    private const int Condicoes = 4;
+
+    /// <summary>Com menos que isto a fazer, dividir entre os processadores custa mais do que rende.</summary>
+    private const int PoucasContas = 64;
+
+    private static readonly ConditionalWeakTable<ITabelas, ConditionalWeakTable<Grupo, Guardada[]>> PorTabelas = [];
+
+    private readonly record struct Condicao(RegimeVendedor Regime, DadosDoSimples? Simples, bool PorForaDoDas, decimal Repasse, Hipoteses Hipoteses);
+
+    private sealed record Guardada(Condicao Condicao, CalculoDaEmpresa.Linha[] Linhas);
+
+    /// <summary>Hoje e cada período de cada grupo, na ordem em que vieram.</summary>
+    /// <param name="grupos">O da empresa, que é a chave, e o mesmo grupo como a conta o vê.</param>
+    public static CalculoDaEmpresa.Linha[][] De(IReadOnlyList<(Grupo Original, Grupo DaConta)> grupos, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        var guardadas = PorTabelas.GetValue(t, _ => []);
+        // Na compra o preço anda sempre com o imposto do fornecedor: repassar ou segurar não a muda.
+        var venda = new Condicao(e.Regime, e.Simples, e.PorForaDoDas, 0, h);
+        var compra = venda with { Repasse = e.RepasseDosFornecedores, Hipoteses = h with { Preco = HipoteseDePreco.RepassarTudo } };
+
+        var linhas = new CalculoDaEmpresa.Linha[grupos.Count][];
+        List<int> faltam = [];
+        for (var i = 0; i < grupos.Count; i++)
+        {
+            var (original, daConta) = grupos[i];
+            var condicao = daConta.Area == Area.Vendas ? venda : compra;
+            if (guardadas.TryGetValue(original, out var dele) && Array.Find(dele, g => g.Condicao == condicao) is { } achada)
+            {
+                linhas[i] = achada.Linhas;
+            }
+            else
+            {
+                faltam.Add(i);
+            }
+        }
+
+        void Fazer(int i)
+        {
+            var (original, daConta) = grupos[i];
+            var vende = daConta.Area == Area.Vendas;
+            var condicao = vende ? venda : compra;
+            var feitas = vende ? CalculoDaEmpresa.DaVenda(daConta, e, h, t) : CalculoDaEmpresa.DaCompra(daConta, e, h, t);
+            linhas[i] = [.. feitas.Select(l => l with { Memoria = [] })];
+            // Se duas linhas de execução guardarem ao mesmo tempo, uma se perde e é refeita depois.
+            Guardada[] antes = guardadas.TryGetValue(original, out var dele) ? dele : [];
+            guardadas.AddOrUpdate(original, [new(condicao, linhas[i]), .. antes.Where(g => g.Condicao != condicao).Take(Condicoes - 1)]);
+        }
+
+        if (faltam.Count <= PoucasContas)
+        {
+            faltam.ForEach(Fazer);
+            return linhas;
+        }
+        try
+        {
+            Parallel.ForEach(faltam, Fazer);
+        }
+        catch (AggregateException erros)
+        {
+            // Quem abre um arquivo trata o erro pelo tipo dele.
+            ExceptionDispatchInfo.Throw(erros.InnerExceptions[0]);
+        }
+        return linhas;
+    }
+}

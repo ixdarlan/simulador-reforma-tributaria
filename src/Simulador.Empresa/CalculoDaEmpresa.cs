@@ -12,11 +12,12 @@ public static class CalculoDaEmpresa
 
     public static ResultadoDaEmpresa Calcular(DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
-        var comConta = new List<Grupo>();
+        var comConta = new List<(Grupo Original, Grupo DaConta)>();
         var fora = new List<Grupo>();
         var avisos = new List<Aviso>();
-        foreach (var g in e.Grupos.Where(g => g.Area is Area.Vendas or Area.Compras or Area.Despesas && g.Operacao.ValorDaOperacao != 0).Select(g => DaEmpresa(g, e)))
+        foreach (var original in e.Grupos.Where(g => g.Area is Area.Vendas or Area.Compras or Area.Despesas && g.Operacao.ValorDaOperacao != 0))
         {
+            var g = DaEmpresa(original, e);
             if (Comparador.MotivoSemConta(g.Operacao, h, t) is { } motivo)
             {
                 fora.Add(g);
@@ -24,23 +25,22 @@ public static class CalculoDaEmpresa
             }
             else
             {
-                comConta.Add(g);
+                comConta.Add((original, g));
             }
         }
 
         Periodo?[] periodos = [null, .. t.Periodos(h.InicioDaCobranca)];
-        var linhas = periodos.Select(_ => new List<Linha>()).ToArray();
-        foreach (var g in comConta)
+        var linhas = periodos.Select(_ => new List<Linha>(comConta.Count)).ToArray();
+        foreach (var contas in ContasGuardadas.De(comConta, e, h, t))
         {
-            var contas = g.Area == Area.Vendas ? DaVenda(g, e, h, t) : DaCompra(g, e, h, t);
-            for (var i = 0; i < contas.Count; i++)
+            for (var i = 0; i < contas.Length; i++)
             {
                 linhas[i].Add(contas[i]);
             }
         }
         MesDaEmpresa[] meses = [.. periodos.Select((p, i) => Fechar(p, linhas[i], e, h, t))];
 
-        if (comConta.Any(g => g.FaltaResponder && g.Area != Area.Vendas))
+        if (comConta.Any(g => g.DaConta.FaltaResponder && g.DaConta.Area != Area.Vendas))
         {
             avisos.Add(new("falta-responder", "Compra com pergunta em aberto entrou sem crédito."));
         }
