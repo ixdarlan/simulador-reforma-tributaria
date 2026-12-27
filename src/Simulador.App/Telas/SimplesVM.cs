@@ -61,7 +61,10 @@ public sealed class SimplesVM(SimuladorVM venda, TabelasEmbutidas tabelas) : Fer
 
     public override bool TemHoje => false;
 
-    public override string Limite => "A escolha é feita em setembro e em março e vale por seis meses. A conta usa a alíquota cheia, e a lei ainda não escreveu o que sai da base por fora.";
+    public override string Limite => "A escolha é feita em setembro e em março e vale por seis meses. Quem já escolheu só pede de novo se quiser mudar. "
+        + "Para o 1º semestre de 2027, o prazo encerrou em 30/10/2026 (lido em site de terceiro). "
+        + "A conta usa a alíquota cheia, e a lei ainda não escreveu o que sai da base por fora. "
+        + "Os reajustes são estimativa: supõem as mesmas quantidades e a mesma faixa do Simples.";
 
     protected override IReadOnlyList<string> CamposErrados => [.. Nomes.Where(n => _erros.ContainsKey(n.Key)).Select(n => n.Value)];
 
@@ -110,7 +113,7 @@ public sealed class SimplesVM(SimuladorVM venda, TabelasEmbutidas tabelas) : Fer
             return false;
         }
         (_parte, _compras) = (parte, compras);
-        _contas = SimplesForaDoDas.Calcular(new(Anexo, receita, doMes), [new(compras, icms)], venda.Hipoteses, Tabelas);
+        _contas = SimplesForaDoDas.Calcular(new(Anexo, receita, doMes), [new(compras, icms)], venda.Hipoteses, Tabelas, parte);
         return true;
     }
 
@@ -124,19 +127,25 @@ public sealed class SimplesVM(SimuladorVM venda, TabelasEmbutidas tabelas) : Fer
         }
         var c = _contas.First(x => x.Periodo == Periodo);
         var quando = Quando(c.Periodo, c.Situacao);
+        var premissa = _compras > 0 ? ", se o fornecedor mantiver o preço" : "";
         var resposta = c.Diferenca == 0
-            ? $"Fora do DAS você pagaria o mesmo em {quando}."
-            : $"Fora do DAS você pagaria {FormatoBr.Reais(Math.Abs(c.Diferenca))} {(c.Diferenca > 0 ? "a mais" : "a menos")} por mês em {quando}.";
-        var clientes = decimal.Round(c.CreditoDosClientes * _parte / 100, 2, MidpointRounding.AwayFromZero);
+            ? $"Fora do DAS você pagaria o mesmo em {quando}{premissa}."
+            : $"Fora do DAS você pagaria {FormatoBr.Reais(Math.Abs(c.Diferenca))} {(c.Diferenca > 0 ? "a mais" : "a menos")} por mês em {quando}{premissa}.";
         List<string> apoio = [];
-        if (clientes > 0)
+        if (c.CreditoDosClientes > 0)
         {
-            apoio.Add($"Seus clientes que são empresa ganhariam até {FormatoBr.Reais(clientes)} de crédito por mês.");
+            apoio.Add($"Seus clientes que são empresa ganhariam até {FormatoBr.Reais(c.CreditoDosClientes)} de crédito por mês.");
+        }
+        if (c is { ReajusteDeEmpate: { } empata, ReajusteMaximoDoCliente: { } aceitam })
+        {
+            apoio.Add(empata <= aceitam
+                ? $"Estimativa: subir o preço para empresas em {FormatoBr.Porcento(empata)} cobre a diferença, e elas aceitam até {FormatoBr.Porcento(aceitam)} sem perder."
+                : $"Estimativa: cobrir a diferença pede {FormatoBr.Porcento(empata)} a mais no preço para empresas, e elas só aceitam até {FormatoBr.Porcento(aceitam)} sem perder.");
         }
         apoio.Add($"{(_compras == 0 ? "Você não informou compras. " : "")}Só pelas compras, {(c.EmpateNaNota is > 0 and < 100 ? $"empata com {Empate(c)} da receita, pelo valor da nota" : c.EmpateNaNota >= 100 ? "não compensa" : "compensa mesmo sem elas")}.");
 
         LinhaDoQuadro Linha(string titulo, Func<DentroEFora, string> texto, string id, bool forte = false) => new(titulo, [.. _contas.Select(texto)], Forte: forte) { IdsDaMemoria = [id] };
-        LinhaDoQuadro[] linhas =
+        List<LinhaDoQuadro> linhas =
         [
             Linha("CBS e IBS no DAS", x => FormatoBr.Numero(x.NoDas), "noDas"),
             Linha("CBS e IBS das vendas", x => FormatoBr.Numero(x.Debito), "debito"),
@@ -146,12 +155,19 @@ public sealed class SimplesVM(SimuladorVM venda, TabelasEmbutidas tabelas) : Fer
             Linha("Crédito a mais dos clientes", x => FormatoBr.Numero(x.CreditoDosClientes), "creditoDosClientes"),
             Linha("Compras que empatam", Empate, "empate"),
         ];
+        if (_parte > 0)
+        {
+            linhas.Add(Linha("Reajuste que empata (estimativa)", x => Reajuste(x.ReajusteDeEmpate), "reajusteDeEmpate"));
+            linhas.Add(Linha("Reajuste máximo do cliente (estimativa)", x => Reajuste(x.ReajusteMaximoDoCliente), "reajusteMaximo"));
+        }
         ValorDoPeriodo[] serie = [.. _contas.Select(x => new ValorDoPeriodo(x.Periodo, x.Diferenca, x.Situacao == Situacao.Projecao))];
         return new(resposta, string.Join(' ', apoio),
             UmQuadro("Por mês", [.. _contas.Select(x => (x.Periodo, x.Situacao))], linhas),
             new(Medida.Impostos, "Por fora menos no DAS", c.Diferenca, c.Diferenca, 0, serie) { Referencia = new("DAS", "igual a ficar no DAS", "que no DAS") },
             "Dentro e fora do DAS, o valor é o mesmo em todos os períodos.");
     }
+
+    private static string Reajuste(decimal? valor) => valor is { } v ? FormatoBr.Porcento(v) : "—";
 
     private static string Empate(DentroEFora c) => FormatoBr.Porcento(decimal.Round(c.EmpateNaNota, 1));
 

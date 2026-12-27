@@ -10,7 +10,9 @@ public sealed record ComprasDoMes(decimal ValorNasNotas, decimal Icms);
 /// <param name="PorFora">Débito menos crédito.</param>
 /// <param name="Diferenca">Quanto a mais se paga por fora. Negativa quando sair do DAS é melhor.</param>
 /// <param name="EmpateNaNota">Compras com crédito que empatam, em porcentagem da receita e pelo valor da nota.</param>
-/// <param name="CreditoDosClientes">O crédito a mais que os clientes teriam, se todos fossem empresa que toma crédito.</param>
+/// <param name="CreditoDosClientes">O crédito a mais que os clientes que são empresa teriam.</param>
+/// <param name="ReajusteDeEmpate">Em porcentagem, quanto o preço para empresas precisa subir para cobrir a diferença. Nulo sem diferença a cobrir ou sem venda para empresa.</param>
+/// <param name="ReajusteMaximoDoCliente">Em porcentagem, quanto o cliente que toma crédito aceita a mais sem perder. Nulo sem venda para empresa.</param>
 public sealed record DentroEFora(
     string Periodo,
     decimal NoDas,
@@ -20,6 +22,8 @@ public sealed record DentroEFora(
     decimal Diferenca,
     decimal EmpateNaNota,
     decimal CreditoDosClientes,
+    decimal? ReajusteDeEmpate,
+    decimal? ReajusteMaximoDoCliente,
     Situacao Situacao,
     IReadOnlyList<LinhaDeMemoria> Memoria);
 
@@ -27,17 +31,18 @@ public sealed record DentroEFora(
 public static class SimplesForaDoDas
 {
     /// <summary>Vazio acima do sublimite: ali o ICMS e o ISS já saem do DAS. A conta usa a alíquota cheia.</summary>
-    public static IReadOnlyList<DentroEFora> Calcular(DadosDoSimples dados, IReadOnlyList<ComprasDoMes> compras, Hipoteses h, ITabelas t)
+    /// <param name="paraEmpresas">Quanto da receita vem de empresa que toma crédito, em porcentagem.</param>
+    public static IReadOnlyList<DentroEFora> Calcular(DadosDoSimples dados, IReadOnlyList<ComprasDoMes> compras, Hipoteses h, ITabelas t, decimal paraEmpresas = 100)
     {
         if (dados.Receita12Meses > SimplesNacional.Sublimite)
         {
             return [];
         }
         var venda = Modelo(RegimeVendedor.SimplesNacional, 0) with { Simples = dados };
-        return [.. t.Periodos(h.InicioDaCobranca).Where(p => !p.EhTeste).Select(p => DoPeriodo(p, venda, dados, compras, h with { Preco = HipoteseDePreco.SegurarPreco }, t))];
+        return [.. t.Periodos(h.InicioDaCobranca).Where(p => !p.EhTeste).Select(p => DoPeriodo(p, venda, dados, compras, paraEmpresas, h with { Preco = HipoteseDePreco.SegurarPreco }, t))];
     }
 
-    private static DentroEFora DoPeriodo(Periodo p, Operacao venda, DadosDoSimples dados, IReadOnlyList<ComprasDoMes> compras, Hipoteses h, ITabelas t)
+    private static DentroEFora DoPeriodo(Periodo p, Operacao venda, DadosDoSimples dados, IReadOnlyList<ComprasDoMes> compras, decimal paraEmpresas, Hipoteses h, ITabelas t)
     {
         var m = new Memoria();
         IReadOnlyList<Fonte> metodo = [t.Norma("metodo")];
@@ -70,8 +75,32 @@ public static class SimplesForaDoDas
         m.Registrar("empate", "Compras com crédito que empatam", "{0} × {1}",
             [Porcento("compras sem imposto, sobre a receita", decimal.Round(semImposto, 2)), Porcento("preço da nota sobre o preço sem imposto", decimal.Round(naNota * 100, 2))],
             decimal.Round(empate, 1), m.Situacao, metodo, Porcentagem);
-        var clientes = m.Registrar("creditoDosClientes", "Crédito a mais dos clientes", "{0} − {1}", [Reais("CBS e IBS por fora", debito), Reais("CBS e IBS no DAS", noDas)], debito - noDas, situacao, lei);
-        return new(p.Id, noDas, debito, credito, fora, diferenca, empate, clientes, m.Situacao, m.Linhas);
+        var clientes = m.Registrar("creditoDosClientes", "Crédito a mais dos clientes", "({0} − {1}) × {2}",
+            [Reais("CBS e IBS por fora", debito), Reais("CBS e IBS no DAS", noDas), Porcento("vendas para empresas", paraEmpresas)],
+            Dinheiro((debito - noDas) * Fracao(paraEmpresas), h.Arredondamento), situacao, lei);
+
+        // Os dois reajustes são método de cálculo, e não regra: supõem as mesmas quantidades e a mesma faixa.
+        var paraElas = dados.ReceitaDoMes * Fracao(paraEmpresas);
+        decimal? reajuste = null, maximo = null;
+        if (paraElas > 0)
+        {
+            var simples = SimplesNacional.Calcular(dados, p, t, h.Arredondamento).Percentuais;
+            var e = simples.Values.Sum();
+            var d = simples.GetValueOrDefault(Tributo.Cbs) + simples.GetValueOrDefault(Tributo.IbsDoDas);
+            var i = simples.GetValueOrDefault(Tributo.Icms) + simples.GetValueOrDefault(Tributo.Iss);
+            var x = debito / dados.ReceitaDoMes * 100;
+            if (diferenca > 0)
+            {
+                reajuste = m.Registrar("reajusteDeEmpate", "Reajuste que empata, nas vendas para empresas (estimativa)", "{0} ÷ ({1} × (100% − ({2} − {3}) − {4}))",
+                    [Reais("por fora menos dentro", diferenca), Reais("vendas para empresas", paraElas), Porcento("alíquota efetiva do DAS", decimal.Round(e, 4)),
+                        Porcento("CBS e IBS no DAS", decimal.Round(d, 4)), Porcento("CBS e IBS por fora, no preço", decimal.Round(x, 4))],
+                    decimal.Round(diferenca / (paraElas * (1 - Fracao(e - d) - Fracao(x))) * 100, 2), situacao, metodo, Porcentagem);
+            }
+            maximo = m.Registrar("reajusteMaximo", "Reajuste máximo que o cliente aceita sem perder (estimativa)", "(100% − {0} − {1}) ÷ (100% − {0} − {2}) − 100%",
+                [Porcento("ICMS e ISS no DAS", decimal.Round(i, 4)), Porcento("CBS e IBS no DAS", decimal.Round(d, 4)), Porcento("CBS e IBS por fora, no preço", decimal.Round(x, 4))],
+                decimal.Round(((1 - Fracao(i) - Fracao(d)) / (1 - Fracao(i) - Fracao(x)) - 1) * 100, 2), situacao, metodo, Porcentagem);
+        }
+        return new(p.Id, noDas, debito, credito, fora, diferenca, empate, clientes, reajuste, maximo, m.Situacao, m.Linhas);
 
         decimal FatorDaCompra(decimal aliquota) => FormaFechada.FatorReforma(Modelo(RegimeVendedor.LucroReal, aliquota), p, h, t);
     }
