@@ -146,6 +146,8 @@ public static class LeitorDaNfe
             Finalidade = Um(Texto(ide, "finNFe"), 1, 4),
             Entrada = Texto(ide, "tpNF") == "0",
             Crt = Um(Texto(emitente, "CRT"), 1, 4),
+            EmitenteIsento = Texto(emitente, "IE") == "ISENTO",
+            CompraDeGoverno = ide.Element(Nfe + "gCompraGov") is not null,
             UfDoEmitente = origem,
             UfDoDestino = destinatario?.Element(Nfe + "enderDest") is { } endereco ? Uf(Texto(endereco, "UF"), foraDoPais: true) : origem,
             ConsumidorFinal = Texto(ide, "indFinal") != "0",
@@ -214,7 +216,41 @@ public static class LeitorDaNfe
             Cofins = cofins is null ? 0 : Aliquota(cofins, "pCOFINS"),
             Combustivel = produto.Element(Nfe + "comb") is not null,
             Servico = imposto.Element(Nfe + "ISSQN") is not null,
+            IbsCbs = IbsCbs(imposto),
         };
+    }
+
+    private static IbsCbsDaNota? IbsCbs(XElement imposto)
+    {
+        if (imposto.Element(Nfe + "IBSCBS") is not { } grupo)
+        {
+            return null;
+        }
+        var lido = new IbsCbsDaNota(Digitos(Texto(grupo, "CST"), 3), Digitos(Texto(grupo, "cClassTrib"), 6));
+        return grupo.Element(Nfe + "gIBSCBS") is not { } conta ? lido : lido with
+        {
+            Base = Valor(conta, "vBC", obrigatorio: true),
+            IbsUf = Tributo(conta, "gIBSUF", "pIBSUF", "vIBSUF"),
+            IbsMun = Tributo(conta, "gIBSMun", "pIBSMun", "vIBSMun"),
+            Cbs = Tributo(conta, "gCBS", "pCBS", "vCBS"),
+            Ibs = conta.Element(Nfe + "vIBS") is null ? null : Valor(conta, "vIBS"),
+        };
+    }
+
+    private static TributoDaNota? Tributo(XElement conta, string grupo, string aliquota, string valor)
+    {
+        if (conta.Element(Nfe + grupo) is not { } g)
+        {
+            return null;
+        }
+        var reducao = g.Element(Nfe + "gRed");
+        return new(
+            Aliquota(g, aliquota),
+            reducao is null ? 0 : Aliquota(reducao, "pRedAliq"),
+            reducao is null ? null : Aliquota(reducao, "pAliqEfet"),
+            g.Element(Nfe + "gDif") is { } diferimento ? Valor(diferimento, "vDif") : 0,
+            g.Element(Nfe + "gDevTrib") is { } devolucao ? Valor(devolucao, "vDevTrib") : 0,
+            Valor(g, valor, obrigatorio: true));
     }
 
     // Vai para a tela: sem quebras, controles nem marcas que invertem o sentido da leitura.

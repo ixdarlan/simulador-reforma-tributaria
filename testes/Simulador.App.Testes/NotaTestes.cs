@@ -86,6 +86,25 @@ public sealed class NotaTestes : IDisposable
     });
 
     [Fact]
+    public void O_raio_x_aparece_antes_das_perguntas_e_some_com_a_nota() => Palco.Abrir(1024, (vm, janela) =>
+    {
+        vm.IrAPagina(Pagina.Nota);
+        var xml = XmlDeTeste.Nota(XmlDeTeste.Item(outros: XmlDeTeste.IbsCbs(valorCbs: 9)));
+
+        Esperar(vm.Nota.Abrir(Gravar("raiox.xml", xml)));
+
+        var pagina = Palco.Dentro<PaginaNota>(janela.Conteudo).Single();
+        Assert.Equal("1 ponto para olhar. Itens com os campos da reforma: 1 de 1.", pagina.ResumoDoRaioX.Text);
+        Assert.StartsWith("Difere, item 1. Valor da CBS.", Assert.Single(vm.Nota.RaioX).Frase);
+        Assert.True(pagina.RaioX.IsVisible);
+        Assert.True(pagina.RaioX.TranslatePoint(new(), pagina).Y < pagina.Perguntas.TranslatePoint(new(), pagina).Y);
+
+        Esperar(vm.Nota.Abrir(Gravar("outro.xml", "<a/>")));
+        Assert.Empty(vm.Nota.RaioX);
+        Assert.False(pagina.RaioX.IsVisible);
+    });
+
+    [Fact]
     public void O_que_nao_e_nota_diz_o_motivo_e_nao_deixa_a_anterior() => Palco.Abrir(1280, (vm, janela) =>
     {
         vm.IrAPagina(Pagina.Nota);

@@ -145,6 +145,12 @@ public sealed class TabelasEmbutidas : ITabelas
 
     public DuvidaDoProduto? DuvidaDoProduto(string? ncm) => ncm is null ? null : _duvidas.Find(d => d.Alcance.EmDuvida(ncm)).Duvida;
 
+    /// <summary>A lei dá uma resposta só para o NCM: no máximo uma regra, sem parte, opção ou ponto em dúvida.</summary>
+    public bool SoUmaRegra(string ncm) => ClassificacoesDoProduto(ncm).Count <= 1 && !SoOpcao(ncm).Any() && DuvidaDoProduto(ncm) is null;
+
+    /// <summary>O código é de uma lista de produtos ou serviços. Os demais dependem da operação.</summary>
+    public bool ValeSoParaProdutos(string classificacao) => _alcances.Exists(c => c.Codigo == classificacao && c.Ncm.Count + c.Nbs.Count > 0);
+
     public ProdutoDoSeletivo? Seletivo(string? ncm, string? categoria, Periodo periodo)
     {
         var produto = categoria is not null

@@ -24,6 +24,12 @@ public sealed record NotaFiscal
     public required string UfDoDestino { get; init; }
     public bool ConsumidorFinal { get; init; }
 
+    /// <summary>Quem emite declara que não tem inscrição no ICMS.</summary>
+    public bool EmitenteIsento { get; init; }
+
+    /// <summary>A nota traz o redutor das compras de governo.</summary>
+    public bool CompraDeGoverno { get; init; }
+
     /// <summary>Quem recebe tem inscrição no ICMS.</summary>
     public bool Contribuinte { get; init; }
 
@@ -93,6 +99,29 @@ public sealed record ItemDaNota
     /// <summary>Serviço com ISS dentro da NF-e.</summary>
     public bool Servico { get; init; }
 
+    /// <summary>Os campos da reforma, como a nota escreveu. Nulo: o item não os traz.</summary>
+    public IbsCbsDaNota? IbsCbs { get; init; }
+
     /// <summary>Quanto o item pesa no total da nota.</summary>
     public decimal NaNota => Valor + Frete + Seguro + Outras - Desconto + Ipi + St;
 }
+
+/// <summary>A situação, o código de classificação e a conta de IBS e CBS de um item.</summary>
+public sealed record IbsCbsDaNota(string Cst, string Classificacao)
+{
+    /// <summary>Nulo quando o grupo não traz a conta, como no item isento ou no monofásico.</summary>
+    public decimal? Base { get; init; }
+
+    public TributoDaNota? IbsUf { get; init; }
+
+    public TributoDaNota? IbsMun { get; init; }
+
+    public TributoDaNota? Cbs { get; init; }
+
+    /// <summary>O IBS do estado e do município, somados pela nota.</summary>
+    public decimal? Ibs { get; init; }
+}
+
+/// <param name="Reducao">Zero quando a nota não traz redução.</param>
+/// <param name="Efetiva">A alíquota depois da redução. Nulo quando a nota não a traz.</param>
+public sealed record TributoDaNota(decimal Aliquota, decimal Reducao, decimal? Efetiva, decimal Diferido, decimal Devolvido, decimal Valor);

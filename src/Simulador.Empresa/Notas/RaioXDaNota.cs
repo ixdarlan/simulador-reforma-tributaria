@@ -1,0 +1,224 @@
+using Simulador.Motor;
+using Simulador.Parametros;
+using Simulador.Relatorio;
+
+namespace Simulador.Empresa.Notas;
+
+public enum Gravidade
+{
+    /// <summary>O que está escrito não é o que a tabela ou a conta dão.</summary>
+    Difere,
+
+    /// <summary>Pode estar certo: depende de algo que o XML não diz.</summary>
+    Confira,
+
+    Informacao,
+}
+
+/// <summary>Uma diferença entre o que a nota traz e o que o programa esperava, com a norma.</summary>
+public sealed record Achado(Gravidade Gravidade, string Assunto, string Escrito, string Esperado, string Norma, string Detalhe = "")
+{
+    /// <summary>Com mais itens que isto, a frase diz só quantos faltam.</summary>
+    private const int MaximoDeItens = 10;
+
+    public IReadOnlyList<int> Itens { get; init; } = [];
+
+    public string Frase => $"{NomeDaGravidade}, {QuaisItens}. {Assunto}. Na nota: {Minuscula(Escrito)}. Esperado: {Esperado}.";
+
+    public string Porque => $"{Detalhe} {Norma}.".TrimStart();
+
+    private string NomeDaGravidade => Gravidade switch
+    {
+        Gravidade.Difere => "Difere",
+        Gravidade.Confira => "Confira",
+        _ => "Para saber",
+    };
+
+    private string QuaisItens => Itens switch
+    {
+        [var um] => $"item {um}",
+        { Count: <= MaximoDeItens } => $"itens {string.Join(", ", Itens.Take(Itens.Count - 1))} e {Itens[^1]}",
+        _ => $"itens {string.Join(", ", Itens.Take(MaximoDeItens))} e mais {Itens.Count - MaximoDeItens}",
+    };
+
+    // "Sem os campos" entra no meio da frase; "R$ 9,00" e os códigos ficam como estão.
+    private static string Minuscula(string texto) => texto.StartsWith("Sem ", StringComparison.Ordinal) ? "s" + texto[1..] : texto;
+}
+
+/// <summary>
+/// Revisa o que já foi emitido: o código de classificação contra o NCM, a redução contra a tabela e a conta de IBS e CBS.
+/// Não confere a base de cálculo nem diz se a Sefaz aceita a nota, que passa por centenas de outras regras.
+/// </summary>
+public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int ComCampos)
+{
+    private const string Codigo = "Código de classificação";
+
+    public string Resumo
+    {
+        get
+        {
+            if (ComCampos == 0)
+            {
+                return "Esta nota não traz os campos da reforma (cClassTrib, IBS e CBS).";
+            }
+            var pontos = Achados.Count(a => a.Gravidade != Gravidade.Informacao);
+            var quantos = pontos switch { 0 => "Nenhuma diferença", 1 => "1 ponto para olhar", _ => $"{pontos} pontos para olhar" };
+            return $"{quantos}. Itens com os campos da reforma: {ComCampos} de {Itens}.";
+        }
+    }
+
+    // Ato Conjunto RFB/CGIBS 4/2026, alterado pelo 7/2026 e pelo 27/2026; LC 214, art. 60.
+    private const string NormaDoPrazo = "LC 214/2025, art. 60, e Ato Conjunto RFB/CGIBS 4/2026, com as mudanças do 7 e do 27/2026";
+
+    private const string NormaDoLeiaute = "Leiaute da NF-e, NT 2025.002";
+
+    private static readonly DateOnly RegimeRegular = new(2026, 8, 3);
+    private static readonly DateOnly SemInscricao = new(2026, 12, 1);
+    private static readonly DateOnly MonofasicoEImportacao = new(2027, 1, 1);
+    private static readonly DateOnly Simples = new(2027, 3, 1);
+
+    public static RaioXDaNota Conferir(NotaFiscal nota, TabelasEmbutidas tabelas)
+    {
+        var achados = nota.Itens.SelectMany(i => (i.IbsCbs is { } r ? DoItem(nota, i, r, tabelas) : [SemCampos(nota, i)])
+            .Select(a => (Achado: a, i.Numero)));
+        // O mesmo recado em vários itens aparece uma vez, com a lista deles.
+        return new(
+            [.. achados.GroupBy(x => x.Achado with { Itens = [] }).Select(g => g.Key with { Itens = [.. g.Select(x => x.Numero)] })],
+            nota.Itens.Count,
+            nota.Itens.Count(i => i.IbsCbs is not null));
+    }
+
+    private static Achado SemCampos(NotaFiscal nota, ItemDaNota item)
+    {
+        var simples = nota.Crt is 1 or 2 or 4;
+        var desde = simples ? Simples
+            : item.Combustivel || item.Cfop.StartsWith('3') ? MonofasicoEImportacao
+            : nota.EmitenteIsento ? SemInscricao
+            : RegimeRegular;
+        Achado Novo(Gravidade gravidade, string detalhe) =>
+            new(gravidade, "Campos da reforma", "Sem os campos", "cClassTrib, IBS e CBS", NormaDoPrazo, detalhe);
+        return nota.Emissao switch
+        {
+            null => Novo(Gravidade.Confira, "A nota não diz a data de emissão."),
+            { } dia when dia < desde => Novo(Gravidade.Informacao, $"Nesta data ainda não era obrigatório: passou a ser em {FormatoBr.Data(desde)}."),
+            _ when simples => Novo(Gravidade.Confira,
+                $"Quem é do Simples sem opção pelo regime regular preenche desde {FormatoBr.Data(desde)}. O XML não diz se houve opção."),
+            _ => Novo(Gravidade.Difere, $"A nota deveria trazer esses campos desde {FormatoBr.Data(desde)}."),
+        };
+    }
+
+    private static IEnumerable<Achado> DoItem(NotaFiscal nota, ItemDaNota item, IbsCbsDaNota r, TabelasEmbutidas tabelas)
+    {
+        var classe = tabelas.Classificacoes.FirstOrDefault(c => c.Codigo == r.Classificacao);
+        if (DoCodigo(item, r, classe, tabelas) is { } codigo)
+        {
+            yield return codigo;
+        }
+        if (r.Base is not { } baseDaConta)
+        {
+            yield break;
+        }
+        var teste = nota.Emissao is { Year: 2026 } && nota.Crt == 3 ? Teste(tabelas) : null;
+        (string Nome, TributoDaNota? Lido, decimal? Reducao, Parametro<decimal>? Aliquota)[] tributos =
+        [
+            ("do IBS do estado", r.IbsUf, classe?.ReducaoIbs, teste?.IbsEstado),
+            ("do IBS do município", r.IbsMun, classe?.ReducaoIbs, teste?.IbsMunicipio),
+            ("da CBS", r.Cbs, classe?.ReducaoCbs, teste?.Cbs),
+        ];
+        foreach (var (nome, lido, reducao, aliquota) in tributos)
+        {
+            if (lido is null)
+            {
+                continue;
+            }
+            if (aliquota is not null && lido.Aliquota != aliquota.Valor)
+            {
+                yield return new(Gravidade.Difere, $"Alíquota {nome}", Percentual(lido.Aliquota), Percentual(aliquota.Valor), aliquota.Fontes[0].Norma,
+                    "Em 2026 vale a alíquota de teste.");
+            }
+            // Com alíquota zero não há o que reduzir.
+            if (reducao is { } certa && lido.Aliquota != 0 && lido.Reducao != certa)
+            {
+                var comEla = lido is { Diferido: 0, Devolvido: 0 }
+                    ? $" Com ela, o valor seria {FormatoBr.Reais(Sobre(baseDaConta, lido.Aliquota * (100 - certa) / 100))}."
+                    : "";
+                yield return new(Gravidade.Difere, $"Redução {nome}", FormatoBr.Porcento(lido.Reducao), FormatoBr.Porcento(certa), classe!.Fontes[0].Norma,
+                    $"É a redução do código {classe.Codigo}, escrito na nota.{comEla}");
+            }
+            var efetiva = lido.Aliquota * (100 - lido.Reducao) / 100;
+            // Na compra de governo a alíquota tem um redutor próprio, que o programa não confere.
+            if (lido.Efetiva is { } escrita && !nota.CompraDeGoverno && Math.Abs(escrita - efetiva) > 0.0001m)
+            {
+                yield return new(Gravidade.Difere, $"Alíquota efetiva {nome}", Percentual(escrita), Percentual(efetiva), NormaDoLeiaute,
+                    "É a alíquota com a redução escrita.");
+            }
+            var valor = Sobre(baseDaConta, lido.Efetiva ?? efetiva) - lido.Diferido - lido.Devolvido;
+            if (Math.Abs(lido.Valor - valor) > 0.01m)
+            {
+                yield return new(Gravidade.Difere, $"Valor {nome}", FormatoBr.Reais(lido.Valor), FormatoBr.Reais(valor), NormaDoLeiaute,
+                    "Base vezes a alíquota, menos o diferido e o devolvido.");
+            }
+        }
+        if (r.Ibs is { } soma && r.IbsUf is { } uf && r.IbsMun is { } municipio && Math.Abs(soma - uf.Valor - municipio.Valor) > 0.01m)
+        {
+            yield return new(Gravidade.Difere, "Total do IBS", FormatoBr.Reais(soma), FormatoBr.Reais(uf.Valor + municipio.Valor), NormaDoLeiaute,
+                "É a parte do estado mais a do município.");
+        }
+    }
+
+    private static Achado? DoCodigo(ItemDaNota item, IbsCbsDaNota r, Classificacao? classe, TabelasEmbutidas tabelas)
+    {
+        var escrito = r.Classificacao;
+        if (!tabelas.Ncm.ContainsKey(item.Ncm))
+        {
+            return new(Gravidade.Confira, Codigo, escrito, "Não conferido", NormaDoLeiaute, $"O NCM {item.Ncm} não está na tabela do programa.");
+        }
+        var possiveis = tabelas.Busca.Tributacoes(item.Ncm);
+        var sugerida = possiveis[0];
+        if (escrito == sugerida.Codigo)
+        {
+            return null;
+        }
+        var codigos = possiveis.Concat(tabelas.ClassificacoesDoProduto(item.Ncm)).Select(c => c.Codigo).Distinct().ToList();
+        var umaSo = tabelas.SoUmaRegra(item.Ncm) && sugerida.TemConta;
+        var norma = sugerida.Fontes[0].Norma;
+        if (classe is null)
+        {
+            return new(Gravidade.Confira, Codigo, escrito, sugerida.Codigo, norma, $"O código {escrito} não está na tabela oficial de códigos que o programa usa.");
+        }
+        if (!codigos.Contains(escrito) && !tabelas.ValeSoParaProdutos(escrito))
+        {
+            return new(Gravidade.Confira, Codigo, escrito, sugerida.Codigo, classe.Fontes[0].Norma,
+                $"O código {escrito} depende da operação, e não do NCM: o programa sugere o {sugerida.Codigo} pelo produto.");
+        }
+        return umaSo
+            ? new(Gravidade.Difere, Codigo, escrito, sugerida.Codigo, norma, Diferenca(r, sugerida))
+            : new(Gravidade.Confira, Codigo, escrito, string.Join(", ", codigos), norma,
+                $"O NCM tem mais de uma regra. O programa sugere o {sugerida.Codigo}. {Diferenca(r, sugerida)}".TrimEnd());
+    }
+
+    /// <summary>Quanto de CBS e IBS o item teria com o código sugerido. Vazio quando não muda ou não há como comparar.</summary>
+    private static string Diferenca(IbsCbsDaNota r, Classificacao sugerida)
+    {
+        if (r is not { Base: { } baseDaConta } || !sugerida.TemConta)
+        {
+            return "";
+        }
+        (TributoDaNota? Lido, decimal Reducao)[] tributos = [(r.IbsUf, sugerida.ReducaoIbs), (r.IbsMun, sugerida.ReducaoIbs), (r.Cbs, sugerida.ReducaoCbs)];
+        var lidos = tributos.Where(t => t.Lido is not null).ToList();
+        if (lidos.Any(t => t.Lido!.Diferido != 0 || t.Lido.Devolvido != 0))
+        {
+            return "";
+        }
+        var seria = lidos.Sum(t => Sobre(baseDaConta, t.Lido!.Aliquota * (100 - t.Reducao) / 100));
+        var traz = lidos.Sum(t => t.Lido!.Valor);
+        return seria == traz ? "" : $"Com o {sugerida.Codigo}, a CBS e o IBS do item seriam {FormatoBr.Reais(seria)}; a nota traz {FormatoBr.Reais(traz)}.";
+    }
+
+    private static decimal Sobre(decimal baseDaConta, decimal aliquota) => decimal.Round(baseDaConta * aliquota / 100, 2, MidpointRounding.AwayFromZero);
+
+    private static AliquotasDoPeriodo Teste(TabelasEmbutidas tabelas) =>
+        tabelas.Aliquotas(tabelas.Periodos(new(2027, 1, 1))[0], new Hipoteses());
+
+    private static string Percentual(decimal valor) => FormatoBr.Aliquota(valor) + "%";
+}

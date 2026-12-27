@@ -17,6 +17,23 @@
                 <StackPanel Visibility="{Binding TemNota, Converter={StaticResource Ver}}">
                     <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Acima12}" Text="{Binding Cabecalho, Mode=OneWay}" />
 
+                    <StackPanel x:Name="RaioX" Margin="{StaticResource Acima12}">
+                        <TextBlock Style="{StaticResource Trecho}" Text="Raio X da nota como foi emitida" />
+                        <TextBlock x:Name="ResumoDoRaioX" Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding ResumoDoRaioX, Mode=OneWay}" />
+                        <ItemsControl ItemsSource="{Binding RaioX, Mode=OneWay}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="{StaticResource Acima12}">
+                                        <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Frase, Mode=OneWay}" />
+                                        <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Porque, Mode=OneWay}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Corpo}" Text="{Binding SobraDoRaioX, Mode=OneWay}" Visibility="{Binding TemSobraDoRaioX, Converter={StaticResource Ver}}" />
+                        <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="O Raio X olha o código de cada item pelo NCM, a redução e a conta de IBS e CBS. Não confere a base de cálculo nem diz se a Sefaz aceita a nota." />
+                    </StackPanel>
+
                     <StackPanel x:Name="Perguntas" Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left">
                         <c:Campo Nome="Regime de quem emitiu" Visibility="{Binding PedeRegime, Converter={StaticResource Ver}}">
                             <ComboBox ItemsSource="{x:Static t:NotaVM.Regimes}" SelectedIndex="{Binding Regime}" AutomationProperties.Name="Regime de quem emitiu a nota" />

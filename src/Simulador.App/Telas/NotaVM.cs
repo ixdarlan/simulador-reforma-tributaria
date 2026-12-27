@@ -126,6 +126,17 @@ public sealed class NotaVM : Observavel
 
     public string Ressalva => PaginasDaEmpresa.Estimativa;
 
+    /// <summary>A revisão da nota como foi emitida. Não depende das respostas da conta.</summary>
+    public string ResumoDoRaioX { get; private set; } = "";
+
+    private IReadOnlyList<Achado> _achados = [];
+
+    public IReadOnlyList<Achado> RaioX => _achados.Count > MaximoDeLinhas ? [.. _achados.Take(MaximoDeLinhas)] : _achados;
+
+    public string SobraDoRaioX => _achados.Count > MaximoDeLinhas ? $"E mais {_achados.Count - MaximoDeLinhas} pontos." : "";
+
+    public bool TemSobraDoRaioX => _achados.Count > MaximoDeLinhas;
+
     /// <summary>Lê o arquivo fora da linha da janela. O que der errado fica em <see cref="Erro"/>, e a nota anterior sai.</summary>
     public Task Abrir(string caminho)
     {
@@ -137,15 +148,18 @@ public sealed class NotaVM : Observavel
     private async Task Ler(string caminho, CancellationToken cancelar)
     {
         (Nota, Calculada, Erro, Ocupada, Quadros, Fora, Avisos) = (null, null, "", true, [], [], []);
+        (ResumoDoRaioX, _achados) = ("", []);
         Avisar("");
         try
         {
-            var nota = await Task.Run(() =>
+            var (nota, raioX) = await Task.Run(() =>
             {
                 using var arquivo = File.OpenRead(caminho);
-                return LeitorDaNfe.Ler(arquivo);
+                var lida = LeitorDaNfe.Ler(arquivo);
+                return (lida, RaioXDaNota.Conferir(lida, _tabelas));
             }, cancelar);
             cancelar.ThrowIfCancellationRequested();
+            (ResumoDoRaioX, _achados) = (raioX.Resumo, raioX.Achados);
             var sugeridas = RespostasDaNota.Sugeridas(nota);
             Nota = nota;
             (_regime, _anexo, _receita, _comprador, _revende) = (
