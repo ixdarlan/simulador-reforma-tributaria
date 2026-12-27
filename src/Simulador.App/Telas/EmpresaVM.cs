@@ -24,13 +24,16 @@ public sealed class DocumentoDaEmpresa(string? caminho = null)
 public sealed record EstadoDaEmpresa(EmpresaSalva? Empresa, DocumentoDaEmpresa Documento);
 
 /// <summary>Um item do estoque, com a marca de quem não dá crédito.</summary>
-public sealed class ItemDoEstoqueVM(ItemDoInventario item, Action mudou) : Observavel
+/// <param name="semEscolha">O NCM já o deixa fora das 12 parcelas, e não há como incluir.</param>
+public sealed class ItemDoEstoqueVM(ItemDoInventario item, bool semEscolha, Action mudou) : Observavel
 {
     public ItemDoInventario Item { get; private set; } = item;
 
+    public bool PodeMarcar => !semEscolha;
+
     public bool Fora
     {
-        get => Item.ForaDoCredito;
+        get => semEscolha || Item.ForaDoCredito;
         set
         {
             if (value != Fora)
@@ -119,7 +122,9 @@ public sealed class EmpresaVM : Observavel
         {
             var fora = Inventario.Count(i => i.Fora);
             var itens = Inventario.Count == 1 ? "1 item" : $"{Inventario.Count} itens";
-            return $"{itens}, {FormatoBr.Reais(Inventario.Where(i => !i.Fora).Sum(i => i.Item.Valor))} com direito ao crédito." + (fora == 0 ? "" : fora == 1 ? " 1 fora." : $" {fora} fora.");
+            var comDireito = EstoqueDeAbertura.ComDireito([.. Inventario.Select(i => i.Item)], Regime, _tabelas);
+            return $"{itens}, {FormatoBr.Reais(comDireito)} com direito ao crédito." + (fora == 0 ? "" : fora == 1 ? " 1 fora." : $" {fora} fora.")
+                + (Regime == RegimeVendedor.LucroReal ? " No Lucro Real, só o monofásico conta." : "");
         }
     }
 
@@ -182,7 +187,7 @@ public sealed class EmpresaVM : Observavel
     public IReadOnlyList<Opcao<int>> MesesDoPedido => EstoqueDeAbertura.PedidoPadrao(Hipoteses.Atual).Month == 1 ? PedidoComJaneiro : PedidoComMarco;
 
     /// <summary>Só o Lucro Presumido pede o crédito do estoque.</summary>
-    public bool PedeCreditoDoEstoque => Regime == RegimeVendedor.LucroPresumido;
+    public bool PedeCreditoDoEstoque => Regime is RegimeVendedor.LucroPresumido or RegimeVendedor.LucroReal;
 
     /// <summary>O mês do pedido em 2027. Zero é o automático: acompanha o início da cobrança, e nada vai ao arquivo.</summary>
     public int? MesDoPedido
@@ -370,7 +375,7 @@ public sealed class EmpresaVM : Observavel
             : avisos.Count > 0 ? avisos[0] : "Copie as linhas no Excel antes: nome, código e custo de cada item.";
     }
 
-    /// <summary>O que a janela da planilha precisa saber do estoque. O código não muda o crédito.</summary>
+    /// <summary>O que a janela da planilha precisa saber do estoque. O NCM diz o que dá crédito.</summary>
     public ListaDaPlanilha EstoqueDaPlanilha() => new(OndeColar.Estoque, "Estoque da planilha", "item", "itens", Inventario.Count, (linhas, trocar) =>
     {
         EmDia();
@@ -387,7 +392,14 @@ public sealed class EmpresaVM : Observavel
         var ficam = trocar ? [] : Inventario.Select(i => i.Item).ToList();
         var cabem = linhas.Take(GruposVM.Maximo - ficam.Count).ToList();
         // Na planilha do estoque, a alíquota é a de PIS e Cofins: zero quer dizer que não há o que devolver.
-        TrocarInventario([.. ficam, .. cabem.Select(l => new ItemDoInventario(l.Nome.Length > 0 ? l.Nome : l.Codigo ?? "Sem nome", l.Codigo, l.Valor, l.Aliquota == 0))]);
+        // Com o NCM, a lei decide: o monofásico entra mesmo com zero, que é a alíquota da revenda.
+        bool Fora(LinhaColada l) => EstoqueDeAbertura.Compra(l.Codigo, _tabelas) switch
+        {
+            CompraDoItem.SemImposto or CompraDoItem.BebidaFria => true,
+            CompraDoItem.Monofasica => false,
+            _ => l.Aliquota == 0,
+        };
+        TrocarInventario([.. ficam, .. cabem.Select(l => new ItemDoInventario(l.Nome.Length > 0 ? l.Nome : l.Codigo ?? "Sem nome", l.Codigo, l.Valor, Fora(l)))]);
         var recado = Colagem.Recado(cabem.Count, cabem.Sum(l => l.Valor));
         return linhas.Count > cabem.Count ? $"{recado} As outras {linhas.Count - cabem.Count} não couberam: o limite é {GruposVM.Maximo}." : recado;
     }
@@ -400,9 +412,12 @@ public sealed class EmpresaVM : Observavel
         Estoque = FormatoBr.Numero(total);
     }
 
+    private ItemDoEstoqueVM ItemNaTela(ItemDoInventario item) =>
+        new(item, EstoqueDeAbertura.NuncaEntra(EstoqueDeAbertura.Compra(item.Codigo, _tabelas)), () => Mexer(""));
+
     private void TrocarInventario(IReadOnlyList<ItemDoInventario> itens)
     {
-        Inventario = [.. itens.Select(i => new ItemDoEstoqueVM(i, () => Mexer("")))];
+        Inventario = [.. itens.Select(ItemNaTela)];
         Mexer("");
         Avisar();
     }
@@ -589,7 +604,7 @@ public sealed class EmpresaVM : Observavel
             _textos[nameof(DiasParaReceber)] = e.DiasParaReceber == 0 ? "" : $"{e.DiasParaReceber}";
             _textos[nameof(OutrasDespesas)] = e.OutrasDespesas == 0 ? "" : FormatoBr.Numero(e.OutrasDespesas);
         }
-        Inventario = [.. (salva?.Empresa.Inventario ?? []).Select(i => new ItemDoEstoqueVM(i, () => Mexer("")))];
+        Inventario = [.. (salva?.Empresa.Inventario ?? []).Select(ItemNaTela)];
         foreach (var lista in Listas)
         {
             lista.Usar(salva?.Empresa.Grupos.Where(g => lista.Areas.Contains(g.Area)) ?? []);

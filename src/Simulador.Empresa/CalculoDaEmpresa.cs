@@ -324,9 +324,9 @@ public static class CalculoDaEmpresa
             m.Registrar("split.giro", "O que deixa de girar no caixa, uma vez", $"−{{0}} × ({GiroDoSplit.DiasAteOVencimento} − {e.DiasParaReceber} dias) ÷ 30", [Reais("CBS e IBS das vendas", cbs.Debito + ibs.Debito)],
                 GiroDoSplit.Estimar(cbs.Debito + ibs.Debito, e.DiasParaReceber), Situacao.Interpretacao, metodo);
         }
-        if (p is not null && e.EstoqueComCredito > 0 && e.Regime == RegimeVendedor.LucroPresumido && EstoqueDeAbertura.CaiNo(EstoqueDeAbertura.Pedido(e, h), p))
+        if (p is not null && EstoqueDeAbertura.ComDireito(e, t) is > 0 and var estoque && EstoqueDeAbertura.CaiNo(EstoqueDeAbertura.Pedido(e, h), p))
         {
-            DoEstoque(m, p, impostos.GetValueOrDefault(Imposto.Cbs), e, t);
+            DoEstoque(m, p, impostos.GetValueOrDefault(Imposto.Cbs), estoque, e, t);
         }
         var sobra = m.Registrar("sobra", "Sobra do mês", saldo == 0 ? "{0} − {1} − {2}" : "{0} − {1} − {2} + {3}",
             [Reais("vendas", vendas), Reais("compras", compras), Reais("impostos a recolher", aRecolher), Reais("saldo credor", saldo)],
@@ -345,13 +345,13 @@ public static class CalculoDaEmpresa
     }
 
     /// <summary>São doze parcelas, e acaba: não entra na sobra nem no que se recolhe. A conta mostra o que a parcela faz com a CBS do mês.</summary>
-    private static void DoEstoque(Memoria m, Periodo p, ImpostoDoMes? cbs, DadosDaEmpresa e, ITabelas t)
+    private static void DoEstoque(Memoria m, Periodo p, ImpostoDoMes? cbs, decimal estoque, DadosDaEmpresa e, ITabelas t)
     {
-        var x = EstoqueDeAbertura.Mensal(e.EstoqueComCredito);
+        var x = EstoqueDeAbertura.Mensal(estoque);
         // O mês do pedido é suposição até a pessoa escolher.
         var doMes = e.ApropriacaoDoEstoque is null ? Situacao.Interpretacao : Situacao.Informado;
         IReadOnlyList<Fonte> conta = [t.Norma("dec12955.estoque"), t.Norma("nt013")], uso = [t.Norma("lc214.381"), t.Norma("dec12955.estoque")];
-        m.Registrar("estoque.base", "Estoque com direito, em 12 partes", "{0} ÷ 12", [Reais("estoque", e.EstoqueComCredito)], x.Base, Situacao.Oficial, conta);
+        m.Registrar("estoque.base", "Estoque com direito, em 12 partes", "{0} ÷ 12", [Reais("estoque", estoque)], x.Base, Situacao.Oficial, conta);
         m.Registrar("estoque.pis", "PIS sobre uma parte", "{0} × {1}", [Reais("parte do estoque", x.Base), Porcento("PIS", EstoqueDeAbertura.Pis)], x.Pis, Situacao.Oficial, conta);
         m.Registrar("estoque.cofins", "Cofins sobre uma parte", "{0} × {1}", [Reais("parte do estoque", x.Base), Porcento("Cofins", EstoqueDeAbertura.Cofins)], x.Cofins, Situacao.Oficial, conta);
         m.Registrar("estoque.parcela", "Crédito do estoque de abertura, por mês", "{0} + {1}", [Reais("PIS", x.Pis), Reais("Cofins", x.Cofins)], x.Parcela, doMes, conta);

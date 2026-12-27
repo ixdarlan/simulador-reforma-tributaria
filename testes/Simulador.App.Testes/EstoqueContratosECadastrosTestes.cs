@@ -168,6 +168,22 @@ public sealed class EstoqueContratosECadastrosTestes
     });
 
     [Fact]
+    public void Item_que_o_NCM_exclui_fica_desmarcado_e_sem_escolha() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        const string Farmacia = "Item\tNCM\tCusto\tAlíquota\nPerfume\t3303.00.10\t10.000,00\t0\nCerveja\t2203.00.00\t5.000,00\t9,25";
+        NaLoja(vm, Pagina.Estoque);
+
+        // Act
+        vm.Empresa.ColarEstoque(Farmacia);
+        EmDia(vm);
+
+        // Assert
+        Assert.Equal([(true, true), (false, false)], vm.Empresa.Inventario.Select(i => (i.Dentro, i.PodeMarcar)));
+        Assert.Equal("10.000,00", vm.Empresa.Estoque);
+    });
+
+    [Fact]
     public void Estoque_contrato_e_maquina_vao_ao_arquivo_e_voltam_com_o_Desfazer() => Palco.Abrir(1280, (vm, janela) =>
     {
         NaLoja(vm, Pagina.Estoque);
