@@ -17,7 +17,12 @@ public static class RelatorioDoContrato
         // terceiros: saem as duas colunas, o total delas na resposta e no efeito das hipóteses.
         var semSobra = op.Vendedor == RegimeVendedor.SimplesNacional;
         IReadOnlyList<string> Colunas(IReadOnlyList<string> todas) => semSobra ? [.. todas.Take(2)] : todas;
-        var resposta = semSobra && v.PrecoTravado ? $"O preço está travado até {v.Fim.Month:00}/{v.Fim.Year}." : p.Resposta;
+        // Sem preço travado, decide só pelo preço a cobrar: "nada muda" também dependeria da sobra escondida.
+        var ate = $"até {v.Fim.Month:00}/{v.Fim.Year}";
+        var resposta = !semSobra ? p.Resposta
+            : v.PrecoTravado ? $"O preço está travado {ate}."
+            : Math.Abs(k.ACobrar) <= Indicador.Tolerancia ? $"O preço combinado aguenta {ate}: nada muda."
+            : p.Resposta;
         return new(
             "Contrato e reforma tributária",
             $"{nome}: {Reais(k.PrecoDeHoje)} por mês, de {Data(v.Inicio)} a {Data(v.Fim)}, {preco}. {Textos.DescreverVenda(op)}.",
