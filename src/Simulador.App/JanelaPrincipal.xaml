@@ -210,6 +210,7 @@
                             <ContextMenu AutomationProperties.Name="Exportar">
                                 <MenuItem Header="Relatório em PDF" Click="ExportarPdf" Visibility="{Binding TemPdf, Converter={StaticResource Ver}}" />
                                 <MenuItem Header="Planilha em CSV" Click="ExportarCsv" />
+                                <MenuItem Header="Todos os períodos (CSV)" Click="ExportarTodosOsPeriodos" Visibility="{Binding TemTodosOsPeriodos, Converter={StaticResource Ver}}" />
                                 <MenuItem Header="Imagem do gráfico" Click="ExportarImagem" Visibility="{Binding TemGrafico, Converter={StaticResource Ver}}" />
                                 <MenuItem Header="Copiar a tabela" Click="CopiarTabela" />
                             </ContextMenu>

@@ -315,6 +315,9 @@ public sealed class JanelaVM : Observavel
 
     public bool TemPdf => Ferramenta?.TemPdf ?? NaVenda;
 
+    /// <summary>Nas páginas da empresa, a exportação da transição inteira.</summary>
+    public bool TemTodosOsPeriodos => Ferramenta is AreaVM { TemConta: true };
+
     public bool TemGrafico => Ferramenta?.TemGrafico ?? Pagina != Pagina.Cadastros;
 
     /// <summary>A da janela, dividida pelo zoom.</summary>
@@ -585,6 +588,7 @@ public sealed class JanelaVM : Observavel
         Avisar(nameof(Titulo));
         Avisar(nameof(TemOQueExportar));
         Avisar(nameof(TemPdf));
+        Avisar(nameof(TemTodosOsPeriodos));
         Avisar(nameof(TemGrafico));
         Avisar(nameof(Resposta));
         Avisar(nameof(Complemento));
