@@ -2,6 +2,7 @@ using System.Text;
 using Simulador.Empresa;
 using Simulador.Motor;
 using Simulador.Parametros;
+using Simulador.Relatorio;
 using Simulador.Sped;
 
 namespace Simulador.Testes.Sped;
@@ -520,5 +521,49 @@ public class EfdTestes
         Assert.Contains("Potes e pratos de plástico", Nomes(Encoding.Latin1));
         Assert.Equal(Nomes(Encoding.Latin1), Nomes(new UTF8Encoding(false)));
         Assert.Equal(Nomes(Encoding.Latin1), Nomes(new UTF8Encoding(true)));
+    }
+
+    private static ArquivosLidos ComSt()
+    {
+        var produto = G.Produtos[0].Codigo;
+        var venda = "|C180|55|01112026|30112026|X3|22021000||1000,00|\r\n|C181|04|5405|1000,00|0,00||||||";
+        var compra = "|C100|0|1|F1|55|00|1|9||01112026|01112026|500,00|0|0,00|0,00|500,00|9|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|\r\n"
+            + $"|C170|1|{produto}||1,00000|UN|500,00|0,00|0|060|1403||500,00|0,00|0,00|0,00|0,00|0,00||||0,00|0,00|0,00|||||||||||||";
+        return new ArquivosLidos().Com(Ecd()).Com(Contribuicoes(G with { Mais = venda })).Com(Icms(G with { Mais = compra }));
+    }
+
+    [Fact]
+    public void O_que_tem_ST_fica_guardado_na_empresa_com_o_mesmo_valor_da_lista()
+    {
+        // Arrange
+        var arquivos = ComSt();
+
+        // Act
+        var r = Montar(arquivos);
+
+        // Assert
+        string Lista(string id) => r.Itens.Single(i => i.Id == id).Valor;
+        Assert.Equal((Lista("st"), Lista("st:c")), (FormatoBr.Numero(r.Empresa.VendasComStFora!.Value), FormatoBr.Numero(r.Empresa.ComprasComStFora!.Value)));
+        Assert.True(r.Empresa.VendasComStFora > 0 && r.Empresa.ComprasComStFora > 0);
+    }
+
+    [Fact]
+    public void O_valor_guardado_cresce_junto_com_os_grupos()
+    {
+        var arquivos = ComSt();
+
+        var (antes, depois) = (Montar(arquivos).Empresa, Montar(arquivos, (RascunhoDaEmpresa.Crescimento, 10)).Empresa);
+
+        Assert.Equal(decimal.Round(antes.VendasComStFora!.Value * 1.1m, 0), decimal.Round(depois.VendasComStFora!.Value, 0));
+        Assert.Equal(decimal.Round(antes.ComprasComStFora!.Value * 1.1m, 0), decimal.Round(depois.ComprasComStFora!.Value, 0));
+    }
+
+    [Fact]
+    public void EFD_sem_ST_guarda_zero_e_so_a_ECD_nao_sabe()
+    {
+        var (comEfd, soEcd) = (Montar(Tres()).Empresa, Montar(new ArquivosLidos().Com(Ecd())).Empresa);
+
+        Assert.Equal((0m, 0m), (comEfd.VendasComStFora, comEfd.ComprasComStFora));
+        Assert.Equal((null, null), (soEcd.VendasComStFora, soEcd.ComprasComStFora));
     }
 }
