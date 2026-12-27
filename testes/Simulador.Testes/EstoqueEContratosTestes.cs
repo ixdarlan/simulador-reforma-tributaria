@@ -230,7 +230,7 @@ public class EstoqueEContratosTestes
         var avisos = PaginasDaEmpresa.AvisosDoContrato(Contas(simples), contrato);
 
         // Assert
-        Assert.Equal(vai, avisos.Any(a => a.Contains("parte do imposto que está no DAS", StringComparison.Ordinal)));
+        Assert.Equal(vai, avisos.Any(a => a.Contains("está incompleta", StringComparison.Ordinal)));
         Assert.DoesNotContain(avisos, a => a.Contains("Receita", StringComparison.Ordinal) || a.Contains("sublimite", StringComparison.Ordinal));
     }
 
