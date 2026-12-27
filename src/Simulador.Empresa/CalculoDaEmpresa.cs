@@ -327,7 +327,7 @@ public static class CalculoDaEmpresa
         List<string> frases = [];
         if (comSaldo.Contains(Imposto.Cbs) || comSaldo.Contains(Imposto.Ibs))
         {
-            frases.Add("CBS e IBS: o que sobra abate os próximos meses ou pode ser pedido de volta, para usar em até 5 anos. A análise do pedido leva até 180 dias, ou menos em alguns casos.");
+            frases.Add("CBS e IBS: o que sobra pode ser usado em até 5 anos. Abate os próximos meses ou pode ser pedido de volta. A análise do pedido leva até 180 dias, ou menos em alguns casos.");
             if (e is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true })
             {
                 frases.Add("Quem recebe a devolução não pode voltar a pagar CBS e IBS no DAS no mesmo ano nem no seguinte.");
