@@ -32,6 +32,8 @@
 - Com "Segurar o preço", a tela "Simples por fora" e a conta da empresa dão a mesma diferença entre ficar no DAS e sair. Com "Repassar tudo", a conta da empresa sobe o preço das vendas de quem está por fora, e a diferença é outra. As duas escrevem a premissa do preço de compra ao lado do número.
 - Para quem está por fora, as páginas da empresa dizem, junto da sobra repassando tudo, que ela supõe clientes aceitando o preço maior, e que a comparação com ficar no DAS é com o mesmo preço.
 - A tela "Simples por fora" conclui com o reajuste que empata e o reajuste máximo que o cliente aceita, como estimativa, e o crédito dos clientes segue a parte das vendas para empresas.
+- Comparar: mostra o crédito e o custo líquido de quem compra em A e em B; na planilha, as linhas vão para o fim.
+- Fornecedores: diz quem tem o menor custo em cada período, onde isso vira, e que o preço na nota é mantido; lista o que não entra (IPI, redução de base, FCP e importado).
 
 ## 2.6.0 (2026-12-27)
 

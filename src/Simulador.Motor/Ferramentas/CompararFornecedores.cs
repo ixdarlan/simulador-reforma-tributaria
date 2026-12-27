@@ -16,11 +16,35 @@ public sealed record CustoDaProposta(
     Situacao Situacao,
     IReadOnlyList<LinhaDeMemoria> Memoria);
 
+/// <summary>Períodos seguidos em que as mesmas propostas saem mais baratas.</summary>
+/// <param name="Propostas">Mais de uma quando empatam.</param>
+public sealed record TrechoDoMaisBarato(string De, string Ate, IReadOnlyList<string> Propostas);
+
 /// <summary>De quem sai mais barato comprar, depois do crédito.</summary>
 public static class CompararFornecedores
 {
     public const int Minimo = 2;
     public const int Maximo = 4;
+
+    /// <summary>Quem sai mais barato ao longo dos períodos. Cada trecho depois do primeiro é uma virada.</summary>
+    public static IReadOnlyList<TrechoDoMaisBarato> MaisBaratas(IReadOnlyList<CustoDaProposta> custos)
+    {
+        List<TrechoDoMaisBarato> trechos = [];
+        foreach (var periodo in custos.GroupBy(c => c.Periodo))
+        {
+            var menor = periodo.Min(c => c.Custo);
+            string[] quais = [.. periodo.Where(c => c.Custo == menor).Select(c => c.Proposta.Nome)];
+            if (trechos.Count > 0 && trechos[^1].Propostas.SequenceEqual(quais))
+            {
+                trechos[^1] = trechos[^1] with { Ate = periodo.Key };
+            }
+            else
+            {
+                trechos.Add(new(periodo.Key, periodo.Key, quais));
+            }
+        }
+        return trechos;
+    }
 
     /// <summary>A resposta que falta sobre o PIS e a Cofins numa das propostas. Sem ela não há número, nem o de hoje.</summary>
     public static string? Falta(Operacao modelo, IReadOnlyList<Proposta> propostas, Hipoteses h, ITabelas t)

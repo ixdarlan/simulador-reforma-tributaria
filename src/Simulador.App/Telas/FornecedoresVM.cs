@@ -143,7 +143,13 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
     /// <summary>O que se compra é o que está na venda aberta.</summary>
     public string OQueSeCompra { get; private set; } = "";
 
-    public override string Limite => "Não olha prazo, qualidade nem frete cobrado à parte."
+    private const string Premissa = "A conta mantém o preço na nota de cada proposta em todos os períodos.";
+
+    private const string Exclusoes = "Não entram IPI, redução de base do ICMS, FCP nem a alíquota de produto importado.";
+
+    protected override string Ressalva => $"{Premissa} {Exclusoes}";
+
+    public override string Limite => $"{Premissa} Não olha prazo, qualidade nem frete cobrado à parte. {Exclusoes}"
         + (Comprador == TipoComprador.SimplesNacional ? " Quem está no Simples não toma crédito: o custo é o preço." : Revende ? "" : " Compra para uso próprio não dá crédito de ICMS.");
 
     protected override IReadOnlyList<string> CamposErrados => [.. Propostas.SelectMany(p => p.CamposErrados)];
@@ -248,6 +254,11 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
             apoio.Add(motivo);
         }
 
+        if (Periodos.Count > 0)
+        {
+            apoio.Add(AoLongoDosPeriodos());
+        }
+
         LinhaDoQuadro Linha(string titulo, string letra, Func<CustoDaProposta, decimal> valor, string id, bool forte = false) =>
             new(titulo, [.. _custos.Where(c => c.Proposta.Nome == letra).Select(c => FormatoBr.Numero(valor(c)))], Forte: forte) { IdsDaMemoria = [id], Dona = letra };
         LinhaDoQuadro[] linhas =
@@ -271,6 +282,23 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
                 Referencia = new(a, $"igual à {_rotulos[a]}", $"que a {_rotulos[a]}"),
             },
             $"A {_rotulos[a]} e a {_rotulos[outra]} custam o mesmo em todos os períodos.");
+    }
+
+    /// <summary>Quem vence em cada trecho: onde o nome muda é a virada.</summary>
+    private string AoLongoDosPeriodos()
+    {
+        var trechos = CompararFornecedores.MaisBaratas(_custos);
+        string Quem(TrechoDoMaisBarato x) => x.Propostas.Count == 1 ? $"a {_rotulos[x.Propostas[0]]}" : $"{Textos.Lista([.. x.Propostas.Select(l => _rotulos[l])])}, empatadas,";
+        static string QuandoVence(TrechoDoMaisBarato x) => x.De == x.Ate
+            ? (x.De == CalculoHoje.Id ? "hoje" : $"em {Textos.NaFrase(x.De)}")
+            : $"de {Textos.NaFrase(x.De)} a {Textos.NaFrase(x.Ate)}";
+        if (trechos is [var unico])
+        {
+            return unico.Propostas.Count == 1
+                ? $"Em todos os períodos, a proposta {_rotulos[unico.Propostas[0]]} tem o menor custo."
+                : $"Em todos os períodos, {Textos.Lista([.. unico.Propostas.Select(l => _rotulos[l])])} empatam no menor custo.";
+        }
+        return $"O menor custo muda ao longo dos períodos: {string.Join("; ", trechos.Select(x => $"{Quem(x)} {QuandoVence(x)}"))}.";
     }
 
     // Só na reforma: hoje o PIS e a Cofins de fornecedor do Simples seguem outra regra (LC 214, art. 47, § 9º, II).

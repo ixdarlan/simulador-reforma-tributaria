@@ -150,6 +150,57 @@ public class FerramentasTestes
         Assert.All(custos.Where(c => c.Periodo == "2033"), c => Assert.Equal(0, c.Credito));
     }
 
+    [Fact]
+    public void Os_trechos_do_mais_barato_cobrem_todos_os_periodos_e_batem_com_o_menor_custo()
+    {
+        // Arrange
+        var custos = Comparar(new("A", RegimeVendedor.LucroReal, 10_000, 18), new("B", RegimeVendedor.SimplesNacional, 8_600, 18, Pequena));
+        var periodos = custos.Select(c => c.Periodo).Distinct().ToList();
+
+        // Act
+        var trechos = CompararFornecedores.MaisBaratas(custos);
+
+        // Assert
+        Assert.Equal((periodos[0], periodos[^1]), (trechos[0].De, trechos[^1].Ate));
+        foreach (var trecho in trechos)
+        {
+            var dentro = periodos.Skip(periodos.IndexOf(trecho.De)).Take(periodos.IndexOf(trecho.Ate) - periodos.IndexOf(trecho.De) + 1);
+            Assert.All(dentro, p => Assert.Equal(trecho.Propostas, custos.Where(c => c.Periodo == p && c.Custo == custos.Where(x => x.Periodo == p).Min(x => x.Custo)).Select(c => c.Proposta.Nome)));
+        }
+        Assert.All(trechos.Zip(trechos.Skip(1)), par => Assert.NotEqual(par.First.Propostas, par.Second.Propostas));
+    }
+
+    [Fact]
+    public void Propostas_iguais_empatam_num_trecho_so()
+    {
+        // Arrange
+        var custos = Comparar(new("A", RegimeVendedor.LucroReal, 10_000, 18), new("B", RegimeVendedor.LucroReal, 10_000, 18));
+
+        // Act
+        var trecho = Assert.Single(CompararFornecedores.MaisBaratas(custos));
+
+        // Assert
+        Assert.Equal(["A", "B"], trecho.Propostas);
+    }
+
+    [Theory]
+    [InlineData(TipoComprador.LucroReal)]
+    [InlineData(TipoComprador.ConsumidorFinal)]
+    public void Comparar_vendas_leva_o_credito_e_o_custo_de_quem_compra(TipoComprador comprador)
+    {
+        // Arrange
+        var a = Compra with { Comprador = comprador };
+        var b = a with { Vendedor = RegimeVendedor.LucroPresumido };
+
+        // Act
+        var linhas = CompararVendas.Calcular(a, b, H, H, T);
+
+        // Assert: o mesmo número que a tela da venda dá a quem compra.
+        var daVenda = Comparador.Comparar(a, H, T).Custos;
+        Assert.Equal(daVenda.Select(c => (c.Periodo, c.Creditos, c.Custo)), linhas.Select(l => (l.Periodo, l.CompradorDeA.Creditos, l.CompradorDeA.Custo)));
+        Assert.All(linhas, l => Assert.Equal(l.B.PrecoFinal - l.CompradorDeB.Creditos, l.CompradorDeB.Custo));
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(5)]
