@@ -69,6 +69,26 @@ public class ContratoPorForaTestes
         Assert.Contains(folha.Linhas, l => l.Celulas[0] == marco.Celulas[0].Texto && l.Celulas[1] == marco.Celulas[1].Texto);
     }
 
+    /// <summary>A mesma causa na página Vendas: "Repassando" mantinha o preço de hoje.</summary>
+    [Fact]
+    public void Na_pagina_Vendas_repassando_sobe_o_preco_de_quem_esta_por_fora()
+    {
+        // Arrange
+        var venda = new Grupo("v", "Manutenção", Area.Vendas, Contrato.Operacao);
+        var empresa = PorFora with { Grupos = [venda] };
+
+        // Act
+        var pagina = PaginasDaEmpresa.Vendas(new ContasDaEmpresa(empresa, H, T), "2027-03");
+        var r = CalculoDaEmpresa.Calcular(empresa, H, T);
+
+        // Assert
+        var marco = r.Periodos.Single(p => p.Periodo == "2027-03");
+        Assert.InRange(marco.Vendas, 10_905.06m, 10_905.10m);
+        Assert.InRange(r.Grupos.Single(g => g.Periodo == "2027-03").Fica, 8_943.98m, 8_944.02m);
+        Assert.StartsWith("Repassando todo o imposto, suas vendas vão de R$", pagina.Resposta);
+        Assert.NotEqual(pagina.Tabela.Linhas[0].Celulas[0].Texto, pagina.Tabela.Linhas[0].Celulas[1].Texto);
+    }
+
     [Fact]
     public void Dentro_do_DAS_o_preco_continua_o_mesmo()
     {

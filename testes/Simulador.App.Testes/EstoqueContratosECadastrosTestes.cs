@@ -292,9 +292,9 @@ public sealed class EstoqueContratosECadastrosTestes
         Assert.Contains(" a mais até 12/2033", Resposta(vm));
         var marco = vm.Ferramenta!.Tabela!.Linhas.First(l => l.Titulo.StartsWith("mar", StringComparison.OrdinalIgnoreCase));
         Assert.NotEqual(("10.000,00", "0,00"), (marco.Celulas[0], marco.Celulas[1]));
-        var csv = vm.Ferramenta.Csv();
-        Assert.Contains($";Para sobrar igual;{marco.Celulas[0].Replace(".", "", StringComparison.Ordinal)};", csv);
-        Assert.DoesNotContain("mar/27;Para sobrar igual;10000,00;", csv);
+        // Neste CSV, as colunas são as da tabela, e cada período é uma linha.
+        static string NaPlanilha(string numero) => numero.Replace(".", "", StringComparison.Ordinal);
+        Assert.Contains($"\r\n{marco.Titulo};{NaPlanilha(marco.Celulas[0])};{NaPlanilha(marco.Celulas[1])};", vm.Ferramenta.Csv());
     });
 
     [Fact]

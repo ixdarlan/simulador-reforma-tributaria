@@ -228,6 +228,8 @@ Quem tem uma empresa conhece as compras pelo valor da nota, com os impostos. É 
 
 *Exemplo do Anexo I com receita de R$ 600.000,00 em 12 meses. Abaixo desse nível de compras, ficar no DAS é melhor. Acima de 100%, as compras sozinhas não bastam. O programa usa o ICMS padrão do estado de quem vende. A conta não inclui o efeito de vender para empresa que quer crédito, que puxa para o outro lado.*
 
+**Repassar e contratos, por fora.** Na conta da empresa e nos contratos de quem paga CBS e IBS por fora, repassar tudo é subir o preço até a venda deixar, depois dos impostos, o mesmo que hoje: `preço = o que sobra hoje ÷ parte do preço que sobra por fora`. O preço de dentro do DAS não serve, porque lá ele não muda.
+
 ### 6.6 Uma venda só
 O programa aplica a alíquota efetiva à venda:
 
