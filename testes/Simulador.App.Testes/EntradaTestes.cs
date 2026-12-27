@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Simulador.App.Controles;
@@ -24,6 +25,22 @@ public sealed class EntradaTestes
     [Fact]
     public void Formulario_cabe_sem_rolar() => Palco.Abrir(1280, (_, janela) =>
         Assert.Equal(0, Entrada(janela).RolagemDoFormulario.ScrollableHeight));
+
+    [Fact]
+    public void Os_nomes_do_relatorio_ficam_recolhidos_ate_serem_pedidos() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var entrada = Entrada(janela);
+        var aoAbrir = entrada.CampoCliente.IsVisible;
+
+        entrada.BotaoIdentificar.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Palco.Assentar();
+        entrada.CampoCliente.Text = "Padaria Exemplo";
+        Palco.Assentar();
+
+        Assert.False(aoAbrir);
+        Assert.True(entrada.CampoCliente.IsVisible && entrada.CampoResponsavel.IsVisible);
+        Assert.Equal("Padaria Exemplo", vm.Venda.Relatorio.Cliente);
+    });
 
     [Theory]
     [InlineData(1024)]

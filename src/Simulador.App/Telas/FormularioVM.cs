@@ -96,6 +96,7 @@ public sealed class FormularioVM : Observavel
     private string? _marcaDoPisCofins;
     private (string Marca, PisCofinsHoje Modo)? _daEfd;
     private TipoDeRevenda? _revenda;
+    private readonly IdentificacaoVM? _relatorio;
     private AtividadeDoComprador? _atividade;
     private (string? Regra, bool DaEfd, IReadOnlyList<Opcao<EscolhaDoPisCofins>> Lista)? _escolhasDoPisCofins;
     private ServicoSemIss? _semIss;
@@ -122,10 +123,29 @@ public sealed class FormularioVM : Observavel
     /// <summary>Alguma coisa mudou: hora de refazer a conta. Leva o nome do campo quando é texto digitado.</summary>
     public event Action<string>? Mudou;
 
-    /// <summary>Só o formulário de Uma venda e o de Preço para sobrar, que saem em PDF, pedem a identificação.</summary>
-    public IdentificacaoVM? Relatorio { get; init; }
+    /// <summary>Só o formulário de Uma venda, que sai em PDF, pede a identificação.</summary>
+    public IdentificacaoVM? Relatorio
+    {
+        get => _relatorio;
+        init
+        {
+            _relatorio = value;
+            if (value is not null)
+            {
+                value.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(IdentificacaoVM.Aberta))
+                    {
+                        Avisar(nameof(IdentificacaoAberta));
+                    }
+                };
+            }
+        }
+    }
 
     public bool PedeIdentificacao => Relatorio is not null;
+
+    public bool IdentificacaoAberta => Relatorio is { Aberta: true };
 
     public static IReadOnlyList<Opcao<RegimeVendedor>> Vendedores { get; } = [.. Enum.GetValues<RegimeVendedor>().Select(v => new Opcao<RegimeVendedor>(v, v.Nome()))];
 
