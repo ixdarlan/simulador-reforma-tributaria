@@ -35,7 +35,7 @@ public partial class TermosTestes
     [InlineData("NCM 1006.30.21", "O código da mercadoria")]
     [InlineData("NBS 1.1401.11.00", "O código do serviço")]
     [InlineData("projeção", "Estimativa")]
-    [InlineData("Saldo credor", "Quando o crédito")]
+    [InlineData("Saldo credor", "Crédito que passa do imposto do mês")]
     [InlineData("Parcial", "Algum valor ficou de fora")]
     [InlineData("Preço", null)]
     [InlineData("", null)]

@@ -73,7 +73,7 @@ public static class CalculoDaEmpresa
         }
         if (meses.Any(m => m.SaldoCredor > 0))
         {
-            avisos.Add(new("saldo-credor", "Em algum período o crédito passa do débito. O que sobra vira saldo credor, a devolver no prazo da lei, e está na sobra do mês."));
+            avisos.Add(new("saldo-credor", "Em algum período o crédito passa do débito. O que sobra vira saldo credor, que abate os próximos meses; o de CBS e IBS pode ser pedido de volta, e está na sobra do mês."));
         }
         if (meses.Any(m => m.Valor("estoque.naoAbatido") > 0))
         {
