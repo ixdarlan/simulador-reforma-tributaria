@@ -25,7 +25,7 @@
 
                 <StackPanel x:Name="PerguntaDosEncargos" Margin="{StaticResource Acima12}" Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left" Visibility="{Binding PedeEncargos, Converter={StaticResource Ver}}">
                     <TextBlock Style="{StaticResource Trecho}" Text="Para calcular IRPJ, CSLL e a folha" />
-                    <c:Campo Nome="Lucro no ano" Nota="Antes de IRPJ e CSLL, no regime de hoje" Erro="{Binding Empresa.Erros[LucroAnual]}">
+                    <c:Campo Nome="Lucro no ano" Nota="{Binding NotaDoLucro}" Erro="{Binding Empresa.Erros[LucroAnual]}">
                         <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Empresa.LucroAnual, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Lucro anual antes de IRPJ e CSLL em reais, no regime de hoje" />
                     </c:Campo>
                     <c:Campo Nome="Folha no ano" Nota="Com 13º e férias" Erro="{Binding Empresa.Erros[FolhaAnual]}">

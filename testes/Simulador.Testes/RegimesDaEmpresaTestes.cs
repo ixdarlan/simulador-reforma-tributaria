@@ -455,6 +455,7 @@ public class RegimesDaEmpresaTestes
 
     [Theory]
     [InlineData("27101259", true)]
+    [InlineData("27111910", true)]
     [InlineData("39241000", false)]
     public void Combustivel_ao_consumidor_nao_conclui_contra_o_Presumido(string ncm, bool trava)
     {

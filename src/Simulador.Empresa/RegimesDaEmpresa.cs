@@ -446,7 +446,7 @@ public static class RegimesDaEmpresa
         }
         // A revenda de combustível para consumo tem presunção de 1,6%, e a conta usa a da mercadoria (Lei 9.249, art. 15, § 1º, I).
         if (grupos.Any(g => g.Area == Area.Vendas && g.Operacao is { Tipo: TipoOperacao.Mercadoria, Papel: PapelDoVendedor.Revende, CompradorRevende: false } op
-            && op.Produto is { } ncm && (ncm.StartsWith("2710", StringComparison.Ordinal) || ncm.StartsWith("2207", StringComparison.Ordinal))))
+            && op.Produto is { } ncm && (ncm.StartsWith("2710", StringComparison.Ordinal) || ncm.StartsWith("2711", StringComparison.Ordinal) || ncm.StartsWith("2207", StringComparison.Ordinal))))
         {
             travas.Add(new("Há venda de combustível para consumo: no Lucro Presumido a presunção do IRPJ é menor que a usada aqui.", Sempre, Contra: RegimeComparado.Presumido));
         }

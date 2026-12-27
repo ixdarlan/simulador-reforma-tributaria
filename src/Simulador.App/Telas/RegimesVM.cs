@@ -54,6 +54,10 @@ public sealed class RegimesVM : Observavel
 
     public bool PedeEncargos => Empresa.Aberta;
 
+    public string NotaDoLucro => Empresa.NoSimples
+        ? "Antes de IRPJ e CSLL, no regime de hoje, sem descontar os que vão dentro do DAS"
+        : "Antes de IRPJ e CSLL, no regime de hoje";
+
     /// <summary>Só quem vende serviço escolhe a atividade da presunção.</summary>
     public bool PedeAtividade => Empresa.Dados?.Grupos.Any(g => g.Area == Area.Vendas && g.Operacao.Tipo == TipoOperacao.Servico) == true;
 
