@@ -75,6 +75,9 @@ public sealed class Regua : Control
     /// <summary>O que está escrito em cima de cada coluna.</summary>
     internal IReadOnlyList<string> Valores => _desenho?.Valores ?? [];
 
+    /// <summary>As colunas em que se lê "igual" no lugar dos pontos.</summary>
+    internal IReadOnlyList<int> Iguais => _desenho?.Iguais ?? [];
+
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

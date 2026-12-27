@@ -47,6 +47,9 @@ public sealed class DesenhoDaRegua : FrameworkElement
 
     internal IReadOnlyList<string> Periodos { get; private set; } = [];
 
+    /// <summary>As colunas de um gráfico de diferença que não têm ponto por serem iguais à referência: vazias, pareceriam zero.</summary>
+    internal IReadOnlyList<int> Iguais => EhDiferenca && Geometria is { } g ? [.. Enumerable.Range(0, g.Colunas.Count).Where(i => g.Colunas[i].Faixas.Count == 0)] : [];
+
     internal bool TemColchete => ActualHeight >= AlturaParaOColchete;
 
     private double Escala => VisualTreeHelper.GetDpi(this).DpiScaleX * Ampliacao.GetEscala(this);
@@ -181,6 +184,10 @@ public sealed class DesenhoDaRegua : FrameworkElement
             dc.Pop();
         }
         LinhaDeHoje(dc);
+        foreach (var i in Iguais)
+        {
+            Igual(dc, i);
+        }
         for (var i = 0; i < indicador.Serie.Count; i++)
         {
             Rotulos(dc, i, indicador.Serie[i].Periodo);
@@ -242,8 +249,17 @@ public sealed class DesenhoDaRegua : FrameworkElement
         Linha(dc, altura, new(Tinta.Pincel(this, "Apoio"), Pixel) { DashStyle = new([6 * Escala, 4 * Escala], 0) }, 0.8);
         var hoje = Tinta.Texto(this, _indicador!.Referencia.NaLinha, 12, "Apoio");
         // À direita, a não ser que a última barra chegue lá: aí a palavra vai para o vão entre as duas primeiras, onde nunca há ponto.
-        var chega = _colunas.Count > 0 && _colunas[^1] is { Abaixo: false } ultima && ultima.Linhas > 0 && Eixo - ultima.Linhas * Passo < altura;
+        var chega = _colunas.Count > 0 && (_colunas[^1] is { Abaixo: false } ultima && ultima.Linhas > 0 && Eixo - ultima.Linhas * Passo < altura
+            || Geometria!.LinhasAcima > 0 && Iguais.Contains(_colunas.Count - 1));
         dc.DrawText(hoje, new(NoPixel(chega ? LarguraDaColuna - hoje.Width / 2 : ActualWidth - hoje.Width), altura - 2 - hoje.Height));
+    }
+
+    /// <summary>"igual", encostado na linha: em cima dela ou, quando todas as barras descem e ela está no alto, embaixo.</summary>
+    private void Igual(DrawingContext dc, int i)
+    {
+        var texto = Tinta.Texto(this, "igual", 12, "Apoio");
+        var y = Geometria!.LinhasAcima > 0 ? Eixo - 2 - texto.Height : Eixo + 2;
+        dc.DrawText(texto, new(NoPixel((i + 0.5) * LarguraDaColuna - texto.Width / 2), NoPixel(y)));
     }
 
     private void Linha(DrawingContext dc, double y, Pen caneta, double opacidade)
