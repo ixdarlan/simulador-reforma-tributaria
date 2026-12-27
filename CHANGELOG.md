@@ -1,5 +1,13 @@
 # Mudanças
 
+## 2.7.0 (em preparação)
+
+**Simples com CBS e IBS por fora do DAS**
+
+- **Os números da empresa do Simples mudam em relação à 2.6.0, também dentro do DAS.** A conta passa a manter o preço de compra de hoje, e o campo "Repassam" fica desativado, com o valor guardado no arquivo. Exemplo (Anexo I, R$ 600.000,00 em 12 meses, vendas de R$ 50.000,00 e compras de R$ 32.000,00 por mês): em 2033, dentro do DAS, a sobra mensal mostrada passa de R$ 15.729,45 para R$ 14.405,02, a mesma de hoje; por fora, de R$ 13.274,39 para R$ 12.238,96.
+- Com isso, a tela "Simples por fora" e a conta da empresa dão a mesma diferença entre ficar no DAS e sair, e as duas escrevem a premissa ao lado do número.
+- A tela "Simples por fora" conclui com o reajuste que empata e o reajuste máximo que o cliente aceita, como estimativa, e o crédito dos clientes segue a parte das vendas para empresas.
+
 ## 2.6.0 (2026-12-27)
 
 Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, mostra os avisos nas telas e nos PDFs, e pede o crédito do estoque em 12 parcelas. Os arquivos salvos na 2.5.1 continuam abrindo.

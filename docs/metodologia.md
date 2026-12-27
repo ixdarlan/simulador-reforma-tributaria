@@ -228,6 +228,16 @@ Quem tem uma empresa conhece as compras pelo valor da nota, com os impostos. É 
 
 *Exemplo do Anexo I com receita de R$ 600.000,00 em 12 meses. Abaixo desse nível de compras, ficar no DAS é melhor. Acima de 100%, as compras sozinhas não bastam. O programa usa o ICMS padrão do estado de quem vende. A conta não inclui o efeito de vender para empresa que quer crédito, que puxa para o outro lado.*
 
+Para quem vende a empresa, a tela "Simples por fora" conclui com dois reajustes do preço nas vendas para empresas. São **estimativa e método de cálculo, não regra legal**, e supõem as mesmas quantidades e a mesma faixa do Simples. `D` = por fora menos dentro; `s` = parte das vendas para empresas; `R` = receita do mês; `e` = alíquota efetiva; `x = (1 − i) × t ÷ (1 + t)`:
+
+- Crédito a mais dos clientes: `(CBS e IBS por fora − d × R) × s`.
+- Reajuste que empata para quem vende: `D ÷ (s × R × (1 − (e − d) − x))`.
+- Reajuste máximo que o cliente aceita sem perder: `(1 − i − d) ÷ (1 − i − x) − 1`, para o cliente que também credita o ICMS.
+
+Com `s` igual a zero não há reajuste: o cliente não tem crédito.
+
+**Preço do fornecedor.** A lei não diz se o fornecedor muda o preço quando a empresa sai do DAS. A tela "Simples por fora" e a conta da empresa do Simples, dentro ou fora do DAS, mantêm o preço de compra de hoje.
+
 ### 6.6 Uma venda só
 O programa aplica a alíquota efetiva à venda:
 
@@ -268,7 +278,7 @@ Cada produto vendido, cada compra e cada despesa é uma operação das seções 
 | Vendas que empatam | as vendas do mês que deixam a sobra de hoje, com a mesma quantidade e todos os preços reajustados no mesmo tanto |
 | Preço para sobrar igual | o preço de um produto que deixa a mesma sobra de hoje, com a compra de mesmo nome |
 
-**Fornecedores.** O imposto deles também muda, e com ele o preço de compra. O repasse vai de 0% a 100%: `preço = preço de hoje + repasse × (preço com tudo repassado − preço de hoje)`.
+**Fornecedores.** O imposto deles também muda, e com ele o preço de compra. O repasse vai de 0% a 100%: `preço = preço de hoje + repasse × (preço com tudo repassado − preço de hoje)`. Na empresa do Simples o repasse não se aplica: a conta mantém o preço de compra de hoje (seção 6.5), e o percentual informado fica guardado no arquivo.
 
 **Caixa.** Hoje, do meio do mês da venda até o vencimento passam cerca de 45 dias. Quando o banco separar CBS e IBS no pagamento, esse dinheiro deixa de girar: `−(CBS + IBS das vendas) × (45 − dias que o cliente leva para pagar) ÷ 30`. É uma vez só, e é estimativa.
 

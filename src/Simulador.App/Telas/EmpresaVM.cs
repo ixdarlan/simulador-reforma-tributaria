@@ -159,6 +159,13 @@ public sealed class EmpresaVM : Observavel
 
     public string Repasse { get => Texto(); set => Digitar(value); }
 
+    /// <summary>No Simples a conta mantém o preço de compra, e o campo fica desativado com o valor guardado.</summary>
+    public bool PodeMudarORepasse => !NoSimples;
+
+    public string NotaDoRepasse => NoSimples
+        ? "No Simples, a conta mantém o preço de compra de hoje. O valor fica guardado."
+        : "Do que muda no imposto deles, quanto chega ao preço de compra";
+
     /// <summary>Com a lista, é o total dela, e só se muda por ela.</summary>
     public string Estoque
     {
@@ -536,7 +543,8 @@ public sealed class EmpresaVM : Observavel
             _erros[nameof(Nome)] = "Dê um nome à empresa.";
         }
         var receita = NoSimples ? Ler(nameof(Receita12Meses), Validador.LimiteDoSimples, "O Simples vai até R$ 4.800.000,00 em 12 meses.") : 0;
-        var repasse = Ler(nameof(Repasse), 100, "Vai de 0% a 100%.");
+        // Desativado, o campo não trava a conta: vale o que já estava guardado.
+        var repasse = NoSimples ? Dados!.RepasseDosFornecedores : Ler(nameof(Repasse), 100, "Vai de 0% a 100%.");
         var estoque = Ler(nameof(Estoque), MaiorValor, grande);
         var dias = Ler(nameof(DiasParaReceber), 3650, "O prazo vai até 3.650 dias.");
         if (dias != decimal.Truncate(dias))

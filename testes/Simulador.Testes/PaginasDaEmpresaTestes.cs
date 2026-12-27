@@ -134,6 +134,23 @@ public class PaginasDaEmpresaTestes
         }
     }
 
+    [Theory]
+    [InlineData(false, "Dentro do DAS não há crédito, e o preço do fornecedor é o de hoje")]
+    [InlineData(true, "Com o preço do fornecedor de hoje, o crédito de CBS e IBS abate")]
+    public void No_Simples_a_tela_escreve_que_o_preco_de_compra_e_o_de_hoje(bool porFora, string porQue)
+    {
+        // Arrange
+        var contas = Contas(Loja.NoSimples with { PorForaDoDas = porFora, RepasseDosFornecedores = 50 });
+
+        // Act
+        var (visao, compras) = (PaginasDaEmpresa.VisaoGeral(contas, Marco), PaginasDaEmpresa.Compras(contas, Marco));
+
+        // Assert
+        Assert.Contains(porQue, Linhas(visao).Single(l => l[0] == "Compras"));
+        Assert.EndsWith(" A conta mantém o preço de compra de hoje.", compras.Complemento);
+        Assert.DoesNotContain("repassarem", compras.Complemento);
+    }
+
     [Fact]
     public void Compras_mostra_nota_credito_e_custo()
     {

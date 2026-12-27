@@ -138,7 +138,8 @@ public static partial class PaginasDaEmpresa
             ? $"Em {Quando(m)} você paga {Reais(m.Compras)} aos fornecedores, e nada volta como crédito."
             : $"Em {Quando(m)} você paga {Reais(m.Compras)} aos fornecedores, e {Reais(m.Creditos)} voltam como crédito.";
         var complemento = $"Depois do crédito, as compras custam {Reais(m.CustoDepoisDoCredito)}: {(Igual(mudou) ? "o mesmo que hoje" : $"{AMais(mudou)} que hoje")}."
-            + (e.RepasseDosFornecedores == 100 ? "" : $" Isso se os fornecedores repassarem {Porcento(e.RepasseDosFornecedores)} do que muda no imposto deles.");
+            + (e.Regime == RegimeVendedor.SimplesNacional ? " A conta mantém o preço de compra de hoje."
+                : e.RepasseDosFornecedores == 100 ? "" : $" Isso se os fornecedores repassarem {Porcento(e.RepasseDosFornecedores)} do que muda no imposto deles.");
 
         LinhaDaPagina Linha(Grupo g)
         {
@@ -321,9 +322,10 @@ public static partial class PaginasDaEmpresa
 
     private static string PorQueDasCompras(ContasDaEmpresa c, MesDaEmpresa m)
     {
-        if (c.Empresa is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: false })
+        if (c.Empresa.Regime == RegimeVendedor.SimplesNacional)
         {
-            return "Dentro do DAS não há crédito: muda o preço do fornecedor";
+            return c.Empresa.PorForaDoDas ? "Com o preço do fornecedor de hoje, o crédito de CBS e IBS abate"
+                : "Dentro do DAS não há crédito, e o preço do fornecedor é o de hoje";
         }
         var antes = c.Grupos(Area.Compras).Sum(g => c.Grupo(g.Id, CalculoHoje.Id).Imposto);
         var depois = c.Grupos(Area.Compras).Sum(g => c.Grupo(g.Id, m.Periodo).Imposto);
@@ -337,7 +339,7 @@ public static partial class PaginasDaEmpresa
         var ganham = c.Grupos(Area.Despesas).Where(g => c.Grupo(g.Id, m.Periodo).Imposto > c.Grupo(g.Id, CalculoHoje.Id).Imposto).Select(g => g.Nome).ToList();
         return ganham.Count switch
         {
-            0 => "Muda o preço do fornecedor",
+            0 => c.Empresa.Regime == RegimeVendedor.SimplesNacional ? "O preço do fornecedor é o de hoje" : "Muda o preço do fornecedor",
             1 => $"{ganham[0]} dá crédito",
             2 => $"{ganham[0]} e {ComMinuscula(ganham[1])} dão crédito",
             var n => $"{n} despesas dão crédito",

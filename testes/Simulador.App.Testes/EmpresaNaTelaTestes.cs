@@ -200,6 +200,25 @@ public sealed class EmpresaNaTelaTestes
     });
 
     [Fact]
+    public void No_Simples_o_repasse_fica_desativado_com_o_motivo_e_guardado() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        var area = ComALoja(vm, Pagina.VisaoGeral);
+        vm.Empresa.Repasse = "50";
+        area.EmDia();
+
+        // Act
+        vm.Empresa.Regime = RegimeVendedor.SimplesNacional;
+        area.EmDia();
+        Palco.Assentar();
+
+        // Assert
+        Assert.False(vm.Empresa.PodeMudarORepasse);
+        Assert.StartsWith("No Simples, a conta mantém o preço de compra de hoje.", vm.Empresa.NotaDoRepasse);
+        Assert.Equal((50m, "50,00"), (vm.Empresa.Dados!.RepasseDosFornecedores, vm.Empresa.Repasse));
+    });
+
+    [Fact]
     public void Desfazer_volta_a_empresa_e_nao_a_venda() => Palco.Abrir(1280, (vm, janela) =>
     {
         ComALoja(vm, Pagina.Vendas);

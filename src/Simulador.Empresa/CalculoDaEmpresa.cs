@@ -258,7 +258,7 @@ public static class CalculoDaEmpresa
             CreditoDoCliente = CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t).Creditos,
         };
 
-    /// <summary>O preço de compra anda com o imposto do fornecedor, na medida do repasse, mesmo quando a empresa segura o dela.</summary>
+    /// <summary>O preço de compra anda com o imposto do fornecedor, na medida do <see cref="DadosDaEmpresa.RepasseQueVale"/>, mesmo quando a empresa segura o dela.</summary>
     internal static List<Linha> DaCompra(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
         h = h with { Preco = HipoteseDePreco.RepassarTudo };
@@ -266,12 +266,13 @@ public static class CalculoDaEmpresa
         List<Linha> linhas = [Comprada(g, hoje, true, t)];
         var periodos = t.Periodos(h.InicioDaCobranca);
         var contas = Comparador.Periodos(g.Operacao, h, t);
+        var repasse = e.RepasseQueVale();
         for (var i = 0; i < periodos.Count; i++)
         {
             var conta = contas[i];
-            if (e.RepasseDosFornecedores != 100 && !periodos[i].EhTeste)
+            if (repasse != 100 && !periodos[i].EhTeste)
             {
-                var preco = Arredondamento.Dinheiro(hoje.PrecoFinal + Arredondamento.Fracao(e.RepasseDosFornecedores) * (conta.PrecoFinal - hoje.PrecoFinal), h.Arredondamento);
+                var preco = Arredondamento.Dinheiro(hoje.PrecoFinal + Arredondamento.Fracao(repasse) * (conta.PrecoFinal - hoje.PrecoFinal), h.Arredondamento);
                 conta = NoPreco(CalculoReforma.CalcularComPrecoFinal(preco, g.Operacao, periodos[i], h, t), preco);
             }
             linhas.Add(Comprada(g, conta, periodos[i].EhTeste, t));
