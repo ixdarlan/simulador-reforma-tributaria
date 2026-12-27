@@ -22,6 +22,28 @@ public class ContaDaNotaTestes
 
     private static decimal Preco(ContaCalculada c, string periodo) => c.Total(c.Periodos.ToList().IndexOf(periodo)).Preco;
 
+    [Fact]
+    public void Venda_sem_a_UF_do_cliente_fica_fora()
+    {
+        var c = Calcular(Ler(Nota(Item())) with { UfDoDestino = "" });
+
+        Assert.Contains("sem a UF do cliente", Assert.Single(c.Fora).Motivo, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Planilha_sem_NCM_fica_fora_e_nao_fala_de_protocolo()
+    {
+        // Arrange
+        var n = Ler(Nota(Item(ncm: "") + Arroz(), total: 1000, situacao: null)) with { DePlanilha = true };
+
+        // Act
+        var c = Calcular(n);
+
+        // Assert
+        Assert.Contains("NCM", Assert.Single(c.Fora).Motivo);
+        Assert.DoesNotContain(c.Avisos, a => a.Contains("protocolo", StringComparison.Ordinal) || a.Contains("cancelada", StringComparison.Ordinal));
+    }
+
     /// <summary>O exemplo da proposta: a panela sobe, o arroz cai, e quem vê um produto só não vê a nota.</summary>
     [Fact]
     public void Nota_com_panela_e_arroz_hoje_e_ate_2033()

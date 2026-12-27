@@ -1,0 +1,59 @@
+using Simulador.Empresa.Notas;
+using Simulador.Motor;
+using Simulador.Sped;
+using static Simulador.Testes.Notas.XmlDeTeste;
+
+namespace Simulador.Testes.Notas;
+
+public class RascunhoDasNotasTestes
+{
+    private const string SemPisCofins = "<PISNT><CST>06</CST></PISNT>", SemCofins = "<COFINSNT><CST>06</CST></COFINSNT>";
+
+    private static NotasLidas Ler(params string[] xmls) => PastaDeNotas.Ler([.. xmls.Select((x, i) => new ArquivoPorLer($"{i}.xml", () => Arquivo(x)))]);
+
+    private static Rascunho Montar(NotasLidas lidas, Dictionary<string, decimal>? respostas = null) =>
+        RascunhoDasNotas.Montar(lidas, null, respostas ?? [], new Hipoteses(), Casos.Tabelas);
+
+    [Fact]
+    public void Mostra_as_vendas_as_notas_que_nao_contaram_e_se_o_total_fecha()
+    {
+        // Arrange
+        var nota = Nota(Item(), total: 600);
+        var lidas = Ler(nota, nota, "<a/>");
+
+        // Act
+        var r = Montar(lidas);
+
+        // Assert
+        Assert.Single(r.Itens, i => i.Grupo == GrupoDeItens.Vendas && i.Valor == "600,00");
+        Assert.Contains(r.Itens, i => i.Grupo == GrupoDeItens.ForaDaConta && i.Motivo!.Contains("repetida", StringComparison.OrdinalIgnoreCase));
+        Assert.True(Assert.Single(r.Conferencias).Bate);
+        Assert.Contains(r.Avisos, a => a.Texto.StartsWith("2.xml: ", StringComparison.Ordinal));
+        Assert.Single(r.Empresa.Grupos);
+    }
+
+    [Fact]
+    public void Total_que_nao_fecha_com_os_itens_aparece_mesmo_por_pouco()
+    {
+        var r = Montar(Ler(Nota(Item(), total: 600.50m)));
+
+        Assert.Contains(r.Avisos, a => a.Texto.Contains("0,50", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Sem_o_regime_nas_notas_pergunta_e_a_resposta_vale()
+    {
+        // Arrange
+        var lidas = Ler(Nota(Item(ncm: "10063021", pis: SemPisCofins, cofins: SemCofins)));
+
+        // Act
+        var antes = Montar(lidas);
+        var pergunta = Assert.Single(antes.Perguntas);
+        var depois = Montar(lidas, new() { [pergunta.Id] = pergunta.Opcoes![0].Valor });
+
+        // Assert
+        Assert.Equal((RascunhoDasNotas.Regime, "Lucro Real", "Lucro Presumido"), (pergunta.Id, pergunta.Opcoes[0].Texto, pergunta.Opcoes[1].Texto));
+        Assert.Equal(Como.FaltaResponder, antes.Itens.Single(i => i.Id == "regime").Como);
+        Assert.Equal((RegimeVendedor.LucroReal, Como.Lido), (depois.Empresa.Regime, depois.Itens.Single(i => i.Id == "regime").Como));
+    }
+}

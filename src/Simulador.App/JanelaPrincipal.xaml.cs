@@ -315,6 +315,12 @@ public partial class JanelaPrincipal : Window
 
     private void Importar(object quem, RoutedEventArgs e) => Ir(Pagina.Importar);
 
+    private void SomarNotas(object quem, RoutedEventArgs e)
+    {
+        Ir(Pagina.Importar);
+        Saidas.ImportarPastaDeNotas(this, _vm.Importar);
+    }
+
     private void AbrirNota(object quem, RoutedEventArgs e)
     {
         Ir(Pagina.Nota);
@@ -417,6 +423,7 @@ public partial class JanelaPrincipal : Window
         }
         yield return Destino.Acao("Abrir planilha", null, () => Na(AbrirPlanilha), "planilha", "excel", "csv", "xlsx importar colunas lista produtos");
         yield return Destino.Acao("Abrir nota fiscal", null, () => AbrirNota(this, new()), "xml nfe nf-e danfe nota");
+        yield return Destino.Acao("Somar uma pasta de notas", null, () => SomarNotas(this, new()), "xml nfe nf-e mês pasta notas importar");
         yield return Destino.Acao("Colar do Excel", null, () => Na(Colar), "planilha copiar lista produtos colunas");
     }
 

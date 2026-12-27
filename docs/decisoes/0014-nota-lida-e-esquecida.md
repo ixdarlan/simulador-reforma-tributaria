@@ -4,6 +4,8 @@
 
 **Opções.** Guardar a nota para abrir depois, transformar a nota em empresa ou ler, mostrar e esquecer.
 
-**Escolha.** Ler uma NF-e de cada vez, sem DTD, sem endereço externo e com limite de tamanho. Nome, documento, endereço e chave de acesso não são lidos. A nota fica só na memória: não entra nos recentes, na recuperação nem em arquivo. Cada item é uma venda do [motor de sempre](0012-empresa-soma-de-operacoes.md), com as alíquotas que a nota declara.
+**Escolha.** Ler cada NF-e sem DTD, sem endereço externo e com limite de tamanho, e no máximo 5.000 arquivos por vez. Nome, CPF, endereço e e-mail não são lidos. Do CNPJ (os 8 primeiros números) e da chave de acesso fica só um resumo SHA-256, na memória: serve para achar nota repetida, casar o cancelamento com a nota e saber se a empresa vende ou compra. O resumo não é mostrado nem gravado, e não é sigilo: quem tem a lista de CNPJ refaz o resumo. A nota fica só na memória: não entra nos recentes, na recuperação nem em arquivo. Cada item é uma venda do [motor de sempre](0012-empresa-soma-de-operacoes.md), com as alíquotas que a nota declara.
+
+A soma do mês vira o mês da empresa pelo caminho do Importar: nada muda antes de a pessoa conferir e usar. O que se grava na empresa são os grupos de produtos com os valores somados, como no SPED, sem o CNPJ.
 
 **Consequência.** Para rever a nota é preciso abrir o arquivo de novo. O que a nota não diz (o regime de quem tem CRT 3 quando o PIS não mostra, a receita de quem é do Simples e o que o cliente é) a página pergunta. Item que o programa não calcula fica fora, com o valor e o motivo.
