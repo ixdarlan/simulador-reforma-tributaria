@@ -77,6 +77,21 @@ public class SomaDasNotasTestes
     }
 
     [Fact]
+    public void Duas_contas_do_mesmo_produto_nunca_dividem_o_nome_de_dentro()
+    {
+        // Arrange: duas empresas compram a mesma panela, uma para revender e outra para usar.
+        var revende = Ler(Nota(Item(), chave: Numerada(1), destinatario: Cliente, consumidorFinal: 0, indicadorDoDestinatario: 1));
+        var usa = Ler(Nota(Item(), chave: Numerada(2), destinatario: Cliente, consumidorFinal: 1, indicadorDoDestinatario: 1));
+
+        // Act
+        var m = Somar(revende, usa);
+
+        // Assert
+        Assert.Equal(2, m.Empresa.Grupos.Select(g => g.Id).Distinct().Count());
+        Assert.All(m.Empresa.Grupos, g => Assert.EndsWith(":e", g.Id, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Item_com_ST_fica_fora_com_o_valor_e_o_motivo()
     {
         var comSt = Item(2, "Cerveja", "22030000", cfop: "5405", valor: 50, icms: "<ICMS60><orig>0</orig><CST>60</CST></ICMS60>");

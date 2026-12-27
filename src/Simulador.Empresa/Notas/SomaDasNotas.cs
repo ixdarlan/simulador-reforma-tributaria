@@ -229,6 +229,7 @@ public static class SomaDasNotas
         public IEnumerable<Grupo> Grupos(int meses)
         {
             var repetidos = _linhas.Values.GroupBy(l => (l.Ncm, Outro(l.Modelo))).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+            HashSet<string> usados = new(StringComparer.Ordinal);
             foreach (var l in _linhas.Values.OrderByDescending(l => l.NaNota))
             {
                 decimal NoMes(decimal valor) => Centavos(valor * l.Fica / meses);
@@ -250,11 +251,19 @@ public static class SomaDasNotas
                 var h = l.Modelo.Hoje;
                 // O mesmo código com duas contas: o que as separa entra no nome de dentro, que volta igual na próxima leitura.
                 var diferenca = repetidos.Contains((l.Ncm, outro))
-                    ? FormattableString.Invariant($":{l.Modelo.Destino}-{(int)l.Modelo.Papel}-{h.Icms}-{h.IcmsInterestadual}-{h.Fcp}-{h.ReducaoDaBase}-{(int)h.PisCofins}-{h.PisInformado}-{h.CofinsInformado}")
+                    ? FormattableString.Invariant($":{l.Modelo.Origem}-{l.Modelo.Destino}-{(int)l.Modelo.Papel}-{(int)l.Modelo.Comprador}-{(l.Modelo.CompradorRevende ? 1 : 0)}")
+                        + FormattableString.Invariant($"-{h.Icms}-{h.IcmsInterestadual}-{h.Fcp}-{h.ReducaoDaBase}-{(int)h.PisCofins}-{h.PisInformado}-{h.CofinsInformado}")
                     : "";
                 var (letra, complemento) = area == Area.Vendas ? ("v", outro ? Reajuste.ParaEmpresas : "") : ("c", outro ? Reajuste.DoSimples : "");
+                var fim = outro ? area == Area.Vendas ? ":e" : ":s" : "";
+                var id = $"nfe:{letra}:{(l.Ncm.Length > 0 ? l.Ncm : "sem")}{diferenca}{fim}";
+                // Sobrando duas iguais nisso, um número as separa: a tela e a atualização contam com nomes de dentro diferentes.
+                for (var n = 2; !usados.Add(id); n++)
+                {
+                    id = $"nfe:{letra}:{(l.Ncm.Length > 0 ? l.Ncm : "sem")}{diferenca}-{n}{fim}";
+                }
                 var nome = l.Nomes.OrderByDescending(x => x.Value).First().Key;
-                yield return new($"nfe:{letra}:{(l.Ncm.Length > 0 ? l.Ncm : "sem")}{diferenca}{(outro ? area == Area.Vendas ? ":e" : ":s" : "")}",
+                yield return new(id,
                     $"{(nome.Length > 0 ? nome : "Produto sem nome")}{(l.Nomes.Count > 1 ? $" e mais {l.Nomes.Count - 1}" : "")}{complemento}", area, op)
                 {
                     Origem = OrigemDoDado.Lido,
