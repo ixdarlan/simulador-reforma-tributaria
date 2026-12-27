@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using Simulador.Empresa.Planilha;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -14,7 +16,8 @@ public sealed record LeituraDeNotas(IReadOnlyList<NotaFiscal> Notas, IReadOnlyLi
 
 /// <summary>
 /// Um relatório de notas exportado por outro sistema, uma linha por item ou por nota: as linhas do mesmo número viram
-/// uma nota, e o CFOP diz o que ela é. Nome de cliente e de fornecedor não são lidos (decisão 13).
+/// uma nota, e o CFOP diz o que ela é. Nome e CPF de cliente e de fornecedor não são lidos; do CNPJ fica só um resumo
+/// que não volta atrás, na memória (decisão 14).
 /// </summary>
 public static class PlanilhaDeNotas
 {
@@ -23,9 +26,47 @@ public static class PlanilhaDeNotas
 
     private static readonly string[] FormatosDeData = ["d/M/yyyy", "d-M-yyyy", "yyyy-M-d"];
 
-    private enum Coluna { Numero, Serie, Data, Cfop, Item, Ncm, Valor, ValorDaNota, Uf, Cst, Aliquota, ValorDoIcms, Icms, Situacao }
+    private enum Coluna { Numero, Serie, Data, Cfop, Item, Ncm, Valor, ValorDaNota, Uf, Cst, Aliquota, ValorDoIcms, Icms, Situacao, Cnpj }
 
-    private sealed record Linha(int Numero, string Nota, string Serie, string Cfop, IReadOnlyList<string> Celulas);
+    /// <param name="DeQuem">O resumo do CNPJ. Vazio quando a planilha não tem.</param>
+    private sealed record Linha(int Numero, string Nota, string Serie, string Cfop, string DeQuem, IReadOnlyList<string> Celulas)
+    {
+        public bool Entrada => Cfop[0] is '1' or '2' or '3';
+    }
+
+    /// <summary>O arquivo exportado: vale a primeira aba que é um relatório de notas. O que não abre vira o motivo.</summary>
+    public static LeituraDeNotas Abrir(Stream arquivo, EmpresaDaPlanilha empresa, ITabelas t, CancellationToken cancelar = default)
+    {
+        try
+        {
+            var planilha = ArquivoDePlanilha.Abrir(arquivo);
+            LeituraDeNotas? primeira = null;
+            for (var i = 0; i < planilha.Abas.Count; i++)
+            {
+                var aba = planilha.Ler(i, cancelar: cancelar);
+                var lida = Ler(aba.Linhas, empresa, t);
+                if (lida.Erro.Length == 0)
+                {
+                    List<string> avisos = [.. lida.Avisos];
+                    if (planilha.Abas.Count > 1)
+                    {
+                        avisos.Add($"Li só a aba \"{planilha.Abas[i]}\".");
+                    }
+                    if (aba.Cortada)
+                    {
+                        avisos.Add("A planilha é grande demais, e o fim dela ficou de fora.");
+                    }
+                    return lida with { Avisos = avisos };
+                }
+                primeira ??= lida;
+            }
+            return primeira ?? new([], [], "A planilha está vazia.");
+        }
+        catch (ErroDaPlanilha e)
+        {
+            return new([], [], e.Message);
+        }
+    }
 
     public static LeituraDeNotas Ler(IReadOnlyList<LinhaDaPlanilha> linhas, EmpresaDaPlanilha empresa, ITabelas t)
     {
@@ -44,10 +85,16 @@ public static class PlanilhaDeNotas
         {
             avisos.Add($"Não usei a coluna \"{naoUsada}\".");
         }
+        if (!colunas.ContainsKey(Coluna.Data))
+        {
+            avisos.Add("Sem a coluna da data: tratei tudo como um mês só.");
+        }
         var icms = DoIcms(linhas, titulo, colunas, avisos);
         var lidas = Separar(linhas.Skip(titulo + 1), colunas, avisos);
         List<NotaFiscal> notas = [];
-        foreach (var grupo in lidas.GroupBy(l => (l.Nota, l.Serie)))
+        // Só com o total, repetido em cada linha, outro valor no mesmo número é outra nota.
+        string Total(Linha l) => !colunas.ContainsKey(Coluna.Valor) && colunas.TryGetValue(Coluna.ValorDaNota, out var i) && i < l.Celulas.Count ? l.Celulas[i] : "";
+        foreach (var grupo in lidas.GroupBy(l => (l.Nota, l.Serie, l.Entrada, l.DeQuem, Total(l))))
         {
             if (Montar([.. grupo], colunas, icms, empresa, t, avisos) is { } nota)
             {
@@ -101,7 +148,11 @@ public static class PlanilhaDeNotas
         bool Comeca(params string[] quais) => p.Any(x => quais.Any(q => x.StartsWith(q, StringComparison.Ordinal)));
         var dinheiro = Tem("valor", "vlr", "vl", "total", "r$", "preco");
         // A UF de quem emite ou vende não é a do destino.
-        if (Tem("cliente", "fornecedor", "destinatario", "emitente", "origem", "cpf", "cnpj", "chave", "pedido", "tipo"))
+        if (Tem("cnpj") && !Tem("chave"))
+        {
+            return (Coluna.Cnpj, 1);
+        }
+        if (Tem("cliente", "fornecedor", "destinatario", "emitente", "origem", "cpf", "chave", "pedido", "tipo"))
         {
             return Tem("uf") && Tem("cliente", "destinatario") ? (Coluna.Uf, 1) : null;
         }
@@ -224,7 +275,7 @@ public static class PlanilhaDeNotas
                 avisos.Add($"Linha {linha.Numero}: não entendi o CFOP \"{Na(Coluna.Cfop)}\" e ficou de fora.");
                 continue;
             }
-            lidas.Add(new(linha.Numero, SemZeros(numero), SemZeros(Na(Coluna.Serie).Trim()), cfop, linha.Celulas));
+            lidas.Add(new(linha.Numero, SemZeros(numero), SemZeros(Na(Coluna.Serie).Trim()), cfop, Resumo(Na(Coluna.Cnpj)), linha.Celulas));
         }
         if (canceladas > 0)
         {
@@ -245,10 +296,18 @@ public static class PlanilhaDeNotas
         var movimentos = linhas.Select(l => Movimentos.Ler(l.Cfop)).ToList();
         var devolucao = movimentos.TrueForAll(m => m is Movimento.DevolucaoDeVenda or Movimento.DevolucaoDeCompra);
         var primeiro = linhas[0].Cfop[0];
-        var destino = primeiro is '5' or '1' ? empresa.Uf
+        var entrada = linhas[0].Entrada;
+        // A UF da planilha é a do outro lado: do cliente na saída, do fornecedor na entrada.
+        var doOutro = primeiro is '5' or '1' ? empresa.Uf
             : primeiro is '7' or '3' ? "EX"
             : linhas.Select(l => Na(l, Coluna.Uf).Trim().ToUpperInvariant()).FirstOrDefault(uf => uf.Length == 2) ?? "";
-        if (destino.Length == 0 && primeiro == '6')
+        var (origem, destino) = entrada ? (doOutro, empresa.Uf) : (empresa.Uf, doOutro);
+        if (origem.Length == 0)
+        {
+            avisos.Add($"Compra de outro estado sem a UF do fornecedor: a nota {numero} ficou de fora.");
+            return null;
+        }
+        if (destino.Length == 0)
         {
             avisos.Add($"Venda para outro estado sem a UF do cliente: a nota {numero} não tem como ser calculada.");
         }
@@ -280,18 +339,25 @@ public static class PlanilhaDeNotas
         {
             return null;
         }
+        DateOnly? emissao = DateOnly.TryParseExact(Na(linhas[0], Coluna.Data).Trim().Split(' ')[0], FormatosDeData, CultureInfo.InvariantCulture, DateTimeStyles.None, out var data) ? data : null;
+        var daNota = totais is [var total] ? total : itens.Sum(i => i.Valor);
+        // Na compra, o regime é o do fornecedor: a planilha só o diz quando traz o CSOSN, que tem três números.
+        var crt = entrada ? itens.Any(i => i.CstDoIcms.Length == 3) ? 1 : 3 : empresa.Regime == RegimeVendedor.SimplesNacional ? 1 : 3;
         return new()
         {
             Numero = numero,
             Serie = linhas[0].Serie,
-            Emissao = DateOnly.TryParseExact(Na(linhas[0], Coluna.Data).Trim().Split(' ')[0], FormatosDeData, CultureInfo.InvariantCulture, DateTimeStyles.None, out var data) ? data : null,
+            Emissao = emissao,
             Finalidade = devolucao ? 4 : 1,
-            Entrada = primeiro is '1' or '2' or '3',
-            Crt = empresa.Regime == RegimeVendedor.SimplesNacional ? 1 : 3,
-            UfDoEmitente = empresa.Uf,
+            Entrada = entrada,
+            Crt = crt,
+            UfDoEmitente = origem,
             UfDoDestino = destino,
-            Total = totais is [var total] ? total : itens.Sum(i => i.Valor),
+            Total = daNota,
             Itens = itens,
+            DePlanilha = true,
+            Identidade = string.Join(':', "planilha", entrada ? "e" : "s", linhas[0].DeQuem, numero, linhas[0].Serie,
+                emissao?.ToString("yyyyMMdd", CultureInfo.InvariantCulture), daNota.ToString(CultureInfo.InvariantCulture)),
         };
 
         ItemDaNota Item(Linha l, int ordem, string nome, decimal valor)
@@ -321,14 +387,18 @@ public static class PlanilhaDeNotas
                 }
             }
             // Sem a alíquota, vale a da tabela: a interna na venda no estado, a interestadual para fora.
-            return destino == empresa.Uf ? t.IcmsInterno(empresa.Uf).Valor
-                : destino.Length == 2 && destino != "EX" ? t.IcmsInterestadual(empresa.Uf, destino, importado: false) : 0;
+            return origem == destino ? t.IcmsInterno(empresa.Uf).Valor
+                : origem != "EX" && destino is { Length: 2 } and not "EX" ? t.IcmsInterestadual(origem, destino, importado: false) : 0;
         }
     }
 
     // A devolução vem negativa em alguns relatórios: o CFOP já diz que é devolução.
     private static decimal? Valor(string escrito, bool devolucao) =>
         FormatoBr.Ler(escrito) is { } v && (devolucao ? Math.Abs(v) : v) is > 0 and <= MaiorValor and var certo ? decimal.Round(certo, 2, MidpointRounding.ToEven) : null;
+
+    // Só o CNPJ, que tem 14 posições; CPF não é guardado nem em resumo.
+    private static string Resumo(string cnpj) =>
+        string.Concat(cnpj.Where(char.IsAsciiLetterOrDigit)) is { Length: 14 } c ? Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(c))) : "";
 
     private static bool EhTotal(string texto) => Palpite.Palavras(texto) is [var primeira, ..] && primeira is "total" or "totais" or "subtotal" or "soma";
 

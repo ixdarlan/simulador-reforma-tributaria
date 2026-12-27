@@ -1,3 +1,4 @@
+using Simulador.Empresa;
 using Simulador.Empresa.Notas;
 using Simulador.Empresa.Planilha;
 using Simulador.Motor;
@@ -135,5 +136,110 @@ public class PlanilhaDeNotasTestes
         var nota = Assert.Single(Ler(cabecalho, linha).Notas);
 
         Assert.Equal(("1", ""), (nota.Numero, nota.UfDoDestino));
+    }
+
+    // Dois fornecedores podem usar o mesmo número: o CNPJ, só em resumo, separa as notas.
+    [Fact]
+    public void Compras_com_o_mesmo_numero_de_fornecedores_diferentes_sao_duas_notas()
+    {
+        string[] linhas = ["Número;CFOP;CNPJ do fornecedor;Produto;Valor", "100;1102;11.111.111/0001-11;A;10", "100;1102;22.222.222/0001-22;B;20"];
+
+        var notas = Ler(linhas).Notas;
+
+        Assert.Equal([10m, 20m], notas.Select(n => n.Total));
+        Assert.Equal(2, notas.Select(n => n.Identidade).Distinct().Count());
+        Assert.All(notas, n => Assert.DoesNotContain("11111111", n.Identidade!, StringComparison.Ordinal));
+        // A mesma planilha aberta de novo dá as mesmas notas, e elas contam uma vez só.
+        Assert.Equal(notas.Select(n => n.Identidade), Ler(linhas).Notas.Select(n => n.Identidade));
+    }
+
+    // Sem itens e sem CNPJ, o total diferente é o que separa as duas.
+    [Fact]
+    public void So_com_o_total_o_mesmo_numero_com_outro_valor_e_outra_nota() =>
+        Assert.Equal([150m, 90m], Ler("Nota;CFOP;Valor da nota", "10;1102;150,00", "10;1102;150,00", "10;1102;90,00").Notas.Select(n => n.Total));
+
+    [Fact]
+    public void Na_compra_a_UF_da_planilha_e_a_do_fornecedor()
+    {
+        var nota = Assert.Single(Ler("Número;CFOP;Produto;Valor;UF", "1;2102;A;10;MG").Notas);
+
+        Assert.Equal((true, "MG", "SP", 12m), (nota.Entrada, nota.UfDoEmitente, nota.UfDoDestino, nota.Itens[0].Icms));
+    }
+
+    [Fact]
+    public void Compra_de_outro_estado_sem_a_UF_do_fornecedor_fica_de_fora()
+    {
+        var r = Ler("Número;CFOP;Produto;Valor", "1;2102;A;10");
+
+        Assert.Empty(r.Notas);
+        Assert.Contains("Compra de outro estado sem a UF do fornecedor: a nota 1 ficou de fora.", r.Avisos);
+    }
+
+    // O regime da empresa não é o do fornecedor. Só o CSOSN diz que ele é do Simples.
+    [Theory]
+    [InlineData("00", 3)]
+    [InlineData("102", 1)]
+    public void Na_compra_o_regime_do_fornecedor_nao_e_o_da_empresa(string cst, int crt) =>
+        Assert.Equal(crt, Ler(string.Join('\n', "Número;CFOP;Produto;Valor;CST", $"1;1102;A;10;{cst}"), RegimeVendedor.SimplesNacional).Notas[0].Crt);
+
+    [Fact]
+    public void Sem_a_coluna_da_data_o_relatorio_e_tratado_como_um_mes_e_isso_e_dito()
+    {
+        Assert.Contains("Sem a coluna da data: tratei tudo como um mês só.", Ler("Número;CFOP;Produto;Valor", "1;5102;A;10").Avisos);
+        var comData = Ler("Data;Número;CFOP;Produto;Valor", "15/11/2026;1;5102;A;10");
+        Assert.Equal(new DateOnly(2026, 11, 15), comData.Notas[0].Emissao);
+        Assert.DoesNotContain("Sem a coluna da data: tratei tudo como um mês só.", comData.Avisos);
+    }
+
+    [Fact]
+    public void Na_soma_do_mes_a_devolucao_abate_a_venda_e_a_transferencia_fica_de_fora()
+    {
+        // Arrange
+        var lidas = Ler(Cabecalho, "1;5102;Panela;73239300;100,00;18", "2;1202;Panela;73239300;30,00;18", "3;5152;Panela;73239300;40,00;18", "4;1102;Arroz;10063021;50,00;7").Notas;
+
+        // Act
+        var separadas = NotasDoMes.Separar(lidas, new HashSet<string>());
+        var mes = SomaDasNotas.Montar(separadas, null, RegimeVendedor.LucroPresumido, new Hipoteses(), Casos.Tabelas);
+
+        // Assert
+        Assert.All(lidas, n => Assert.True(n.DePlanilha));
+        Assert.Equal((2, 1, 1), (separadas.Vendas.Count, separadas.Devolucoes.Count, separadas.Compras.Count));
+        Assert.Equal((70m, 30m), (mes.Empresa.Grupos.Where(g => g.Area == Area.Vendas).Sum(g => g.Operacao.ValorDaOperacao), mes.Devolvido));
+        Assert.Equal(50m, mes.Empresa.Grupos.Where(g => g.Area == Area.Compras).Sum(g => g.Operacao.ValorDaOperacao));
+        Assert.All(mes.Empresa.Grupos, g => Assert.Equal("Planilha de notas", g.DeOnde));
+    }
+
+    private static LeituraDeNotas Abrir(string texto) =>
+        PlanilhaDeNotas.Abrir(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(texto)), new(RegimeVendedor.LucroPresumido, "SP"), Casos.Tabelas);
+
+    [Fact]
+    public void Abre_o_arquivo_exportado()
+    {
+        var r = Abrir("Relatório de notas\nNúmero;CFOP;Produto;Valor\n1;5102;A;10\n");
+
+        Assert.Equal(("", 10m), (r.Erro, Assert.Single(r.Notas).Total));
+    }
+
+    [Theory]
+    [InlineData("Produto;Valor\nA;10\n", "Não achei a coluna do número da nota.")]
+    [InlineData("<?xml version=\"1.0\"?><nfeProc xmlns=\"http://www.portalfiscal.inf.br/nfe\"><NFe /></nfeProc>", ErroDaPlanilha.Nota)]
+    public void Arquivo_que_nao_serve_diz_por_que(string texto, string erro)
+    {
+        var r = Abrir(texto);
+
+        Assert.Equal(erro, r.Erro);
+        Assert.Empty(r.Notas);
+    }
+
+    [Fact]
+    public void Nota_em_XML_junto_com_a_planilha_avisa_que_pode_contar_duas_vezes()
+    {
+        const string aviso = "As notas em XML e as da planilha não são comparadas entre si: a mesma nota nas duas conta duas vezes.";
+        var daPlanilha = Ler(Cabecalho, "1;5102;Panela;73239300;100,00;18").Notas[0];
+        IReadOnlyList<string> Avisos(params NotaFiscal[] notas) =>
+            SomaDasNotas.Montar(NotasDoMes.Separar(notas, new HashSet<string>()), null, RegimeVendedor.LucroPresumido, new Hipoteses(), Casos.Tabelas).Avisos;
+
+        Assert.DoesNotContain(aviso, Avisos(daPlanilha));
+        Assert.Contains(aviso, Avisos(daPlanilha, LeitorDaNfe.Ler(XmlDeTeste.Arquivo(XmlDeTeste.Nota(XmlDeTeste.Item(), total: 600)))));
     }
 }

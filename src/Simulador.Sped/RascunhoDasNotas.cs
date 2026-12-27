@@ -12,8 +12,6 @@ public static class RascunhoDasNotas
     public const string Regime = "regime";
 
     private const decimal Real = 100, Presumido = 0, Centavo = 0.01m;
-    private const string Arquivos = "Notas fiscais (XML)";
-
     public static Rascunho Montar(
         NotasLidas lidas, DadosDaEmpresa? aberta, IReadOnlyDictionary<string, decimal> respostas, Hipoteses h, TabelasEmbutidas t)
     {
@@ -39,12 +37,14 @@ public static class RascunhoDasNotas
 
         List<ItemLido> itens = [];
         var e = mes.Empresa;
+        var deOnde = NotasDoMes.DeOnde(lidas.Notas);
+        var daPlanilha = lidas.Notas.All(n => n.DePlanilha);
         if (e.Grupos.Count > 0)
         {
             var simples = e.Regime == RegimeVendedor.SimplesNacional;
             itens.Add(new("regime", GrupoDeItens.Empresa, "Regime", Textos.Nome(e.Regime),
-                falta ? Como.FaltaResponder : Como.Lido, simples ? "O código do regime nas notas" : "O PIS e a Cofins das vendas, ou a sua resposta"));
-            itens.Add(new("uf", GrupoDeItens.Empresa, "Estado", e.Uf, Como.Lido, Arquivos));
+                falta ? Como.FaltaResponder : Como.Lido, daPlanilha ? "A empresa aberta" : simples ? "O código do regime nas notas" : "O PIS e a Cofins das vendas, ou a sua resposta"));
+            itens.Add(new("uf", GrupoDeItens.Empresa, "Estado", e.Uf, Como.Lido, deOnde));
             if (e.Simples is { } s)
             {
                 itens.Add(new("receita", GrupoDeItens.Empresa, "Receita dos últimos 12 meses", FormatoBr.Numero(s.Receita12Meses), Como.Deduzido,
@@ -52,7 +52,7 @@ public static class RascunhoDasNotas
             }
         }
         itens.AddRange(e.Grupos.Select(g => new ItemLido(g.Id, g.Area == Area.Vendas ? GrupoDeItens.Vendas : GrupoDeItens.Compras, g.Nome,
-            FormatoBr.Numero(g.Operacao.ValorDaOperacao), Como.Lido, Arquivos)));
+            FormatoBr.Numero(g.Operacao.ValorDaOperacao), Como.Lido, deOnde)));
         if (mes.Devolvido > 0)
         {
             itens.Add(new("devolvido", GrupoDeItens.Vendas, "Devoluções de venda", FormatoBr.Numero(mes.Devolvido), Como.Lido, "Já abatidas das linhas acima"));
@@ -62,12 +62,12 @@ public static class RascunhoDasNotas
             itens.Add(new("devolvido:c", GrupoDeItens.Compras, "Devoluções de compra", FormatoBr.Numero(mes.DevolvidoNasCompras), Como.Lido, "Já abatidas das linhas acima"));
         }
         itens.AddRange(mes.Fora.Select((f, i) => new ItemLido($"fora:{i}", GrupoDeItens.ForaDaConta,
-            $"{(f.Area == Area.Vendas ? "Vendas" : "Compras")}: {(f.Itens == 1 ? "1 item" : $"{f.Itens} itens")}", FormatoBr.Numero(f.Valor), Como.ForaDaConta, Arquivos, f.Motivo)));
+            $"{(f.Area == Area.Vendas ? "Vendas" : "Compras")}: {(f.Itens == 1 ? "1 item" : $"{f.Itens} itens")}", FormatoBr.Numero(f.Valor), Como.ForaDaConta, deOnde, f.Motivo)));
         void Notas(string id, int quantas, string motivo)
         {
             if (quantas > 0)
             {
-                itens.Add(new(id, GrupoDeItens.ForaDaConta, quantas == 1 ? "1 nota" : $"{quantas} notas", "", Como.ForaDaConta, Arquivos, motivo));
+                itens.Add(new(id, GrupoDeItens.ForaDaConta, quantas == 1 ? "1 nota" : $"{quantas} notas", "", Como.ForaDaConta, deOnde, motivo));
             }
         }
         Notas("repetidas", separadas.Repetidas, "Nota repetida: cada uma conta uma vez.");
