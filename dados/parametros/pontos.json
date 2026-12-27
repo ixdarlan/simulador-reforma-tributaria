@@ -245,6 +245,18 @@
       "duvida": "Se o corte de 10% da LC 224 alcança a revenda de produtos monofásicos",
       "enquantoIsso": "Não aplica o corte. Dá para trocar em Hipóteses.",
       "decide": "Receita"
+    },
+    {
+      "codigo": "A42",
+      "duvida": "Se o ICMS pago no DAS sai da base do PIS e da Cofins que o fabricante e o importador do Simples pagam à parte nos monofásicos",
+      "enquantoIsso": "Usa o preço inteiro, sem tirar o ICMS.",
+      "decide": "Receita"
+    },
+    {
+      "codigo": "A43",
+      "duvida": "Qual a alíquota do PIS e da Cofins do fabricante e do importador de bebidas frias no Simples",
+      "enquantoIsso": "Mostra o DAS inteiro, com aviso.",
+      "decide": "Receita"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-São **41 pontos** que as normas não resolviam em 26/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
+São **43 pontos** que as normas não resolviam em 27/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
 
 ## 1. O que já dá para afirmar
 
@@ -88,6 +88,8 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A39** | Se um contrato entre particulares pode ser revisto por causa da reforma | A LC 214 (arts. 373 a 377) só dá reequilíbrio aos contratos com o governo. Para os outros resta o Código Civil, caso a caso | Mostra o tamanho da diferença, sem dizer que há direito | Justiça |
 | **A40** | O que acontece com a parte da parcela do estoque que não cabe no débito de CBS do mês | A LC 214 (arts. 381 a 383) manda usar a parcela antes dos créditos das compras, só contra a CBS, e não traz regra expressa para o que passa do débito do mês | Mostra como não abatida neste mês, e não soma ao mês seguinte | Receita |
 | **A41** | Se o corte de 10% da LC 224 alcança a revenda de produtos monofásicos (perfumaria, remédios, autopeças, pneus, bebidas no varejo), que hoje sai com alíquota zero | A LC 224 cita a Lei 10.147 só pelo crédito presumido do art. 3º, e a IN RFB 2.305/2025 não traz a revenda. O anexo da IN não é exaustivo | Não aplica o corte. Em Hipóteses dá para escolher 10% da alíquota normal | Receita |
+| **A42** | Se o ICMS pago no DAS sai da base do PIS e da Cofins que o fabricante e o importador do Simples pagam à parte nos monofásicos, até fevereiro de 2027 | A Receita manda calcular à parte, pelas alíquotas do produto (Perguntas e Respostas do Simples, 7.3; LC 123, art. 18, § 4º-A, I, e § 12). Não achamos norma sobre o ICMS que está dentro do DAS | Usa o preço inteiro, sem tirar o ICMS, como interpretação | Receita |
+| **A43** | Qual a alíquota do PIS e da Cofins do fabricante e do importador de bebidas frias no Simples, até fevereiro de 2027 | A Cosit 115/2020 manda calcular à parte pelos arts. 14, 25 e 28 da Lei 13.097, e o art. 25, § 2º, tira o Simples das alíquotas do caput e do § 1º. As soluções foram lidas só em resumo | Mostra o DAS inteiro, com aviso, sem número à parte | Receita |
 
 ## 7. Como o programa mostra a incerteza
 
