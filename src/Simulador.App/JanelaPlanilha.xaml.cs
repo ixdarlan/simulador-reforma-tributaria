@@ -55,7 +55,7 @@ public partial class JanelaPlanilha : JanelaPequena
         Rolagem.ScrollToHome();
         if (_vm.TemErro || _vm.Conferindo)
         {
-            Leitor.Dizer(this, _vm.TemErro ? _vm.Erro : $"{_vm.Resposta} {_vm.Falta}".Trim());
+            Leitor.Dizer(this, _vm.TemErro ? _vm.Erro : string.Join(' ', new[] { _vm.Resposta, _vm.Alertas, _vm.Falta }.Where(t => t.Length > 0)));
         }
     });
 
@@ -70,6 +70,8 @@ public partial class JanelaPlanilha : JanelaPequena
     }
 
     private void Voltar(object quem, RoutedEventArgs e) => _vm.Voltar();
+
+    private void SalvarModelo(object quem, RoutedEventArgs e) => Saidas.SalvarModelo(this, _vm.NomeDoModelo, _vm.Modelo());
 
     private void IrParaSped(object quem, RoutedEventArgs e) => _vm.IrParaSped();
 
