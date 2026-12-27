@@ -268,6 +268,21 @@ public static class RegimesDaEmpresa
                 travas.Add(new("Há compra ou despesa sem resposta sobre o crédito de ICMS.", ComIcms));
             }
         }
+        // O direito é o de cada regime comparado, e não o do regime de hoje.
+        var doPresumido = EstoqueDeAbertura.ComDireito(Copia(e, RegimeComparado.Presumido, null, []), t);
+        var doReal = EstoqueDeAbertura.ComDireito(Copia(e, RegimeComparado.Real, null, []), t);
+        if (doPresumido > 0 || doReal > 0)
+        {
+            var pedido = EstoqueDeAbertura.Pedido(e, h);
+            // Com direitos diferentes, a parcela muda também a comparação do Presumido com o Real.
+            travas.Add(new("A parcela do estoque de abertura diminui a CBS do Presumido e do Real, e a tabela não a desconta.",
+                p => p is not null && EstoqueDeAbertura.CaiNo(pedido, p), doPresumido == doReal));
+        }
+        var temMaquina = e.Grupos.Any(g => g.Area == Area.Bens && g.Operacao.ValorDaOperacao != 0);
+        if (temMaquina)
+        {
+            travas.Add(new("Há máquina: só o Lucro Real tem o crédito de PIS e Cofins dela, e ele não está na tabela.", ComPisCofins));
+        }
         if (semSimples is not null)
         {
             return travas;
@@ -284,15 +299,14 @@ public static class RegimesDaEmpresa
         {
             travas.Add(new("Há compra de outro estado: o Simples pode pagar ICMS antecipado ou diferença de alíquota fora do DAS.", Sempre, true));
         }
-        if (e.Grupos.Any(g => g.Area == Area.Bens && g.Operacao.ValorDaOperacao != 0))
+        if (temMaquina)
         {
             travas.Add(new("Há máquina: o crédito dela diminui a conta do Presumido e do Real, e não está na tabela.", Sempre, true));
         }
-        if (EstoqueDeAbertura.ComDireito(e, t) > 0)
+        // Com ou sem monofásico: a venda do que a empresa fabrica é do Anexo II (LC 123, art. 18, § 4º, II).
+        if (simples.Anexo == AnexoSimples.I && e.Grupos.Any(g => g.Area == Area.Vendas && g.Operacao.Tipo == TipoOperacao.Mercadoria && g.Operacao.Papel == PapelDoVendedor.Fabrica))
         {
-            var pedido = EstoqueDeAbertura.Pedido(e, h);
-            travas.Add(new("A parcela do estoque de abertura diminui a CBS do Presumido e do Real, e a tabela não a desconta.",
-                p => p is not null && EstoqueDeAbertura.CaiNo(pedido, p), true));
+            travas.Add(new("Quem fabrica calcula o DAS pelo Anexo II, e a conta está no Anexo I: confira o anexo.", Sempre, true));
         }
         var doSimples = grupos.Where(g => g.Area == Area.Vendas).Select(g => CalculoDaEmpresa.ParaAConta(g, Copia(e, RegimeComparado.SimplesDentro, simples, []), t).Operacao);
         // Cada aviso só impede concluir enquanto o imposto de que ele fala existe: o monofásico é do PIS e da Cofins,

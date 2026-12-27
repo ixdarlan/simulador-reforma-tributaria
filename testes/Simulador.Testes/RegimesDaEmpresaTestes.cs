@@ -55,7 +55,20 @@ public class RegimesDaEmpresaTestes
         // Assert
         Assert.True(hoje.Valores[RegimeComparado.SimplesDentro].Principal > 125);
         Assert.Equal(trava, hoje.Motivos.Any(m => m.Contains("Anexo II", StringComparison.Ordinal)));
-        Assert.DoesNotContain(marco.Motivos, m => m.Contains("Anexo II", StringComparison.Ordinal));
+        // Para quem fabrica, a venda é do Anexo II com ou sem monofásico: trava também depois.
+        Assert.Equal(trava, marco.Motivos.Any(m => m.Contains("Anexo II", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Importador_de_monofasico_no_Anexo_I_so_trava_ate_fevereiro_de_2027()
+    {
+        var venda = Casos.Mercadoria() with { Produto = "33030010", Papel = PapelDoVendedor.Importa };
+        var e = SemEstoque() with { Grupos = [new Grupo("v", "Perfume", Area.Vendas, venda)], SimplesParaComparar = new(AnexoSimples.I, 600_000, 0) };
+
+        var r = Comparar(e);
+
+        Assert.Contains(No(r, CalculoHoje.Id).Motivos, m => m.Contains("Anexo II", StringComparison.Ordinal));
+        Assert.DoesNotContain(No(r, "2027-03").Motivos, m => m.Contains("Anexo II", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -262,5 +275,60 @@ public class RegimesDaEmpresaTestes
         Assert.DoesNotContain(No(r, CalculoHoje.Id).Motivos, Seletivo);
         Assert.Contains(No(r, "2029").Motivos, Seletivo);
         Assert.All(r.Periodos.Where(p => p.Periodo is "2027-03" or "2029" or "2033"), p => Assert.DoesNotContain(p.Motivos, Fabricante));
+    }
+
+    private static bool PresumidoComReal(string frase) => frase == RegimesDaEmpresa.Empate || frase.Contains("a menos que o Lucro", StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Com_estoque_Presumido_e_Real_nao_empatam_nos_meses_da_parcela(bool comAnexo)
+    {
+        var e = comAnexo ? Exemplo() with { SimplesParaComparar = AnexoI } : Exemplo();
+
+        var r = Comparar(e);
+
+        Assert.DoesNotContain(No(r, "2027-03").Conclusoes, PresumidoComReal);
+        Assert.Equal("", No(r, "2027-03").Titulo);
+    }
+
+    [Fact]
+    public void Loja_no_Simples_com_estoque_trava_nos_meses_da_parcela()
+    {
+        var e = Exemplo();
+        e = e with
+        {
+            Regime = RegimeVendedor.SimplesNacional,
+            Simples = AnexoI,
+            Grupos = [.. e.Grupos.Select(g => g.Area == Area.Vendas ? g with { Operacao = g.Operacao with { Vendedor = RegimeVendedor.SimplesNacional } } : g)],
+        };
+
+        var r = Comparar(e);
+
+        Assert.Contains(No(r, "2027-03").Motivos, m => m.StartsWith("A parcela do estoque", StringComparison.Ordinal));
+        Assert.DoesNotContain(No(r, "2027-03").Conclusoes, PresumidoComReal);
+    }
+
+    [Fact]
+    public void Com_maquina_nao_se_compara_Presumido_com_Real_enquanto_ha_PIS_e_Cofins()
+    {
+        var e = SemEstoque();
+        var maquina = e.Grupos.First(g => g.Area == Area.Compras) with { Id = "m1", Area = Area.Bens };
+
+        var r = Comparar(e with { Grupos = [.. e.Grupos, maquina] });
+
+        Assert.DoesNotContain(No(r, CalculoHoje.Id).Conclusoes, PresumidoComReal);
+        Assert.Contains(No(r, "2029").Conclusoes, PresumidoComReal);
+    }
+
+    [Fact]
+    public void Fabricante_no_Anexo_I_nao_conclui_nem_depois_do_PIS_e_da_Cofins()
+    {
+        var e = SemEstoque();
+        e = e with { Grupos = [.. e.Grupos.Select(g => g.Id == "v1" ? g with { Operacao = g.Operacao with { Papel = PapelDoVendedor.Fabrica } } : g)] };
+
+        var r = Comparar(e);
+
+        Assert.All(No(r, "2029").Comparacoes, c => Assert.Equal(Veredito.SemConclusao, c.Veredito));
     }
 }
