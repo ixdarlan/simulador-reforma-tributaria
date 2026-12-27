@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using Simulador.Empresa.Planilha;
 using Simulador.Motor;
 using Simulador.Parametros;
@@ -275,7 +273,7 @@ public static class PlanilhaDeNotas
                 avisos.Add($"Linha {linha.Numero}: não entendi o CFOP \"{Na(Coluna.Cfop)}\" e ficou de fora.");
                 continue;
             }
-            lidas.Add(new(linha.Numero, SemZeros(numero), SemZeros(Na(Coluna.Serie).Trim()), cfop, Resumo(Na(Coluna.Cnpj)), linha.Celulas));
+            lidas.Add(new(linha.Numero, SemZeros(numero), SemZeros(Na(Coluna.Serie).Trim()), cfop, LeitorDaNfe.ResumoDaEmpresa(Na(Coluna.Cnpj)) ?? "", linha.Celulas));
         }
         if (canceladas > 0)
         {
@@ -395,10 +393,6 @@ public static class PlanilhaDeNotas
     // A devolução vem negativa em alguns relatórios: o CFOP já diz que é devolução.
     private static decimal? Valor(string escrito, bool devolucao) =>
         FormatoBr.Ler(escrito) is { } v && (devolucao ? Math.Abs(v) : v) is > 0 and <= MaiorValor and var certo ? decimal.Round(certo, 2, MidpointRounding.ToEven) : null;
-
-    // Só o CNPJ, que tem 14 posições; CPF não é guardado nem em resumo.
-    private static string Resumo(string cnpj) =>
-        string.Concat(cnpj.Where(char.IsAsciiLetterOrDigit)) is { Length: 14 } c ? Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(c))) : "";
 
     private static bool EhTotal(string texto) => Palpite.Palavras(texto) is [var primeira, ..] && primeira is "total" or "totais" or "subtotal" or "soma";
 

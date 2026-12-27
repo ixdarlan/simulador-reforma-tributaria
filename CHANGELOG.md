@@ -3,6 +3,7 @@
 ## 2.10.0 (em andamento)
 
 - **Somar as notas do mês.** Arraste a pasta dos XML das NF-e para a janela, ou use "Somar uma pasta de notas (XML)": o programa monta o mês da empresa pelas notas, pelo mesmo caminho do Importar SPED, para conferir antes de usar. As devoluções abatem, a nota repetida conta uma vez, a cancelada (com o XML do cancelamento na pasta) e a não autorizada ficam fora, e item com substituição tributária, combustível ou que não é venda aparece à parte, com o valor e o motivo. As notas dos fornecedores que estiverem na pasta entram como compras. Com notas de mais de um mês, vale a média.
+- **Planilha de notas.** Quem não tem os XML usa "Somar uma planilha de notas", com o relatório do próprio sistema (.xlsx ou .csv) e a empresa aberta: as linhas do mesmo número viram uma nota, e o CFOP separa venda, devolução, transferência e compra. Relatório sem o NCM diz que falta a regra do produto, e esses itens ficam fora da conta.
 
 ## 2.9.0 (2026-12-27)
 

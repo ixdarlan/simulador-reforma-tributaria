@@ -106,6 +106,17 @@ internal static class Saidas
         }
     }
 
+    public static void ImportarPlanilhaDeNotas(Window dona, ImportarVM importar)
+    {
+        // Como na pasta das notas, o caminho não fica guardado (decisão 14).
+        var caixa = new OpenFileDialog { Filter = "Planilha (*.xlsx;*.xlsm;*.csv;*.txt)|*.xlsx;*.xlsm;*.csv;*.txt|Todos os arquivos|*.*", Title = "O relatório de notas do mês" };
+        if (caixa.ShowDialog(dona) == true)
+        {
+            var caminho = caixa.FileName;
+            _ = importar.LerPlanilhaDeNotas(() => File.OpenRead(caminho));
+        }
+    }
+
     /// <summary>O que está na tela: em Comparar, as duas vendas. Falso quando não salvou.</summary>
     public static bool Salvar(Window dona, JanelaVM vm) => vm.Salva switch
     {
