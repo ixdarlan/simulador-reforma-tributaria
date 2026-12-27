@@ -111,7 +111,7 @@ public class LeitorDaNfeTestes
     [Fact]
     public void Nome_de_produto_perde_controles_e_tem_tamanho_limitado()
     {
-        var n = Ler(Nota(Item(nome: "Panela\tde&#10;ferro" + new string('a', 300))));
+        var n = Ler(Nota(Item(nome: "Panela\tde&#10;ferro&#x2028;&#x2029;" + new string('a', 300))));
 
         Assert.StartsWith("Panela de ferro", n.Itens[0].Nome);
         Assert.Equal(120, n.Itens[0].Nome.Length);

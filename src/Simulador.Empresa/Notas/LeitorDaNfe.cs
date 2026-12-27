@@ -184,7 +184,7 @@ public static class LeitorDaNfe
     // Vai para a tela: sem quebras, controles nem marcas que invertem o sentido da leitura.
     private static string Nome(string texto)
     {
-        var limpo = string.Join(' ', new string([.. texto.Select(c => char.IsControl(c) || char.GetUnicodeCategory(c) == UnicodeCategory.Format ? ' ' : c)])
+        var limpo = string.Join(' ', new string([.. texto.Select(c => char.IsControl(c) || char.IsWhiteSpace(c) || char.GetUnicodeCategory(c) == UnicodeCategory.Format ? ' ' : c)])
             .Split(' ', StringSplitOptions.RemoveEmptyEntries));
         var fim = Math.Min(limpo.Length, MaiorNome);
         // Sem partir ao meio um caractere que ocupa dois.
