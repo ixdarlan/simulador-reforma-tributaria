@@ -96,8 +96,8 @@
       "simulador.empresa": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Parametros": "[2.5.1, )",
-          "Simulador.Relatorio": "[2.5.1, )"
+          "Simulador.Parametros": "[2.6.0, )",
+          "Simulador.Relatorio": "[2.6.0, )"
         }
       },
       "simulador.motor": {
@@ -106,30 +106,30 @@
       "simulador.parametros": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.5.1, )"
+          "Simulador.Motor": "[2.6.0, )"
         }
       },
       "simulador.relatorio": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.5.1, )"
+          "Simulador.Motor": "[2.6.0, )"
         }
       },
       "simulador.sped": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Empresa": "[2.5.1, )",
-          "Simulador.Parametros": "[2.5.1, )"
+          "Simulador.Empresa": "[2.6.0, )",
+          "Simulador.Parametros": "[2.6.0, )"
         }
       },
       "SimuladorReforma": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Empresa": "[2.5.1, )",
-          "Simulador.Motor": "[2.5.1, )",
-          "Simulador.Parametros": "[2.5.1, )",
-          "Simulador.Relatorio": "[2.5.1, )",
-          "Simulador.Sped": "[2.5.1, )"
+          "Simulador.Empresa": "[2.6.0, )",
+          "Simulador.Motor": "[2.6.0, )",
+          "Simulador.Parametros": "[2.6.0, )",
+          "Simulador.Relatorio": "[2.6.0, )",
+          "Simulador.Sped": "[2.6.0, )"
         }
       }
     }
