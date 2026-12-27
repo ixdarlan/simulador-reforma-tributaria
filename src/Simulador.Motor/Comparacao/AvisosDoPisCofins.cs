@@ -15,9 +15,9 @@ internal static class AvisosDoPisCofins
         }
         if (op.Vendedor == RegimeVendedor.SimplesNacional)
         {
-            if (DoSimples(op, h, t) is { } doDas)
+            foreach (var aviso in DoSimples(op, h, t))
             {
-                yield return doDas;
+                yield return aviso;
             }
             yield break;
         }
@@ -44,27 +44,54 @@ internal static class AvisosDoPisCofins
     }
 
     /// <summary>O que o monofásico faz com o DAS desta venda, ou o que a conta não consegue dizer dele.</summary>
-    private static Aviso? DoSimples(Operacao op, Hipoteses h, ITabelas t)
+    private static IEnumerable<Aviso> DoSimples(Operacao op, Hipoteses h, ITabelas t)
     {
         if (t.RegraDoPisCofins(op.Produto) is not { Tipo: { } tipo } regra)
         {
-            return null;
+            yield break;
         }
         var mes = Comparador.UltimoMesDoMonofasico(h);
         if (regra.Confirmar && op.Hoje.RegraDoPisCofins != regra.Id)
         {
-            // Na bebida, o atacado paga dentro do DAS.
-            var saem = tipo == PisCofinsDeHoje.Bebidas ? "podem sair" : "saem";
-            return new("simples-monofasico-confirmar", $"Se o produto é mesmo de \"{regra.Nome}\" ({regra.Lei}), o PIS e a Cofins {saem} do DAS até {mes}, e o imposto mostrado pode estar errado. O programa ainda não pergunta isso no Simples.");
+            // "manual" é o Não de quem respondeu.
+            if (op.Hoje.RegraDoPisCofins != PisCofinsDeHoje.Manual)
+            {
+                // Na bebida, o atacado paga dentro do DAS.
+                var saem = tipo == PisCofinsDeHoje.Bebidas ? "podem sair" : "saem";
+                yield return new("simples-monofasico-confirmar", $"Se o produto é mesmo de \"{regra.Nome}\" ({regra.Lei}), o PIS e a Cofins {saem} do DAS até {mes}, e o imposto mostrado pode estar errado. Responda em \"É da lista?\".");
+            }
+            yield break;
         }
-        if (op.Papel != PapelDoVendedor.Revende)
+        if (op.Papel == PapelDoVendedor.Revende)
         {
-            // Fora das bebidas, o que se paga à parte é mais do que o que sai do DAS.
-            var falta = tipo == PisCofinsDeHoje.Bebidas
-                ? "que são pagos à parte, e a alíquota está em aberto. O programa ainda não faz essa conta."
-                : "mas os paga à parte, pelas alíquotas do produto. O programa ainda não faz essa conta: o imposto mostrado está a menos.";
-            return new("simples-monofasico-fabrica", $"Até {mes}, quem fabrica ou importa e é do Simples também tira o PIS e a Cofins do DAS, {falta}");
+            if (DaRevenda(op, tipo, mes, t) is { } revenda)
+            {
+                yield return revenda;
+            }
+            yield break;
         }
+        yield return DeQuemFabrica(op, regra, mes, t);
+        if (op.Simples?.Anexo == AnexoSimples.I)
+        {
+            yield return new("simples-monofasico-anexo", "A Receita manda quem fabrica ou importa monofásico calcular o DAS pelo Anexo II (Perguntas e Respostas do Simples, 7.3). A conta está no Anexo I: confira o anexo.");
+        }
+    }
+
+    private static Aviso DeQuemFabrica(Operacao op, RegraDoPisCofins regra, string mes, ITabelas t)
+    {
+        if (SimplesNacional.PagaPisCofinsAParte(op, t))
+        {
+            return new("simples-monofasico", $"Até {mes}, o PIS e a Cofins saem do DAS e são pagos à parte, pelas alíquotas do produto ({regra.Lei}), sobre o preço inteiro. Não tirar o ICMS dessa base é interpretação: não há norma sobre o ICMS pago no DAS. Confira com o contador.");
+        }
+        var inicio = $"Até {mes}, quem fabrica ou importa e é do Simples também tira o PIS e a Cofins do DAS";
+        // Fora das bebidas, o que se paga à parte é mais do que o que sai do DAS.
+        return new("simples-monofasico-fabrica", regra.Tipo == PisCofinsDeHoje.Bebidas
+            ? $"{inicio}, que são pagos à parte, e a alíquota está em aberto. O programa ainda não faz essa conta."
+            : $"{inicio} e os paga à parte. {PisCofinsDeHoje.Monofasico(op, regra, t, null).Pendencia} O imposto mostrado está a menos.");
+    }
+
+    private static Aviso? DaRevenda(Operacao op, string tipo, string mes, ITabelas t)
+    {
         if (SimplesNacional.SemPisCofinsNoDas(op, t))
         {
             return new("simples-monofasico", $"Até {mes}, o DAS sai sem o PIS e a Cofins: na revenda de monofásico, quem fabrica ou importa já os recolheu (LC 123, art. 18, § 4º-A, I). A comparação com a reforma usa o custo de compra de hoje: falta o novo preço do fornecedor.");

@@ -80,7 +80,7 @@ internal sealed record PisCofinsDeHoje(PisCofinsHoje Modo, Parametro<decimal> Pi
     }
 
     // A indústria e o importador pagam a alíquota própria. A revenda não paga, menos a de bebidas no atacado.
-    private static PisCofinsDeHoje Monofasico(Operacao op, RegraDoPisCofins regra, ITabelas t, Hipoteses? h)
+    internal static PisCofinsDeHoje Monofasico(Operacao op, RegraDoPisCofins regra, ITabelas t, Hipoteses? h)
     {
         var daVenda = DaVenda(op, t);
         var industria = op.Papel != PapelDoVendedor.Revende;
