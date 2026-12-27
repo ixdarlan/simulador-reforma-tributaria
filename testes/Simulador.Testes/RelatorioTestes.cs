@@ -10,6 +10,17 @@ public class RelatorioTestes
 {
     private static Resultado Comparar(Operacao op, Hipoteses? h = null) => Comparador.Comparar(op, h ?? new(), Casos.Tabelas);
 
+    [Fact]
+    public void Pergunta_longa_nao_e_cortada_no_art()
+    {
+        var sem = Casos.Mercadoria() with { Produto = "33030010", Vendedor = RegimeVendedor.LucroReal };
+
+        var (principal, apoio) = Textos.FraseEmDuas(Comparador.Comparar(sem, new(), Casos.Tabelas), new());
+
+        Assert.EndsWith("art. 1º, I, b).", principal, StringComparison.Ordinal);
+        Assert.StartsWith("Você fabrica", apoio, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("1.234,56", "1234.56")]
     [InlineData("1234,56", "1234.56")]
