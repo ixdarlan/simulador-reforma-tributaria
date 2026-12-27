@@ -27,18 +27,22 @@ internal static class ContasGuardadas
         public Condicao Para(Operacao op) => this with { Monofasico = (op.Papel, op.Revenda, op.AtividadeDoComprador) };
     }
 
-    private sealed record Guardada(Condicao Condicao, CalculoDaEmpresa.Linha[] Linhas);
+    /// <param name="Linhas">Hoje e cada período.</param>
+    /// <param name="Avisos">O que a venda tem a dizer, refeito só junto com a conta.</param>
+    public readonly record struct Conta(CalculoDaEmpresa.Linha[] Linhas, IReadOnlyList<Aviso> Avisos);
+
+    private sealed record Guardada(Condicao Condicao, Conta Conta);
 
     /// <summary>Hoje e cada período de cada grupo, na ordem em que vieram.</summary>
     /// <param name="grupos">O da empresa, que é a chave, e o mesmo grupo como a conta o vê.</param>
-    public static CalculoDaEmpresa.Linha[][] De(IReadOnlyList<(Grupo Original, Grupo DaConta)> grupos, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    public static Conta[] De(IReadOnlyList<(Grupo Original, Grupo DaConta)> grupos, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
         var guardadas = PorTabelas.GetValue(t, _ => []);
         // Na compra o preço anda sempre com o imposto do fornecedor: repassar ou segurar não a muda.
         var venda = new Condicao(e.Regime, e.Simples, e.PorForaDoDas, 0, h);
         var compra = venda with { Repasse = e.RepasseDosFornecedores, Hipoteses = h with { Preco = HipoteseDePreco.RepassarTudo } };
 
-        var linhas = new CalculoDaEmpresa.Linha[grupos.Count][];
+        var contas = new Conta[grupos.Count];
         List<int> faltam = [];
         for (var i = 0; i < grupos.Count; i++)
         {
@@ -46,7 +50,7 @@ internal static class ContasGuardadas
             var condicao = (daConta.Area == Area.Vendas ? venda : compra).Para(daConta.Operacao);
             if (guardadas.TryGetValue(original, out var dele) && Array.Find(dele, g => g.Condicao == condicao) is { } achada)
             {
-                linhas[i] = achada.Linhas;
+                contas[i] = achada.Conta;
             }
             else
             {
@@ -60,14 +64,14 @@ internal static class ContasGuardadas
             var vende = daConta.Area == Area.Vendas;
             var condicao = (vende ? venda : compra).Para(daConta.Operacao);
             var feitas = vende ? CalculoDaEmpresa.DaVenda(daConta, e, h, t) : CalculoDaEmpresa.DaCompra(daConta, e, h, t);
-            linhas[i] = [.. feitas.Select(l => l with { Memoria = [] })];
+            contas[i] = new([.. feitas.Select(l => l with { Memoria = [] })], vende ? Comparador.AvisosDaEmpresa(daConta.Operacao, h, t) : []);
             // Se duas linhas de execução guardarem ao mesmo tempo, uma se perde e é refeita depois.
             Guardada[] antes = guardadas.TryGetValue(original, out var dele) ? dele : [];
-            guardadas.AddOrUpdate(original, [new(condicao, linhas[i]), .. antes.Where(g => g.Condicao != condicao).Take(Condicoes - 1)]);
+            guardadas.AddOrUpdate(original, [new(condicao, contas[i]), .. antes.Where(g => g.Condicao != condicao).Take(Condicoes - 1)]);
         }
 
         Dividir(faltam, Fazer, faltam.Count);
-        return linhas;
+        return contas;
     }
 
     /// <summary>Faz cada um, dividindo entre os processadores quando a lista é grande.</summary>

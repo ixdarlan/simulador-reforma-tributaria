@@ -26,21 +26,35 @@ public static class CalculoDaEmpresa
             else
             {
                 comConta.Add((original, g));
-                if (g.Area == Area.Vendas)
-                {
-                    avisos.AddRange(Comparador.AvisosDaEfd(g.Operacao, h, t).Select(a => a with { Texto = $"{g.Nome}: {a.Texto}" }));
-                }
             }
         }
 
         Periodo?[] periodos = [null, .. t.Periodos(h.InicioDaCobranca)];
         var linhas = periodos.Select(_ => new List<Linha>(comConta.Count)).ToArray();
-        foreach (var contas in ContasGuardadas.De(comConta, e, h, t))
+        var revendeMonofasico = false;
+        var contas = ContasGuardadas.De(comConta, e, h, t);
+        for (var n = 0; n < contas.Length; n++)
         {
-            for (var i = 0; i < contas.Length; i++)
+            for (var i = 0; i < contas[n].Linhas.Length; i++)
             {
-                linhas[i].Add(contas[i]);
+                linhas[i].Add(contas[n].Linhas[i]);
             }
+            var nome = comConta[n].DaConta.Nome;
+            foreach (var aviso in contas[n].Avisos)
+            {
+                if (aviso.Codigo == "monofasico-revenda")
+                {
+                    revendeMonofasico = true;
+                }
+                else
+                {
+                    avisos.Add(aviso with { Texto = $"{nome}: {aviso.Texto}", De = nome });
+                }
+            }
+        }
+        if (revendeMonofasico)
+        {
+            avisos.Add(new("monofasico-revenda", "Nos monofásicos que a empresa revende, o PIS e a Cofins de hoje vêm no preço do fornecedor e saem em março de 2027. A comparação usa o custo de compra de hoje: falta o novo preço do fornecedor."));
         }
         // Um período não depende do outro.
         var meses = new MesDaEmpresa[periodos.Length];

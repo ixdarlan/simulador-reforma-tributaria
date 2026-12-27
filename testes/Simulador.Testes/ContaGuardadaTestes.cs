@@ -46,6 +46,24 @@ public sealed class ContaGuardadaTestes
         new("bebidasFrias", PapelDoVendedor.Revende, bebidas),
     ];
 
+    [Fact]
+    public void Sem_mudanca_o_aviso_da_EFD_nao_refaz_a_conta()
+    {
+        var daEfd = Casos.Mercadoria() with { Produto = "48181000", Hoje = new() { Icms = 18, PisCofins = PisCofinsHoje.Zero, RegraDoPisCofins = "declarado" } };
+        int DaSegundaVez(int quantos)
+        {
+            var tabelas = new Contadas();
+            var empresa = Loja.Presumido with { Grupos = [.. Enumerable.Range(1, quantos).Select(i => new Grupo($"p{i}", $"Item {i}", Area.Vendas, daEfd))] };
+            CalculoDaEmpresa.Calcular(empresa, H, tabelas);
+            tabelas.Normas = 0;
+            CalculoDaEmpresa.Calcular(empresa, H, tabelas);
+            return tabelas.Normas;
+        }
+
+        // O que se cita de novo é o do fechamento do mês, que não cresce com a lista.
+        Assert.Equal(DaSegundaVez(1), DaSegundaVez(50));
+    }
+
     public static TheoryData<string> Mudancas => ["valor", "nome", "regime", "repasse", "preco", "cenario", "porFora", "semGrupo", "papelNaVenda", "atividadeNaCompra"];
 
     [Theory]
@@ -109,6 +127,11 @@ public sealed class ContaGuardadaTestes
 
         public int Contas { get => _contas; set => _contas = value; }
 
+        private int _normas;
+
+        /// <summary>Quantas vezes uma conta citou uma norma.</summary>
+        public int Normas { get => _normas; set => _normas = value; }
+
         public AliquotasDoPeriodo Aliquotas(Periodo p, Hipoteses h)
         {
             Interlocked.Increment(ref _contas);
@@ -131,7 +154,11 @@ public sealed class ContaGuardadaTestes
         public Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo) => T.Pis(regime, modo);
         public Parametro<decimal> Cofins(RegimeVendedor regime, PisCofinsHoje modo) => T.Cofins(regime, modo);
         public TabelaDoSimples Simples(AnexoSimples anexo, Periodo p) => T.Simples(anexo, p);
-        public Fonte Norma(string id) => T.Norma(id);
+        public Fonte Norma(string id)
+        {
+            Interlocked.Increment(ref _normas);
+            return T.Norma(id);
+        }
         public RegraDoPisCofins? RegraDoPisCofins(string? ncm) => T.RegraDoPisCofins(ncm);
         public RegraDoPisCofins? RegraDoPisCofinsPorId(string id) => T.RegraDoPisCofinsPorId(id);
         public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsMonofasico(string tipo, bool menor) => T.PisCofinsMonofasico(tipo, menor);

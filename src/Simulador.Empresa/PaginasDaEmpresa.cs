@@ -395,7 +395,32 @@ public static partial class PaginasDaEmpresa
         {
             Levar("saldo-credor");
         }
+        if (!vaiParaFora)
+        {
+            Levar("monofasico-revenda");
+            DaEfd(c.Resultado.Avisos, avisos);
+        }
         return avisos;
+    }
+
+    // Um por texto, com os nomes juntos: com a lista da EFD inteira, um por produto não caberia na página.
+    private static void DaEfd(IReadOnlyList<Aviso> daConta, List<string> avisos)
+    {
+        const int Textos = 3, Nomes = 3;
+        var porTexto = daConta.Where(a => a.Codigo == "pis-cofins-efd" && a.De is not null)
+            .GroupBy(a => a.Texto[(a.De!.Length + 2)..], a => a.De!)
+            .ToList();
+        foreach (var grupo in porTexto.Take(Textos))
+        {
+            var nomes = grupo.ToList();
+            var quem = string.Join(", ", nomes.Take(Nomes)) + (nomes.Count > Nomes ? $" e mais {nomes.Count - Nomes}" : "");
+            avisos.Add($"{quem}: {grupo.Key}");
+        }
+        var resto = porTexto.Skip(Textos).Sum(g => g.Count());
+        if (resto > 0)
+        {
+            avisos.Add($"Outros {resto} produtos também têm aviso sobre o PIS e a Cofins da EFD.");
+        }
     }
 
     /// <summary>" (5% das compras)": a parte de cada área que ficou fora, sobre tudo o que a empresa tem nela.</summary>

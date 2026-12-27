@@ -29,9 +29,12 @@ public static class Comparador
             : CalculoReforma.Calcular(hoje.PrecoLiquido, op, p, h, t))];
     }
 
-    /// <summary>O que o PIS e a Cofins desta venda têm de diferente do que a EFD declarou. Vazio quando nada.</summary>
-    public static IReadOnlyList<Aviso> AvisosDaEfd(Operacao op, Hipoteses h, ITabelas t) =>
-        [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo == "pis-cofins-efd")];
+    /// <summary>O que a conta da empresa precisa avisar sobre o PIS e a Cofins desta venda. Vazio quando nada.</summary>
+    public static IReadOnlyList<Aviso> AvisosDaEmpresa(Operacao op, Hipoteses h, ITabelas t) =>
+        // Só a venda que veio da EFD ou é monofásica tem o que dizer: nas outras, a conta não é refeita.
+        PisCofinsDeHoje.Marca(op) is PisCofinsDeHoje.Declarado or PisCofinsDeHoje.DaOperacao || t.RegraDoPisCofins(op.Produto)?.Tipo is not null
+            ? [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo is "pis-cofins-efd" or "monofasico-revenda")]
+            : [];
 
     /// <summary>Nulo quando a venda pode ser calculada.</summary>
     public static string? MotivoSemConta(Operacao op, Hipoteses h, ITabelas t)

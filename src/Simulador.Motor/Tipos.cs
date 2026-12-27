@@ -164,7 +164,11 @@ public sealed record CustoDoComprador(string Periodo, decimal PrecoPago, decimal
 /// <summary>Quanto o preço do período muda se o ponto em aberto se resolver de outro jeito.</summary>
 public sealed record EfeitoDePonto(string Ponto, string Periodo, decimal Menor, decimal Maior);
 
-public sealed record Aviso(string Codigo, string Texto);
+public sealed record Aviso(string Codigo, string Texto)
+{
+    /// <summary>Na empresa, o nome do item de que o aviso fala. O texto já começa por ele.</summary>
+    public string? De { get; init; }
+}
 
 public sealed record ErroDeEntrada(string Campo, string Texto);
 
