@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.9.0 (em andamento)
+
+- A Visão geral e os períodos lado a lado avisam quando "Vendas que empatam no caixa" ou a sobra mantendo o outro preço não contam um saldo credor que a conta da tela não mostra.
+- Na planilha, uma célula com dois CFOP diferentes entra como venda e pede conferência, em vez de seguir o primeiro.
+
 ## 2.8.0 (em andamento)
 
 - **Simples por fora, em serviço:** o reajuste máximo que o cliente aceita fica menor. O ISS não dá crédito ao cliente e deixou de ser descontado (Anexo III, março de 2027, com 1,2 milhão em 12 meses: 7,63%, e não 8,00%). Na mercadoria, nada muda.

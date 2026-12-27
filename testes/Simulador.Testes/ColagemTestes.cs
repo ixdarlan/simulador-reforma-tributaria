@@ -88,6 +88,25 @@ public class ColagemTestes
         Assert.Equal([$"Linha 2: não entendi o CFOP \"{cfop}\": entrou como venda. Confira."], problemas);
     }
 
+    [Theory]
+    [InlineData("5102/6102")]
+    [InlineData("5102 e 5405")]
+    [InlineData("5.102, 5.202")]
+    [InlineData("5202 6102")]
+    public void Dois_CFOP_na_mesma_celula_pedem_conferencia(string cfop)
+    {
+        var (linhas, problemas) = Colagem.Ler($"Produto;NCM;CFOP;Valor\nPote;3924.10.00;{cfop};500");
+
+        Assert.Single(linhas);
+        Assert.Equal([$"Linha 2: há mais de um CFOP em \"{cfop}\": entrou como venda. Confira."], problemas);
+    }
+
+    [Theory]
+    [InlineData("5102/5102")]
+    [InlineData("5102 - Venda, Lei 2003")]
+    public void Um_CFOP_so_nao_pede_conferencia(string cfop) =>
+        Assert.Empty(Colagem.Ler($"Produto;NCM;CFOP;Valor\nPote;3924.10.00;{cfop};500").Problemas);
+
     // Nas compras, a planilha costuma trazer o CFOP de quem vendeu (5102), e a regra é só das vendas.
     [Fact]
     public void Nas_compras_o_CFOP_nao_muda_nada() =>
