@@ -30,7 +30,7 @@ public sealed class CompararVM : FerramentaVM
 
     public override string Limite => ComCompras
         ? "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê. Não entram nesta conta: o crédito de compra de quem está no Simples, o de bebidas no atacado (pelo valor da nota), o de energia, aluguel e máquinas, e a anulação em venda isenta ou imune. "
-            + "A compra entra como se pagasse CBS e IBS cheios: deixe fora a que tem alíquota zero na reforma."
+            + "A compra entra como se pagasse CBS e IBS cheios: deixe fora a que tem alíquota zero na reforma." + SemCreditoDoProduto
         : OutroRegime
             ? "O programa não recomenda um regime: isso depende da folha, do lucro e dos créditos das compras, que esta conta só vê se você informar as compras."
             : "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê.";
@@ -40,7 +40,25 @@ public sealed class CompararVM : FerramentaVM
 
     private bool ComCompras => _comprado.ValorNasNotas > 0;
 
-    protected override string Ressalva => ComCompras ? "Crédito só das compras informadas, com o preço do fornecedor mantido. Fornecedor do Simples, bebidas no atacado, energia, aluguel e máquinas não entram."
+    /// <summary>A pessoa não marcou "Sem PIS e Cofins", e o produto já responde.</summary>
+    private string SemCreditoDoProduto
+    {
+        get
+        {
+            if (!ComCompras || _comprado.SemPisCofins || _b is null)
+            {
+                return "";
+            }
+            var deA = CreditoDeEntrada.ProdutoSemCreditoDePisCofins(_a.Operacao, _a.Hipoteses, Tabelas);
+            var deB = CreditoDeEntrada.ProdutoSemCreditoDePisCofins(_b.Operacao, _b.Hipoteses, Tabelas);
+            var onde = deA && deB ? "" : deA ? " Em A." : " Em B.";
+            return deA || deB
+                ? " O produto é monofásico ou tem alíquota zero: a compra para revender não dá crédito de PIS e Cofins, mesmo sem marcar \"Sem PIS e Cofins\"." + onde
+                : "";
+        }
+    }
+
+    protected override string Ressalva => ComCompras ? "Crédito só das compras informadas, com o preço do fornecedor mantido. Fornecedor do Simples, bebidas no atacado, energia, aluguel e máquinas não entram." + SemCreditoDoProduto
         : OutroRegime ? "A diferença é só sobre a venda, antes dos créditos das compras." : "";
 
     public override string Acao => TemMudancas ? "Igualar a A" : "";

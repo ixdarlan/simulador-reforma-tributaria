@@ -487,4 +487,28 @@ public class FerramentasTestes
         Assert.DoesNotContain(hoje.A.Memoria, l => l.Id == "sobreAVenda");
     }
 
+
+    // 3303.00.10 é perfume (monofásico); 1006.30.21 é arroz (alíquota zero).
+    [Theory]
+    [InlineData("33030010", PapelDoVendedor.Revende, true)]
+    [InlineData("10063021", PapelDoVendedor.Revende, true)]
+    [InlineData("39241000", PapelDoVendedor.Revende, false)]
+    [InlineData("33030010", PapelDoVendedor.Fabrica, false)]
+    public void Comparar_nao_cria_saldo_de_PIS_e_Cofins_em_compra_que_nao_da_credito(string ncm, PapelDoVendedor papel, bool semCredito)
+    {
+        var venda = Casos.Mercadoria() with { Vendedor = RegimeVendedor.LucroReal, Produto = ncm, Papel = papel, Revenda = TipoDeRevenda.Varejo };
+
+        var hoje = CompararVendas.Calcular(venda, venda, H, H, T, new ComprasDaVenda(600, 18))[0];
+
+        Assert.Equal(semCredito, CreditoDeEntrada.ProdutoSemCreditoDePisCofins(venda, H, T));
+        if (semCredito)
+        {
+            Assert.DoesNotContain(CreditoDeEntrada.PisCofins, hoje.CreditoDeA!.Saldo.Keys);
+            Assert.Equal(108m, hoje.CreditoDeA.Usado);
+        }
+        else
+        {
+            Assert.True(hoje.CreditoDeA!.Usado > 108);
+        }
+    }
 }

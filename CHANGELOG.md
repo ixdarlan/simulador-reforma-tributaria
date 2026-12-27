@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.10.0 (em andamento)
+
+- No Comparar, quando o produto é monofásico ou tem alíquota zero, a compra para revender deixa de dar crédito de PIS e Cofins no Lucro Real. Antes, sem marcar "Sem PIS e Cofins", aparecia um saldo credor que não existe.
+
 ## 2.9.0 (2026-12-27)
 
 Abre o XML de uma nota fiscal e mostra a nota hoje e em cada período, avisa melhor no PDF do contrato e na planilha, e explica mais termos na própria tela.

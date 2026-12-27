@@ -20,6 +20,16 @@ public sealed record CreditoDeEntrada(decimal Usado, IReadOnlyDictionary<string,
         (Ibs, [Tributo.IbsEstado, Tributo.IbsMunicipio, Tributo.IbsDoDas]),
     ];
 
+    /// <summary>
+    /// Quem revende monofásico não credita a compra (Leis 10.637 e 10.833, art. 3º, I, "b"), e o que tem alíquota zero não
+    /// pagou PIS e Cofins na entrada (art. 3º, § 2º, II). Só muda a conta de quem é do Lucro Real, que é quem tem esse crédito.
+    /// Quem fabrica compra outra coisa, e o produto da venda não diz nada da compra dele.
+    /// </summary>
+    public static bool ProdutoSemCreditoDePisCofins(Operacao op, Hipoteses h, ITabelas t) =>
+        op.Vendedor == RegimeVendedor.LucroReal && op.Tipo == TipoOperacao.Mercadoria && op.Papel == PapelDoVendedor.Revende
+        && PisCofinsDeHoje.Da(op, t, h) is { Pendencia: null } venda
+        && (venda.Regra?.Tratamento == TratamentoDoPisCofins.Monofasico || venda.Modo is PisCofinsHoje.Zero or PisCofinsHoje.ZeroComCorte);
+
     /// <summary>O crédito que a compra dá a quem faz esta venda, tributo por tributo. O preço do fornecedor é o informado em todos os períodos.</summary>
     /// <param name="impostos">Os impostos da venda que entram na comparação, antes do crédito.</param>
     internal static (CreditoDeEntrada Credito, IReadOnlyList<LinhaDeMemoria> Memoria) Calcular(
@@ -40,7 +50,7 @@ public sealed record CreditoDeEntrada(decimal Usado, IReadOnlyDictionary<string,
             CompradorRevende = true,
             Origem = "",
             Destino = "",
-            Creditos = compras.SemPisCofins ? new(null, false, null) : null,
+            Creditos = compras.SemPisCofins || ProdutoSemCreditoDePisCofins(op, h, t) ? new(null, false, null) : null,
             Hoje = new() { Icms = compras.Icms },
         };
         var nota = periodo is null
