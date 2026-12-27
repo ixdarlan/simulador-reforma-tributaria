@@ -74,6 +74,11 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     /// <summary>O que esta conta não vê. Fica sempre à vista.</summary>
     public abstract string Limite { get; }
 
+    /// <summary>O que a pessoa precisa ler antes de mandar a conta a alguém. Fica só na tela. Vazio quando não há.</summary>
+    public virtual string Aviso => "";
+
+    public bool TemAviso => Aviso.Length > 0;
+
     /// <summary>O que precisa ir junto com os números para fora da tela. Vazio quando não há.</summary>
     protected virtual string Ressalva => "";
 

@@ -493,6 +493,15 @@ public static partial class PaginasDaEmpresa
             : [];
     }
 
+    /// <summary>
+    /// Os números do contrato de quem é do Simples saem da alíquota efetiva do DAS, e quem recebe o PDF pode estimar a receita.
+    /// Vai só para a tela. Vazio quando não há o que avisar.
+    /// </summary>
+    public static string AvisoAntesDoPdf(DadosDaEmpresa e, Grupo contrato) =>
+        e.Regime == RegimeVendedor.SimplesNacional && contrato.Area == Area.ContratosDeVenda
+            ? "Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar."
+            : "";
+
     // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
     private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";
 
