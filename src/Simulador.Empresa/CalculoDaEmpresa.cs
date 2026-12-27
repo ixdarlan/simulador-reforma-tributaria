@@ -259,7 +259,8 @@ public static class CalculoDaEmpresa
     private static Linha Vendida(Grupo g, Apuracao a, bool sistemaDeHoje, ITabelas t)
     {
         var comprador = CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t);
-        return new(g, a.PrecoFinal, Parcelas(a.Tributos, a, g.Operacao.Vendedor == RegimeVendedor.SimplesNacional), a.Situacao, a.Memoria)
+        var aParte = sistemaDeHoje && SimplesNacional.PagaPisCofinsAParte(g.Operacao, t);
+        return new(g, a.PrecoFinal, Parcelas(a.Tributos, a, g.Operacao.Vendedor == RegimeVendedor.SimplesNacional, aParte), a.Situacao, a.Memoria)
         {
             CreditoDoCliente = comprador.Creditos,
             MemoriaDoComprador = comprador.Memoria,
@@ -291,11 +292,13 @@ public static class CalculoDaEmpresa
     private static Linha Comprada(Grupo g, Apuracao a, bool sistemaDeHoje, ITabelas t)
     {
         var custo = CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t);
-        return new(g, a.PrecoFinal, Parcelas(custo.PorTributo, a, false), a.Situacao, [.. a.Memoria, .. custo.Memoria]) { Icms = a.Valor(Tributo.Icms) };
+        return new(g, a.PrecoFinal, Parcelas(custo.PorTributo, a, simples: false), a.Situacao, [.. a.Memoria, .. custo.Memoria]) { Icms = a.Valor(Tributo.Icms) };
     }
 
-    private static Parcela[] Parcelas(IReadOnlyDictionary<Tributo, decimal> tributos, Apuracao a, bool simples) =>
-        [.. tributos.Select(x => new Parcela(simples && !EhNovoPorFora(x.Key, a) ? Imposto.Das : De(x.Key), x.Value, a.Situacoes.GetValueOrDefault(x.Key)))];
+    /// <param name="aParte">No Simples, o PIS e a Cofins de quem fabrica ou importa monofásico são um imposto além do DAS.</param>
+    private static Parcela[] Parcelas(IReadOnlyDictionary<Tributo, decimal> tributos, Apuracao a, bool simples, bool aParte = false) =>
+        [.. tributos.Select(x => new Parcela(
+            simples && !EhNovoPorFora(x.Key, a) && !(aParte && x.Key is Tributo.Pis or Tributo.Cofins) ? Imposto.Das : De(x.Key), x.Value, a.Situacoes.GetValueOrDefault(x.Key)))];
 
     /// <summary>Por fora, o IBS vem dividido entre estado e município; dentro do DAS, não.</summary>
     private static bool EhNovoPorFora(Tributo x, Apuracao a) =>
@@ -324,7 +327,7 @@ public static class CalculoDaEmpresa
         var dentro = EhPorFora(e) && !periodo.EhTeste
             ? das.Valores.Where(v => v.Key is not (Tributo.Cbs or Tributo.IbsDoDas)).Sum(v => v.Value)
             : das.Total;
-        // Sobre a revenda de monofásicos, o PIS e a Cofins não entram. Depois do monofásico, o valor chega zero.
+        // Sobre os monofásicos, o PIS e a Cofins não entram no DAS. Depois do monofásico, o valor chega zero.
         dentro -= new[] { Tributo.Pis, Tributo.Cofins }.Sum(x => Arredondamento.Dinheiro(monofasicas * Arredondamento.Fracao(das.Percentuais.GetValueOrDefault(x)), h.Arredondamento));
         return new(dentro, 0, Situacao.Oficial);
     }
@@ -340,6 +343,7 @@ public static class CalculoDaEmpresa
             Imposto.Cbs or Imposto.Ibs => [t.Norma("lc214.47")],
             Imposto.Icms => [t.Norma("lc87.20")],
             Imposto.PisCofins when e.Regime == RegimeVendedor.LucroReal => [t.Norma("l10637"), t.Norma("l10833")],
+            Imposto.PisCofins when e.Regime == RegimeVendedor.SimplesNacional => [t.Norma("lc123")],
             Imposto.Das => [t.Norma("lc123")],
             _ => metodo,
         };
@@ -367,7 +371,7 @@ public static class CalculoDaEmpresa
             if (i == Imposto.Das)
             {
                 m.Registrar($"{id}.debito", "DAS do mês", monofasicas == 0 ? "o DAS de {0}" : "o DAS de {0}, sem o PIS e a Cofins sobre {1} de monofásicos",
-                    monofasicas == 0 ? [Reais("vendas", vendas)] : [Reais("vendas", vendas), Reais("revenda de monofásicos", monofasicas)], mes.Debito, mes.Situacao, LeiDe(i));
+                    monofasicas == 0 ? [Reais("vendas", vendas)] : [Reais("vendas", vendas), Reais("monofásicos", monofasicas)], mes.Debito, mes.Situacao, LeiDe(i));
             }
             else
             {
