@@ -88,6 +88,10 @@
                         <CheckBox Content="Produto importado" IsChecked="{Binding ProdutoImportado}" Margin="0" AutomationProperties.Name="Produto importado" />
                     </c:Campo>
 
+                    <c:Campo Nome="Revenda" Erro="{Binding Erros[Revenda]}" Visibility="{Binding VerRevendaNoSimples, Converter={StaticResource Ver}}">
+                        <ComboBox ItemsSource="{x:Static t:FormularioVM.Revendas}" SelectedValue="{Binding RevendaEscolhida}" SelectedValuePath="Valor" AutomationProperties.Name="No Simples, quem revende vende no atacado ou no varejo" />
+                    </c:Campo>
+
                     <StackPanel Visibility="{Binding ForaDoSimples, Converter={StaticResource Ver}}">
                         <TextBlock Style="{StaticResource Trecho}" Text="Impostos de hoje" />
                         <StackPanel Visibility="{Binding VerImpostoDoServico, Converter={StaticResource Ver}}" Margin="{StaticResource Abaixo4}">

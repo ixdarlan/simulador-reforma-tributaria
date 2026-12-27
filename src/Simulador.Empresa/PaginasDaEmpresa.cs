@@ -450,10 +450,10 @@ public static partial class PaginasDaEmpresa
             return ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."];
         }
         var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
-        // O DAS só sai a mais enquanto há monofásico: contrato que começa depois não leva o aviso.
+        // Sem saber se é atacado ou varejo, o DAS de hoje pode estar a mais. Contrato que começa depois do monofásico não leva o aviso.
         var alcanca = contrato.Vigencia is not { } v || v.Inicio < c.Hipoteses.InicioDaCobranca;
         // O motivo é assunto da empresa, e não de quem recebe o PDF.
-        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))
+        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo == "simples-monofasico-bebidas")
             ? ["Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado."]
             : [];
     }
