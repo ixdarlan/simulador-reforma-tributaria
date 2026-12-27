@@ -15,7 +15,8 @@
     "papel": "fabrica",
     "produto": "22030000",
     "categoriaDoSeletivo": "cerveja",
-    "compradorRevende": true
+    "compradorRevende": true,
+    "atividadeDoComprador": "atacado"
   },
   "hipoteses": {}
 }

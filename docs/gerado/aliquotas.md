@@ -2,7 +2,7 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-26. São 140 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-26. São 154 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 
@@ -89,10 +89,24 @@ Tabelas de 2026-12-26. São 140 valores, cada um com vigência, situação e fon
 | `cofins.cumulativo.2026` | 3% | 01/01/2026 | 28/02/2027 | oficial | Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real | [Lei 9.718/1998](https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm); [Lei 10.833/2003, arts. 10 e 15](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
 | `pis.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
 | `cofins.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
-| `pis.realCorte.2026` | 0,165% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `cofins.realCorte.2026` | 0,76% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `pis.presumidoCorte.2026` | 0,065% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `cofins.presumidoCorte.2026` | 0,3% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
+| `pis.realCorte.2026` | 0,165% | 01/04/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm) |
+| `cofins.realCorte.2026` | 0,76% | 01/04/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm) |
+| `pis.presumidoCorte.2026` | 0,065% | 01/04/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm) |
+| `cofins.presumidoCorte.2026` | 0,3% | 01/04/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm) |
+| `pis.mono.perfumaria.2026` | 2,2% | 01/01/2026 | 28/02/2027 | oficial | Perfumaria e higiene na indústria e no importador | [Lei 10.147/2000](https://www.planalto.gov.br/ccivil_03/leis/l10147.htm) |
+| `cofins.mono.perfumaria.2026` | 10,3% | 01/01/2026 | 28/02/2027 | oficial | Perfumaria e higiene na indústria e no importador | [Lei 10.147/2000](https://www.planalto.gov.br/ccivil_03/leis/l10147.htm) |
+| `pis.mono.remedios.2026` | 2,1% | 01/01/2026 | 28/02/2027 | oficial | Remédios na indústria e no importador | [Lei 10.147/2000](https://www.planalto.gov.br/ccivil_03/leis/l10147.htm) |
+| `cofins.mono.remedios.2026` | 9,9% | 01/01/2026 | 28/02/2027 | oficial | Remédios na indústria e no importador | [Lei 10.147/2000](https://www.planalto.gov.br/ccivil_03/leis/l10147.htm) |
+| `pis.mono.autopecas.2026` | 2,3% | 01/01/2026 | 28/02/2027 | oficial | Autopeça vendida pela indústria ao comércio ou ao consumidor | [Lei 10.485/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10485.htm) |
+| `cofins.mono.autopecas.2026` | 10,8% | 01/01/2026 | 28/02/2027 | oficial | Autopeça vendida pela indústria ao comércio ou ao consumidor | [Lei 10.485/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10485.htm) |
+| `pis.mono.autopecasMenor.2026` | 1,65% | 01/01/2026 | 28/02/2027 | oficial | Autopeça vendida pela indústria a fabricante | [Lei 10.485/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10485.htm) |
+| `cofins.mono.autopecasMenor.2026` | 7,6% | 01/01/2026 | 28/02/2027 | oficial | Autopeça vendida pela indústria a fabricante | [Lei 10.485/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10485.htm) |
+| `pis.mono.pneus.2026` | 2% | 01/01/2026 | 28/02/2027 | oficial | Pneus e câmaras na indústria e no importador | [Lei 10.485/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10485.htm) |
+| `cofins.mono.pneus.2026` | 9,5% | 01/01/2026 | 28/02/2027 | oficial | Pneus e câmaras na indústria e no importador | [Lei 10.485/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10485.htm) |
+| `pis.mono.bebidasFrias.2026` | 2,32% | 01/01/2026 | 28/02/2027 | oficial | Bebidas frias vendidas a fabricante ou atacadista | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
+| `cofins.mono.bebidasFrias.2026` | 10,68% | 01/01/2026 | 28/02/2027 | oficial | Bebidas frias vendidas a fabricante ou atacadista | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
+| `pis.mono.bebidasFriasMenor.2026` | 1,86% | 01/01/2026 | 28/02/2027 | oficial | Bebidas frias vendidas a varejista ou consumidor | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
+| `cofins.mono.bebidasFriasMenor.2026` | 8,54% | 01/01/2026 | 28/02/2027 | oficial | Bebidas frias vendidas a varejista ou consumidor | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
 
 ## Simples Nacional
 

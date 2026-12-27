@@ -174,7 +174,8 @@ public class ReformaTestes
         }
     }
 
-    private static Operacao Cerveja(PapelDoVendedor papel) => Casos.Mercadoria() with { Produto = "22030000", Papel = papel };
+    private static Operacao Cerveja(PapelDoVendedor papel) =>
+        Casos.Mercadoria() with { Produto = "22030000", Papel = papel, Revenda = papel == PapelDoVendedor.Revende ? TipoDeRevenda.Varejo : null };
 
     private static Operacao Reduzido60() => Casos.Servico() with { Classificacao = "200028" };
 }

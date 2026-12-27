@@ -59,7 +59,8 @@ internal static class Casos
     };
 
     /// <summary>Filé de merluza: a lei dá alíquota zero, e a base oficial não.</summary>
-    public static Operacao Peixe() => Mercadoria() with { Produto = "03047400", Classificacao = "200003" };
+    /// <summary>Com PIS e Cofins comuns, escolhidos à mão: o caso é sobre a reforma, e não sobre a regra de hoje do pescado.</summary>
+    public static Operacao Peixe() => Mercadoria() with { Produto = "03047400", Classificacao = "200003", Hoje = new() { Icms = 18, RegraDoPisCofins = "manual" } };
 
     /// <summary>H5: SP para BA, 500,00.</summary>
     public static Operacao ParaBahia() => Mercadoria() with { Valor = 500, Destino = "BA", Hoje = new TributosDeHoje { Icms = 20.5m } };
@@ -95,6 +96,9 @@ internal static class Casos
         public Parametro<decimal> IcmsInterno(string uf) => Tabelas.IcmsInterno(uf);
         public Parametro<decimal> Fcp(string uf) => Tabelas.Fcp(uf);
         public decimal IcmsInterestadual(string origem, string destino, bool importado) => Tabelas.IcmsInterestadual(origem, destino, importado);
+        public RegraDoPisCofins? RegraDoPisCofins(string? ncm) => Tabelas.RegraDoPisCofins(ncm);
+        public RegraDoPisCofins? RegraDoPisCofinsPorId(string id) => Tabelas.RegraDoPisCofinsPorId(id);
+        public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsMonofasico(string tipo, bool menor) => Tabelas.PisCofinsMonofasico(tipo, menor);
         public Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo) => Tabelas.Pis(regime, modo);
         public Parametro<decimal> Cofins(RegimeVendedor regime, PisCofinsHoje modo) => Tabelas.Cofins(regime, modo);
         public TabelaDoSimples Simples(AnexoSimples anexo, Periodo p) => Tabelas.Simples(anexo, p);

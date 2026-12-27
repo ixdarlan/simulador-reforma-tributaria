@@ -293,6 +293,7 @@ public sealed class SimuladorVM : Observavel
             Operacao = op;
             HipotesesDaConta = Hipoteses.Atual;
             Resultado = Comparador.Comparar(op!, HipotesesDaConta, _tabelas);
+            Hipoteses.RevendeMonofasicos = Resultado.Avisos.Any(a => a.Codigo == "monofasico-revenda");
             if (TemConta && DoPeriodo is null)
             {
                 // Mudou o início da cobrança: 2027 deixa de ter duas partes, ou volta a ter.

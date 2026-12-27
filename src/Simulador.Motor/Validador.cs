@@ -17,6 +17,7 @@ public static class Validador
             }
         }
 
+        Exigir(op.Revenda is null || op.Papel == PapelDoVendedor.Revende, "Revenda", "Atacado ou varejo é só para quem revende.");
         const string positivos = "Use valores positivos.";
         const string grande = "O programa calcula vendas de até R$ 999.999.999,99.";
         Exigir(op.Valor > 0, "Valor", "Informe um valor maior que zero.");

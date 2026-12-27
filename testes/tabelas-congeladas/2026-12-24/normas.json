@@ -157,6 +157,36 @@
       "lidoEm": "2026-12-24"
     },
     {
+      "id": "l10865",
+      "norma": "Lei 10.865/2004",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.865.htm",
+      "lidoEm": "2026-12-26"
+    },
+    {
+      "id": "l10925",
+      "norma": "Lei 10.925/2004",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.925.htm",
+      "lidoEm": "2026-12-26"
+    },
+    {
+      "id": "l10147",
+      "norma": "Lei 10.147/2000",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l10147.htm",
+      "lidoEm": "2026-12-26"
+    },
+    {
+      "id": "l10485",
+      "norma": "Lei 10.485/2002",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10485.htm",
+      "lidoEm": "2026-12-26"
+    },
+    {
+      "id": "l13097",
+      "norma": "Lei 13.097/2015",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm",
+      "lidoEm": "2026-12-26"
+    },
+    {
       "id": "l10637",
       "norma": "Lei 10.637/2002",
       "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm",
@@ -248,9 +278,9 @@
     },
     {
       "id": "lc224",
-      "norma": "LC 224/2025, lida em fonte secundária",
-      "url": "https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/",
-      "lidoEm": "2026-12-23"
+      "norma": "LC 224/2025",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm",
+      "lidoEm": "2026-12-26"
     },
     {
       "id": "lc123",

@@ -53,7 +53,16 @@ public static class CreditosDoComprador
         }
 
         IReadOnlyList<Fonte> lei = [.. leiDoIcms, .. op.Comprador == TipoComprador.LucroReal ? [t.Norma("l10637"), t.Norma("l10833")] : new[] { t.Norma("l9718") }];
-        var daPisCofins = op.Creditos?.PisCofins ?? (op.CompradorRevende && op.Hoje.PisCofins is (PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo));
+        var vendido = PisCofinsDeHoje.Da(op, t);
+        // No monofásico cobrado, quem usa na produção credita como em qualquer insumo.
+        var monofasico = vendido.Modo == PisCofinsHoje.Informado ? vendido.Regra?.Tipo : null;
+        var daPisCofins = op.Creditos?.PisCofins ?? (op.CompradorRevende
+            && (vendido.Modo is PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo || (monofasico is not null && op.AtividadeDoComprador == AtividadeDoComprador.Fabricante)));
+        // O atacadista de bebidas credita o que veio destacado na nota (Lei 13.097, arts. 30 e 31).
+        if (op.Comprador == TipoComprador.LucroReal && op.Creditos?.PisCofins is null && monofasico == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador == AtividadeDoComprador.Atacado)
+        {
+            return Somar(velho.Concat([Tributo.Pis, Tributo.Cofins]), nenhum, [.. lei, t.Norma("l13097")]);
+        }
         if (op.Comprador != TipoComprador.LucroReal || !daPisCofins)
         {
             return Somar(velho, op.CompradorRevende ? nenhum : "pelas regras de hoje, compra para uso próprio não dá crédito", lei);

@@ -291,9 +291,18 @@ public static class RascunhoDaEmpresa
                 var itens = Detalhe.Inventarios.SelectMany(i => i.Itens).GroupBy(i => i.Codigo).Select(g => g.First() with { Valor = Centavos(g.Sum(i => i.Valor)) })
                     .Where(i => i.Valor > 0).OrderByDescending(i => i.Valor).ToList();
                 // Pela metade, a lista daria um crédito menor: acima do limite, fica só o total.
-                return itens.Count > MaximoDoInventario ? [] : [.. itens.Select(i => new Empresa.ItemDoInventario(i.Nome.Length > 0 ? i.Nome : i.Codigo, i.Ncm.Length > 0 ? i.Ncm : null, i.Valor, semPisCofins.Contains(i.Ncm)))];
+                return itens.Count > MaximoDoInventario ? [] : [.. itens.Select(i => new Empresa.ItemDoInventario(i.Nome.Length > 0 ? i.Nome : i.Codigo, i.Ncm.Length > 0 ? i.Ncm : null, i.Valor, SemCredito(i.Ncm, semPisCofins)))];
             }
         }
+
+        // LC 214, art. 381: o monofásico dá o crédito do estoque (II), mesmo revendido em zero; o que foi comprado com
+        // alíquota zero não dá (§ 1º, II). Pelo CST da venda só se tira o que o NCM não resolve.
+        private bool SemCredito(string ncm, IReadOnlySet<string> semPisCofins) => EstoqueDeAbertura.Compra(ncm, _t) switch
+        {
+            CompraDoItem.SemImposto or CompraDoItem.BebidaFria or CompraDoItem.TalvezBebidaFria => true,
+            CompraDoItem.Monofasica => false,
+            _ => _t.RegraDoPisCofins(ncm)?.Tipo is not ("remedios" or "perfumaria" or "autopecas" or "pneus") && semPisCofins.Contains(ncm),
+        };
 
         /// <summary>O que não dá crédito, mais o que ninguém respondeu, menos as outras receitas. IRPJ e CSLL ficam de fora.</summary>
         private decimal Outras(IReadOnlyDictionary<string, decimal> r) => Centavos(
@@ -372,12 +381,19 @@ public static class RascunhoDaEmpresa
             foreach (var p in maiores)
             {
                 // O mesmo código com dois PIS e Cofins: cada um é uma linha.
-                var id = $"efd:v:{p.Ncm}{(repetidos.Contains(p.Ncm) ? $":{p.PisCofins}{(p.PisCofins == PisCofinsDoProduto.Informado ? FormatoBr.Aliquota(p.Pis) : "")}".ToLowerInvariant() : "")}";
+                var id = $"efd:v:{p.Ncm}{(repetidos.Contains(p.Ncm) ? $":{p.PisCofins}{(p.PisCofins == PisCofinsDoProduto.Informado ? FormatoBr.Aliquota(p.Pis) : "")}".ToLowerInvariant() : "")}{(repetidos.Contains(p.Ncm) && p.Motivo.Length > 0 ? $":{p.Motivo}" : "")}";
                 var hoje = modelo.Hoje with
                 {
                     PisCofins = p.PisCofins switch { PisCofinsDoProduto.Zero => PisCofinsHoje.Zero, PisCofinsDoProduto.Informado => PisCofinsHoje.Informado, _ => PisCofinsHoje.Normal },
                     PisInformado = p.Pis,
                     CofinsInformado = p.Cofins,
+                    RegraDoPisCofins = p.Motivo switch
+                    {
+                        "" => "declarado",
+                        "05" => "declarado.05",
+                        "08" => "operacao",
+                        _ => $"operacao.{p.Motivo}",
+                    },
                 };
                 foreach (var g in Partir(id, NomeDo(p), p.Valor * escala, ComProduto(modelo with { Hoje = hoje }, p.Ncm), origem, deOnde, r.GetValueOrDefault(ParaEmpresas)))
                 {
