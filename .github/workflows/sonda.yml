@@ -1,0 +1,52 @@
+name: Sonda descartável de desempenho
+
+on:
+  push:
+    branches: [sonda-desempenho-2.6.0]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Antes e depois na mesma máquina
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: sonda
+      - uses: actions/checkout@v7
+        with:
+          ref: 09401f3
+          path: antes
+      - uses: actions/checkout@v7
+        with:
+          ref: 531c06a
+          path: depois
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: sonda/global.json
+      - name: Compilar os dois
+        shell: pwsh
+        run: |
+          foreach ($q in "antes", "depois") {
+            Copy-Item sonda/.github/sonda/SondaTestes.cs $q/testes/Simulador.App.Testes/
+            Push-Location $q
+            dotnet build testes/Simulador.App.Testes -c Release
+            if ($LASTEXITCODE -ne 0) { throw "não compilou $q" }
+            Pop-Location
+          }
+      - name: Medir, alternando
+        shell: pwsh
+        run: |
+          $env:SONDA_SAIDA = "$PWD/sonda.txt"
+          foreach ($q in "antes", "depois", "antes", "depois") {
+            $env:SONDA_QUAL = $q
+            Push-Location $q
+            dotnet test testes/Simulador.App.Testes -c Release --no-build --filter FullyQualifiedName~SondaTestes
+            Pop-Location
+          }
+          Get-Content sonda.txt
