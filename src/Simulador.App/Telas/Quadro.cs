@@ -44,6 +44,9 @@ public sealed record Quadro(IReadOnlyList<string> Colunas, IReadOnlyList<LinhaDo
     /// <summary>O nome da última coluna, quando ela é de texto. Vazio quando não há.</summary>
     public string TituloDoTexto { get; init; } = "";
 
+    /// <summary>As linhas na ordem da planilha, em blocos: cada um traz todos os períodos. Vazio quando é a ordem da tela.</summary>
+    public IReadOnlyList<IReadOnlyList<LinhaDoQuadro>> BlocosDaPlanilha { get; init; } = [];
+
     /// <summary>A conta do número que está ali. Nulo quando não há número.</summary>
     public ContaPedida? Conta(int linha, int coluna)
     {

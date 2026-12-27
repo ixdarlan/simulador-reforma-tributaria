@@ -179,18 +179,15 @@ public sealed class CompararVM : FerramentaVM
             Linha($"Sobra em A{sobra}{semAsCompras}", l => FormatoBr.Numero(l.SobraDeA), "A", liquido),
             Linha($"Sobra em B{sobra}{semAsCompras}", l => FormatoBr.Numero(l.SobraDeB), "B", liquido),
         ];
-        if (ComCompras)
-        {
-            // Entre os impostos e a diferença, que passa a ser do que se paga.
-            linhas.InsertRange(2,
+        List<LinhaDoQuadro> dasCompras = !ComCompras ? []
+            :
             [
                 Linha("Crédito das compras em A", l => FormatoBr.Numero(l.CreditoDeA!.Usado), "A", "creditoDasCompras"),
                 Linha("Crédito das compras em B", l => FormatoBr.Numero(l.CreditoDeB!.Usado), "B", "creditoDasCompras"),
                 Linha("A pagar em A", l => FormatoBr.Numero(l.APagarDeA), "A", "aPagar"),
                 Linha("A pagar em B", l => FormatoBr.Numero(l.APagarDeB), "B", "aPagar"),
                 .. SaldoEm("A", l => l.CreditoDeA!), .. SaldoEm("B", l => l.CreditoDeB!),
-            ]);
-        }
+            ];
 
         IEnumerable<LinhaDoQuadro> SaldoEm(string dona, Func<DiferencaDoPeriodo, CreditoDeEntrada> lado) =>
             _linhas.All(l => lado(l).Saldo.Count == 0) ? []
@@ -198,7 +195,15 @@ public sealed class CompararVM : FerramentaVM
         if (fora.Count > 0)
         {
             // Logo abaixo dos impostos: o que ficou de fora, lado a lado.
-            linhas.InsertRange(ComCompras ? 2 : 3, [SoDeUmLado("A", l => l.A), SoDeUmLado("B", l => l.B)]);
+            linhas.InsertRange(3, [SoDeUmLado("A", l => l.A), SoDeUmLado("B", l => l.B)]);
+        }
+        var naTela = linhas;
+        if (ComCompras)
+        {
+            // Na tela, as compras entram entre os impostos e a diferença, que passa a ser do que se paga.
+            naTela = [.. linhas];
+            naTela.RemoveAt(2);
+            naTela.InsertRange(fora.Count > 0 ? 4 : 2, [.. dasCompras, linhas[2]]);
         }
 
         LinhaDoQuadro SoDeUmLado(string dona, Func<DiferencaDoPeriodo, Apuracao> lado)
@@ -210,7 +215,8 @@ public sealed class CompararVM : FerramentaVM
         }
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
         return new(resposta, complemento + BebidaNoSimples() + MonofasicoSemConta(),
-            UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], linhas),
+            // Na planilha, o que já saía fica onde estava, e o das compras vai para o fim.
+            UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], naTela) with { BlocosDaPlanilha = ComCompras ? [linhas, dasCompras] : [] },
             serie.Length == 0 ? null : new(Medida.Impostos, ComCompras ? "A pagar em B menos em A" : "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
     }
