@@ -6,6 +6,20 @@
 - A Visão geral mostra todos os períodos lado a lado, e as páginas da empresa exportam um arquivo novo, "Todos os períodos", com a empresa, as premissas e o que ficou fora da conta.
 - Quando a conta deixa algo de fora, a Visão geral diz "Parcial" no começo.
 
+**Telas, busca e PDF**
+
+- O PDF da venda leva a memória de cálculo de hoje até o período, com a norma de cada linha, e pode trazer o nome do cliente e de quem fez a conta. Com o cliente identificado, o Simples não abre o detalhe do DAS, e a tela avisa que os valores ainda permitem estimar a receita.
+- O PDF do contrato diz quem vende, quem compra e o produto, e traz a memória de um mês até o período. No Simples, o imposto de quem vende não é detalhado.
+- A Visão geral diz de onde vem a sobra a mais ou a menos, Vendas diz por que "Para sobrar igual" difere de "Repassando", e Fiscal e Fornecedores explicam o saldo credor e o crédito menor do fornecedor no Simples. Na linha escolhida de "A conta", cada número mostra o nome.
+- O título do gráfico diz quando os pontos mostram a diferença, e um ano igual a hoje não fica vazio.
+- No PDF, "R$" não se separa do valor, e a data das tabelas sai como dia/mês/ano.
+- Buscar "potes" ou "potes de plástico" abre o produto, e não um serviço.
+- No contrato, quando a diferença é zero, a resposta diz que o cliente paga o mesmo.
+
+**Monofásicos no Simples**
+
+- **O DAS de quem revende produto monofásico fica menor:** o PIS e a Cofins saem dele. Na bebida, a tela pergunta se a revenda é no atacado ou no varejo. A conta de quem fabrica ou importa ainda não é feita, e o programa avisa.
+
 **Comparar com o crédito das compras**
 
 - A tela Comparar pede as compras e o ICMS delas e abate o crédito de cada lado conforme o regime: Lucro Real e Presumido tomam, o Simples dentro do DAS não. O que passa do débito aparece como saldo credor, em linha separada. Sem compras informadas, nada muda, e o aviso "antes dos créditos das compras" continua.
