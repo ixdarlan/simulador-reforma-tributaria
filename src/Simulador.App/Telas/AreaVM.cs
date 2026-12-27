@@ -46,7 +46,9 @@ public abstract class AreaVM : FerramentaVM
     protected virtual bool TemOQueCalcular => Empresa.Contas is { } c && c.Resultado.Grupos.Count > 0 && (Grupos is null || !Grupos.Vazia);
 
     /// <summary>O que dizer a quem ainda não tem o que calcular aqui.</summary>
-    protected virtual Mostrado Falta => Grupos is { SaoCompras: true }
+    protected virtual Mostrado Falta => Grupos is not { Vazia: true } && Empresa.Contas is { } contas && PaginasDaEmpresa.FaltaResponder(contas) is { } resposta
+        ? new("Falta responder sobre os monofásicos.", resposta)
+        : Grupos is { SaoCompras: true }
         ? new("Falta dizer o que a empresa compra.", "Mercadorias, energia, serviços e aluguel: é daí que sai o crédito.")
         : new("Falta dizer o que a empresa vende.", "Um produto por linha, ou um grupo de produtos com o mesmo imposto, com a venda de um mês.");
 

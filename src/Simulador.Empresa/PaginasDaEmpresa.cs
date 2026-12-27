@@ -377,6 +377,12 @@ public static partial class PaginasDaEmpresa
         return pagina with { Limite = string.Join(' ', [.. avisos, pagina.Limite]), Avisos = avisos };
     }
 
+    /// <summary>Quando nada entra na conta por falta de resposta sobre monofásico: o que falta e onde se responde. Nulo nos outros casos.</summary>
+    public static string? FaltaResponder(ContasDaEmpresa c) =>
+        c.Resultado.Grupos.Count == 0 && CalculoDaEmpresa.OQueResponder(c.Resultado.ForaDaConta, c.Hipoteses, c.Tabelas) is { Count: > 0 } falta
+            ? string.Join(' ', falta)
+            : null;
+
     /// <summary>O que a conta da empresa avisa, na ordem em que a página diz.</summary>
     public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false)
     {

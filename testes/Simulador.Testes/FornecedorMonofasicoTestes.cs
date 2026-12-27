@@ -124,12 +124,49 @@ public sealed class FornecedorMonofasicoTestes
     [InlineData(RespostaDoFornecedor.FabricaOuImporta, PapelDoVendedor.Fabrica, null)]
     [InlineData(RespostaDoFornecedor.Atacado, PapelDoVendedor.Revende, TipoDeRevenda.Atacado)]
     [InlineData(RespostaDoFornecedor.Varejo, PapelDoVendedor.Revende, TipoDeRevenda.Varejo)]
+    [InlineData(RespostaDoFornecedor.Fabrica, PapelDoVendedor.Fabrica, null)]
+    [InlineData(RespostaDoFornecedor.Importa, PapelDoVendedor.Importa, null)]
     public void A_resposta_do_fornecedor_grava_o_que_a_pessoa_disse(RespostaDoFornecedor resposta, PapelDoVendedor papel, TipoDeRevenda? revenda)
     {
         var papeis = PapeisDaEmpresa.ResponderFornecedor(null, "bebidasFrias", resposta);
 
         Assert.Equal(new("bebidasFrias", papel, revenda), Assert.Single(papeis!));
         Assert.Null(PapeisDaEmpresa.ResponderFornecedor(papeis, "bebidasFrias", RespostaDoFornecedor.NaoSei));
+    }
+
+    // O Seletivo do importador é pago na entrada no país e já está no custo: só a fábrica o soma na venda.
+    [Theory]
+    [InlineData(Refrigerante)]
+    [InlineData("22030000")]
+    public void Na_bebida_o_importador_nao_e_a_fabrica(string ncm)
+    {
+        var importa = Loja(Compra(ncm), ncm, new PapelNoMonofasico("bebidasFrias", PapelDoVendedor.Importa));
+
+        Assert.Equal("597.84", AMais(importa));
+        Assert.NotEqual("597.84", AMais(Loja(Compra(ncm), ncm, new PapelNoMonofasico("bebidasFrias", PapelDoVendedor.Fabrica))));
+    }
+
+    [Fact]
+    public void So_em_bebidas_fabrica_e_importa_sao_perguntados_em_separado()
+    {
+        var e = Loja(Compra(Refrigerante), Refrigerante, new PapelNoMonofasico("bebidasFrias", PapelDoVendedor.Importa));
+
+        var pergunta = Assert.Single(PapeisDaEmpresa.PerguntasDosFornecedores(e, Casos.Tabelas));
+
+        Assert.Equal(RespostaDoFornecedor.Importa, pergunta.Resposta);
+        Assert.Equal([RespostaDoFornecedor.NaoSei, RespostaDoFornecedor.Atacado, RespostaDoFornecedor.Varejo, RespostaDoFornecedor.Fabrica, RespostaDoFornecedor.Importa], pergunta.Opcoes);
+    }
+
+    [Fact]
+    public void Com_tudo_sem_resposta_a_tela_diz_o_que_falta_responder()
+    {
+        var sem = Loja(Compra(Perfume)) with { PapeisNosMonofasicos = null };
+
+        var falta = PaginasDaEmpresa.FaltaResponder(new ContasDaEmpresa(sem, H, Casos.Tabelas));
+
+        Assert.Contains("Nos monofásicos, você", falta, StringComparison.Ordinal);
+        Assert.Contains(NaVisaoGeral, falta, StringComparison.Ordinal);
+        Assert.Null(PaginasDaEmpresa.FaltaResponder(new ContasDaEmpresa(Loja(Compra(Perfume), Perfume, Revende()), H, Casos.Tabelas)));
     }
 
     [Fact]

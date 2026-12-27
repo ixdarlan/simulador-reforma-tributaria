@@ -155,7 +155,7 @@ public class EstoqueEContratosTestes
         PaginaDaEmpresa Pagina(DadosDaEmpresa e) => PaginasDaEmpresa.Estoque(Contas(e), "2027-03");
         var p = Pagina(Loja.Presumido);
         Assert.Equal("O estoque de 31/12/2026 dá R$ 11.100,00 de crédito, em 12 parcelas de R$ 925,00.", p.Resposta);
-        Assert.StartsWith("Conta sobre o estoque inteiro. Item com alíquota zero ou isento não entra.", p.Limite);
+        Assert.StartsWith("Conta sobre o estoque inteiro. Item comprado com alíquota zero ou isento não entra.", p.Limite);
         var comMaquina = Pagina(Loja.Presumido with { Grupos = [Maquina()] });
         Assert.Equal("São 9 parcelas em 2027 (R$ 8.325,00) e 3 em 2028 (R$ 2.775,00). É preciso pedir até o fim de junho de 2027. Ele só abate a CBS, e o que passar da CBS do mês não volta em dinheiro. Máquina custa R$ 9.246,52 em março de 2027, depois do crédito: R$ 753,48 a menos que hoje.", comMaquina.Complemento);
         Assert.Equal([925m, 781.36m, 9_246.52m], comMaquina.Numeros.Where(n => n.Titulo != "CBS a recolher, sem ele").Select(n => n.Valor));

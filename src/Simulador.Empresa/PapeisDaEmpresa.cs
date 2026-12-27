@@ -7,9 +7,12 @@ public enum RespostaDoPapel { NaoSei, Fabrico, Importo, VendoNoAtacado, VendoNoV
 /// <summary>Uma pergunta da empresa sobre um tipo de monofásico, com a resposta que está gravada.</summary>
 public sealed record PerguntaDoPapel(string Tipo, string Nome, RespostaDoPapel Resposta);
 
-public enum RespostaDoFornecedor { NaoSei, Revende, FabricaOuImporta, Atacado, Varejo }
+public enum RespostaDoFornecedor { NaoSei, Revende, FabricaOuImporta, Atacado, Varejo, Fabrica, Importa }
 
-/// <summary>Uma pergunta sobre o fornecedor de um tipo de monofásico. Só em bebidas o atacado ou varejo muda a conta.</summary>
+/// <summary>
+/// Uma pergunta sobre o fornecedor de um tipo de monofásico. Só em bebidas o atacado ou varejo muda a conta, e a fábrica difere do
+/// importador: o Seletivo dele é pago na entrada no país, e não na venda.
+/// </summary>
 public sealed record PerguntaDoFornecedor(string Tipo, string Nome, RespostaDoFornecedor Resposta, IReadOnlyList<RespostaDoFornecedor> Opcoes);
 
 /// <summary>O que a empresa e os fornecedores dela são em cada tipo de monofásico: o que perguntar e o que a resposta grava.</summary>
@@ -43,7 +46,7 @@ public static class PapeisDaEmpresa
     private static readonly RespostaDoFornecedor[] DoFornecedor = [RespostaDoFornecedor.NaoSei, RespostaDoFornecedor.Revende, RespostaDoFornecedor.FabricaOuImporta];
 
     private static readonly RespostaDoFornecedor[] DoFornecedorDeBebidas =
-        [RespostaDoFornecedor.NaoSei, RespostaDoFornecedor.Atacado, RespostaDoFornecedor.Varejo, RespostaDoFornecedor.FabricaOuImporta];
+        [RespostaDoFornecedor.NaoSei, RespostaDoFornecedor.Atacado, RespostaDoFornecedor.Varejo, RespostaDoFornecedor.Fabrica, RespostaDoFornecedor.Importa];
 
     /// <summary>Os tipos que a empresa compra de quem não está no Simples, e os que já têm resposta.</summary>
     public static IReadOnlyList<PerguntaDoFornecedor> PerguntasDosFornecedores(DadosDaEmpresa e, ITabelas t)
@@ -65,7 +68,8 @@ public static class PapeisDaEmpresa
     public static IReadOnlyList<PapelNoMonofasico>? ResponderFornecedor(IReadOnlyList<PapelNoMonofasico>? papeis, string tipo, RespostaDoFornecedor resposta) => Trocar(papeis, tipo, resposta switch
     {
         RespostaDoFornecedor.Revende => new(tipo, PapelDoVendedor.Revende),
-        RespostaDoFornecedor.FabricaOuImporta => new(tipo, PapelDoVendedor.Fabrica),
+        RespostaDoFornecedor.FabricaOuImporta or RespostaDoFornecedor.Fabrica => new(tipo, PapelDoVendedor.Fabrica),
+        RespostaDoFornecedor.Importa => new(tipo, PapelDoVendedor.Importa),
         RespostaDoFornecedor.Atacado => new(tipo, PapelDoVendedor.Revende, TipoDeRevenda.Atacado),
         RespostaDoFornecedor.Varejo => new(tipo, PapelDoVendedor.Revende, TipoDeRevenda.Varejo),
         _ => null,
@@ -99,8 +103,10 @@ public static class PapeisDaEmpresa
     private static RespostaDoFornecedor Resposta(PapelNoMonofasico? papel, bool bebidas) => papel switch
     {
         null => RespostaDoFornecedor.NaoSei,
-        { Papel: PapelDoVendedor.Fabrica or PapelDoVendedor.Importa } => RespostaDoFornecedor.FabricaOuImporta,
+        { Papel: PapelDoVendedor.Fabrica or PapelDoVendedor.Importa } when !bebidas => RespostaDoFornecedor.FabricaOuImporta,
         _ when !bebidas => RespostaDoFornecedor.Revende,
+        { Papel: PapelDoVendedor.Fabrica } => RespostaDoFornecedor.Fabrica,
+        { Papel: PapelDoVendedor.Importa } => RespostaDoFornecedor.Importa,
         { Revenda: TipoDeRevenda.Atacado } => RespostaDoFornecedor.Atacado,
         { Revenda: TipoDeRevenda.Varejo } => RespostaDoFornecedor.Varejo,
         _ => RespostaDoFornecedor.NaoSei,

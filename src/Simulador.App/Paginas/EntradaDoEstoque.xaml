@@ -12,7 +12,7 @@
             <Border Style="{StaticResource Moldura}" VerticalAlignment="Top" DataContext="{Binding Empresa}" Visibility="{Binding DataContext.NoEstoque, RelativeSource={RelativeSource AncestorType=p:EntradaDoEstoque}, Converter={StaticResource Ver}}">
                 <DockPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="O estoque em 31/12/2026" />
-                    <c:Campo x:Name="Total" DockPanel.Dock="Top" Visibility="{Binding SemInventario, Converter={StaticResource Ver}}" Nome="Valor" Erro="{Binding Erros[Estoque]}" Nota="Pelo custo, sem o que tem alíquota zero ou é isento">
+                    <c:Campo x:Name="Total" DockPanel.Dock="Top" Visibility="{Binding SemInventario, Converter={StaticResource Ver}}" Nome="Valor" Erro="{Binding Erros[Estoque]}" Nota="Pelo custo, sem o que foi comprado com alíquota zero ou isenção">
                         <TextBox x:Name="CampoEstoque" Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Estoque em 31 de dezembro de 2026, em reais" />
                     </c:Campo>
                     <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}">
