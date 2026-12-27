@@ -58,7 +58,11 @@ internal static class AvisosDoPisCofins
         var mes = Comparador.UltimoMesDoMonofasico(h);
         if (regra.Confirmar && op.Hoje.RegraDoPisCofins != regra.Id)
         {
-            yield return new("simples-monofasico-credito", $"Se o produto é mesmo monofásico, quem compra para revender não toma os 9,25% de PIS e Cofins até {mes}: o custo mostrado está a menos.");
+            // "manual" é o Não de quem respondeu: o produto não é da lista, e o crédito não está em dúvida.
+            if (op.Hoje.RegraDoPisCofins != PisCofinsDeHoje.Manual)
+            {
+                yield return new("simples-monofasico-credito", $"Se o produto é mesmo monofásico, quem compra para revender não toma os 9,25% de PIS e Cofins até {mes}: o custo mostrado está a menos.");
+            }
         }
         else if (tipo == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador is null or AtividadeDoComprador.Atacado)
         {

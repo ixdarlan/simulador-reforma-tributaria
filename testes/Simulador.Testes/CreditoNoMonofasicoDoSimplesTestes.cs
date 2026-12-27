@@ -161,6 +161,22 @@ public class CreditoNoMonofasicoDoSimplesTestes
         Assert.DoesNotContain(AvisoSemConfirmar, Avisos(Compra(ncm) with { CompradorRevende = revende, Comprador = comprador }));
 
     [Fact]
+    public void Quem_respondeu_que_nao_e_da_lista_fica_com_o_credito_sem_aviso()
+    {
+        // Arrange
+        var semResposta = Compra(RemedioAConfirmar);
+        var negada = semResposta with { Hoje = semResposta.Hoje with { RegraDoPisCofins = "manual" } };
+
+        // Act
+        var (custo, avisos) = (Custo(negada), Avisos(negada));
+
+        // Assert: os 9,25% continuam, como sem resposta.
+        Assert.Equal(Custo(semResposta).Creditos, custo.Creditos);
+        Assert.Equal(116.59m, custo.Creditos);
+        Assert.DoesNotContain(AvisoSemConfirmar, avisos);
+    }
+
+    [Fact]
     public void Fornecedores_avisa_o_produto_que_pede_confirmacao()
     {
         // Arrange
