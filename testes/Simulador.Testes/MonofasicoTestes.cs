@@ -292,6 +292,35 @@ public class MonofasicoTestes
     public void Preco_para_sobrar_sem_a_resposta_nao_calcula() =>
         Assert.Empty(PrecoParaSobrar.Calcular(500, Venda(Perfume), H, Casos.Tabelas));
 
+    private static IReadOnlyList<CustoDaProposta> Fornecedores(Operacao modelo) =>
+        CompararFornecedores.Calcular(modelo, [new("A", RegimeVendedor.LucroReal, 1000, 18), new("B", RegimeVendedor.LucroReal, 1100, 18)], H, Casos.Tabelas);
+
+    // O inoculante e o remédio dividem o 3002.49.99: sem a resposta, o "hoje" do fornecedor não existe.
+    [Theory]
+    [InlineData("30024999")]
+    [InlineData(Refrigerante)]
+    public void Comparar_fornecedores_sem_a_resposta_do_monofasico_nao_calcula_nem_o_hoje(string ncm)
+    {
+        var modelo = Venda(ncm, comprador: TipoComprador.LucroReal);
+
+        Assert.Empty(Fornecedores(modelo));
+        Assert.NotNull(CompararFornecedores.Falta(modelo, [new("A", RegimeVendedor.LucroReal, 1000, 18), new("B", RegimeVendedor.LucroReal, 1100, 18)], H, Casos.Tabelas));
+    }
+
+    // Fora das bebidas, o fornecedor que revende é zero no atacado e no varejo: não há o que perguntar.
+    [Theory]
+    [InlineData(Perfume)]
+    [InlineData(Autopeca)]
+    public void Comparar_fornecedores_de_monofasico_que_nao_e_bebida_nao_depende_do_atacado_ou_varejo(string ncm)
+    {
+        var modelo = Venda(ncm, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal);
+
+        var semResposta = Fornecedores(modelo);
+
+        Assert.NotEmpty(semResposta);
+        Assert.Equal(Fornecedores(modelo with { Revenda = TipoDeRevenda.Varejo }).Select(c => c.Custo), semResposta.Select(c => c.Custo));
+    }
+
     private static Operacao NoSimples(PapelDoVendedor papel = PapelDoVendedor.Revende, string ncm = Perfume) =>
         Venda(ncm, papel, regime: RegimeVendedor.SimplesNacional) with { Simples = new(AnexoSimples.I, 600_000, 50_000) };
 

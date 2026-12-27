@@ -121,6 +121,7 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
     private Operacao _modelo = null!;
     private Dictionary<string, string> _rotulos = [];
     private IReadOnlyList<CustoDaProposta> _custos = [];
+    private string? _falta;
     private TipoComprador _comprador = TipoComprador.LucroReal;
     private bool _revende = true;
 
@@ -211,6 +212,7 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
         }
         _rotulos = Propostas.ToDictionary(p => p.Letra, p => p.Rotulo);
         _custos = CompararFornecedores.Calcular(modelo, propostas!, venda.Hipoteses, Tabelas);
+        _falta = CompararFornecedores.Falta(modelo, propostas!, venda.Hipoteses, Tabelas);
         return true;
     }
 
@@ -218,6 +220,10 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
 
     protected override Mostrado Mostrar()
     {
+        if (_falta is not null)
+        {
+            return new("Falta uma resposta sobre este produto para comparar.", $"{_falta} A resposta é a da venda aberta, e dá também para escolher a alíquota lá, em PIS e Cofins.");
+        }
         var porPeriodo = _custos.GroupBy(c => c.Periodo).ToDictionary(g => g.Key, g => g.ToList());
         var agora = porPeriodo[Periodos.Count == 0 ? CalculoHoje.Id : Periodo].OrderBy(c => c.Custo).ToList();
         var menor = agora[0];
