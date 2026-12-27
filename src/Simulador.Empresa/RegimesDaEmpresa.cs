@@ -40,7 +40,11 @@ public sealed record RegimesComparados(
     IReadOnlyList<RegimesNoPeriodo> Periodos,
     IReadOnlyList<string> Bloqueios,
     IReadOnlyList<string> Avisos,
-    IReadOnlyList<Grupo> Fora);
+    IReadOnlyList<Grupo> Fora)
+{
+    /// <summary>Preenchido quando nenhuma venda entrou na conta: aí não há valores, e nenhum zero a mostrar.</summary>
+    public string? PorQueSemVenda { get; init; }
+}
 
 /// <summary>
 /// A mesma empresa nos quatro regimes, com o preço de venda e o de compra de hoje. Não há fórmula de tributo aqui:
@@ -113,7 +117,15 @@ public static class RegimesDaEmpresa
         }
 
         List<Grupo> naConta = [.. grupos.Where(g => !fora.ContainsKey(g.Id))];
-        var travas = Travas(e, h, t, simples, semSimples, naConta, supostos, [.. fora.Values], contas);
+        var motivosDoFora = MotivosDoFora(e, h, t, semIpi, [.. fora.Values.Except(semIpi)]);
+        if (!naConta.Any(g => g.Area == Area.Vendas))
+        {
+            return new(colunas, [], motivosDoFora, [], [.. fora.Values])
+            {
+                PorQueSemVenda = string.Join(' ', motivosDoFora.Prepend("Nenhuma venda entrou na conta.")),
+            };
+        }
+        var travas = Travas(e, h, t, simples, semSimples, naConta, supostos, motivosDoFora, contas);
         var periodos = t.Periodos(h.InicioDaCobranca);
         var linhas = new List<RegimesNoPeriodo>();
         foreach (var periodo in new Periodo?[] { null }.Concat(periodos))
@@ -225,20 +237,34 @@ public static class RegimesDaEmpresa
         return new(principal, soDoDas, mes.SaldoCredor, mes.Valor("clientes.credito"));
     }
 
+    /// <summary>Quantos itens saíram, quanto valem e por quê. O do IPI é o que só esta página tira.</summary>
+    private static List<string> MotivosDoFora(DadosDaEmpresa e, Hipoteses h, ITabelas t, List<Grupo> semIpi, List<Grupo> outros)
+    {
+        static string Fora(List<Grupo> grupos) =>
+            $"{(grupos.Count == 1 ? "1 item ficou" : $"{grupos.Count} itens ficaram")} fora da conta nos quatro regimes, {FormatoBr.Reais(grupos.Sum(g => g.Operacao.ValorDaOperacao))} por mês";
+        List<string> motivos = [];
+        if (semIpi.Count > 0)
+        {
+            motivos.Add($"{Fora(semIpi)}: o Simples não guarda o IPI de hoje de quem fabrica ou importa, e sem ele os outros regimes sairiam baratos demais.");
+        }
+        if (outros.Count > 0)
+        {
+            var porques = outros.Select(g => Comparador.MotivoSemConta(CalculoDaEmpresa.ParaAConta(g, e, t).Operacao, h, t)).OfType<string>().Distinct(StringComparer.Ordinal);
+            motivos.Add(string.Join(' ', porques.Prepend($"{Fora(outros)}.")));
+        }
+        return motivos;
+    }
+
     private static List<Trava> Travas(
         DadosDaEmpresa e, Hipoteses h, ITabelas t, DadosDoSimples? simples, string? semSimples,
-        List<Grupo> grupos, List<Grupo> supostos, List<Grupo> fora, Dictionary<RegimeComparado, ResultadoDaEmpresa> contas)
+        List<Grupo> grupos, List<Grupo> supostos, List<string> motivosDoFora, Dictionary<RegimeComparado, ResultadoDaEmpresa> contas)
     {
         List<Trava> travas = [];
         static bool Sempre(Periodo? p) => true;
         // Hoje e os períodos de teste: o PIS e a Cofins ainda valem.
         static bool ComPisCofins(Periodo? p) => p is null or { EhTeste: true };
         static bool ComIcms(Periodo? p) => p is null || p.Inicio.Year < 2033;
-        if (fora.Count > 0)
-        {
-            var itens = fora.Count == 1 ? "1 item ficou" : $"{fora.Count} itens ficaram";
-            travas.Add(new($"{itens} fora da conta nos quatro regimes, {FormatoBr.Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês.", Sempre));
-        }
+        travas.AddRange(motivosDoFora.Select(m => new Trava(m, Sempre)));
         if (contas.Values.Any(c => c.Avisos.Any(a => a.Codigo == "falta-responder")))
         {
             travas.Add(new("Há pergunta sem resposta na empresa.", Sempre));

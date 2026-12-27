@@ -135,6 +135,11 @@ public sealed class RegimesVM : Observavel
             Avisar();
             var r = await Task.Run(() => RegimesDaEmpresa.Comparar(e, h, _tabelas, cancelar), cancelar);
             cancelar.ThrowIfCancellationRequested();
+            if (r.PorQueSemVenda is { } porque)
+            {
+                Limpar(porque);
+                return;
+            }
             (_feita, Comparados, Calculando) = ((e, h), r, false);
             Montar(r);
             Avisar();

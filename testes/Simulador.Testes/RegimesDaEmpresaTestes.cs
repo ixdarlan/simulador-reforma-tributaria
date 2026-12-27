@@ -331,4 +331,39 @@ public class RegimesDaEmpresaTestes
 
         Assert.All(No(r, "2029").Comparacoes, c => Assert.Equal(Veredito.SemConclusao, c.Veredito));
     }
+
+    private static DadosDaEmpresa FabricaNoSimples(params string[] fabricados)
+    {
+        var e = Exemplo();
+        return e with
+        {
+            Regime = RegimeVendedor.SimplesNacional,
+            Simples = AnexoI with { Anexo = AnexoSimples.II },
+            Grupos = [.. e.Grupos.Select(g => g.Area == Area.Vendas
+                ? g with { Operacao = g.Operacao with { Vendedor = RegimeVendedor.SimplesNacional, Papel = fabricados.Contains(g.Id) ? PapelDoVendedor.Fabrica : g.Operacao.Papel } }
+                : g)],
+        };
+    }
+
+    [Fact]
+    public void Item_fabricado_no_Simples_fica_fora_e_a_pagina_diz_por_que()
+    {
+        var r = Comparar(FabricaNoSimples("v1"));
+
+        Assert.Contains(r.Bloqueios, b => b.StartsWith("1 item ficou fora da conta", StringComparison.Ordinal) && b.Contains("IPI", StringComparison.Ordinal));
+        Assert.Null(r.PorQueSemVenda);
+        Assert.NotEmpty(r.Periodos);
+    }
+
+    [Fact]
+    public void Sem_venda_na_conta_nao_ha_valores_e_o_motivo_e_dito()
+    {
+        var todas = Exemplo().Grupos.Where(g => g.Area == Area.Vendas).Select(g => g.Id).ToArray();
+
+        var r = Comparar(FabricaNoSimples(todas));
+
+        Assert.Empty(r.Periodos);
+        Assert.StartsWith("Nenhuma venda entrou na conta.", r.PorQueSemVenda, StringComparison.Ordinal);
+        Assert.Contains("IPI", r.PorQueSemVenda, StringComparison.Ordinal);
+    }
 }
