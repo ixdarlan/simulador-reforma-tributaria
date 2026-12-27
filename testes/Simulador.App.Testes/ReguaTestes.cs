@@ -182,6 +182,19 @@ public sealed class ReguaTestes
     });
 
     [Fact]
+    public void Grafico_de_diferenca_diz_o_que_mostra_e_nao_deixa_ano_vazio() => Palco.Rodar(() =>
+    {
+        var preco = Nova(Medida.PrecoFinal);
+        Assert.Contains("Preço final: diferença contra hoje", Textos(preco));
+        // 2026 e janeiro de 2027 custam o mesmo que hoje: em vez de coluna vazia, a palavra.
+        Assert.Equal([0, 1], preco.Iguais);
+
+        var impostos = Nova();
+        Assert.Contains("Impostos em cada período", Textos(impostos));
+        Assert.Empty(impostos.Iguais);
+    });
+
+    [Fact]
     public void Valor_que_nao_cabe_na_coluna_vai_abreviado() => Palco.Rodar(() =>
     {
         Assert.Equal("255,85", Nova().Valores[0]);

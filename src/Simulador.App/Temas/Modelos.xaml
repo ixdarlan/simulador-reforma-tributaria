@@ -347,7 +347,7 @@
                 <ControlTemplate TargetType="c:Regua">
                     <DockPanel>
                         <c:CabecalhoDaRegua DockPanel.Dock="Top" MinHeight="{StaticResource AlturaDoCabecalho}">
-                            <TextBlock Style="{StaticResource Titulo}" Text="{Binding Indicador.Titulo, RelativeSource={RelativeSource TemplatedParent}, StringFormat='{}{0} em cada período'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Titulo}" Text="{Binding Indicador.TituloDoGrafico, RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding Ponto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
                             <TextBlock Style="{StaticResource Suave}" Text="{TemplateBinding PontoCurto}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" VerticalAlignment="Center" />
                             <ItemsControl ItemsSource="{TemplateBinding Legenda}" ItemTemplate="{StaticResource ItemDaLegenda}" AutomationProperties.Name="Legenda do gráfico" Focusable="False" VerticalAlignment="Center">
