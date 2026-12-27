@@ -112,4 +112,19 @@ public class ContratoPorForaTestes
         // Assert
         Assert.Equal(avisa ? "Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar." : "", aviso);
     }
+
+    [Fact]
+    public void Com_diferenca_zero_a_resposta_diz_que_o_cliente_paga_o_mesmo()
+    {
+        // Arrange: dentro do DAS o preço não muda. Até 2033, o que sobra difere em centavos de arredondamento.
+        var contrato = new Grupo("contrato", "Fornecimento", Area.ContratosDeVenda, Casos.Mercadoria() with { Valor = 10_000 })
+        { Vigencia = new(new(2027, 1, 1), new(2033, 12, 31), PrecoTravado: false) };
+        var contas = new ContasDaEmpresa(Loja.NoSimples with { Grupos = [contrato] }, H, T);
+
+        // Act
+        var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
+
+        // Assert
+        Assert.Equal("Com os impostos somados ao preço, o cliente paga o mesmo até 12/2033.", pagina.Resposta);
+    }
 }

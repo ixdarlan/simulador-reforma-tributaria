@@ -150,7 +150,8 @@ public static partial class PaginasDaEmpresa
             ? $"Em {Quando(m)} você paga {Reais(m.Compras)} aos fornecedores, e nada volta como crédito."
             : $"Em {Quando(m)} você paga {Reais(m.Compras)} aos fornecedores, e {Reais(m.Creditos)} voltam como crédito.";
         var complemento = $"Depois do crédito, as compras custam {Reais(m.CustoDepoisDoCredito)}: {(Igual(mudou) ? "o mesmo que hoje" : $"{AMais(mudou)} que hoje")}."
-            + (e.RepasseDosFornecedores == 100 ? "" : $" Isso se os fornecedores repassarem {Porcento(e.RepasseDosFornecedores)} do que muda no imposto deles.");
+            + (e.Regime == RegimeVendedor.SimplesNacional ? " A conta mantém o preço de compra de hoje."
+                : e.RepasseDosFornecedores == 100 ? "" : $" Isso se os fornecedores repassarem {Porcento(e.RepasseDosFornecedores)} do que muda no imposto deles.");
 
         LinhaDaPagina Linha(Grupo g)
         {
@@ -324,7 +325,8 @@ public static partial class PaginasDaEmpresa
         var preco = $"{UmaCasa(Math.Abs(mudou))} {(mudou > 0 ? "maior" : "menor")}";
         if (c.Segura)
         {
-            return $"Preço de hoje. Repassando tudo, o preço fica {preco} e sobram {Reais(repassando.Sobra)}.";
+            var premissa = PorFora(c) && mudou > 0 ? " " + PremissaDoPrecoMaior : "";
+            return $"Preço de hoje. Repassando tudo, o preço fica {preco} e sobram {Reais(repassando.Sobra)}.{premissa}";
         }
         var diferenca = segurando.Sobra - hoje.Sobra;
         var perto = Math.Abs(diferenca) <= Math.Abs(hoje.Sobra) / 100 ? "quase o mesmo" : AMais(diferenca) + " que hoje";
@@ -357,9 +359,10 @@ public static partial class PaginasDaEmpresa
 
     private static string PorQueDasCompras(ContasDaEmpresa c, MesDaEmpresa m)
     {
-        if (c.Empresa is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: false })
+        if (c.Empresa.Regime == RegimeVendedor.SimplesNacional)
         {
-            return "Dentro do DAS não há crédito: muda o preço do fornecedor";
+            return c.Empresa.PorForaDoDas ? "Com o preço do fornecedor de hoje, o crédito de CBS e IBS abate"
+                : "Dentro do DAS não há crédito, e o preço do fornecedor é o de hoje";
         }
         var antes = c.Grupos(Area.Compras).Sum(g => c.Grupo(g.Id, CalculoHoje.Id).Imposto);
         var depois = c.Grupos(Area.Compras).Sum(g => c.Grupo(g.Id, m.Periodo).Imposto);
@@ -373,7 +376,7 @@ public static partial class PaginasDaEmpresa
         var ganham = c.Grupos(Area.Despesas).Where(g => c.Grupo(g.Id, m.Periodo).Imposto > c.Grupo(g.Id, CalculoHoje.Id).Imposto).Select(g => g.Nome).ToList();
         return ganham.Count switch
         {
-            0 => "Muda o preço do fornecedor",
+            0 => c.Empresa.Regime == RegimeVendedor.SimplesNacional ? "O preço do fornecedor é o de hoje" : "Muda o preço do fornecedor",
             1 => $"{ganham[0]} dá crédito",
             2 => $"{ganham[0]} e {ComMinuscula(ganham[1])} dão crédito",
             var n => $"{n} despesas dão crédito",
@@ -446,8 +449,18 @@ public static partial class PaginasDaEmpresa
         avisos.AddRange(c.Resultado.Avisos.Where(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Select(a => a.Texto));
         Levar("monofasico-revenda");
         DaEfd(c.Resultado.Avisos, avisos);
+        // Segurando o preço, a frase vai junto da única sobra repassando, na condição do preço.
+        if (PorFora(c) && !c.Segura)
+        {
+            avisos.Add(PremissaDoPrecoMaior);
+        }
         return avisos;
     }
+
+    private static bool PorFora(ContasDaEmpresa c) => c.Empresa is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true };
+
+    // Por fora, repassar tudo sobe o preço, e a sobra maior não vale como comparação com ficar no DAS.
+    private const string PremissaDoPrecoMaior = "Supõe que os clientes aceitam o preço maior, com a mesma quantidade vendida. Para comparar com ficar no DAS, use o mesmo preço.";
 
     // Um por texto, com os nomes juntos: com a lista da EFD inteira, um por produto não caberia na página.
     private static void DaEfd(IReadOnlyList<Aviso> daConta, List<string> avisos)

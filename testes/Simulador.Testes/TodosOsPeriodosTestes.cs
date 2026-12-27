@@ -50,6 +50,22 @@ public class TodosOsPeriodosTestes
         Assert.Contains(PaginasDaEmpresa.Estimativa, linhas);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void No_Simples_o_arquivo_diz_que_o_preco_de_compra_e_o_de_hoje(bool porFora)
+    {
+        // Arrange: o repasse de 100% fica guardado no arquivo da empresa, mas não entra na conta.
+        var c = Contas(Loja.NoSimples with { PorForaDoDas = porFora });
+
+        // Act
+        var csv = PaginasDaEmpresa.TransicaoEmCsv(c, "2.7.0", "26/12/2026");
+
+        // Assert
+        Assert.Contains("\r\nA conta mantém o preço de compra de hoje.\r\n", csv);
+        Assert.DoesNotContain("chega ao preço de compra", csv);
+    }
+
     [Fact]
     public void Nome_com_tab_antes_do_sinal_nao_vira_formula_no_arquivo()
     {

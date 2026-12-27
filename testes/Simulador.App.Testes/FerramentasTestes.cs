@@ -205,7 +205,7 @@ public sealed class FerramentasTestes
     public void Simples_compara_dentro_e_fora_do_DAS()
     {
         var f = Simples();
-        Assert.Equal("Fora do DAS você pagaria R$ 962,73 a mais por mês em março de 2027.", Limpo(f.Resposta));
+        Assert.Equal("Fora do DAS você pagaria R$ 962,73 a mais por mês em março de 2027, se o fornecedor mantiver o preço.", Limpo(f.Resposta));
         Assert.StartsWith("Seus clientes que são empresa ganhariam até R$ 4.079,47 de crédito por mês.", Limpo(f.Complemento));
         Assert.Equal(["557,22", "4.636,69", "3.116,74", "1.519,95", "+962,73"], new[] { "CBS e IBS no DAS", "CBS e IBS das vendas", "Crédito das compras", "A pagar por fora", "Por fora menos no DAS" }.Select(l => Linha(f, l)[0]));
         Assert.Equal("DAS", f.Indicador!.Referencia.NaLinha);
@@ -219,7 +219,35 @@ public sealed class FerramentasTestes
     {
         var f = Simples("45.000,00");
         f.Periodo = "2033";
-        Assert.Equal("Fora do DAS você pagaria R$ 670,55 a menos por mês em 2033 (projeção).", Limpo(f.Resposta));
+        Assert.Equal("Fora do DAS você pagaria R$ 670,55 a menos por mês em 2033 (projeção), se o fornecedor mantiver o preço.", Limpo(f.Resposta));
+    }
+
+    [Fact]
+    public void Simples_conclui_com_o_reajuste_que_cobre_a_diferenca()
+    {
+        // Arrange
+        var f = Simples("30.000,00");
+
+        // Assert
+        Assert.Contains("Estimativa: subir o preço para empresas em 4,12% cobre a diferença, e elas aceitam até 9,24% sem perder.", Limpo(f.Complemento));
+        Assert.Equal(("4,12%", "9,24%"), (Linha(f, "Reajuste que empata (estimativa)")[0], Linha(f, "Reajuste máximo do cliente (estimativa)")[0]));
+    }
+
+    [Fact]
+    public void Simples_sem_venda_para_empresa_nao_mostra_credito_nem_reajuste()
+    {
+        // Arrange
+        var f = Simples("30.000,00");
+
+        // Act
+        f.ParteParaEmpresas = "0";
+        f.EmDia();
+
+        // Assert
+        Assert.DoesNotContain("Estimativa", f.Complemento);
+        Assert.DoesNotContain("Seus clientes", f.Complemento);
+        Assert.Equal("0,00", Linha(f, "Crédito a mais dos clientes")[0]);
+        Assert.DoesNotContain(f.Tabela!.Linhas, l => l.Titulo.StartsWith("Reajuste", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -71,6 +71,12 @@ public sealed record DadosDaEmpresa
     /// <summary>Quanto da mudança de imposto dos fornecedores chega ao preço de compra, de 0 a 100.</summary>
     public decimal RepasseDosFornecedores { get; init; } = 100;
 
+    /// <summary>
+    /// No Simples, dentro ou fora do DAS, a conta mantém o preço de compra de hoje, e o repasse informado fica só guardado.
+    /// É método para não entrar no arquivo da empresa.
+    /// </summary>
+    public decimal RepasseQueVale() => Regime == RegimeVendedor.SimplesNacional ? 0 : RepasseDosFornecedores;
+
     /// <summary>Uma resposta por tipo de produto. Nulo quando não há nenhuma.</summary>
     public IReadOnlyList<PapelNoMonofasico>? PapeisNosMonofasicos { get; init; }
 
