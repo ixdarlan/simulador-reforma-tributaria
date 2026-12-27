@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.11.0 (em andamento)
+
+- Em Regimes ano a ano, o Lucro Presumido passa a ter a estimativa de IRPJ e CSLL. Com o lucro, a folha, o pró-labore, o RAT e os terceiros respondidos, o Lucro Real e a contribuição sobre a folha também entram, e a página compara os regimes nos dois sentidos.
+- No Simples Anexo IV, a CPP e o RAT passam a ser somados, e o bloqueio sai quando a folha está respondida.
+
 ## 2.10.0 (2026-12-27)
 
 Soma as notas do mês por uma pasta de XML ou uma planilha e corrige o crédito de PIS e Cofins no Comparar.

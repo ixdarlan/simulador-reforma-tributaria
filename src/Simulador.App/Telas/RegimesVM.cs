@@ -52,6 +52,11 @@ public sealed class RegimesVM : Observavel
 
     public bool SemEmpresa => !Empresa.Aberta;
 
+    public bool PedeEncargos => Empresa.Aberta;
+
+    /// <summary>Só quem vende serviço escolhe a atividade da presunção.</summary>
+    public bool PedeAtividade => Empresa.Dados?.Grupos.Any(g => g.Area == Area.Vendas && g.Operacao.Tipo == TipoOperacao.Servico) == true;
+
     public string Premissa => RegimesDaEmpresa.Premissa;
 
     public string NaoDiz => RegimesDaEmpresa.NaoDiz;
@@ -167,7 +172,7 @@ public sealed class RegimesVM : Observavel
         Quadro Novo(string titulo, IEnumerable<ColunaDoRegime> colunas, Func<ValorDoRegime, decimal?> valor, params LinhaDoQuadro[] mais) => new(
             nomes,
             [.. colunas.Select(c => new LinhaDoQuadro(Nome(c), [.. r.Periodos.Select(p =>
-                p.Valores.TryGetValue(c.Regime, out var v) && valor(v) is { } n ? FormatoBr.Numero(n) : SemValor(c))], Forte: c.Atual)), .. mais],
+                !p.Valores.TryGetValue(c.Regime, out var v) ? SemValor(c) : valor(v) is { } n ? FormatoBr.Numero(n) : "falta responder")], Forte: c.Atual)), .. mais],
             titulo)
         {
             Periodos = periodos,
@@ -176,11 +181,18 @@ public sealed class RegimesVM : Observavel
         var diferencas = r.Colunas.Where(c => !c.Atual).Select(c => new LinhaDoQuadro(c.Nome, [.. r.Periodos.Select(p =>
             p.Valores.TryGetValue(c.Regime, out var v) && p.Valores.TryGetValue(atual.Regime, out var a) ? FormatoBr.ComSinal(v.Principal - a.Principal) : Quadro.Nada)]));
         var doSimples = r.Colunas.Where(c => c.Regime is RegimeComparado.SimplesDentro or RegimeComparado.SimplesPorFora);
+        var foraDoSimples = r.Colunas.Where(c => c.Regime is RegimeComparado.Presumido or RegimeComparado.Real);
+        // No Simples, só o Anexo IV paga CPP fora do DAS.
+        var comFolhaPorFora = r.Colunas.Where(c => foraDoSimples.Contains(c)
+            || r.Periodos.Any(p => p.Valores.TryGetValue(c.Regime, out var v) && (v.Encargos is not null || v.Falta != Falta.Nada)));
         Quadros =
         [
             Novo("Impostos sobre vendas e compras, por mês", r.Colunas, v => v.Principal, situacao),
             new(nomes, [.. diferencas], $"Diferença para {atual.Nome}, o regime de hoje") { Periodos = periodos },
             Novo("Só no DAS: IRPJ, CSLL e CPP", doSimples, v => v.SoDoDas),
+            Novo("IRPJ e CSLL (estimativa)", foraDoSimples, v => v.IrpjCsll),
+            Novo("CPP e encargos fora do DAS", comFolhaPorFora, v => v.Encargos),
+            Novo("Total destas contas, já sem o saldo credor", r.Colunas, v => v.Falta == Falta.Nada ? v.Total : null),
             Novo("Saldo credor que sobra", r.Colunas, v => v.SaldoCredor),
             Novo("Crédito que os clientes recebem", r.Colunas, v => v.CreditoAosClientes),
         ];

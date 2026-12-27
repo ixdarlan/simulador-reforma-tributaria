@@ -23,6 +23,29 @@
                     <Button x:Name="Sugestao" Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="{Binding Sugestao}" Click="UsarSugestao" Visibility="{Binding TemSugestao, Converter={StaticResource Ver}}" />
                 </StackPanel>
 
+                <StackPanel x:Name="PerguntaDosEncargos" Margin="{StaticResource Acima12}" Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left" Visibility="{Binding PedeEncargos, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Trecho}" Text="Para calcular IRPJ, CSLL e a folha" />
+                    <c:Campo Nome="Lucro no ano" Nota="Antes de IRPJ e CSLL, no regime de hoje" Erro="{Binding Empresa.Erros[LucroAnual]}">
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Empresa.LucroAnual, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Lucro anual antes de IRPJ e CSLL em reais, no regime de hoje" />
+                    </c:Campo>
+                    <c:Campo Nome="Folha no ano" Nota="Com 13º e férias" Erro="{Binding Empresa.Erros[FolhaAnual]}">
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Empresa.FolhaAnual, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Folha anual de empregados em reais" />
+                    </c:Campo>
+                    <c:Campo Nome="Pró-labore no ano" Nota="Inclui autônomos" Erro="{Binding Empresa.Erros[ProLaboreAnual]}">
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Empresa.ProLaboreAnual, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Pró-labore e autônomos no ano em reais" />
+                    </c:Campo>
+                    <c:Campo Nome="RAT com FAP (%)" Erro="{Binding Empresa.Erros[RatFap]}">
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Empresa.RatFap, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="RAT ajustado pelo FAP em porcentagem" />
+                    </c:Campo>
+                    <c:Campo Nome="Terceiros (%)" Nota="Sistema S, salário-educação e outros" Erro="{Binding Empresa.Erros[Terceiros]}">
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Empresa.Terceiros, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Contribuições a terceiros em porcentagem" />
+                    </c:Campo>
+                    <CheckBox Content="Folha desonerada" IsChecked="{Binding Empresa.Desonerada}" AutomationProperties.Name="Folha de pagamento desonerada" />
+                    <c:Campo Nome="Atividade do serviço" Visibility="{Binding PedeAtividade, Converter={StaticResource Ver}}">
+                        <ComboBox ItemsSource="{x:Static t:EmpresaVM.AtividadesDoServico}" SelectedValue="{Binding Empresa.AtividadeDoServico}" SelectedValuePath="Valor" DisplayMemberPath="Nome" AutomationProperties.Name="Atividade do serviço" />
+                    </c:Campo>
+                </StackPanel>
+
                 <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Calculando..." Visibility="{Binding Calculando, Converter={StaticResource Ver}}" />
                 <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="{Binding Mensagem}" />
 

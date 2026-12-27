@@ -61,6 +61,39 @@ public sealed class RegimesTestes
         Assert.Contains(vm.Regimes.Quadros[0].Linhas, l => l.Titulo == "Lucro Presumido (o de hoje)");
     });
 
+    private static IReadOnlyList<string> Linha(JanelaVM vm, string quadro, string regime) =>
+        vm.Regimes.Quadros.Single(q => q.Titulo.StartsWith(quadro, StringComparison.Ordinal)).Linhas
+            .Single(l => l.Titulo.StartsWith(regime, StringComparison.Ordinal)).Celulas;
+
+    [Fact]
+    public void Lucro_e_folha_respondidos_completam_as_contas_e_vao_para_a_empresa() => Palco.Abrir(1280, (vm, _) =>
+    {
+        NaLoja(vm);
+        Assert.All(Linha(vm, "IRPJ e CSLL", "Lucro Real"), c => Assert.Equal("falta responder", c));
+
+        (vm.Empresa.LucroAnual, vm.Empresa.FolhaAnual, vm.Empresa.ProLaboreAnual) = ("600.000,00", "130.000,00", "24.000,00");
+        (vm.Empresa.RatFap, vm.Empresa.Terceiros) = ("2", "5,8");
+        Calculada(vm);
+
+        Assert.Equal("2.280,00", Linha(vm, "IRPJ e CSLL", "Lucro Presumido")[0]);
+        Assert.All(Linha(vm, "Total destas contas", "Lucro Real"), c => Assert.NotEqual("falta responder", c));
+        Assert.Equal((600_000m, RegimeVendedor.LucroPresumido), (vm.Empresa.Dados!.Encargos!.LucroAnual!.Value, vm.Empresa.Dados.Encargos.RegimeDoLucro!.Value));
+    });
+
+    [Fact]
+    public void Em_outro_regime_o_lucro_e_pedido_de_novo() => Palco.Abrir(1280, (vm, _) =>
+    {
+        NaLoja(vm);
+        vm.Empresa.LucroAnual = "600.000,00";
+        Calculada(vm);
+
+        vm.Empresa.Regime = RegimeVendedor.LucroReal;
+        Calculada(vm);
+
+        Assert.Equal("", vm.Empresa.LucroAnual);
+        Assert.Equal(RegimeVendedor.LucroPresumido, vm.Empresa.Dados!.Encargos!.RegimeDoLucro);
+    });
+
     [Fact]
     public void Desfazer_na_pagina_tira_a_resposta() => Palco.Abrir(1280, (vm, _) =>
     {

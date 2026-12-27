@@ -70,6 +70,8 @@ public sealed class EmpresaVM : Observavel
     private AnexoSimples _anexo;
     // Zero é sem resposta; os outros, o Anexo mais um.
     private int _anexoParaComparar;
+    private int _atividade;
+    private bool _desonerada;
     private string _uf = "SP", _campo = "";
     private bool _porFora, _mexeu, _certa = true, _usando;
     private IReadOnlyList<PapelNoMonofasico>? _papeis, _fornecedores;
@@ -215,7 +217,19 @@ public sealed class EmpresaVM : Observavel
 
     public string OutrasDespesas { get => Texto(); set => Digitar(value); }
 
-    public RegimeVendedor Regime { get => _regime; set => Escolher(ref _regime, value); }
+    public RegimeVendedor Regime
+    {
+        get => _regime;
+        set
+        {
+            // O lucro vale só no regime em que foi respondido: em outro, o campo pede de novo.
+            if (value != _regime)
+            {
+                _textos[nameof(LucroAnual)] = Dados?.Encargos is { LucroAnual: { } lucro } g && g.RegimeDoLucro == value ? FormatoBr.Numero(lucro) : "";
+            }
+            Escolher(ref _regime, value);
+        }
+    }
 
     public AnexoSimples Anexo { get => _anexo; set => Escolher(ref _anexo, value); }
 
@@ -251,6 +265,38 @@ public sealed class EmpresaVM : Observavel
 
     public string ReceitaParaComparar { get => Texto(); set => Digitar(value); }
 
+    // Só a página dos regimes usa o que vem abaixo. Vazio é sem resposta, e zero é resposta.
+    public string LucroAnual { get => Texto(); set => Digitar(value); }
+
+    public string FolhaAnual { get => Texto(); set => Digitar(value); }
+
+    public string ProLaboreAnual { get => Texto(); set => Digitar(value); }
+
+    public string RatFap { get => Texto(); set => Digitar(value); }
+
+    public string Terceiros { get => Texto(); set => Digitar(value); }
+
+    public bool Desonerada { get => _desonerada; set => Escolher(ref _desonerada, value); }
+
+    /// <summary>Zero é sem resposta.</summary>
+    public int? AtividadeDoServico
+    {
+        get => _atividade;
+        set
+        {
+            // A lista, ao sair da tela, devolve nulo.
+            if (value is { } atividade)
+            {
+                Escolher(ref _atividade, atividade);
+            }
+        }
+    }
+
+    public static IReadOnlyList<Opcao<int>> AtividadesDoServico { get; } =
+    [
+        new(0, "Falta responder"), new(1, "Serviço em geral"), new(2, "Transporte de carga"), new(3, "Transporte de passageiros"), new(4, "Hospitalar"),
+    ];
+
     public bool PorForaDoDas { get => _porFora; set => Escolher(ref _porFora, value); }
 
     public bool NoSimples => Regime == RegimeVendedor.SimplesNacional;
@@ -281,6 +327,11 @@ public sealed class EmpresaVM : Observavel
         [nameof(Nome)] = "Nome",
         [nameof(Receita12Meses)] = "Receita em 12 meses",
         [nameof(ReceitaParaComparar)] = "Receita em 12 meses",
+        [nameof(LucroAnual)] = "Lucro no ano",
+        [nameof(FolhaAnual)] = "Folha no ano",
+        [nameof(ProLaboreAnual)] = "Pró-labore no ano",
+        [nameof(RatFap)] = "RAT com FAP",
+        [nameof(Terceiros)] = "Terceiros",
         [nameof(Repasse)] = "Fornecedores repassam",
         [nameof(Estoque)] = "Estoque",
         [nameof(MesDoPedido)] = "Mês do pedido",
@@ -361,6 +412,7 @@ public sealed class EmpresaVM : Observavel
                 Nome = antes.Nome,
                 PorForaDoDas = antes.PorForaDoDas,
                 SimplesParaComparar = antes.SimplesParaComparar,
+                Encargos = antes.Encargos,
                 RepasseDosFornecedores = antes.RepasseDosFornecedores,
                 PapeisNosMonofasicos = antes.PapeisNosMonofasicos,
                 PapeisDosFornecedores = antes.PapeisDosFornecedores,
@@ -561,6 +613,24 @@ public sealed class EmpresaVM : Observavel
             return valor ?? 0;
         }
         const string grande = "Esse valor é grande demais.";
+        decimal? Opcional(string campo, decimal minimo, decimal maximo, string passou)
+        {
+            var texto = _textos.GetValueOrDefault(campo, "").Trim();
+            if (texto.Length == 0)
+            {
+                return null;
+            }
+            var valor = FormatoBr.Ler(texto);
+            if (valor is null)
+            {
+                _erros[campo] = FormularioVM.NaoEntendi;
+            }
+            else if (valor < minimo || valor > maximo)
+            {
+                _erros[campo] = valor < 0 ? "Use valores positivos." : passou;
+            }
+            return valor;
+        }
         var nome = Nome.Trim();
         if (nome.Length == 0)
         {
@@ -577,6 +647,11 @@ public sealed class EmpresaVM : Observavel
             _erros[nameof(DiasParaReceber)] = "Use dias inteiros.";
         }
         var outras = Ler(nameof(OutrasDespesas), MaiorValor, grande);
+        var lucro = Opcional(nameof(LucroAnual), -MaiorValor, MaiorValor, grande);
+        var folha = Opcional(nameof(FolhaAnual), 0, MaiorValor, grande);
+        var proLabore = Opcional(nameof(ProLaboreAnual), 0, MaiorValor, grande);
+        var rat = Opcional(nameof(RatFap), 0, 100, "Vai de 0% a 100%.");
+        var terceiros = Opcional(nameof(Terceiros), 0, 100, "Vai de 0% a 100%.");
         if (_apropriacao is { } pedido && !EstoqueDeAbertura.NoPrazo(pedido))
         {
             _erros[nameof(MesDoPedido)] = EstoqueDeAbertura.ForaDoPrazo;
@@ -599,6 +674,7 @@ public sealed class EmpresaVM : Observavel
             SimplesParaComparar = NoSimples ? antes.SimplesParaComparar
                 : _anexoParaComparar > 0 && paraComparar > 0 ? new((AnexoSimples)(_anexoParaComparar - 1), paraComparar, 0) : null,
             RepasseDosFornecedores = repasse,
+            Encargos = Respostas(antes.Encargos),
             Estoque = TemInventario ? EstoqueComCredito : estoque,
             ApropriacaoDoEstoque = _apropriacao,
             DiasParaReceber = (int)dias,
@@ -624,6 +700,25 @@ public sealed class EmpresaVM : Observavel
             }
         }
         return nova;
+
+        // Sem nenhuma resposta, nada vai ao arquivo. O lucro de outro regime fica guardado até alguém digitar o novo.
+        EncargosParaComparar? Respostas(EncargosParaComparar? guardadas)
+        {
+            var (doLucro, regimeDoLucro) = lucro is { } l ? (lucro, (RegimeVendedor?)Regime)
+                : guardadas?.RegimeDoLucro is { } g && g != Regime ? (guardadas.LucroAnual, g) : (null, null);
+            var respostas = new EncargosParaComparar
+            {
+                LucroAnual = doLucro,
+                RegimeDoLucro = regimeDoLucro,
+                FolhaAnual = folha,
+                ProLaboreAnual = proLabore,
+                RatFap = rat,
+                Terceiros = terceiros,
+                Desonerada = _desonerada ? true : null,
+                AtividadeDoServico = _atividade > 0 ? (AtividadeDoServico)(_atividade - 1) : null,
+            };
+            return respostas == new EncargosParaComparar() ? null : respostas;
+        }
     }
 
     private void Usar(EmpresaSalva? salva, DocumentoDaEmpresa documento)
@@ -640,6 +735,15 @@ public sealed class EmpresaVM : Observavel
             _textos[nameof(Nome)] = e.Nome;
             _textos[nameof(Receita12Meses)] = FormatoBr.Numero(e.Simples?.Receita12Meses ?? 600_000);
             _anexoParaComparar = e.SimplesParaComparar is { } s ? (int)s.Anexo + 1 : 0;
+            var g = e.Encargos;
+            static string Escrito(decimal? valor, Func<decimal, string> formato) => valor is { } v ? formato(v) : "";
+            _textos[nameof(LucroAnual)] = g?.RegimeDoLucro == e.Regime ? Escrito(g.LucroAnual, FormatoBr.Numero) : "";
+            _textos[nameof(FolhaAnual)] = Escrito(g?.FolhaAnual, FormatoBr.Numero);
+            _textos[nameof(ProLaboreAnual)] = Escrito(g?.ProLaboreAnual, FormatoBr.Numero);
+            _textos[nameof(RatFap)] = Escrito(g?.RatFap, FormatoBr.Aliquota);
+            _textos[nameof(Terceiros)] = Escrito(g?.Terceiros, FormatoBr.Aliquota);
+            _desonerada = g?.Desonerada == true;
+            _atividade = g?.AtividadeDoServico is { } a ? (int)a + 1 : 0;
             _textos[nameof(ReceitaParaComparar)] = e.SimplesParaComparar is { } r ? FormatoBr.Numero(r.Receita12Meses) : "";
             _textos[nameof(Repasse)] = FormatoBr.Aliquota(e.RepasseDosFornecedores);
             _textos[nameof(Estoque)] = e.Estoque == 0 ? "" : FormatoBr.Numero(e.Estoque);
