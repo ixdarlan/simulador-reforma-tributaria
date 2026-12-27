@@ -296,8 +296,13 @@ public static class RegimesDaEmpresa
                 p => p is not null && EstoqueDeAbertura.CaiNo(pedido, p), true));
         }
         var doSimples = grupos.Where(g => g.Area == Area.Vendas).Select(g => CalculoDaEmpresa.ParaAConta(g, Copia(e, RegimeComparado.SimplesDentro, simples, []), t).Operacao);
-        travas.AddRange(doSimples.SelectMany(op => Comparador.AvisosDoDas(op, h, t)).Select(a => a.Texto).Distinct(StringComparer.Ordinal)
-            .Select(texto => new Trava(texto, Sempre, true)));
+        // Cada aviso só impede concluir enquanto o imposto de que ele fala existe: o monofásico é do PIS e da Cofins,
+        // e o Seletivo começa junto com a CBS.
+        static Func<Periodo?, bool> Quando(string codigo) => codigo.StartsWith("simples-monofasico", StringComparison.Ordinal) ? ComPisCofins
+            : codigo == "seletivo-simples" ? p => p is { EhTeste: false }
+            : Sempre;
+        travas.AddRange(doSimples.SelectMany(op => Comparador.AvisosDoDas(op, h, t)).DistinctBy(a => a.Texto)
+            .Select(a => new Trava(a.Texto, Quando(a.Codigo), true)));
         return travas;
     }
 
@@ -336,7 +341,9 @@ public static class RegimesDaEmpresa
         var menor = valores.Values.Min(v => v.Principal);
         var quais = Todos.Where(x => valores.TryGetValue(x.Regime, out var v) && v.Principal - menor <= Indicador.Tolerancia).Select(x => x.Nome).ToList();
         var quando = periodo == CalculoHoje.Id ? "hoje" : $"em {Textos.NaFrase(periodo)}";
-        return $"Nos impostos sobre vendas e compras, {Textos.Lista(quais)} {(quais.Count == 1 ? "paga" : "pagam")} menos {quando}.";
+        // Empatados todos os que há, nenhum paga menos que outro.
+        var frase = quais.Count == 1 ? "paga menos" : quais.Count == valores.Count ? "pagam o mesmo" : "pagam menos";
+        return $"Nos impostos sobre vendas e compras, {Textos.Lista(quais)} {frase} {quando}.";
     }
 
     private static string Nome(RegimeComparado r) => Todos.First(x => x.Regime == r).Nome;

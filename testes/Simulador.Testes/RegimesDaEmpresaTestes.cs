@@ -227,4 +227,20 @@ public class RegimesDaEmpresaTestes
         Assert.InRange(De(r, CalculoHoje.Id, RegimeComparado.Real).Principal, 9619.76m, 9619.80m);
         Assert.Equal(Veredito.PagaMenos, Contra(r, CalculoHoje.Id, RegimeComparado.Real));
     }
+
+    [Fact]
+    public void Aviso_de_fabricante_no_Simples_so_impede_concluir_enquanto_vale()
+    {
+        var e = SemEstoque() with { SimplesParaComparar = AnexoI with { Anexo = AnexoSimples.II } };
+        e = e with { Grupos = [.. e.Grupos.Select(g => g.Id == "v1" ? g with { Operacao = g.Operacao with { Produto = "22021000", Papel = PapelDoVendedor.Fabrica } } : g)] };
+
+        var r = Comparar(e);
+
+        static bool Fabricante(string m) => m.Contains("quem fabrica ou importa", StringComparison.Ordinal);
+        static bool Seletivo(string m) => m.StartsWith("O Seletivo é pago fora do DAS", StringComparison.Ordinal);
+        Assert.Contains(No(r, CalculoHoje.Id).Motivos, Fabricante);
+        Assert.DoesNotContain(No(r, CalculoHoje.Id).Motivos, Seletivo);
+        Assert.Contains(No(r, "2029").Motivos, Seletivo);
+        Assert.All(r.Periodos.Where(p => p.Periodo is "2027-03" or "2029" or "2033"), p => Assert.DoesNotContain(p.Motivos, Fabricante));
+    }
 }
