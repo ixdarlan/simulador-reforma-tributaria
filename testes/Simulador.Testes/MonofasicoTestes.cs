@@ -1,6 +1,7 @@
 using System.Globalization;
 using Simulador.Empresa;
 using Simulador.Motor;
+using Simulador.Relatorio;
 
 namespace Simulador.Testes;
 
@@ -174,6 +175,62 @@ public class MonofasicoTestes
         var avisos = Comparador.Comparar(op, H, Casos.Tabelas).Avisos;
 
         Assert.Equal(avisa, avisos.Any(a => a.Codigo == "monofasico-revenda" && a.Texto.Contains("fornecedor", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(null, "Revenda de monofásicos: alíquota zero, sem o corte de 10% da LC 224 (interpretação).")]
+    [InlineData(true, "Fora do padrão: revenda de monofásicos com 10% da alíquota normal, pelo corte da LC 224. efeito")]
+    public void As_hipoteses_do_PDF_dizem_a_leitura_do_corte(bool? corte, string esperado)
+    {
+        var usadas = Textos.HipotesesUsadas(H with { CorteNaRevendaDeMonofasicos = corte }, _ => "efeito", revendeMonofasicos: true);
+
+        Assert.Single(usadas, x => x.Texto.Contains("monofásicos", StringComparison.Ordinal));
+        Assert.Contains(usadas, x => x.Texto == esperado && x.ForaDoPadrao == (corte == true));
+    }
+
+    [Fact]
+    public void Sem_revenda_de_monofasico_as_hipoteses_nao_falam_do_corte() =>
+        Assert.DoesNotContain(Textos.HipotesesUsadas(H, _ => ""), x => x.Texto.Contains("monofásicos", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData(null, "alíquota zero", "Se o corte alcançar a revenda")]
+    [InlineData(true, "10% da alíquota normal", "Se a revenda ficar em zero")]
+    public void O_ponto_em_aberto_do_corte_diz_a_leitura_em_uso_e_a_outra(bool? corte, string uso, string seTrocar)
+    {
+        var (op, h) = (Venda(Perfume, revenda: TipoDeRevenda.Varejo), H with { CorteNaRevendaDeMonofasicos = corte });
+
+        var ponto = Assert.Single(Textos.Abertos(Comparador.Comparar(op, h, Casos.Tabelas), op, h), p => p.Codigo == "A41");
+
+        Assert.Contains("LC 224", ponto.Titulo);
+        Assert.EndsWith($"Você está usando: {uso}.", ponto.Explicacao);
+        Assert.StartsWith($"{seTrocar}, ", ponto.Efeito);
+    }
+
+    [Theory]
+    [InlineData(TipoDeRevenda.Varejo, true)]
+    [InlineData(TipoDeRevenda.Atacado, true)]
+    [InlineData(null, false)]
+    public void O_contrato_diz_a_leitura_do_corte_no_PDF_so_quando_revende_monofasico(TipoDeRevenda? revenda, bool diz)
+    {
+        var contrato = new Grupo("c", "Perfume", Area.ContratosDeVenda, revenda is null ? Casos.Mercadoria() : Venda(Perfume, revenda: revenda))
+        {
+            Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)),
+        };
+        var contas = new ContasDaEmpresa(new() { Nome = "Loja", Uf = "SP", Regime = RegimeVendedor.LucroReal, Grupos = [contrato] }, H, Casos.Tabelas);
+
+        var folha = RelatorioDoContrato.Folha(contas.Contrato("c")!, PaginasDaEmpresa.Contrato(contas, "c", "2027-03"), H, [], _ => null);
+
+        Assert.Equal(diz, folha.Notas.SelectMany(n => n.Textos).Any(t => t.Contains("monofásicos", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void O_que_muda_entre_duas_vendas_diz_a_leitura_do_corte()
+    {
+        var op = Venda(Perfume, revenda: TipoDeRevenda.Varejo);
+
+        var mudancas = OQueMuda.Entre(new(op, H), new(op, H with { CorteNaRevendaDeMonofasicos = true }), o => o.Produto ?? "");
+
+        Assert.Equal("Revenda de monofásicos: alíquota zero em A, 10% da alíquota normal em B", Assert.Single(mudancas).ToString());
     }
 
     private static DadosDaEmpresa Loja(Area area, params PapelNoMonofasico[] papeis) => new()

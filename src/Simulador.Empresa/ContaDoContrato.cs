@@ -23,6 +23,9 @@ public sealed class ContaDoContrato
 
     public Grupo Contrato { get; }
 
+    /// <summary>A venda do contrato é revenda de um monofásico: o PDF precisa dizer a leitura do corte que valeu.</summary>
+    public bool RevendeMonofasico { get; private init; }
+
     public decimal PrecoDeHoje { get; }
 
     public decimal SobraDeHoje { get; }
@@ -50,7 +53,10 @@ public sealed class ContaDoContrato
         var periodos = t.Periodos(h.InicioDaCobranca);
         var meses = Meses(g.Vigencia!, periodos);
         return new(g, repassando, travado, [.. periodos.Select((p, i) =>
-            new ContratoNoPeriodo(p.Id, meses[i], repassando[i + 1].Preco, travado[i + 1].Fica, repassando[i + 1].Situacao > travado[i + 1].Situacao ? repassando[i + 1].Situacao : travado[i + 1].Situacao))], t);
+            new ContratoNoPeriodo(p.Id, meses[i], repassando[i + 1].Preco, travado[i + 1].Fica, repassando[i + 1].Situacao > travado[i + 1].Situacao ? repassando[i + 1].Situacao : travado[i + 1].Situacao))], t)
+        {
+            RevendeMonofasico = Comparador.AvisosDaEmpresa(g.Operacao, h, t).Any(a => a.Codigo == "monofasico-revenda"),
+        };
     }
 
     /// <summary>Cada mês é do período em que ele começa. Depois do último, vale a regra dele.</summary>

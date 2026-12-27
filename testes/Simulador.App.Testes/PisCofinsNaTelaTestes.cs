@@ -129,6 +129,28 @@ public sealed class PisCofinsNaTelaTestes
     }
 
     [Fact]
+    public void Revenda_de_monofasico_abre_a_pergunta_do_corte_com_zero_marcado()
+    {
+        const string Pergunta = "Revenda de monofásicos";
+        var vm = new SimuladorVM(T);
+        var antes = vm.Hipoteses.Escolhas.Any(e => e.Nome == Pergunta);
+        var f = Com("33030010");
+        f.RevendaEscolhida = EscolhaDaRevenda.Varejo;
+
+        vm.Carregar(new(f.Montar(new())!, new()));
+        var marcada = Assert.Single(vm.Hipoteses.Escolhas, e => e.Nome == Pergunta).Atual;
+        vm.Hipoteses.ComCorte = true;
+        vm.EmDia();
+
+        Assert.False(antes);
+        Assert.Equal("Alíquota zero, sem o corte (interpretação)", marcada);
+        Assert.True(vm.Resultado!.Hoje.Valor(Tributo.Pis) > 0);
+        vm.Hipoteses.Trocar("A41");
+        vm.EmDia();
+        Assert.Equal(0, vm.Resultado!.Hoje.Valor(Tributo.Pis));
+    }
+
+    [Fact]
     public void Produto_comum_nao_ganha_pergunta_nova()
     {
         var f = Com("39241000");

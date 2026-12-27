@@ -57,6 +57,7 @@ public static class OQueMuda
             ("CBS e IBS somados, de 2029 a 2033", Textos.NomeDoCenario),
             ("CBS e IBS na base do ICMS e do ISS", h => h.NovosNaBaseDoIcmsEIss ? "entram" : "ficam fora"),
             ("ISS na base do PIS e da Cofins", h => h.IssForaDoPisCofins ? "fora" : "dentro"),
+            ("Revenda de monofásicos", h => h.CorteNaRevendaDeMonofasicos == true ? "10% da alíquota normal" : "alíquota zero"),
             ("Metade de um centavo", h => h.Arredondamento == MidpointRounding.ToEven ? "vai para o par" : "vai para cima"),
         ];
         return

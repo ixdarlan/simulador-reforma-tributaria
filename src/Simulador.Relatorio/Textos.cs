@@ -237,6 +237,7 @@ public static partial class Textos
         Se(h.Cenario != padrao.Cenario, $"alíquota de 2029 a 2033: {NomeDoCenario(h)}", h with { Cenario = padrao.Cenario, CbsPersonalizada = null, IbsPersonalizado = null });
         Se(!h.NovosNaBaseDoIcmsEIss, "CBS e IBS fora da base do ICMS e do ISS", h with { NovosNaBaseDoIcmsEIss = true });
         Se(h.IssForaDoPisCofins, "ISS fora da base do PIS e da Cofins", h with { IssForaDoPisCofins = false });
+        Se(h.CorteNaRevendaDeMonofasicos == true, "revenda de monofásicos com 10% da alíquota normal, pelo corte da LC 224", h with { CorteNaRevendaDeMonofasicos = null });
         Se(h.Arredondamento != padrao.Arredondamento, "metade do centavo para cima", h with { Arredondamento = padrao.Arredondamento });
         return lista;
     }
@@ -245,7 +246,7 @@ public static partial class Textos
     /// As hipóteses de um PDF, uma por linha. A que está fora do padrão diz isso e o que muda em reais:
     /// <paramref name="efeito"/> compara a conta de agora com a que teria só aquela hipótese no padrão.
     /// </summary>
-    public static IReadOnlyList<(string Texto, bool ForaDoPadrao)> HipotesesUsadas(Hipoteses h, Func<Hipoteses, string> efeito)
+    public static IReadOnlyList<(string Texto, bool ForaDoPadrao)> HipotesesUsadas(Hipoteses h, Func<Hipoteses, string> efeito, bool revendeMonofasicos = false)
     {
         var trocadas = Trocadas(h);
         if (h.Preco != HipoteseDePreco.RepassarTudo)
@@ -259,6 +260,8 @@ public static partial class Textos
             $"CBS e IBS na base do ICMS e do ISS: {(h.NovosNaBaseDoIcmsEIss ? "entram" : "ficam fora")}",
             $"ISS na base do PIS e da Cofins: {(h.IssForaDoPisCofins ? "fora" : "dentro")}",
             $"Preço: {(h.Preco == HipoteseDePreco.RepassarTudo ? "o imposto é todo repassado" : "o preço final é mantido")}",
+            // A leitura do corte só interessa a quem revende monofásico.
+            .. revendeMonofasicos ? ["Revenda de monofásicos: alíquota zero, sem o corte de 10% da LC 224 (interpretação)"] : Array.Empty<string>(),
         ];
         return [.. noPadrao.Select(t => (t + ".", false)).Where(t => !trocadas.Exists(x => MesmoAssunto(t.Item1, x.Texto))),
             .. trocadas.Select(t => ($"Fora do padrão: {t.Texto}. {efeito(t.NoPadrao)}", true))];
@@ -272,6 +275,7 @@ public static partial class Textos
         _ when trocada.StartsWith("CBS", StringComparison.Ordinal) => linha.StartsWith("CBS", StringComparison.Ordinal),
         _ when trocada.StartsWith("ISS", StringComparison.Ordinal) => linha.StartsWith("ISS", StringComparison.Ordinal),
         _ when trocada.StartsWith("o preço", StringComparison.Ordinal) => linha.StartsWith("Preço", StringComparison.Ordinal),
+        _ when trocada.StartsWith("revenda", StringComparison.Ordinal) => linha.StartsWith("Revenda", StringComparison.Ordinal),
         _ => false,
     };
 
@@ -363,6 +367,9 @@ public static partial class Textos
                 entram ? "entram" : "ficam fora", entram ? "Se ficarem fora" : "Se entrarem"),
             "A14" => ("O ISS na base do PIS e da Cofins está em disputa", "O STF ainda não terminou o Tema 118.",
                 issFora ? "fora" : "dentro", issFora ? "Se continuar dentro" : "Se sair"),
+            "A41" => ("O corte da LC 224 na revenda de monofásicos está em dúvida", "A lei corta 10% dos benefícios federais e não diz se a alíquota zero da revenda entra.",
+                h.CorteNaRevendaDeMonofasicos == true ? "10% da alíquota normal" : "alíquota zero",
+                h.CorteNaRevendaDeMonofasicos == true ? "Se a revenda ficar em zero" : "Se o corte alcançar a revenda"),
             "A31" => ("A alíquota zero deste peixe está em dúvida", "A lei dá alíquota zero. A calculadora oficial ainda não aceita.", zero.Uso, zero.SeTrocar),
             "A33" => ("O desconto deste pescado está em dúvida", "A lei tira este pescado da cesta e dá 60% de desconto ao pescado in natura, sem dizer se ele entra.",
                 pescado.Uso, pescado.SeTrocar),

@@ -27,7 +27,7 @@ public static class RelatorioDoContrato
                     "Travado, sobra: o que fica para quem vende, depois dos impostos, se o preço continuar o de hoje.",
                     "Cada mês do contrato vale pelo período em que ele cai. Depois de 2033, vale a regra de 2033.",
                 ]),
-                ("Hipóteses usadas", [.. Textos.HipotesesUsadas(h, noPadrao => Efeito(k, calcular(noPadrao))).Select(x => x.Texto)]),
+                ("Hipóteses usadas", [.. Textos.HipotesesUsadas(h, noPadrao => Efeito(k, calcular(noPadrao)), k.RevendeMonofasico).Select(x => x.Texto)]),
                 ("O que a lei diz", [p.Limite, PaginasDaEmpresa.Estimativa]),
                 .. avisos is { Count: > 0 } ? new (string, IReadOnlyList<string>)[] { ("Avisos da conta", avisos) } : [],
             ]);

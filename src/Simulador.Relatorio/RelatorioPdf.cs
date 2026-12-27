@@ -41,7 +41,7 @@ public sealed class RelatorioPdf
             throw new ArgumentException("Sem resultado não há relatório.", nameof(r));
         }
         var pdf = new RelatorioPdf(normal, forte, id);
-        var hipoteses = Textos.HipotesesUsadas(h, noPadrao => Textos.EfeitoNaVenda(r, calcular(noPadrao), periodo));
+        var hipoteses = Textos.HipotesesUsadas(h, noPadrao => Textos.EfeitoNaVenda(r, calcular(noPadrao), periodo), r.Avisos.Any(a => a.Codigo == "monofasico-revenda"));
         pdf.Resposta(op, h, r, periodo, hipoteses);
         pdf.Memoria(r, periodo);
         pdf.Sustentacao(op, h, r, hipoteses);

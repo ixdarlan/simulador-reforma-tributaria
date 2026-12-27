@@ -558,6 +558,7 @@ public sealed class EmpresaVM : Observavel
             : _adiantadas is { } a && ReferenceEquals(a.Empresa, Dados) && a.Hipoteses == Hipoteses.Atual ? a
             : new(Dados, Hipoteses.Atual, _tabelas);
         _adiantadas = null;
+        Hipoteses.RevendeMonofasicos = Contas?.Resultado.Avisos.Any(a => a.Codigo == "monofasico-revenda") == true;
         _historico.Guardar(new(ParaGuardar(), _documento), campo, _relogio());
         Avisar();
         Calculou?.Invoke();
