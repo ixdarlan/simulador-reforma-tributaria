@@ -215,7 +215,7 @@ public sealed class BuscaDeProdutos
     /// <summary>O produto de um caso guardado. Nulo se o código não está nas tabelas.</summary>
     public ProdutoEncontrado? PorCodigo(string codigo, string? categoria, string? classificacao = null)
     {
-        var opcoes = _itens.Value.Where(i => i.Codigo == codigo).SelectMany(Principais).ToList();
+        var opcoes = _porCodigo.Value[codigo].SelectMany(Principais).ToList();
         return opcoes.Find(o => o.Seletivo?.Id == categoria && o.Classificacao.Codigo == classificacao)
             ?? opcoes.Find(o => o.Seletivo?.Id == categoria)
             ?? opcoes.FirstOrDefault();
