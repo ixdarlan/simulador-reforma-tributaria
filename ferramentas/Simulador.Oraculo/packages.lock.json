@@ -8,13 +8,13 @@
       "simulador.parametros": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.10.0, )"
+          "Simulador.Motor": "[2.11.0, )"
         }
       },
       "simulador.relatorio": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.10.0, )"
+          "Simulador.Motor": "[2.11.0, )"
         }
       }
     }
