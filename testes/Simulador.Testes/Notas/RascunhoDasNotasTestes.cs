@@ -41,6 +41,23 @@ public class RascunhoDasNotasTestes
     }
 
     [Fact]
+    public void Sem_saber_de_quem_e_a_pasta_pergunta_e_a_resposta_vira_compras()
+    {
+        // Arrange
+        var lidas = Ler(Nota(Item(), emitente: Fornecedor, destinatario: Matriz, consumidorFinal: 0, indicadorDoDestinatario: 1));
+
+        // Act
+        var antes = Montar(lidas);
+        var pergunta = antes.Perguntas.Single(p => p.Id == RascunhoDasNotas.Lado);
+        var depois = Montar(lidas, new() { [pergunta.Id] = pergunta.Opcoes![1].Valor });
+
+        // Assert
+        Assert.Equal(Como.FaltaResponder, antes.Itens.Single(i => i.Id == "lado").Como);
+        Assert.Equal(Simulador.Empresa.Area.Compras, Assert.Single(depois.Empresa.Grupos).Area);
+        Assert.Contains(depois.Perguntas, p => p.Id == RascunhoDasNotas.Lado);
+    }
+
+    [Fact]
     public void Sem_o_regime_nas_notas_pergunta_e_a_resposta_vale()
     {
         // Arrange

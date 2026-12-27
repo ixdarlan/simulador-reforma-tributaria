@@ -9,28 +9,39 @@ namespace Simulador.Sped;
 /// <summary>O mês que sai das notas (XML), no mesmo rascunho do SPED: a pessoa confere antes de usar.</summary>
 public static class RascunhoDasNotas
 {
-    public const string Regime = "regime";
+    public const string Regime = "regime", Lado = "lado";
 
-    private const decimal Real = 100, Presumido = 0, Centavo = 0.01m;
+    private const decimal Real = 100, Presumido = 0, Emitiu = 100, Recebeu = 0, Centavo = 0.01m;
+
+    /// <summary>A empresa aberta e a resposta sobre o lado dizem de quem é a pasta.</summary>
+    public static NotasSeparadas Separar(NotasLidas lidas, DadosDaEmpresa? aberta, IReadOnlyDictionary<string, decimal> respostas) =>
+        NotasDoMes.Separar(lidas.Notas, lidas.Canceladas, aberta?.Cnpj is { } cnpj ? LeitorDaNfe.ResumoDaEmpresa(cnpj) : null,
+            respostas.TryGetValue(Lado, out var lado) && lado == Recebeu);
+
     public static Rascunho Montar(
         NotasLidas lidas, DadosDaEmpresa? aberta, IReadOnlyDictionary<string, decimal> respostas, Hipoteses h, TabelasEmbutidas t)
     {
-        var separadas = NotasDoMes.Separar(lidas.Notas, lidas.Canceladas);
+        var separadas = Separar(lidas, aberta, respostas);
         RegimeVendedor? respondido = respostas.TryGetValue(Regime, out var r) ? r == Real ? RegimeVendedor.LucroReal : RegimeVendedor.LucroPresumido : null;
         MesDasNotas Somar(RegimeVendedor? regime) => SomaDasNotas.Montar(separadas, aberta, regime, h, t);
         var mes = Somar(respondido);
         var falta = mes.PerguntarRegime;
 
+        decimal SobraDe(DadosDaEmpresa empresa) =>
+            CalculoDaEmpresa.Calcular(empresa, h, t).Periodos.First(m => m.Periodo.StartsWith("2027", StringComparison.Ordinal)).SobraComSaldo;
+
         List<Pergunta> perguntas = [];
+        if (separadas.EmDuvida)
+        {
+            DadosDaEmpresa DoLado(decimal lado) =>
+                SomaDasNotas.Montar(Separar(lidas, aberta, new Dictionary<string, decimal> { [Lado] = lado }), aberta, respondido, h, t).Empresa;
+            perguntas.Add(new(Lado, "A empresa emitiu ou recebeu estas notas?", "Só com elas não dá para saber, e o programa considerou que emitiu.",
+                Math.Abs(SobraDe(DoLado(Emitiu)) - SobraDe(DoLado(Recebeu))), Emitiu, [new("Emitiu: são vendas", Emitiu), new("Recebeu: são compras", Recebeu)]));
+        }
         // Respondida, a pergunta continua na lista: é por ela que se pode rever.
         if (falta || (respondido is not null && Somar(null).PerguntarRegime))
         {
-            decimal Sobra(RegimeVendedor regime)
-            {
-                var meses = CalculoDaEmpresa.Calcular(Somar(regime).Empresa, h, t).Periodos;
-                return meses.First(m => m.Periodo.StartsWith("2027", StringComparison.Ordinal)).SobraComSaldo;
-            }
-            var efeito = Math.Abs(Sobra(RegimeVendedor.LucroReal) - Sobra(RegimeVendedor.LucroPresumido));
+            var efeito = Math.Abs(SobraDe(Somar(RegimeVendedor.LucroReal).Empresa) - SobraDe(Somar(RegimeVendedor.LucroPresumido).Empresa));
             perguntas.Add(new(Regime, "A empresa é do Lucro Real ou do Presumido?", "As notas não dizem, e o programa usou o Presumido.", efeito, Real,
                 [new("Lucro Real", Real), new("Lucro Presumido", Presumido)]));
         }
@@ -39,6 +50,12 @@ public static class RascunhoDasNotas
         var e = mes.Empresa;
         var deOnde = NotasDoMes.DeOnde(lidas.Notas);
         var daPlanilha = lidas.Notas.All(n => n.DePlanilha);
+        if (separadas.EmDuvida)
+        {
+            var disse = respostas.TryGetValue(Lado, out var lado);
+            itens.Add(new(Lado, GrupoDeItens.Empresa, "Nas notas, a empresa", disse && lado == Recebeu ? "recebeu" : "emitiu",
+                disse ? Como.Lido : Como.FaltaResponder, "A sua resposta"));
+        }
         if (e.Grupos.Count > 0)
         {
             var simples = e.Regime == RegimeVendedor.SimplesNacional;

@@ -7,7 +7,8 @@ public sealed record NotaDeFora(NotaFiscal Nota, string Motivo);
 /// <param name="Compras">De outros para a empresa.</param>
 /// <param name="DevolucoesDeCompra">Abatem das compras.</param>
 /// <param name="Empresa">O resumo do CNPJ de quem a pasta é. Nulo na planilha.</param>
-/// <param name="Meses">O primeiro dia de cada mês que aparece nas notas que valeram.</param>
+/// <param name="Meses">O primeiro dia de cada mês das vendas. Sem vendas, o das compras.</param>
+/// <param name="EmDuvida">Quem emite e quem recebe aparecem igual: as notas não dizem de quem é a pasta.</param>
 public sealed record NotasSeparadas(
     IReadOnlyList<NotaFiscal> Vendas,
     IReadOnlyList<NotaFiscal> Devolucoes,
@@ -18,7 +19,8 @@ public sealed record NotasSeparadas(
     int Repetidas,
     int Canceladas,
     int SemProtocolo,
-    IReadOnlyList<DateOnly> Meses);
+    IReadOnlyList<DateOnly> Meses,
+    bool EmDuvida);
 
 /// <summary>O que cada nota de uma pasta é para a empresa: cada uma conta uma vez, e só se valer.</summary>
 public static class NotasDoMes
@@ -26,7 +28,9 @@ public static class NotasDoMes
     /// <summary>De onde os números vieram, para a tela dizer.</summary>
     public static string DeOnde(IEnumerable<NotaFiscal> notas) => notas.All(n => n.DePlanilha) ? "Planilha de notas" : "Notas fiscais (XML)";
 
-    public static NotasSeparadas Separar(IReadOnlyList<NotaFiscal> notas, IReadOnlySet<string> canceladas)
+    /// <param name="daAberta">O resumo do CNPJ da empresa aberta: se ele está nas notas, a pasta é dela.</param>
+    /// <param name="recebeu">Na dúvida, a resposta da pessoa: a empresa é quem recebeu.</param>
+    public static NotasSeparadas Separar(IReadOnlyList<NotaFiscal> notas, IReadOnlySet<string> canceladas, string? daAberta = null, bool recebeu = false)
     {
         List<NotaFiscal> unicas = [];
         HashSet<string> vistas = new(StringComparer.Ordinal);
@@ -50,7 +54,7 @@ public static class NotasDoMes
         List<NotaDeFora> outras = [.. unicas.Where(n => n.Recusada || n.DeTeste)
             .Select(n => new NotaDeFora(n, n.DeTeste ? "Nota de teste da Sefaz, sem valor fiscal." : "A Sefaz não autorizou esta nota."))];
         var validas = unicas.Where(n => !n.Recusada && !n.DeTeste).ToList();
-        var empresa = QuemApareceMais(validas);
+        var (empresa, emDuvida) = DeQuemSao(validas, daAberta, recebeu);
         List<NotaFiscal> vendas = [], devolucoes = [], compras = [], devolucoesDeCompra = [];
         foreach (var n in validas)
         {
@@ -89,15 +93,27 @@ public static class NotasDoMes
                 outras.Add(new(n, "Esta nota não é da empresa: ela não emite nem recebe."));
             }
         }
+        var doMes = vendas.Count > 0 ? vendas : [.. compras, .. devolucoes, .. devolucoesDeCompra];
         return new(vendas, devolucoes, compras, devolucoesDeCompra, outras, empresa, repetidas, cancelaram, validas.Count(n => !n.Autorizada && !n.DePlanilha),
-            [.. validas.Select(n => n.Emissao).OfType<DateOnly>().Select(d => new DateOnly(d.Year, d.Month, 1)).Distinct().Order()]);
+            [.. doMes.Select(n => n.Emissao).OfType<DateOnly>().Select(Mes).Distinct().Order()], emDuvida);
     }
 
-    // Nas vendas a empresa emite e nas compras recebe: é quem está em mais notas. No empate, quem emitiu a primeira.
-    private static string? QuemApareceMais(IReadOnlyList<NotaFiscal> notas) => notas
-        .SelectMany(n => new[] { n.Emitente, n.Destinatario }.OfType<string>().Distinct())
-        .GroupBy(quem => quem, StringComparer.Ordinal)
-        .OrderByDescending(g => g.Count())
-        .ThenByDescending(g => notas.Count(n => n.Emitente == g.Key))
-        .FirstOrDefault()?.Key;
+    public static DateOnly Mes(DateOnly d) => new(d.Year, d.Month, 1);
+
+    // Nas vendas a empresa emite e nas compras recebe: é quem está em mais notas.
+    private static (string? Empresa, bool EmDuvida) DeQuemSao(IReadOnlyList<NotaFiscal> notas, string? daAberta, bool recebeu)
+    {
+        var porQuem = notas
+            .SelectMany(n => new[] { n.Emitente, n.Destinatario }.OfType<string>().Distinct())
+            .GroupBy(quem => quem, StringComparer.Ordinal)
+            .ToList();
+        if (daAberta is not null && porQuem.Exists(g => g.Key == daAberta))
+        {
+            return (daAberta, false);
+        }
+        var maximo = porQuem.Select(g => g.Count()).DefaultIfEmpty(0).Max();
+        // No empate, quem mais emitiu, que é o de quem guarda as próprias vendas; se a pessoa disser, quem mais recebeu.
+        var empatados = porQuem.Where(g => g.Count() == maximo).Select(g => g.Key).OrderByDescending(quem => notas.Count(n => n.Emitente == quem)).ToList();
+        return (recebeu ? empatados.LastOrDefault() : empatados.FirstOrDefault(), empatados.Count > 1);
+    }
 }

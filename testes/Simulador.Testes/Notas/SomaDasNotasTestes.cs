@@ -129,6 +129,18 @@ public class SomaDasNotasTestes
     }
 
     [Fact]
+    public void Compra_de_outro_mes_entra_no_mes_das_vendas_e_isso_e_dito()
+    {
+        var compra = Ler(Nota(Item(valor: 300), total: 300, chave: Numerada(7), emitente: Fornecedor, destinatario: Matriz, data: "2026-11-30",
+            consumidorFinal: 0, indicadorDoDestinatario: 1));
+
+        var m = Somar(Venda(1), Venda(2), compra);
+
+        Assert.Equal((2000m, 300m), (Valor(m, Area.Vendas), Valor(m, Area.Compras)));
+        Assert.Contains(m.Avisos, a => a.Contains("outro mês", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Item_com_ST_fica_fora_com_o_valor_e_o_motivo()
     {
         var comSt = Item(2, "Cerveja", "22030000", cfop: "5405", valor: 50, icms: "<ICMS60><orig>0</orig><CST>60</CST></ICMS60>");

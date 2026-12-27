@@ -66,6 +66,45 @@ public class NotasDoMesTestes
         Assert.Contains("não é da empresa", Assert.Single(s.Outras).Motivo);
     }
 
+    private static NotaFiscal Compra(int n, string data = "2026-12-26") =>
+        Ler(Nota(Item(), chave: Numerada(n), emitente: Fornecedor, destinatario: Matriz, data: data, consumidorFinal: 0, indicadorDoDestinatario: 1));
+
+    /// <summary>Achado do QA: o fornecedor virava a empresa.</summary>
+    [Fact]
+    public void Com_a_empresa_aberta_a_compra_sozinha_e_compra()
+    {
+        var s = NotasDoMes.Separar([Compra(1), Compra(2)], new HashSet<string>(), LeitorDaNfe.ResumoDaEmpresa(Matriz));
+
+        Assert.Equal((0, 2, false), (s.Vendas.Count, s.Compras.Count, s.EmDuvida));
+    }
+
+    [Fact]
+    public void Sem_como_saber_de_quem_e_a_pasta_fica_a_duvida_e_a_resposta_vale()
+    {
+        // Act
+        var semResposta = Separar(Compra(1), Compra(2));
+        var recebeu = NotasDoMes.Separar([Compra(1), Compra(2)], new HashSet<string>(), recebeu: true);
+
+        // Assert
+        Assert.Equal((2, 0, true), (semResposta.Vendas.Count, semResposta.Compras.Count, semResposta.EmDuvida));
+        Assert.Equal((0, 2, true), (recebeu.Vendas.Count, recebeu.Compras.Count, recebeu.EmDuvida));
+    }
+
+    [Fact]
+    public void Venda_a_consumidor_tira_a_duvida() =>
+        Assert.False(Separar(Venda(1, destinatario: Cliente), Venda(2)).EmDuvida);
+
+    /// <summary>Achado do QA: a nota de outra empresa, de outro mês, dividia as vendas por dois.</summary>
+    [Fact]
+    public void Os_meses_vem_das_vendas_e_nao_de_nota_que_ficou_fora()
+    {
+        var deFora = Ler(Nota(Item(), chave: Numerada(3), emitente: Cliente, destinatario: Fornecedor, data: "2026-10-01"));
+
+        var s = Separar(Venda(1), Venda(2), deFora, Compra(4, "2026-11-30"));
+
+        Assert.Equal([new DateOnly(2026, 12, 1)], s.Meses);
+    }
+
     [Fact]
     public void Devolucao_de_venda_vem_da_propria_entrada_ou_da_nota_do_cliente()
     {

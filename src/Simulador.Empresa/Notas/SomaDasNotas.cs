@@ -44,6 +44,13 @@ public static class SomaDasNotas
             avisos.Add("As notas em XML e as da planilha não são comparadas entre si: a mesma nota nas duas conta duas vezes.");
         }
 
+        var deOutroMes = s.Compras.Concat(s.Devolucoes).Concat(s.DevolucoesDeCompra)
+            .Any(n => n.Emissao is { } dia && !s.Meses.Contains(NotasDoMes.Mes(dia)));
+        if (deOutroMes)
+        {
+            avisos.Add("Há compras ou devoluções de outro mês nestas notas: entraram no mês das vendas.");
+        }
+
         var vendas = new Soma(Area.Vendas);
         foreach (var n in s.Vendas)
         {
