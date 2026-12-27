@@ -41,7 +41,7 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 - O crédito de abertura do estoque de 31/12/2026 abate em 12 parcelas, a partir do mês seguinte ao do pedido. Cada parcela abate só a CBS das vendas, antes dos créditos das compras. O que não cabe no mês aparece como não abatido.
 - Na tela, dá para escolher o mês do pedido em 2027. O automático acompanha o início da cobrança.
 - Sem escolha, a nota do campo diz qual mês foi suposto.
-- O NCM diz o que dá crédito. O item comprado com alíquota zero, como o da cesta básica, sai da conta mesmo marcado. Remédio, perfume, autopeça, pneu, veículo e cigarro dão crédito também no Lucro Real, com a lista de itens.
+- O NCM diz o que dá crédito. O item comprado com alíquota zero, como o da cesta básica, sai da conta mesmo marcado. No Lucro Real, remédio, perfumaria, autopeça, pneu, veículo e cigarro dão crédito a quem revende, com a lista de itens. Quem fabrica ou importa remédio, perfumaria, autopeça ou pneu não tem esse crédito, porque o imposto dele sai na venda.
 - Bebida fria tem crédito próprio, que o programa ainda não calcula: fica fora das parcelas, e a página avisa.
 
 **Cadastros**
