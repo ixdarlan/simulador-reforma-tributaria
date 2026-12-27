@@ -28,6 +28,12 @@ public class TodosOsPeriodosTestes
         Assert.StartsWith("De hoje a 2033", p.Resposta);
     }
 
+    [Theory]
+    [InlineData("2026", "Em 2026: ")]
+    [InlineData("2027-03", "Em março de 2027: ")]
+    public void A_frase_do_preco_diz_de_que_periodo_fala(string periodo, string comeco) =>
+        Assert.StartsWith(comeco, PaginasDaEmpresa.Transicao(Contas(Loja.Presumido), periodo).Complemento);
+
     [Fact]
     public void O_arquivo_leva_a_empresa_as_premissas_e_uma_coluna_por_periodo()
     {

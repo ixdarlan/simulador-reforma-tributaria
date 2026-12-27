@@ -1,3 +1,4 @@
+using Simulador.Empresa;
 using Simulador.Motor;
 
 namespace Simulador.Sped;

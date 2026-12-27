@@ -149,7 +149,10 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
 
     protected override string Ressalva => $"{Premissa} {Exclusoes}";
 
+    private string _creditoQueFalta = "";
+
     public override string Limite => $"{Premissa} Não olha prazo, qualidade nem frete cobrado à parte. {Exclusoes}"
+        + (_creditoQueFalta.Length > 0 ? $" {_creditoQueFalta}" : "")
         + (Comprador == TipoComprador.SimplesNacional ? " Quem está no Simples não toma crédito: o custo é o preço." : Revende ? "" : " Compra para uso próprio não dá crédito de ICMS.");
 
     protected override IReadOnlyList<string> CamposErrados => [.. Propostas.SelectMany(p => p.CamposErrados)];
@@ -219,6 +222,7 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
         }
         _rotulos = Propostas.ToDictionary(p => p.Letra, p => p.Rotulo);
         _custos = CompararFornecedores.Calcular(modelo, propostas!, venda.Hipoteses, Tabelas);
+        _creditoQueFalta = CompararFornecedores.CreditoQueFalta(modelo, propostas!, venda.Hipoteses, Tabelas);
         _inicio = venda.Hipoteses.InicioDaCobranca;
         _falta = CompararFornecedores.Falta(modelo, propostas!, venda.Hipoteses, Tabelas);
         return true;

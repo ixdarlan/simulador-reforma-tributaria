@@ -31,22 +31,25 @@ public static class SimplesNacional
     /// Vale enquanto o monofásico existe.
     /// </summary>
     public static bool SemPisCofinsNoDas(Operacao op, ITabelas t) => op.Papel == PapelDoVendedor.Revende
-        ? RegraNoSimples(op, t) is { Tipo: var tipo } && (tipo != PisCofinsDeHoje.Bebidas || op.Revenda == TipoDeRevenda.Varejo)
+        ? op.Vendedor == RegimeVendedor.SimplesNacional && Monofasico(op, t) is { } tipo
+            && (tipo != PisCofinsDeHoje.Bebidas || op.Revenda == TipoDeRevenda.Varejo)
         : PagaPisCofinsAParte(op, t);
 
     /// <summary>Quem fabrica ou importa monofásico paga o PIS e a Cofins fora do DAS, pelas alíquotas do produto.</summary>
     public static bool PagaPisCofinsAParte(Operacao op, ITabelas t) => AParte(op, t) is not null;
 
-    // A regra do monofásico que vale nesta venda. A que pede confirmação só vale confirmada.
-    private static RegraDoPisCofins? RegraNoSimples(Operacao op, ITabelas t) =>
-        op is { Tipo: TipoOperacao.Mercadoria, Vendedor: RegimeVendedor.SimplesNacional }
-        && t.RegraDoPisCofins(op.Produto) is { Tipo: not null } regra
-        && (!regra.Confirmar || op.Hoje.RegraDoPisCofins == regra.Id) ? regra : null;
+    /// <summary>O tipo de monofásico do produto. Nulo fora deles, ou quando o código pede confirmação e ela não veio.</summary>
+    internal static string? Monofasico(Operacao op, ITabelas t) =>
+        op.Tipo == TipoOperacao.Mercadoria && t.RegraDoPisCofins(op.Produto) is { Tipo: { } tipo } regra
+        && (!regra.Confirmar || op.Hoje.RegraDoPisCofins == regra.Id)
+            ? tipo
+            : null;
 
     // Nulo quando não há conta: na revenda, em bebidas, que estão em aberto, e enquanto falta uma resposta.
     private static PisCofinsDeHoje? AParte(Operacao op, ITabelas t) =>
-        op.Papel != PapelDoVendedor.Revende && RegraNoSimples(op, t) is { } regra && regra.Tipo != PisCofinsDeHoje.Bebidas
-        && PisCofinsDeHoje.Monofasico(op, regra, t, null) is { Pendencia: null } usado ? usado : null;
+        op.Vendedor == RegimeVendedor.SimplesNacional && op.Papel != PapelDoVendedor.Revende
+        && Monofasico(op, t) is { } tipo && tipo != PisCofinsDeHoje.Bebidas
+        && PisCofinsDeHoje.Monofasico(op, t.RegraDoPisCofins(op.Produto)!, t, null) is { Pendencia: null } usado ? usado : null;
 
     /// <summary>Quanto do preço esta venda paga no período, em porcentagem: a repartição do DAS e o que vai à parte.</summary>
     internal static decimal NoDas(Operacao op, Periodo p, ITabelas t)
