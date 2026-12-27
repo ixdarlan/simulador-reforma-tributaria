@@ -8,8 +8,11 @@ permissions:
   contents: read
 
 jobs:
-  windows:
-    name: Antes e depois na mesma máquina
+  sonda:
+    strategy:
+      fail-fast: false
+      matrix:
+        caso: [cheia, atraso]
     runs-on: windows-latest
     env:
       DOTNET_NOLOGO: "true"
@@ -17,28 +20,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: sonda
-      - uses: actions/checkout@v7
-        with:
-          ref: 09401f33aec25f104bb66aaf3b66d14d5777f69f
-          path: antes
-      - uses: actions/checkout@v7
-        with:
-          ref: 531c06a1d368cfc405b4d1ceb72a35527acaab08
-          path: depois
+          ref: 4d4f89edadef7c537d0ac1fb086bcd15ecf38b63
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: sonda/global.json
-      - name: Medir com a suíte inteira rodando junto
+          global-json-file: global.json
+      - name: Fazer o teste dizer os números (limite zero)
         shell: pwsh
         run: |
-          Copy-Item sonda/.github/sonda/SondaTestes.cs depois/testes/Simulador.App.Testes/
-          Push-Location depois
-          dotnet build -c Release
-          $env:SONDA_SAIDA = "$PWD/../sonda.txt"
-          foreach ($vez in 1..3) {
-            $env:SONDA_QUAL = "cheia$vez"
-            dotnet test -c Release --no-build
-          }
-          Pop-Location
-          Get-Content sonda.txt
+          $p = "testes/Simulador.App.Testes/ListasGrandesTestes.cs"
+          (Get-Content $p -Raw -Encoding utf8).Replace("maxima < 3.5 * pequena", "maxima < 0 * pequena") | Set-Content $p -Encoding utf8
+      - name: Pôr um atraso que cresce com a lista
+        if: matrix.caso == 'atraso'
+        shell: pwsh
+        run: |
+          $p = "src/Simulador.App/Telas/EmpresaVM.cs"
+          $t = Get-Content $p -Raw -Encoding utf8
+          $n = [regex]::Replace($t, "(public bool EmDia\(\)\s*\{)", "`$1 System.Threading.Thread.Sleep((Dados?.Grupos.Count ?? 0) / 8);")
+          if ($n -eq $t) { throw "não achei EmDia" }
+          Set-Content $p $n -Encoding utf8
+      - name: Suíte inteira
+        if: matrix.caso == 'cheia'
+        run: dotnet test -c Release
+      - name: Só o teste, com o atraso
+        if: matrix.caso == 'atraso'
+        run: dotnet test testes/Simulador.App.Testes -c Release --filter FullyQualifiedName~Com_o_maximo_de_linhas
