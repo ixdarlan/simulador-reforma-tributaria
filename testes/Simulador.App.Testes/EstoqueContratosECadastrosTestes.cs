@@ -318,6 +318,24 @@ public sealed class EstoqueContratosECadastrosTestes
         }
     });
 
+    /// <summary>O PDF pode ir ao cliente ou ao fornecedor: não leva o que a empresa vende e compra. A tela continua dizendo.</summary>
+    [Fact]
+    public void PDF_do_contrato_nao_leva_os_itens_nem_o_ST_da_empresa() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        ComContrato(vm, janela);
+        vm.Empresa.Importar(vm.Empresa.Dados! with { VendasComStFora = 3_000 }, atualizar: false, faltam: 0);
+        vm.IrAPagina(Pagina.Contratos);
+        EmDia(vm);
+
+        // Act
+        var textos = ((ContratosVM)vm.Ferramenta!).Folha().Notas.SelectMany(n => n.Textos).ToList();
+
+        // Assert
+        Assert.DoesNotContain(textos, t => t.Contains("ICMS-ST", StringComparison.Ordinal) || t.Contains("fora da conta", StringComparison.Ordinal));
+        Assert.Contains(PaginasDaEmpresa.Avisos(vm.Empresa.Contas!), t => t.Contains("ICMS-ST", StringComparison.Ordinal));
+    });
+
     [Fact]
     public void Cadastros_da_lista_colada_a_planilha() => Palco.Abrir(1280, (vm, janela) =>
     {
