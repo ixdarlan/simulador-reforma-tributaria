@@ -372,7 +372,7 @@ public class MonofasicoTestes
         // Assert
         var naEmpresa = PaginasDaEmpresa.Avisos(contas).Where(t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal)).ToList();
         Assert.Equal(2, naEmpresa.Count);
-        Assert.StartsWith("Se a venda de bebidas é no varejo", Assert.Single(PaginasDaEmpresa.AvisosDoContrato(contas, bebida)), StringComparison.Ordinal);
+        Assert.Equal("Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.", Assert.Single(PaginasDaEmpresa.AvisosDoContrato(contas, bebida)));
     }
 
     // O monofásico do PIS e da Cofins acaba quando a CBS começa: o aviso diz até quando.
@@ -386,7 +386,7 @@ public class MonofasicoTestes
     }
 
     [Fact]
-    public void Na_empresa_do_Simples_o_aviso_do_DAS_vem_uma_vez_e_vai_no_PDF_do_contrato_de_venda()
+    public void Na_empresa_do_Simples_o_aviso_do_DAS_vem_uma_vez_e_o_PDF_do_contrato_so_diz_que_a_conta_esta_incompleta()
     {
         // Arrange
         var contrato = new Grupo("c", "Perfume por contrato", Area.ContratosDeVenda, NoSimples()) { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)) };
@@ -404,7 +404,7 @@ public class MonofasicoTestes
 
         // Assert
         Assert.Single(PaginasDaEmpresa.Avisos(contas), t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
-        Assert.Contains(PaginasDaEmpresa.AvisosDoContrato(contas, contrato), t => t.StartsWith("Até fevereiro de 2027, o DAS mostrado está a mais", StringComparison.Ordinal));
+        Assert.Equal("Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.", Assert.Single(PaginasDaEmpresa.AvisosDoContrato(contas, contrato)));
         var depois = contrato with { Vigencia = new(new(2027, 3, 1), new(2028, 12, 31)) };
         Assert.Empty(PaginasDaEmpresa.AvisosDoContrato(new ContasDaEmpresa(e with { Grupos = [depois] }, H, Casos.Tabelas), depois));
     }
