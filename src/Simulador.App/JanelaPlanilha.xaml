@@ -59,6 +59,7 @@
                     <TextBlock Style="{StaticResource Problema}" Text="{Binding Erro, Mode=OneWay}" />
                     <c:Pilha Orientation="Horizontal" Vao="{StaticResource Vao8}" Margin="{StaticResource Acima12}">
                         <Button x:Name="BotaoSped" Content="Importar SPED" Click="IrParaSped" Visibility="{Binding EhSped, Converter={StaticResource Ver}}" />
+                        <Button x:Name="BotaoNota" Content="Abrir a nota" Click="IrParaNota" Visibility="{Binding EhNota, Converter={StaticResource Ver}}" />
                         <Button x:Name="Outro" Content="Escolher outro arquivo" Click="TrocarArquivo" />
                         <Button x:Name="ModeloNoErro" Content="Salvar um modelo" Click="SalvarModelo" />
                     </c:Pilha>

@@ -108,6 +108,7 @@ public sealed partial class IrParaVM(JanelaVM janela, TabelasEmbutidas tabelas) 
         // O que se procura numa página sem saber o nome dela.
         Nomes = i.Pagina == Pagina.Cadastros ? ["ncm", "nbs", "cclasstrib", "classificação tributária", "código do produto"]
             // "das" é ligação, mas quem digita só "das" quer o Simples (DAS).
+            : i.Pagina == Pagina.Nota ? ["xml", "nfe", "nf-e"]
             : i.Pagina == Pagina.Simples ? ["das"] : [],
     });
 

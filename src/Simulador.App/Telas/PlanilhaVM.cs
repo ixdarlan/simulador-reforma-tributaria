@@ -194,6 +194,9 @@ public sealed class PlanilhaVM : Observavel
     /// <summary>O arquivo é do SPED: quem lê é outra página.</summary>
     public event Action? PediuSped;
 
+    /// <summary>O arquivo é o XML de uma nota: quem lê é outra página.</summary>
+    public event Action? PediuNota;
+
     /// <summary>O que dizer à pessoa depois de trazer. Vazio enquanto nada entrou.</summary>
     public string Recado { get; private set; } = "";
 
@@ -230,6 +233,8 @@ public sealed class PlanilhaVM : Observavel
     public bool TemErro => Erro.Length > 0;
 
     public bool EhSped { get; private set; }
+
+    public bool EhNota { get; private set; }
 
     // Passo 1: as colunas.
     public IReadOnlyList<Opcao<int>> Abas { get; private set; } = [];
@@ -451,6 +456,12 @@ public sealed class PlanilhaVM : Observavel
 
     public void Cancelar() => _fechou.Cancel();
 
+    public void IrParaNota()
+    {
+        PediuNota?.Invoke();
+        Acabou?.Invoke();
+    }
+
     public void IrParaSped()
     {
         PediuSped?.Invoke();
@@ -473,7 +484,7 @@ public sealed class PlanilhaVM : Observavel
 
     private async Task Ler(Func<CancellationToken, (ArquivoDePlanilha Arquivo, int Qual, AbaLida Aba)> ler)
     {
-        (Erro, EhSped, _lidas, _ocupada) = ("", false, 0, true);
+        (Erro, EhSped, EhNota, _lidas, _ocupada) = ("", false, false, 0, true);
         Avisar(nameof(PodeSeguir));
         try
         {
@@ -494,7 +505,7 @@ public sealed class PlanilhaVM : Observavel
         }
         catch (Exception e) when (e is ErroDaPlanilha or IOException or UnauthorizedAccessException)
         {
-            (Erro, EhSped) = (e is ErroDaPlanilha ? e.Message : ErroDaPlanilha.Presa, e is ErroDaPlanilha { EhSped: true });
+            (Erro, EhSped, EhNota) = (e is ErroDaPlanilha ? e.Message : ErroDaPlanilha.Presa, e is ErroDaPlanilha { EhSped: true }, e is ErroDaPlanilha { EhNota: true });
             (Passo, _arquivo, _ocupada) = (PassoDaPlanilha.Ler, null, false);
             Avisar();
         }

@@ -1,0 +1,72 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaNota"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource Titulo}" Text="A nota hoje e até 2033" />
+                <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="Abra o XML de uma NF-e, ou arraste o arquivo para a janela. O programa lê e esquece: nome, CPF, CNPJ e endereço não são lidos, e nada é gravado." />
+                <Button x:Name="BotaoAbrir" Margin="{StaticResource Acima12}" HorizontalAlignment="Left" Content="Abrir nota fiscal" Click="AbrirNota" />
+
+                <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Calculando..." Visibility="{Binding Ocupada, Converter={StaticResource Ver}}" />
+                <TextBlock x:Name="Erro" Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Erro, Mode=OneWay}" Visibility="{Binding TemErro, Converter={StaticResource Ver}}" />
+
+                <StackPanel Visibility="{Binding TemNota, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Acima12}" Text="{Binding Cabecalho, Mode=OneWay}" />
+
+                    <StackPanel x:Name="Perguntas" Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left">
+                        <c:Campo Nome="Regime de quem emitiu" Visibility="{Binding PedeRegime, Converter={StaticResource Ver}}">
+                            <ComboBox ItemsSource="{x:Static t:NotaVM.Regimes}" SelectedIndex="{Binding Regime}" AutomationProperties.Name="Regime de quem emitiu a nota" />
+                        </c:Campo>
+                        <StackPanel Visibility="{Binding PedeSimples, Converter={StaticResource Ver}}">
+                            <c:Campo Nome="Anexo do Simples">
+                                <ComboBox ItemsSource="{x:Static t:NotaVM.Anexos}" SelectedIndex="{Binding Anexo}" AutomationProperties.Name="Anexo do Simples de quem emitiu a nota" />
+                            </c:Campo>
+                            <c:Campo Nome="Receita em 12 meses" Erro="{Binding ErroDaReceita, Mode=OneWay}">
+                                <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Receita, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita de quem emitiu nos últimos 12 meses, em reais" />
+                            </c:Campo>
+                        </StackPanel>
+                        <c:Campo Nome="Quem compra">
+                            <ComboBox ItemsSource="{x:Static t:NotaVM.Compradores}" SelectedIndex="{Binding Comprador}" AutomationProperties.Name="Quem compra" />
+                        </c:Campo>
+                        <CheckBox Content="Compra para revender ou usar na produção" IsChecked="{Binding CompradorRevende}" Visibility="{Binding PedeRevenda, Converter={StaticResource Ver}}" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="Falta" Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Falta, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Fechamento, Mode=OneWay}" />
+
+                    <ItemsControl ItemsSource="{Binding Quadros}" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="{StaticResource Acima12}">
+                                    <TextBlock Style="{StaticResource Trecho}" Text="{Binding Titulo}" />
+                                    <c:TabelaNaTela Quadro="{Binding}" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl ItemsSource="{Binding Fora}" Margin="{StaticResource Acima12}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl ItemsSource="{Binding Avisos}" Margin="{StaticResource Acima12}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Ressalva, Mode=OneWay}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

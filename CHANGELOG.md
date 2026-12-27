@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.9.0 (em andamento)
+
+- Página nova, "Nota fiscal": abre o XML de uma NF-e (modelo 55) e mostra a nota hoje e em cada período até 2033, item por item e no total, com o que o cliente que toma crédito paga de verdade. Item com substituição tributária, combustível, serviço, devolução ou que não é venda fica fora, com o valor e o motivo. Nome, CPF, CNPJ e endereço não são lidos, e nada é gravado.
+- "Abrir planilha" com o XML de uma nota agora diz que é uma nota e oferece abrir, em vez de mandar salvar como .xlsx.
+
 ## 2.8.0 (2026-12-27)
 
 Compara a empresa nos quatro regimes, ano a ano, separa a sobra do mês do saldo credor e calcula o PIS e a Cofins à parte de quem fabrica ou importa monofásico no Simples.

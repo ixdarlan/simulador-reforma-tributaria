@@ -315,6 +315,12 @@ public partial class JanelaPrincipal : Window
 
     private void Importar(object quem, RoutedEventArgs e) => Ir(Pagina.Importar);
 
+    private void AbrirNota(object quem, RoutedEventArgs e)
+    {
+        Ir(Pagina.Nota);
+        Saidas.AbrirNota(this, _vm.Arquivo, _vm.Nota);
+    }
+
     private void AbrirTabelas(object quem, RoutedEventArgs e) => Ir(Pagina.Tabelas);
 
     private void Ir(Pagina pagina)
@@ -410,6 +416,7 @@ public partial class JanelaPrincipal : Window
             fazer(_vm.ListaDaPlanilha()!);
         }
         yield return Destino.Acao("Abrir planilha", null, () => Na(AbrirPlanilha), "planilha", "excel", "csv", "xlsx importar colunas lista produtos");
+        yield return Destino.Acao("Abrir nota fiscal", null, () => AbrirNota(this, new()), "xml nfe nf-e danfe nota");
         yield return Destino.Acao("Colar do Excel", null, () => Na(Colar), "planilha copiar lista produtos colunas");
     }
 
@@ -507,6 +514,11 @@ public partial class JanelaPrincipal : Window
         {
             _vm.IrAPagina(Pagina.Importar);
             _ = _vm.Importar.Ler([vm.Caminho]);
+        });
+        vm.PediuNota += () => Dispatcher.BeginInvoke(() =>
+        {
+            _vm.IrAPagina(Pagina.Nota);
+            _ = _vm.Nota.Abrir(vm.Caminho);
         });
         _ = comecar(vm);
         Abrir(new JanelaPlanilha(vm, EscolherPlanilha));

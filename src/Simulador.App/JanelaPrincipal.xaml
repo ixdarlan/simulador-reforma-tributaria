@@ -83,6 +83,9 @@
         <DataTemplate DataType="{x:Type t:RegimesVM}">
             <p:PaginaDosRegimes />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type t:NotaVM}">
+            <p:PaginaNota />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type t:ImportarVM}">
             <p:PaginaImportar />
         </DataTemplate>
@@ -180,6 +183,7 @@
                                 <MenuItem Header="Nova empresa" Click="NovaEmpresa" />
                                 <MenuItem Header="Abrir…" InputGestureText="Ctrl+O" Click="Abrir" />
                                 <MenuItem Header="Importar SPED" InputGestureText="Ctrl+I" Click="Importar" />
+                                <MenuItem Header="Abrir nota fiscal (XML)" Click="AbrirNota" />
                                 <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
                                 <MenuItem x:Name="Exemplos" Header="Exemplos" ItemsSource="{x:Static t:Exemplo.Todos}" ItemContainerStyle="{StaticResource ItemDeExemplo}" />
                                 <MenuItem Header="Empresa de exemplo" Click="AbrirEmpresaDeExemplo" />
