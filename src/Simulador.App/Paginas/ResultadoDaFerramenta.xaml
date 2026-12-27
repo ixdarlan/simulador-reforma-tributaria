@@ -77,6 +77,9 @@
             </DockPanel>
             <TextBlock x:Name="Complemento" Style="{StaticResource ComplementoDaConta}" />
             <TextBlock Style="{StaticResource Suave}" Text="{Binding Limite}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}" />
+            <Border x:Name="AvisoDaConta" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="{StaticResource RespiroDaCaixa}" Visibility="{Binding TemAviso, Converter={StaticResource Ver}}">
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Aviso}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" />
+            </Border>
         </StackPanel>
 
         <!-- Sem empresa aberta, ou sem o que calcular: aqui, o que dá para fazer -->

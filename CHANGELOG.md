@@ -57,6 +57,12 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 - Entre regimes diferentes, a diferença usa só os tributos que os dois lados calculam. IRPJ, CSLL e CPP, que só o DAS calcula, aparecem em linha à parte.
 - A ressalva "antes dos créditos das compras" vai também no CSV e nas cópias.
 
+**Simples por fora do DAS e contratos**
+
+- No contrato de quem é do Simples e paga CBS e IBS por fora do DAS, "Para sobrar igual" e "A cobrar a mais" passam a mostrar o reajuste que deixa sobrar o mesmo que hoje. Antes ficavam no preço de hoje e em zero.
+- Pela mesma causa, na conta da empresa "Repassar tudo" passa a subir o preço das vendas de quem está por fora, na página Vendas e nas que somam as vendas.
+- Na página Contratos, em contrato de venda de quem é do Simples, a tela avisa que os valores do PDF permitem estimar a receita da empresa. O PDF não muda.
+
 **Telas e busca**
 
 - Lista grande responde sem travar a janela: a conta de cada produto fica guardada, e só a do que mudou é refeita.
