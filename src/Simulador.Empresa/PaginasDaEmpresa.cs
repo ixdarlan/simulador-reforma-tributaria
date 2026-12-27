@@ -77,6 +77,10 @@ public static partial class PaginasDaEmpresa
         SoAgora("Estoque", "estoque.parcela", PorQueDoEstoque(c, m));
         Area("Resultado", "sobra", "Antes de folha, IRPJ e CSLL");
 
+        if (Parcial(c))
+        {
+            resposta = "Parcial: " + Minuscula(resposta);
+        }
         return Avisar(c, new(resposta, CondicaoDoPreco(c, periodo), Estimativa, IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
             new("Área", [Textos.NaRegua(CalculoHoje.Id), Textos.NaRegua(periodo), "Diferença"], linhas, "O que mexe")));
     }

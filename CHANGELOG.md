@@ -3,6 +3,8 @@
 ## 2.7.0 (em andamento)
 
 - O CSV de uma venda leva os avisos da tela e do PDF, em linhas novas no fim. As colunas não mudam.
+- A Visão geral mostra todos os períodos lado a lado, e as páginas da empresa exportam um arquivo novo, "Todos os períodos", com a empresa, as premissas e o que ficou fora da conta.
+- Quando a conta deixa algo de fora, a Visão geral diz "Parcial" no começo.
 
 ## 2.6.0 (2026-12-27)
 

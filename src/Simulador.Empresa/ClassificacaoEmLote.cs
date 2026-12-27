@@ -110,7 +110,7 @@ public static class ClassificacaoEmLote
     private static string Numero(decimal valor) => valor.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
 
     // Nome que começa com = ou @ seria uma fórmula para o Excel.
-    private static string Celula(string texto)
+    internal static string Celula(string texto)
     {
         if (texto.Length > 0 && texto[0] is '=' or '+' or '-' or '@')
         {
