@@ -32,6 +32,8 @@ public sealed class CompararVM : FerramentaVM
     /// <summary>Com regimes diferentes, o crédito das compras muda de um para o outro, e esta conta só vê a venda.</summary>
     private bool OutroRegime => _b is not null && _a.Operacao.Vendedor != _b.Operacao.Vendedor;
 
+    protected override string Ressalva => OutroRegime ? "A diferença é só sobre a venda, antes dos créditos das compras." : "";
+
     public override string Acao => TemMudancas ? "Igualar a A" : "";
 
     public override string DicaDaAcao => "Desfaz as mudanças de B";

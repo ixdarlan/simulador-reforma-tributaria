@@ -74,6 +74,9 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     /// <summary>O que esta conta não vê. Fica sempre à vista.</summary>
     public abstract string Limite { get; }
 
+    /// <summary>O que precisa ir junto com os números para fora da tela. Vazio quando não há.</summary>
+    protected virtual string Ressalva => "";
+
     /// <summary>O botão ao lado da resposta. Vazio quando não há.</summary>
     public virtual string Acao => "";
 
@@ -300,7 +303,7 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
                     .Append(celula.EndsWith('%') ? "%" : "R$").Append(';').Append(situacoes[c]).Append("\r\n");
             }
         }
-        return texto.ToString();
+        return ComRessalva(texto.ToString(), ParaCelula(Ressalva));
     }
 
     public string TabelaParaColar()
@@ -311,11 +314,13 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
         {
             texto.Append(ParaCelula(l.Titulo)).Append('\t').AppendJoin('\t', l.Celulas).Append(comTexto ? "\t" + ParaCelula(l.Texto) : "").Append("\r\n");
         }
-        return texto.ToString();
+        return ComRessalva(texto.ToString(), Ressalva);
     }
 
-    public string ContaParaColar() => Exportacao.MemoriaEmTexto(
-        Textos.Maiusculo(Textos.Longo(PeriodoDaConta)) + (TemDonas ? $", {Donas.First(d => d.Marcada).Nome}" : ""), LinhasDaConta);
+    public string ContaParaColar() => ComRessalva(Exportacao.MemoriaEmTexto(
+        Textos.Maiusculo(Textos.Longo(PeriodoDaConta)) + (TemDonas ? $", {Donas.First(d => d.Marcada).Nome}" : ""), LinhasDaConta), Ressalva);
+
+    private string ComRessalva(string texto, string ressalva) => Ressalva.Length == 0 ? texto : $"{texto}\r\n{ressalva}\r\n";
 
     /// <summary>A venda aberta é outra, ou é a primeira vez. Aqui a entrada se preenche.</summary>
     protected abstract void Partir(Caso venda, Caso? antes);
