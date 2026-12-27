@@ -67,11 +67,13 @@ flowchart LR
 | O produto | PIS e Cofins | Base legal |
 | --- | --- | --- |
 | Na Lei 10.925 e no Anexo I da LC 214 (arroz, feijão, café, carnes) | Zero | Lei 10.925/2004, art. 1º |
-| Só na Lei 10.925 (papel higiênico, óleo de soja, trigo) | 10% da alíquota normal | LC 224/2025, art. 4º |
+| Só na Lei 10.925 (papel higiênico, óleo de soja, trigo) | 10% da alíquota normal, desde 01/04/2026 | LC 224/2025, arts. 4º e 14, I |
 | Hortícolas, frutas e ovos do Anexo XV da LC 214 | Zero | Lei 10.865/2004, art. 28, III |
 | Fora das duas leis, mesmo que no Anexo I (arroz quebrado, sal) | Normal | — |
 
 Onde a lei cobre o código só em parte (pão, queijo, leite pasteurizado), o programa pergunta, e a venda fica sem conta até a resposta. A escolha feita na venda vale mais que a regra. Na EFD-Contribuições, o que o arquivo declara cede à lei, com aviso; benefício daquela venda (CST 07, 08, 09 e venda para a Zona Franca) continua como declarado. A tabela está em [`dados/parametros/pis-cofins.json`](../dados/parametros/pis-cofins.json).
+
+A tabela não traz as outras leis de alíquota zero (por exemplo, livros, Lei 10.865/2004, art. 28, VI): esses produtos saem com a alíquota normal, e a escolha é em PIS e Cofins.
 
 Produtos monofásicos (bebidas, combustíveis, remédios, cosméticos, autopeças, veículos) têm alíquota própria na indústria e, menos no atacado de bebidas, zero no comércio. O programa ainda não pergunta o papel da empresa: escolha a alíquota em PIS e Cofins.
 

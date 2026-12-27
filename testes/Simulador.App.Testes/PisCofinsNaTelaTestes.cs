@@ -46,7 +46,7 @@ public sealed class PisCofinsNaTelaTestes
 
         f.PisCofinsEscolhido = EscolhaDoPisCofins.DaLei;
 
-        Assert.Equal("queijos", Marca(f));
+        Assert.Equal("queijosComCorte", Marca(f));
         Assert.Null(Comparador.MotivoSemConta(f.Montar(new())!, new(), T));
     }
 

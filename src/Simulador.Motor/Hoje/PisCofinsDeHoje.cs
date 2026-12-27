@@ -75,5 +75,5 @@ internal sealed record PisCofinsDeHoje(PisCofinsHoje Modo, Parametro<decimal> Pi
 
     private static string Pergunta(RegraDoPisCofins regra) => regra.Tratamento == TratamentoDoPisCofins.Escolher
         ? $"Falta dizer o PIS e a Cofins deste produto. A {regra.Lei}, zera {regra.Nome}, e o código sozinho não responde. Escolha a alíquota em PIS e Cofins."
-        : $"Falta dizer o PIS e a Cofins deste produto. A {regra.Lei}, cobre só {regra.Nome}. Se é o caso, escolha \"É o da lei\"; se não, escolha a alíquota em PIS e Cofins.";
+        : $"Falta dizer o PIS e a Cofins deste produto. O código sozinho não diz se é este o caso da {regra.Lei}: {regra.Nome}. Se é, escolha \"É o da lei\"; se não, escolha a alíquota em PIS e Cofins.";
 }

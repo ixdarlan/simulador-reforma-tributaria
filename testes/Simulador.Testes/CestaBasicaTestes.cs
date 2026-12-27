@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Simulador.Empresa;
 using Simulador.Motor;
 
@@ -46,6 +47,11 @@ public class CestaBasicaTestes
     [InlineData("09030090", "75.85")]
     [InlineData("07020000", "0")]
     [InlineData("08081000", "0")]
+    [InlineData("03029190", "75.85")]
+    [InlineData("15021090", "75.85")]
+    [InlineData("15021012", "7.58")]
+    [InlineData("08061000", "0")]
+    [InlineData("08041010", "0")]
     public void Cada_produto_da_lei_no_Lucro_Real(string ncm, string esperado) => Assert.Equal(D(esperado), PisECofins(Venda(ncm)));
 
     [Fact]
@@ -78,6 +84,23 @@ public class CestaBasicaTestes
     [InlineData("34011190")]
     [InlineData("07133590")]
     [InlineData("08021200")]
+    [InlineData("02068000")]
+    [InlineData("08062000")]
+    [InlineData("07108000")]
+    [InlineData("08030000")]
+    [InlineData("08043000")]
+    [InlineData("08111000")]
+    [InlineData("03049500")]
+    [InlineData("03044990")]
+    [InlineData("12011000")]
+    [InlineData("10061010")]
+    [InlineData("06022000")]
+    [InlineData("31021010")]
+    [InlineData("11062000")]
+    [InlineData("30024999")]
+    [InlineData("25202090")]
+    [InlineData("19019090")]
+    [InlineData("04049000")]
     public void Codigo_que_a_lei_cobre_em_parte_fica_sem_conta_ate_a_resposta(string ncm)
     {
         var resultado = Comparador.Comparar(Venda(ncm), H, Casos.Tabelas);
@@ -86,15 +109,48 @@ public class CestaBasicaTestes
         Assert.Contains(resultado.Avisos, a => a.Codigo == "sem-conta" && a.Texto.Contains("PIS e Cofins", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void Quem_confirma_que_e_o_produto_da_lei_leva_a_regra()
+    [Theory]
+    [InlineData("04069090", "queijosComCorte", "7.58")]
+    [InlineData("04069020", "queijos", "0")]
+    [InlineData("02068000", "miudezasDeOvinos", "0")]
+    [InlineData("11062000", "farinhaDeMandioca", "0")]
+    [InlineData("12011000", "sementes", "7.58")]
+    public void Quem_confirma_que_e_o_produto_da_lei_leva_a_regra(string ncm, string regra, string esperado)
     {
-        var queijo = Venda("04069090");
+        var venda = Venda(ncm);
 
-        var confirmado = queijo with { Hoje = queijo.Hoje with { RegraDoPisCofins = "queijos" } };
+        var confirmado = venda with { Hoje = venda.Hoje with { RegraDoPisCofins = regra } };
 
+        Assert.Equal(regra, Casos.Tabelas.RegraDoPisCofins(ncm)?.Id);
         Assert.Null(Comparador.MotivoSemConta(confirmado, H, Casos.Tabelas));
-        Assert.Equal(0, PisECofins(confirmado));
+        Assert.Equal(D(esperado), PisECofins(confirmado));
+    }
+
+    [Theory]
+    [InlineData("19059090", "pão francês")]
+    [InlineData("19012010", "pão francês")]
+    [InlineData("03049500", "salmão")]
+    public void A_pergunta_diz_qual_e_o_produto_da_lei(string ncm, string trecho) =>
+        Assert.Contains(trecho, Comparador.MotivoSemConta(Venda(ncm), H, Casos.Tabelas), StringComparison.Ordinal);
+
+    /// <summary>LC 224/2025, art. 14, I: para PIS e Cofins o corte começa em 1º de abril de 2026.</summary>
+    [Theory]
+    [InlineData("parametros")]
+    [InlineData("congeladas")]
+    public void O_corte_da_LC_224_so_vale_a_partir_de_abril_de_2026(string qual)
+    {
+        var pasta = qual == "parametros" ? Path.Combine("dados", "parametros") : Path.Combine("testes", "tabelas-congeladas", "2026-12-24");
+        using var arquivo = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repositorio.Raiz, pasta, "federais.json")));
+
+        var inicios = arquivo.RootElement.EnumerateObject()
+            .Where(p => p.Value.ValueKind == JsonValueKind.Array)
+            .SelectMany(p => p.Value.EnumerateArray())
+            .Where(v => v.GetProperty("id").GetString()!.Contains("Corte.", StringComparison.Ordinal))
+            .Select(v => v.GetProperty("de").GetString())
+            .ToList();
+
+        Assert.Equal(4, inicios.Count);
+        Assert.All(inicios, de => Assert.Equal("2026-04-01", de));
     }
 
     [Theory]
