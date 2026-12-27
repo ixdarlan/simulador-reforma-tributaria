@@ -303,6 +303,30 @@ public sealed class FerramentasTestes
         Assert.All(["quem está no Simples", "bebidas no atacado", "energia, aluguel e máquinas"], fica => Assert.Contains(fica, f.Limite));
     }
 
+    [Theory]
+    [InlineData(RegimeVendedor.SimplesNacional)]
+    [InlineData(RegimeVendedor.LucroPresumido)]
+    public void Na_planilha_de_Comparar_as_linhas_das_compras_vao_para_o_fim(RegimeVendedor regime)
+    {
+        // Arrange: quem lê a planilha tem de achar o que já saía no mesmo lugar, com o mesmo nome e o mesmo número.
+        var f = Aberta(new CompararVM(Venda(), Tabelas));
+        f.Formulario!.Vendedor = regime;
+        f.EmDia();
+        static string[] Linhas(FerramentaVM f) => f.Csv().Split("\r\n\r\n")[0].Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        var antes = Linhas(f);
+
+        // Act
+        f.Formulario.Compras!.Valor = "600,00";
+        f.EmDia();
+
+        // Assert
+        var depois = Linhas(f);
+        Assert.Equal(antes, depois.Take(antes.Length));
+        var novas = depois.Skip(antes.Length).Select(l => l.Split(';')[1]).Where(i => !i.StartsWith("Saldo", StringComparison.Ordinal)).Distinct().ToList();
+        Assert.Equal(["Crédito das compras em A", "Crédito das compras em B", "A pagar em A", "A pagar em B", "B menos A, a pagar"], novas.Take(5));
+        Assert.Equal(2, novas.Skip(5).Count(i => i.StartsWith("Sobra em ", StringComparison.Ordinal) && i.EndsWith(", sem descontar as compras", StringComparison.Ordinal)));
+    }
+
     [Fact]
     public void Comparar_mostra_o_saldo_credor_em_linha_separada()
     {
