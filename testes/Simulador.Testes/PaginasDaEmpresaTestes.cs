@@ -335,6 +335,53 @@ public class PaginasDaEmpresaTestes
         Assert.All(paginas, p => Assert.Equal(avisa, p.Limite.Contains("sublimite", StringComparison.Ordinal)));
     }
 
+    [Theory]
+    [InlineData(600_000, 150_000, null)]
+    [InlineData(600_000, 150_001, "três vezes")]
+    [InlineData(3_000_000, 400_000, null)]
+    [InlineData(3_000_000, 500_000, "limite do Simples")]
+    public void No_Simples_a_venda_do_mes_incompativel_e_avisada_sem_bloquear(int receita12Meses, int vendaDoMes, string? esperado)
+    {
+        // Arrange
+        var c = Contas(Loja.NoSimples with { Simples = new(AnexoSimples.I, receita12Meses, 50_000), Grupos = [Loja.Venda(vendaDoMes)] });
+
+        // Act
+        var paginas = ComAviso(c);
+
+        // Assert
+        Assert.All(paginas, p => Assert.Equal(esperado is not null, p.Limite.Contains("Confira", StringComparison.Ordinal)));
+        if (esperado is not null)
+        {
+            Assert.Contains(esperado, paginas[0].Limite);
+        }
+        Assert.NotEmpty(c.Resultado.Grupos);
+    }
+
+    [Theory]
+    [InlineData(6_500_000, false)]
+    [InlineData(6_500_001, true)]
+    public void No_Presumido_o_mes_acima_do_limite_do_ano_e_avisado(int vendaDoMes, bool avisa)
+    {
+        // Arrange
+        var c = Contas(Loja.Presumido with { Grupos = [Loja.Venda(vendaDoMes)] });
+
+        // Act
+        var paginas = ComAviso(c);
+
+        // Assert
+        Assert.All(paginas, p => Assert.Equal(avisa, p.Limite.Contains("R$ 78.000.000,00", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void O_limite_conta_tambem_o_que_a_EFD_deixou_fora_por_ICMS_ST()
+    {
+        var c = Contas(Loja.Presumido with { Grupos = [Loja.Venda(6_000_000)], VendasComStFora = 600_000 });
+
+        var avisos = PaginasDaEmpresa.Avisos(c);
+
+        Assert.Contains(avisos, a => a.Contains("R$ 6.600.000,00", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Compra_com_pergunta_em_aberto_e_avisada_ate_responder()
     {
