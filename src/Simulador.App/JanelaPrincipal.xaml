@@ -184,6 +184,7 @@
                                 <MenuItem Header="Abrir…" InputGestureText="Ctrl+O" Click="Abrir" />
                                 <MenuItem Header="Importar SPED" InputGestureText="Ctrl+I" Click="Importar" />
                                 <MenuItem Header="Abrir nota fiscal (XML)" Click="AbrirNota" />
+                                <MenuItem Header="Somar uma pasta de notas (XML)" Click="SomarNotas" />
                                 <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
                                 <MenuItem x:Name="Exemplos" Header="Exemplos" ItemsSource="{x:Static t:Exemplo.Todos}" ItemContainerStyle="{StaticResource ItemDeExemplo}" />
                                 <MenuItem Header="Empresa de exemplo" Click="AbrirEmpresaDeExemplo" />

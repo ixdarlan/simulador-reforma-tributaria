@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using Simulador.App.Base;
 using Simulador.Empresa;
+using Simulador.Empresa.Notas;
 using Simulador.Motor;
 using Simulador.Parametros;
 using Simulador.Relatorio;
@@ -107,7 +108,9 @@ public sealed record CartaoDoArquivo(string Titulo, string Situacao, string Arqu
 /// <summary>Um arquivo por ler. O caminho não fica guardado.</summary>
 internal sealed record Entrada(string Nome, Func<Stream> Abrir);
 
-/// <summary>Importar: escolher os arquivos, ler e conferir. Nada muda na empresa aberta até a pessoa usar os números.</summary>
+/// <summary>
+/// Importar: escolher os arquivos do SPED ou as notas em XML, ler e conferir. Nada muda na empresa aberta até a pessoa usar os números.
+/// </summary>
 public sealed class ImportarVM : Observavel
 {
     public const string NaoLeu = "Não consegui ler o arquivo. Veja se ele está aberto em outro programa.";
@@ -123,6 +126,10 @@ public sealed class ImportarVM : Observavel
     private CancellationTokenSource? _lendo;
     private readonly Dictionary<TipoDeArquivo, string> _nomes = [];
     private ArquivosLidos _arquivos = new();
+
+    /// <summary>Não nulo quando o que se importa são notas, e não o SPED.</summary>
+    private NotasLidas? _notas;
+    private NotasSeparadas? _separadas;
     private Rascunho? _rascunho;
     private string _erro = "", _resposta = "", _erroDaResposta = "";
     private decimal _progresso;
@@ -157,7 +164,7 @@ public sealed class ImportarVM : Observavel
 
     public bool Conferindo => Passo == PassoDaImportacao.Conferir;
 
-    public IReadOnlyList<CartaoDoArquivo> Cartoes =>
+    public IReadOnlyList<CartaoDoArquivo> Cartoes => _separadas is { } notas ? [CartaoDasNotas(notas)] :
     [
         Cartao(TipoDeArquivo.Ecd, "ECD", _arquivos.Ecd is null ? 0 : 1, "O ano da contabilidade: receita, despesas, estoque e prazos.",
             () => $"{_arquivos.Ecd!.Nome}, {FormatoBr.Data(_arquivos.Ecd.Inicio)} a {FormatoBr.Data(_arquivos.Ecd.Fim)}."),
@@ -173,7 +180,7 @@ public sealed class ImportarVM : Observavel
 
     public string Situacao => Lendo ? $"lendo {FormatoBr.Porcento(decimal.Round(Progresso * 100))}" : Conferindo ? "lido" : TemErro ? "não serve" : "não escolhido";
 
-    public string Titulo => _rascunho is { } r ? $"Média do mês em {r.Empresa.AnoDosDados}" : "";
+    public string Titulo => _rascunho is { } r ? $"Média do mês{(r.Empresa.AnoDosDados is { } ano ? $" em {ano}" : "")}" : "";
 
     public ObservableCollection<LinhaImportada> Linhas { get; } = [];
 
@@ -237,12 +244,19 @@ public sealed class ImportarVM : Observavel
     public string ErroDaResposta => _erroDaResposta;
 
     /// <summary>Com uma empresa aberta, dá para trocar só o que veio de arquivo. De outro CNPJ, nunca.</summary>
-    public bool PodeAtualizar => _empresa.Dados is { } aberta && aberta.Grupos.Count > 0 && !_arquivos.Vazio && (aberta.Cnpj is null || ArquivosLidos.MesmaEmpresa(aberta.Cnpj, _arquivos.Cnpj));
+    public bool PodeAtualizar => _empresa.Dados is { } aberta && aberta.Grupos.Count > 0 && !Vazio && (aberta.Cnpj is null || MesmaDosArquivos(aberta.Cnpj));
 
     /// <summary>Os números de um CNPJ não entram na empresa de outro.</summary>
-    public bool EhOutraEmpresa => Conferindo && _empresa.Dados is { Cnpj: { } aberta } && !ArquivosLidos.MesmaEmpresa(aberta, _arquivos.Cnpj);
+    public bool EhOutraEmpresa => Conferindo && _empresa.Dados is { Cnpj: { } aberta } && !MesmaDosArquivos(aberta);
 
-    public string OutraEmpresa => EhOutraEmpresa ? $"{(_arquivos.Quantos == 1 ? "Este arquivo não é" : "Estes arquivos não são")} de {_empresa.Dados!.Nome}: o CNPJ é outro. Os números abrem uma empresa nova." : "";
+    public string OutraEmpresa => EhOutraEmpresa ? $"{(_notas is not null ? "Estas notas não são" : _arquivos.Quantos == 1 ? "Este arquivo não é" : "Estes arquivos não são")} de {_empresa.Dados!.Nome}: o CNPJ é outro. Os números abrem uma empresa nova." : "";
+
+    private bool Vazio => _notas is null && _arquivos.Vazio;
+
+    // Das notas só fica um resumo do CNPJ. A planilha não diz de quem é, e vale a empresa aberta.
+    private bool MesmaDosArquivos(string cnpj) => _separadas is { } notas
+        ? notas.Empresa is null || LeitorDaNfe.ResumoDaEmpresa(cnpj) == notas.Empresa
+        : ArquivosLidos.MesmaEmpresa(cnpj, _arquivos.Cnpj);
 
     public string NomeDaAberta => $"Atualizar {_empresa.Dados?.Nome}";
 
@@ -250,10 +264,139 @@ public sealed class ImportarVM : Observavel
 
     public bool CriarNova { get => !Atualizar; set => Atualizar = !value; }
 
-    private Hipoteses Hipoteses => _empresa.Dados is { Cnpj: { } cnpj } && ArquivosLidos.MesmaEmpresa(cnpj, _arquivos.Cnpj) ? _empresa.Hipoteses.Atual : new();
+    private Hipoteses Hipoteses => _empresa.Dados is { Cnpj: { } cnpj } && MesmaDosArquivos(cnpj) ? _empresa.Hipoteses.Atual : new();
 
     /// <summary>Lê fora da linha da janela, que continua respondendo. O que já foi lido fica, e estes se juntam.</summary>
-    public Task Ler(IReadOnlyList<string> caminhos) => Ler(caminhos.Select(c => new Entrada(Path.GetFileName(c), () => File.OpenRead(c))).ToList());
+    public Task Ler(IReadOnlyList<string> caminhos) => caminhos.Any(SaoNotas)
+        ? LerNotas((progresso, cancelar) => DosCaminhos(caminhos, progresso, cancelar))
+        : Ler(caminhos.Select(c => new Entrada(Path.GetFileName(c), () => File.OpenRead(c))).ToList());
+
+    /// <summary>Uma pasta, ou um XML: é o caminho das notas.</summary>
+    internal static bool SaoNotas(string caminho) => Directory.Exists(caminho) || caminho.EndsWith(".xml", StringComparison.OrdinalIgnoreCase);
+
+    private static NotasLidas DosCaminhos(IReadOnlyList<string> caminhos, IProgress<decimal> progresso, CancellationToken cancelar)
+    {
+        List<ArquivoPorLer> arquivos = [];
+        List<string> problemas = [];
+        foreach (var caminho in caminhos)
+        {
+            try
+            {
+                if (Directory.Exists(caminho))
+                {
+                    arquivos.AddRange(PastaDeNotas.Arquivos(caminho).Select(PorLer));
+                }
+                else if (SaoNotas(caminho))
+                {
+                    arquivos.Add(PorLer(caminho));
+                }
+                else
+                {
+                    problemas.Add($"{Path.GetFileName(caminho)}: não é um XML. As notas e os arquivos do SPED se importam separados.");
+                }
+            }
+            catch (ErroDaNota e)
+            {
+                problemas.Add($"{Path.GetFileName(caminho)}: {e.Message}");
+            }
+        }
+        var lidas = PastaDeNotas.Ler(arquivos, progresso, cancelar);
+        return lidas with { Problemas = [.. problemas, .. lidas.Problemas] };
+
+        static ArquivoPorLer PorLer(string c) => new(Path.GetFileName(c), () => File.OpenRead(c));
+    }
+
+    /// <summary>Junta as notas às que já foram lidas e monta o mês. Serve também à planilha de notas.</summary>
+    internal async Task LerNotas(Func<IProgress<decimal>, CancellationToken, NotasLidas> ler)
+    {
+        var (vez, progresso) = Comecar();
+        var cancelar = vez.Token;
+        try
+        {
+            var (hipoteses, aberta) = (_empresa.Hipoteses.Atual, _empresa.Dados);
+            var respostas = new Dictionary<string, decimal>(_respostas);
+            var (antes, separadasAntes) = (_notas ?? NotasLidas.Nenhuma, _separadas);
+            var leitura = Task.Run<(NotasLidas? Juntas, NotasSeparadas? Separadas, Rascunho? Rascunho, string Erro)>(() =>
+            {
+                var novas = ler(progresso, cancelar);
+                if (novas.Notas.Count == 0 && (antes.Notas.Count == 0 || novas.Canceladas.Count == 0))
+                {
+                    var porQue = novas.Problemas.Count > 0 ? string.Join(Environment.NewLine, novas.Problemas) : "Não há nenhuma nota nestes arquivos.";
+                    return (null, null, null, porQue);
+                }
+                var juntas = (NotasDoMes.DeOutraEmpresa(separadasAntes, novas.Notas) ? NotasLidas.Nenhuma : antes).Com(novas);
+                if (juntas.Notas.Count > PastaDeNotas.Maximo)
+                {
+                    return (null, null, null, PastaDeNotas.Demais);
+                }
+                cancelar.ThrowIfCancellationRequested();
+                var montado = RascunhoDasNotas.Montar(juntas, aberta, respostas, hipoteses, _tabelas);
+                return (juntas, RascunhoDasNotas.Separar(juntas, aberta, respostas), montado, "");
+            }, CancellationToken.None);
+            if (await Task.WhenAny(leitura, Task.Delay(Espera, CancellationToken.None)) != leitura && !cancelar.IsCancellationRequested)
+            {
+                IrAoPasso(PassoDaImportacao.Ler);
+            }
+            var (notas, separadas, rascunho, erro) = await leitura;
+            if (cancelar.IsCancellationRequested)
+            {
+                return;
+            }
+            _erro = erro;
+            if (rascunho is null)
+            {
+                IrAoPasso(Vazio ? PassoDaImportacao.Escolher : PassoDaImportacao.Conferir);
+                Contou?.Invoke(_erro);
+                return;
+            }
+            if (_notas is null)
+            {
+                _nomes.Clear();
+                _respostas.Clear();
+                _puladas.Clear();
+            }
+            (_arquivos, _notas, _separadas, _rascunho, _usada) = (new(), notas, separadas, rascunho, false);
+            _atualizar = _empresa.Dados?.Cnpj is { } cnpj && MesmaDosArquivos(cnpj);
+            AcertarAsLinhas();
+            IrAoPasso(PassoDaImportacao.Conferir);
+            var fora = notas!.Problemas.Count > 0 ? " Há arquivos que não entraram: veja os avisos." : "";
+            Contou?.Invoke($"{(notas.Notas.Count == 1 ? "1 nota lida" : $"{notas.Notas.Count} notas lidas")}.{fora} {(Faltam == 0 ? "Nada falta responder." : "Há o que responder.")}");
+        }
+        catch (ErroDaNota e)
+        {
+            _erro = e.Message;
+            IrAoPasso(Vazio ? PassoDaImportacao.Escolher : PassoDaImportacao.Conferir);
+            Contou?.Invoke(_erro);
+        }
+        catch (OperationCanceledException)
+        {
+            // Quem cancelou já voltou de onde veio.
+        }
+    }
+
+    private CartaoDoArquivo CartaoDasNotas(NotasSeparadas s)
+    {
+        static string Quantas(int n, string uma, string varias) => n == 1 ? $"1 {uma}" : $"{n} {varias}";
+        var devolucoes = s.Devolucoes.Count + s.DevolucoesDeCompra.Count;
+        var resumo = $"{Quantas(s.Vendas.Count, "de venda", "de venda")}, {Quantas(devolucoes, "devolução", "devoluções")} e {Quantas(s.Compras.Count, "de compra", "de compra")}.";
+        return new("Notas fiscais (XML)", "lido", Quantas(_notas!.Notas.Count, "nota", "notas"), resumo);
+    }
+
+    private (CancellationTokenSource Vez, IProgress<decimal> Progresso) Comecar()
+    {
+        _lendo?.Cancel();
+        var vez = _lendo = new();
+        var cancelar = vez.Token;
+        (_erro, _progresso) = ("", 0);
+        Avisar();
+        return (vez, new Progress<decimal>(p =>
+        {
+            if (!cancelar.IsCancellationRequested && Mudar(ref _progresso, p, nameof(Progresso)))
+            {
+                Avisar(nameof(Situacao));
+            }
+        }));
+    }
 
     /// <summary>Os três arquivos inventados que vão dentro do programa.</summary>
     public Task LerExemplo()
@@ -271,18 +414,8 @@ public sealed class ImportarVM : Observavel
         {
             return;
         }
-        _lendo?.Cancel();
-        var vez = _lendo = new();
+        var (vez, progresso) = Comecar();
         var cancelar = vez.Token;
-        (_erro, _progresso) = ("", 0);
-        Avisar();
-        IProgress<decimal> progresso = new Progress<decimal>(p =>
-        {
-            if (!cancelar.IsCancellationRequested && Mudar(ref _progresso, p, nameof(Progresso)))
-            {
-                Avisar(nameof(Situacao));
-            }
-        });
         try
         {
             var hipoteses = _empresa.Hipoteses.Atual;
@@ -328,7 +461,7 @@ public sealed class ImportarVM : Observavel
                 Contou?.Invoke(_erro);
                 return;
             }
-            if (!_arquivos.Vazio && !ArquivosLidos.MesmaEmpresa(_arquivos.Cnpj, juntos.Cnpj))
+            if (_notas is not null || (!_arquivos.Vazio && !ArquivosLidos.MesmaEmpresa(_arquivos.Cnpj, juntos.Cnpj)))
             {
                 _nomes.Clear();
                 _respostas.Clear();
@@ -338,7 +471,7 @@ public sealed class ImportarVM : Observavel
             {
                 _nomes[tipo] = nome;
             }
-            (_arquivos, _rascunho, _usada) = (juntos, rascunho, false);
+            (_arquivos, _notas, _separadas, _rascunho, _usada) = (juntos, null, null, rascunho, false);
             _atualizar = _empresa.Dados?.Cnpj is { } cnpj && ArquivosLidos.MesmaEmpresa(cnpj, juntos.Cnpj);
             AcertarAsLinhas();
             IrAoPasso(PassoDaImportacao.Conferir);
@@ -404,7 +537,7 @@ public sealed class ImportarVM : Observavel
     {
         var lendo = Lendo;
         _lendo?.Cancel();
-        if (lendo && !_arquivos.Vazio)
+        if (lendo && !Vazio)
         {
             IrAoPasso(PassoDaImportacao.Conferir);
             return;
@@ -492,13 +625,16 @@ public sealed class ImportarVM : Observavel
             var ficou = _empresa.Importar(r.Empresa, atualizou, Faltam);
             _usada = true;
             Usou?.Invoke();
-            Contou?.Invoke($"{(atualizou ? "Empresa atualizada" : "Empresa montada")} com os números de {r.Empresa.AnoDosDados}. {(ficou.Length > 0 ? $"O arquivo não traz {ficou}: ficou o que já estava. " : "")}Dá para desfazer.");
+            var deOnde = _notas is null ? $"com os números de {r.Empresa.AnoDosDados}" : "com as notas";
+            var naoTrazem = _notas is null ? "O arquivo não traz" : "As notas não trazem";
+            Contou?.Invoke($"{(atualizou ? "Empresa atualizada" : "Empresa montada")} {deOnde}. {(ficou.Length > 0 ? $"{naoTrazem} {ficou}: ficou o que já estava. " : "")}Dá para desfazer.");
         }
     }
 
     private void Limpar()
     {
         (_arquivos, _rascunho, _erro, _resposta, _erroDaResposta, _progresso, _soFalta, _usada) = (new(), null, "", "", "", 0, false, false);
+        (_notas, _separadas) = (null, null);
         _nomes.Clear();
         _respostas.Clear();
         _puladas.Clear();
@@ -508,7 +644,16 @@ public sealed class ImportarVM : Observavel
 
     private void Remontar()
     {
-        _rascunho = RascunhoDaEmpresa.Montar(_arquivos, _respostas, Hipoteses, _tabelas, _classificador.Value);
+        if (_notas is { } notas)
+        {
+            // A resposta sobre o lado muda de quem é a pasta.
+            _separadas = RascunhoDasNotas.Separar(notas, _empresa.Dados, _respostas);
+            _rascunho = RascunhoDasNotas.Montar(notas, _empresa.Dados, _respostas, Hipoteses, _tabelas);
+        }
+        else
+        {
+            _rascunho = RascunhoDaEmpresa.Montar(_arquivos, _respostas, Hipoteses, _tabelas, _classificador.Value);
+        }
         (_resposta, _erroDaResposta) = ("", "");
         AcertarAsLinhas();
         Avisar();

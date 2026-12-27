@@ -1,6 +1,7 @@
 using System.IO;
 using Simulador.App.Base;
 using Simulador.Empresa;
+using Simulador.Empresa.Notas;
 using Simulador.Motor;
 using Simulador.Relatorio;
 
@@ -290,10 +291,17 @@ public sealed class ArquivoVM : Observavel
         }
     }
 
-    /// <summary>O que a pessoa soltou na janela. Do SPED, todos. Entre vários outros, o que tem nome de simulação.</summary>
+    /// <summary>O que a pessoa soltou na janela. Do SPED e as notas, todos. Entre vários outros, o que tem nome de simulação.</summary>
     public void Soltar(IReadOnlyList<string> caminhos)
     {
         var arquivos = caminhos.Where(File.Exists).ToList();
+        // Uma pasta, ou várias notas: o mês é somado em Importar. Uma nota só abre na página dela.
+        // A pasta é só espiada aqui: quem a lê por inteiro é Importar, fora da linha da tela.
+        if (caminhos.Any(PastaDeNotas.PodeTerNotas) || (arquivos.Count(EhXml) > 1 && !arquivos.Exists(a => a.EndsWith(".json", StringComparison.OrdinalIgnoreCase))))
+        {
+            AchouSped?.Invoke(caminhos);
+            return;
+        }
         var simulacao = arquivos.Find(a => a.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
         if (simulacao is null && arquivos.Count > 1 && arquivos.Exists(PareceSped))
         {

@@ -84,10 +84,25 @@ internal static class Saidas
 
     public static void Importar(Window dona, ImportarVM importar)
     {
-        var caixa = new OpenFileDialog { Filter = "SPED (*.txt)|*.txt|Todos os arquivos|*.*", Title = "Importar a ECD e as EFD", Multiselect = true };
+        var caixa = new OpenFileDialog
+        {
+            Filter = "SPED e notas (*.txt, *.xml)|*.txt;*.xml|Todos os arquivos|*.*",
+            Title = "Importar a ECD, as EFD ou as notas",
+            Multiselect = true,
+        };
         if (caixa.ShowDialog(dona) == true)
         {
             _ = importar.Ler(caixa.FileNames);
+        }
+    }
+
+    public static void ImportarPastaDeNotas(Window dona, ImportarVM importar)
+    {
+        // A pasta não fica guardada: o nome dela pode ser o de um cliente (decisão 14).
+        var caixa = new OpenFolderDialog { Title = "A pasta com os XML das notas do mês" };
+        if (caixa.ShowDialog(dona) == true)
+        {
+            _ = importar.Ler([caixa.FolderName]);
         }
     }
 

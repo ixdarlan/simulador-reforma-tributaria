@@ -152,9 +152,12 @@ public static class ContaDaNota
         {
             yield return "Esta é uma nota de teste da Sefaz, sem valor fiscal.";
         }
-        yield return n.Autorizada
-            ? "O XML da nota não mostra se ela foi cancelada depois. Confira no seu emissor."
-            : "O arquivo não traz o protocolo de autorização. Pode ser uma nota que não foi enviada ou foi recusada.";
+        if (!n.DePlanilha)
+        {
+            yield return n.Autorizada
+                ? "O XML da nota não mostra se ela foi cancelada depois. Confira no seu emissor."
+                : "O arquivo não traz o protocolo de autorização. Pode ser uma nota que não foi enviada ou foi recusada.";
+        }
         if (n.Crt == 2)
         {
             yield return "Quem emitiu passou do sublimite do Simples: o ICMS é pago fora do DAS, e esta conta mostra só o DAS.";
@@ -162,7 +165,8 @@ public static class ContaDaNota
     }
 
     /// <summary>O que já se sabe pela nota, sem perguntar nada. Nulo: o item entra na conta.</summary>
-    private static string? PorQueFora(NotaFiscal n, ItemDaNota i)
+    /// <param name="compra">A empresa é quem recebe.</param>
+    internal static string? PorQueFora(NotaFiscal n, ItemDaNota i, bool compra = false)
     {
         if (!i.NoTotal)
         {
@@ -181,10 +185,39 @@ public static class ContaDaNota
         {
             return "Nota de ajuste: não é venda.";
         }
-        if (n.Entrada)
+        // Na planilha, a compra é uma linha de entrada.
+        if (n.Entrada && !(compra && n.DePlanilha))
         {
             return "Nota de entrada: o programa calcula a venda, pela nota de quem vende.";
         }
+        if (PorQueOProdutoFicaFora(n, i) is { } produto)
+        {
+            return produto;
+        }
+        if (movimento is not Movimento.Venda && !(compra && movimento is Movimento.Compra))
+        {
+            return movimento switch
+            {
+                Movimento.Exportacao => "Exportação não entra nesta conta.",
+                Movimento.Transferencia => "Transferência entre filiais não é venda.",
+                _ => $"O CFOP {i.Cfop} não é de venda.",
+            };
+        }
+        // A UF de fora na compra gravaria uma empresa que depois não abre.
+        if (compra && (n.UfDoEmitente == "EX" || n.UfDoDestino is "EX" or ""))
+        {
+            return "Compra sem a UF, ou de fora do país, não entra nesta conta.";
+        }
+        if (!compra && n.UfDoDestino.Length == 0)
+        {
+            return "Sem a UF do cliente, não dá para saber o ICMS desta venda.";
+        }
+        return !compra && n.UfDoDestino == "EX" ? "Exportação não entra nesta conta." : i.CstDoPis == "03" ? "PIS e Cofins por unidade: o programa não calcula." : null;
+    }
+
+    /// <summary>O que é do produto, e vale também para a devolução dele.</summary>
+    internal static string? PorQueOProdutoFicaFora(NotaFiscal n, ItemDaNota i)
+    {
         if (i.Servico)
         {
             return "Serviço com ISS dentro da NF-e ainda não é calculado.";
@@ -195,23 +228,18 @@ public static class ContaDaNota
         {
             return "Combustível, com imposto cobrado uma vez só: o programa não calcula.";
         }
-        if (i.St != 0 || i.CstDoIcms is "201" or "202" or "203" or "500" || Movimentos.TemSt(i.Cfop, cst))
+        if (TemSt(i))
         {
             return "ICMS com substituição tributária: o programa não calcula.";
         }
-        if (movimento is not Movimento.Venda)
-        {
-            return movimento switch
-            {
-                Movimento.Exportacao => "Exportação não entra nesta conta.",
-                Movimento.Transferencia => "Transferência entre filiais não é venda.",
-                _ => $"O CFOP {i.Cfop} não é de venda.",
-            };
-        }
-        return n.UfDoDestino == "EX" ? "Exportação não entra nesta conta." : i.CstDoPis == "03" ? "PIS e Cofins por unidade: o programa não calcula." : null;
+        // Sem o código, a conta daria a alíquota cheia a um produto que pode ter outra.
+        return n.DePlanilha && i.Ncm.Length == 0 ? "Falta a regra do produto: a planilha não traz o NCM." : null;
     }
 
-    private static Operacao Operacao(NotaFiscal n, ItemDaNota i, RespostasDaNota r, TabelasEmbutidas t)
+    internal static bool TemSt(ItemDaNota i) =>
+        i.St != 0 || i.CstDoIcms is "201" or "202" or "203" or "500" || Movimentos.TemSt(i.Cfop, i.CstDoIcms.Length == 2 ? i.CstDoIcms : "");
+
+    internal static Operacao Operacao(NotaFiscal n, ItemDaNota i, RespostasDaNota r, TabelasEmbutidas t)
     {
         var vendedor = n.Crt is 1 or 2 ? RegimeVendedor.SimplesNacional : r.Regime!.Value;
         var valor = i.Valor + i.Frete + i.Seguro + i.Outras - i.Desconto;

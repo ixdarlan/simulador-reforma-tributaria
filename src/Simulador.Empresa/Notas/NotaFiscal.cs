@@ -1,8 +1,8 @@
 namespace Simulador.Empresa.Notas;
 
 /// <summary>
-/// O que a conta precisa de uma NF-e. Nome, CPF, CNPJ, endereço e chave de acesso não entram aqui:
-/// o programa não os lê do arquivo (decisão 13, como no SPED).
+/// O que a conta precisa de uma NF-e. Nome, CPF, endereço e e-mail não são lidos (decisão 14). Do CNPJ e da chave de acesso
+/// fica só um resumo que não volta atrás, na memória, para achar nota repetida e saber de que lado a empresa está.
 /// </summary>
 public sealed record NotaFiscal
 {
@@ -36,6 +36,19 @@ public sealed record NotaFiscal
     /// <summary>O arquivo traz o protocolo de autorização. O cancelamento posterior não aparece nele.</summary>
     public bool Autorizada { get; init; }
     public required IReadOnlyList<ItemDaNota> Itens { get; init; }
+
+    /// <summary>Igual em duas cópias da mesma nota. Nulo quando não há como saber.</summary>
+    public string? Identidade { get; init; }
+
+    /// <summary>Igual na matriz e nas filiais. Nulo em quem não tem CNPJ.</summary>
+    public string? Emitente { get; init; }
+    public string? Destinatario { get; init; }
+
+    /// <summary>O protocolo diz que a Sefaz não aceitou a nota.</summary>
+    public bool Recusada { get; init; }
+
+    /// <summary>Veio de uma planilha de notas: não há XML nem protocolo, e o que falta é da planilha.</summary>
+    public bool DePlanilha { get; init; }
 
     public bool Devolucao => Finalidade == 4;
 }

@@ -240,6 +240,8 @@
                             <Button x:Name="BotaoEscolher" Style="{StaticResource Decisao}" Margin="{StaticResource EntreBotoes}" Content="Escolher arquivos" Click="Escolher" />
                             <Button x:Name="BotaoExemplo" Margin="{StaticResource EntreBotoes}" Content="Testar com os arquivos de exemplo" Click="Exemplo" />
                         </WrapPanel>
+                        <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Sem o SPED, as notas do mês servem: solte a pasta dos XML das NF-e, ou escolha a pasta. O programa soma as vendas, abate as devoluções e conta a nota repetida uma vez." />
+                        <Button x:Name="BotaoPasta" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" Content="Somar uma pasta de notas" Click="Pasta" />
                     </StackPanel>
 
                     <!-- Ler -->

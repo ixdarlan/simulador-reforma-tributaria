@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -18,6 +20,10 @@ public sealed class ErroDaNota(string texto) : Exception(texto)
     public const string SemItens = "A nota não tem itens.";
 }
 
+/// <param name="Nota">Nulo quando o arquivo é um evento.</param>
+/// <param name="Cancelada">A identidade da nota que um evento de cancelamento aceito cancela.</param>
+public sealed record ArquivoXml(NotaFiscal? Nota, string? Cancelada);
+
 /// <summary>
 /// Lê o XML de uma NF-e modelo 55, sozinho ou com o protocolo. Sem DTD, sem endereço externo, com limite de tamanho
 /// e de aninhamento. O arquivo é lido e esquecido: nada é copiado nem guardado.
@@ -36,7 +42,11 @@ public static class LeitorDaNfe
         [.. "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".Split(' ')];
 
     /// <exception cref="ErroDaNota">Com o que dizer à pessoa.</exception>
-    public static NotaFiscal Ler(Stream arquivo)
+    public static NotaFiscal Ler(Stream arquivo) => LerArquivo(arquivo).Nota ?? throw new ErroDaNota(ErroDaNota.Evento);
+
+    /// <summary>Uma nota ou um evento dela, como os que ficam juntos na pasta do emissor.</summary>
+    /// <exception cref="ErroDaNota">Com o que dizer à pessoa.</exception>
+    public static ArquivoXml LerArquivo(Stream arquivo)
     {
         var bytes = Tudo(arquivo);
         try
@@ -92,7 +102,7 @@ public static class LeitorDaNfe
         }
     }
 
-    private static NotaFiscal Montar(XElement raiz)
+    private static ArquivoXml Montar(XElement raiz)
     {
         var espaco = raiz.Name.NamespaceName;
         if (espaco != Nfe.NamespaceName)
@@ -101,7 +111,7 @@ public static class LeitorDaNfe
         }
         if (raiz.Name.LocalName.Contains("Evento", StringComparison.OrdinalIgnoreCase))
         {
-            throw new ErroDaNota(ErroDaNota.Evento);
+            return new(null, Cancelada(raiz));
         }
         var notas = raiz.Name == Nfe + "NFe" ? [raiz] : raiz.Elements(Nfe + "NFe").ToList();
         if (notas.Count != 1)
@@ -122,8 +132,13 @@ public static class LeitorDaNfe
         {
             throw new ErroDaNota(detalhes.Count == 0 ? ErroDaNota.SemItens : ErroDaNota.Estragada);
         }
-        return new()
+        var protocolo = raiz.Element(Nfe + "protNFe")?.Element(Nfe + "infProt") is { } info2 ? Texto(info2, "cStat") : null;
+        return new(new()
         {
+            Identidade = Resumo(info.Attribute("Id")?.Value.Replace("NFe", "", StringComparison.Ordinal) ?? ""),
+            Emitente = Empresa(emitente),
+            Destinatario = destinatario is null ? null : Empresa(destinatario),
+            Recusada = protocolo is not (null or "100" or "150"),
             Numero = Digitos(Texto(ide, "nNF"), 9),
             Serie = Digitos(Texto(ide, "serie"), 3),
             // dhEmi é "2026-12-26T10:15:00-03:00": vale o dia que está escrito.
@@ -137,10 +152,31 @@ public static class LeitorDaNfe
             Contribuinte = destinatario is not null && Texto(destinatario, "indIEDest") == "1",
             Total = Valor(Filho(Filho(info, "total"), "ICMSTot"), "vNF", obrigatorio: true),
             DeTeste = Texto(ide, "tpAmb") == "2",
-            Autorizada = raiz.Element(Nfe + "protNFe")?.Element(Nfe + "infProt") is { } protocolo && Texto(protocolo, "cStat") is "100" or "150",
+            Autorizada = protocolo is "100" or "150",
             Itens = [.. detalhes.Select(Item)],
-        };
+        }, null);
     }
+
+    // O cancelamento vale quando a Sefaz o registrou (135, 136 ou 155), e não quando o recusou.
+    private static string? Cancelada(XElement raiz)
+    {
+        var pedido = raiz.Element(Nfe + "evento")?.Element(Nfe + "infEvento");
+        var resposta = raiz.Element(Nfe + "retEvento")?.Element(Nfe + "infEvento");
+        return pedido is not null && resposta is not null && Texto(pedido, "tpEvento") is "110111" or "110112" && Texto(resposta, "cStat") is "135" or "136" or "155"
+            ? Resumo(Texto(pedido, "chNFe")) : null;
+    }
+
+    /// <summary>Para comparar com <see cref="NotaFiscal.Emitente"/>. Matriz e filiais têm o mesmo começo de CNPJ.</summary>
+    public static string? ResumoDaEmpresa(string cnpj)
+    {
+        var numeros = string.Concat(cnpj.Where(char.IsAsciiLetterOrDigit));
+        return numeros.Length == 14 ? Resumo(numeros[..8]) : null;
+    }
+
+    // O CPF não é lido.
+    private static string? Empresa(XElement quem) => ResumoDaEmpresa(Texto(quem, "CNPJ"));
+
+    private static string? Resumo(string texto) => texto.Length == 0 ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texto)));
 
     private static ItemDaNota Item(XElement det, int i)
     {

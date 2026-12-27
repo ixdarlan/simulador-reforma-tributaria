@@ -383,7 +383,8 @@ public sealed class EmpresaVM : Observavel
         : id.StartsWith("ecd:c:", StringComparison.Ordinal) ? "ecd:c"
         : id.EndsWith(":pf", StringComparison.Ordinal) ? id[..^3] : id.EndsWith(":e", StringComparison.Ordinal) || id.EndsWith(":s", StringComparison.Ordinal) ? id[..^2] : id;
 
-    private static bool EhDeArquivo(string id) => id.StartsWith("ecd:", StringComparison.Ordinal) || id.StartsWith("efd:", StringComparison.Ordinal);
+    private static bool EhDeArquivo(string id) =>
+        id.StartsWith("ecd:", StringComparison.Ordinal) || id.StartsWith("efd:", StringComparison.Ordinal) || id.StartsWith("nfe:", StringComparison.Ordinal);
 
     // Na ECD é um total, e na EFD, o mesmo valor por produto. Quem corrigiu um deles não recebe o outro por cima, ou contaria duas vezes.
     private static bool EhOMesmoDado(Grupo dela, Grupo novo)

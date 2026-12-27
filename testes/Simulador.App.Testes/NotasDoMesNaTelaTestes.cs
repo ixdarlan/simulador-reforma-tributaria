@@ -1,0 +1,115 @@
+using System.Diagnostics;
+using System.IO;
+using Simulador.App.Telas;
+using Simulador.Empresa;
+using Simulador.Testes.Notas;
+
+namespace Simulador.App.Testes;
+
+/// <summary>A pasta de notas somada no mês, pela página Importar.</summary>
+public sealed class NotasDoMesNaTelaTestes : IDisposable
+{
+    private readonly string _pasta = Directory.CreateTempSubdirectory("simulador-").FullName;
+
+    public void Dispose() => Directory.Delete(_pasta, recursive: true);
+
+    private static void Esperar(Func<bool> pronto)
+    {
+        var relogio = Stopwatch.StartNew();
+        while (!pronto())
+        {
+            Assert.True(relogio.Elapsed < TimeSpan.FromSeconds(30), "A leitura não terminou.");
+            Palco.Assentar();
+        }
+        Palco.Assentar();
+    }
+
+    private void Gravar(string nome, int numero, string cfop = "5102") =>
+        File.WriteAllText(Path.Combine(_pasta, nome), XmlDeTeste.Nota(XmlDeTeste.Item(cfop: cfop), chave: XmlDeTeste.Chave[..^4] + numero.ToString("0000", System.Globalization.CultureInfo.InvariantCulture)));
+
+    [Fact]
+    public void Soltar_a_pasta_soma_as_notas_e_usar_monta_a_empresa()
+    {
+        // Arrange
+        Gravar("a.xml", 1);
+        Gravar("b.xml", 2);
+        Gravar("copia-de-b.xml", 2);
+
+        Palco.Abrir(1280, (vm, janela) =>
+        {
+            // Act
+            vm.Arquivo.Soltar([_pasta]);
+            Esperar(() => vm.Importar.Conferindo);
+
+            // Assert
+            Assert.Equal((Pagina.Importar, "3 notas"), (vm.Pagina, vm.Importar.Cartoes[0].Arquivo));
+            Assert.Contains(vm.Importar.Linhas, l => l.Nome == "Panela" && l.Valor == "1.200,00");
+
+            vm.Importar.Usar();
+            Assert.Equal((Pagina.VisaoGeral, 1200m), (vm.Pagina, vm.Empresa.Contas!.Hoje.Vendas));
+            Assert.All(vm.Empresa.Dados!.Grupos, g => Assert.StartsWith("nfe:", g.Id));
+            Assert.Null(vm.Empresa.Dados.Cnpj);
+            Assert.Empty(vm.Arquivo.Recentes.Caminhos);
+        });
+    }
+
+    [Fact]
+    public void Juntar_uma_compra_depois_nao_descarta_as_vendas()
+    {
+        // Arrange
+        Gravar("a.xml", 1);
+        Gravar("b.xml", 2);
+        var compra = Path.Combine(Directory.CreateDirectory(Path.Combine(_pasta, "..", Path.GetFileName(_pasta) + "-c")).FullName, "compra.xml");
+        File.WriteAllText(compra, XmlDeTeste.Nota(XmlDeTeste.Item(), chave: XmlDeTeste.Chave[..^4] + "0009", emitente: XmlDeTeste.Fornecedor,
+            destinatario: XmlDeTeste.Matriz, consumidorFinal: 0, indicadorDoDestinatario: 1));
+        try
+        {
+            Palco.Abrir(1280, (vm, janela) =>
+            {
+                vm.Arquivo.Soltar([_pasta]);
+                Esperar(() => vm.Importar.Conferindo);
+
+                // Act
+                _ = vm.Importar.Ler([compra]);
+                Esperar(() => vm.Importar.Cartoes[0].Arquivo == "3 notas");
+
+                // Assert
+                Assert.Contains("2 de venda", vm.Importar.Cartoes[0].Resumo);
+                Assert.Contains("1 de compra", vm.Importar.Cartoes[0].Resumo);
+            });
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(compra)!, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Varios_XML_soltos_vao_para_Importar_e_atualizar_nao_apaga_o_que_foi_digitado()
+    {
+        // Arrange
+        Gravar("a.xml", 1);
+        Gravar("b.xml", 2);
+
+        Palco.Abrir(1280, (vm, janela) =>
+        {
+            vm.Arquivo.Soltar([Path.Combine(_pasta, "a.xml"), Path.Combine(_pasta, "b.xml")]);
+            Esperar(() => vm.Importar.Conferindo);
+            vm.Importar.Usar();
+            var notas = vm.Empresa.Dados!.Grupos[0];
+            var digitado = new Grupo("digitado", "Aluguel da loja", Area.Despesas, notas.Operacao with { Valor = 100 });
+            vm.Empresa.Importar(vm.Empresa.Dados with { Grupos = [notas, digitado] }, atualizar: false, faltam: 0);
+
+            // Act
+            vm.IrAPagina(Pagina.Importar);
+            _ = vm.Importar.Ler([_pasta]);
+            Esperar(() => vm.Importar.Conferindo && vm.Importar.PodeAtualizar);
+            vm.Importar.Atualizar = true;
+            vm.Importar.Usar();
+
+            // Assert
+            Assert.Single(vm.Empresa.Dados!.Grupos, g => g.Id == "digitado");
+            Assert.Single(vm.Empresa.Dados.Grupos, g => g.Id == notas.Id);
+        });
+    }
+}
