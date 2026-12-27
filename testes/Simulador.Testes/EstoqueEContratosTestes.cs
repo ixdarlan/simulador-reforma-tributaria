@@ -200,19 +200,38 @@ public class EstoqueEContratosTestes
         var gas = Loja.Mercadoria(3_000, "gas") with { Nome = "Gás de cozinha" };
         gas = gas with { Operacao = gas.Operacao with { Classificacao = T.ClassificacoesDoProduto("27111910").First(k => !k.TemConta).Codigo, Produto = "27111910" } };
         var pergunta = Loja.Energia(1_000) with { FaltaResponder = true };
-        var contas = Contas(Loja.Presumido with { Grupos = [contrato, gas, pergunta], VendasComStFora = 3_000, ComprasComStFora = 700 });
+        var contas = Contas(Loja.Presumido with { Grupos = [contrato, gas, pergunta, Loja.Mercadoria(60_000)], VendasComStFora = 3_000, ComprasComStFora = 700 });
         var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
 
         // Act
-        var avisos = PaginasDaEmpresa.Avisos(contas, vaiParaFora: true);
+        var avisos = PaginasDaEmpresa.AvisosDoContrato(contas, contrato);
         var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, contas.Hipoteses, avisos, _ => null);
 
         // Assert
         var textos = folha.Notas.SelectMany(n => n.Textos).ToList();
         Assert.DoesNotContain(textos, t => t.Contains("Gás de cozinha", StringComparison.Ordinal) || t.Contains("ICMS-ST", StringComparison.Ordinal));
-        Assert.Contains(textos, t => t.Contains("pergunta em aberto", StringComparison.Ordinal));
+        Assert.DoesNotContain(textos, t => t.Contains("pergunta em aberto", StringComparison.Ordinal) || t.Contains("saldo credor", StringComparison.Ordinal));
         // Na tela e no CSV continua tudo.
         Assert.Contains(PaginasDaEmpresa.Avisos(contas), t => t.Contains("Gás de cozinha", StringComparison.Ordinal));
+        Assert.Contains(PaginasDaEmpresa.Avisos(contas), t => t.Contains("pergunta em aberto", StringComparison.Ordinal));
+        Assert.Contains(PaginasDaEmpresa.Avisos(contas), t => t.Contains("saldo credor", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(Area.ContratosDeVenda, true)]
+    [InlineData(Area.ContratosDeCompra, false)]
+    public void Sublimite_vai_no_PDF_so_do_contrato_de_venda(Area area, bool vai)
+    {
+        // Arrange
+        var contrato = Servico(new(2027, 1, 1), new(2028, 12, 31)) with { Area = area };
+        var simples = Loja.NoSimples with { Simples = Loja.NoSimples.Simples! with { Receita12Meses = 4_000_000 }, Grupos = [contrato] };
+
+        // Act
+        var avisos = PaginasDaEmpresa.AvisosDoContrato(Contas(simples), contrato);
+
+        // Assert
+        Assert.Equal(vai, avisos.Any(a => a.Contains("está incompleta", StringComparison.Ordinal)));
+        Assert.DoesNotContain(avisos, a => a.Contains("Receita", StringComparison.Ordinal) || a.Contains("sublimite", StringComparison.Ordinal));
     }
 
     [Fact]

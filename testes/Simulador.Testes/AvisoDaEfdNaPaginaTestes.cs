@@ -54,8 +54,9 @@ public sealed class AvisoDaEfdNaPaginaTestes
     public void No_documento_que_vai_para_fora_nao_entra_nome_de_produto()
     {
         var contas = Loja(Produto("a", "Papel"));
+        var contrato = contas.Empresa.Grupos[0] with { Area = Area.ContratosDeVenda };
 
-        Assert.DoesNotContain(PaginasDaEmpresa.Avisos(contas, vaiParaFora: true), a => a.Contains("Papel", StringComparison.Ordinal) || a.Contains("EFD", StringComparison.Ordinal));
+        Assert.Empty(PaginasDaEmpresa.AvisosDoContrato(contas, contrato));
     }
 
     [Theory]
