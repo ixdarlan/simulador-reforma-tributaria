@@ -511,4 +511,38 @@ public class FerramentasTestes
             Assert.True(hoje.CreditoDeA!.Usado > 108);
         }
     }
+
+    private static Operacao Revenda(string ncm, TipoDeRevenda tipo = TipoDeRevenda.Varejo) => Casos.Mercadoria() with
+    {
+        Vendedor = RegimeVendedor.LucroReal,
+        Produto = ncm,
+        Papel = PapelDoVendedor.Revende,
+        Revenda = tipo,
+        AtividadeDoComprador = AtividadeDoComprador.Varejo,
+    };
+
+    // O zero escolhido à mão pode ser só da venda (Zona Franca, isenção): a compra foi tributada (Lei 11.033, art. 17).
+    [Fact]
+    public void Zero_escolhido_a_mao_mantem_o_credito_da_compra()
+    {
+        var venda = Revenda("10063021");
+        var aMao = venda with { Hoje = venda.Hoje with { PisCofins = PisCofinsHoje.Zero } };
+
+        Assert.False(CreditoDeEntrada.ProdutoSemCreditoDePisCofins(aMao, H, T));
+    }
+
+    [Fact]
+    public void Bebida_no_atacado_avisa_do_credito_que_a_conta_nao_calcula()
+    {
+        var refrigerante = Revenda("22021000", TipoDeRevenda.Atacado);
+
+        var aviso = CreditoDeEntrada.AvisoDoProduto(refrigerante, H, refrigerante, H, T);
+
+        Assert.Contains("Lei 13.097, art. 30", aviso);
+        Assert.DoesNotContain("não dá crédito", aviso);
+    }
+
+    [Fact]
+    public void Aviso_diz_o_lado_em_que_a_compra_nao_da_credito() =>
+        Assert.EndsWith(" Em B.", CreditoDeEntrada.AvisoDoProduto(Revenda("39241000"), H, Revenda("33030010"), H, T));
 }

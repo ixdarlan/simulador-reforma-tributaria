@@ -41,22 +41,8 @@ public sealed class CompararVM : FerramentaVM
     private bool ComCompras => _comprado.ValorNasNotas > 0;
 
     /// <summary>A pessoa não marcou "Sem PIS e Cofins", e o produto já responde.</summary>
-    private string SemCreditoDoProduto
-    {
-        get
-        {
-            if (!ComCompras || _comprado.SemPisCofins || _b is null)
-            {
-                return "";
-            }
-            var deA = CreditoDeEntrada.ProdutoSemCreditoDePisCofins(_a.Operacao, _a.Hipoteses, Tabelas);
-            var deB = CreditoDeEntrada.ProdutoSemCreditoDePisCofins(_b.Operacao, _b.Hipoteses, Tabelas);
-            var onde = deA && deB ? "" : deA ? " Em A." : " Em B.";
-            return deA || deB
-                ? " O produto é monofásico ou tem alíquota zero: a compra para revender não dá crédito de PIS e Cofins, mesmo sem marcar \"Sem PIS e Cofins\"." + onde
-                : "";
-        }
-    }
+    private string SemCreditoDoProduto => !ComCompras || _comprado.SemPisCofins || _b is null ? ""
+        : CreditoDeEntrada.AvisoDoProduto(_a.Operacao, _a.Hipoteses, _b.Operacao, _b.Hipoteses, Tabelas);
 
     protected override string Ressalva => ComCompras ? "Crédito só das compras informadas, com o preço do fornecedor mantido. Fornecedor do Simples, bebidas no atacado, energia, aluguel e máquinas não entram." + SemCreditoDoProduto
         : OutroRegime ? "A diferença é só sobre a venda, antes dos créditos das compras." : "";
