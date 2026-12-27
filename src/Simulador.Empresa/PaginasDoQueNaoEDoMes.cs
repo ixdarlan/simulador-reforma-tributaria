@@ -118,6 +118,7 @@ public static partial class PaginasDaEmpresa
         string DeSobra(decimal x) => $"{(quem.Length > 0 ? "sobram " + quem : "sobram")} {Reais(Math.Abs(x))} a {(x > 0 ? "menos" : "mais")}";
         var resposta = Igual(menos) && Igual(mais) ? $"O preço combinado aguenta {ate}: nada muda."
             : v.PrecoTravado ? $"Com o preço travado, {DeSobra(menos)} {ate}."
+            : Igual(mais) ? $"Com os impostos somados ao preço, {(compra ? "você paga" : "o cliente paga")} o mesmo {ate}."
             : $"Com os impostos somados ao preço, {(compra ? "você paga" : "o cliente paga")} {AMais(mais)} {ate}.";
         var complemento = Igual(mais) ? ""
             : !v.PrecoTravado ? compra ? "O fornecedor não perde: o contrato repassa o imposto." : "A empresa não perde: o contrato repassa o imposto."
