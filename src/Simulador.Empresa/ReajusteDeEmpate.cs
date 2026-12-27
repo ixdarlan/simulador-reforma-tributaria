@@ -4,7 +4,11 @@ namespace Simulador.Empresa;
 
 /// <param name="Vendas">As vendas do mês que deixam a sobra igual à de hoje.</param>
 /// <param name="Porcentagem">Contra as vendas de hoje, com duas casas.</param>
-public sealed record ReajusteDeEmpate(string Periodo, decimal Vendas, decimal Porcentagem);
+public sealed record ReajusteDeEmpate(string Periodo, decimal Vendas, decimal Porcentagem)
+{
+    /// <summary>Nesse volume de vendas, algum tributo fica com crédito sobrando.</summary>
+    public bool ComSaldo { get; init; }
+}
 
 public static class Reajuste
 {
@@ -27,8 +31,13 @@ public static class Reajuste
         // O imposto é proporcional ao preço: multiplicar todas as vendas pelo mesmo tanto multiplica o débito delas.
         return [.. r.Periodos.Select(m =>
         {
-            var total = Arredondamento.Dinheiro(m.Vendas * Fator(m.Vendas, m.Compras, m.Impostos.Values, r.Hoje.Sobra), h.Arredondamento);
-            return new ReajusteDeEmpate(m.Periodo, total, decimal.Round((total / r.Hoje.Vendas - 1) * 100, 2));
+            var fator = Fator(m.Vendas, m.Compras, m.Impostos.Values, r.Hoje.Sobra);
+            var total = Arredondamento.Dinheiro(m.Vendas * fator, h.Arredondamento);
+            return new ReajusteDeEmpate(m.Periodo, total, decimal.Round((total / r.Hoje.Vendas - 1) * 100, 2))
+            {
+                // Menos de um centavo é arredondamento, e não saldo.
+                ComSaldo = m.Impostos.Values.Any(i => i.Credito - fator * i.Debito >= 0.01m),
+            };
         })];
     }
 

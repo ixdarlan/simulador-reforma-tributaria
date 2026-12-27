@@ -141,7 +141,13 @@ public static partial class Conferidor
             if (onde == OndeColar.Vendas && Na(linha, Campo.Cfop) is { Length: > 0 } doCfop)
             {
                 cfop = UmCfop().Match(doCfop) is { Success: true } achado ? achado.Groups[1].Value + achado.Groups[2].Value : "";
-                if (cfop.Length == 0)
+                // Com dois códigos diferentes, a linha não é excluída nem tratada por nenhum deles: quem confere é a pessoa.
+                if (cfop.Length > 0 && OutroCfop().Match(doCfop) is { Success: true } outro && outro.Groups[1].Value + outro.Groups[2].Value != cfop)
+                {
+                    cfop = "";
+                    problemas.Add($"há mais de um CFOP em \"{doCfop}\": entrou como venda. Confira.");
+                }
+                else if (cfop.Length == 0)
                 {
                     problemas.Add($"não entendi o CFOP \"{doCfop}\": entrou como venda. Confira.");
                 }
@@ -263,6 +269,10 @@ public static partial class Conferidor
     // "5102", "5.102" ou "5102 - Venda de mercadoria".
     [GeneratedRegex(@"^\s*([123567])\.?([0-9]{3})(?!\d)")]
     private static partial Regex UmCfop();
+
+    // Um segundo código logo depois do primeiro: "5102/6102", "5102 e 5405". Número no meio da descrição não conta.
+    [GeneratedRegex(@"^\s*[123567]\.?[0-9]{3}(?:\s*(?:[-/;,|+&]|e\b|ou\b)\s*|\s+)([123567])\.?([0-9]{3})(?![0-9])")]
+    private static partial Regex OutroCfop();
 
     private static readonly string[] Csosn = ["101", "102", "103", "201", "202", "203", "300", "400", "500", "900"];
 

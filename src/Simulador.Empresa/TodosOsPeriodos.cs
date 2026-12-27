@@ -32,11 +32,11 @@ public static partial class PaginasDaEmpresa
         {
             condicao = $"Em {Quando(c.Mes(periodo))}: {Minuscula(condicao)}";
         }
-        return Avisar(c, new(Parcial(c) ? "Parcial: " + Minuscula(resposta) : resposta, condicao, Estimativa,
+        return ComOSaldoDoEmpate(c, Avisar(c, new(Parcial(c) ? "Parcial: " + Minuscula(resposta) : resposta, condicao, Estimativa,
             IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo), tabela)
         {
             DoArquivo = comSaldo ? ComASobraDeSempre(tabela, "Sobra", [.. meses.Select(m => new Celula(FormatoBr.Numero(m.SobraComSaldo)))], "Saldo credor") : null,
-        });
+        }));
     }
 
     /// <summary>

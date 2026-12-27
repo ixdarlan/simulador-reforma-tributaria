@@ -4,6 +4,8 @@
 
 - Novas dicas: o que quer dizer "oficial", "informado", "interpretação" e "em disputa", o quadro do IBS no menu, "Tributação", "Anexo", "Sem crédito", "Sobra do mês" e outros. Textos mais claros em "Simples por fora", nas Hipóteses e no estoque.
 - Os botões com jeito de ligação passam a ter pelo menos 24 px de área de clique.
+- A Visão geral e os períodos lado a lado avisam quando "Vendas que empatam no caixa" ou a sobra mantendo o outro preço não contam um saldo credor que a conta da tela não mostra.
+- Na planilha, uma célula com dois CFOP diferentes entra como venda e pede conferência, em vez de seguir o primeiro.
 
 ## 2.8.0 (2026-12-27)
 

@@ -93,11 +93,11 @@ public static partial class PaginasDaEmpresa
             resposta = "Parcial: " + Minuscula(resposta);
         }
         TabelaDaPagina tabela = new("Área", [Textos.NaRegua(CalculoHoje.Id), Textos.NaRegua(periodo), "Diferença"], linhas, "O que mexe");
-        return Avisar(c, new(resposta, DeOndeVemASobra(c, m, CondicaoDoPreco(c, periodo)), Estimativa, IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo), tabela)
+        return ComOSaldoDoEmpate(c, Avisar(c, new(resposta, DeOndeVemASobra(c, m, CondicaoDoPreco(c, periodo)), Estimativa, IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo), tabela)
         {
             DoArquivo = comSaldo ? ComASobraDeSempre(tabela, "Resultado",
                 [new(Numero(hoje.SobraComSaldo)), new(Numero(m.SobraComSaldo)), new(Variacao(hoje.SobraComSaldo, m.SobraComSaldo))], SaldoNaTela) : null,
-        });
+        }));
     }
 
     public static PaginaDaEmpresa Vendas(ContasDaEmpresa c, string periodo, int maximo = LinhasNaTela)
@@ -388,11 +388,29 @@ public static partial class PaginasDaEmpresa
         if (c.Segura)
         {
             var premissa = PorFora(c) && mudou > 0 ? " " + PremissaDoPrecoMaior : "";
-            return $"Preço de hoje. Repassando tudo, o preço fica {preco} e sobram {Reais(repassando.Sobra)}.{premissa}";
+            return $"Preço de hoje. Repassando tudo, o preço fica {preco} e sobram {Reais(repassando.Sobra)}.{SemOSaldo(repassando, segurando)}{premissa}";
         }
         var diferenca = segurando.Sobra - hoje.Sobra;
         var perto = Math.Abs(diferenca) <= Math.Abs(hoje.Sobra) / 100 ? "quase o mesmo" : AMais(diferenca) + " que hoje";
-        return $"Preço {preco}. Mantendo o de hoje, sobram {Reais(segurando.Sobra)}, {perto}.";
+        return $"Preço {preco}. Mantendo o de hoje, sobram {Reais(segurando.Sobra)}, {perto}.{SemOSaldo(segurando, repassando)}";
+    }
+
+    /// <summary>A sobra do outro jeito de formar o preço também não soma o saldo. Quando só ele tem saldo, nada mais na página diz.</summary>
+    private static string SemOSaldo(MesDaEmpresa citado, MesDaEmpresa naTela) =>
+        citado.SaldoCredor > 0 && naTela.SaldoCredor == 0 ? " Esse valor não conta o saldo credor, que volta depois." : "";
+
+    /// <summary>
+    /// O aviso do saldo credor fala das vendas que empatam quando a conta da tela tem saldo. O volume de empate é outro,
+    /// e pode ter saldo mesmo quando ela não tem.
+    /// </summary>
+    private static PaginaDaEmpresa ComOSaldoDoEmpate(ContasDaEmpresa c, PaginaDaEmpresa pagina)
+    {
+        if (c.Resultado.Periodos.Any(m => m.SaldoCredor > 0) || !c.Empate.Any(x => x.ComSaldo))
+        {
+            return pagina;
+        }
+        const string aviso = "\"Vendas que empatam no caixa\" não conta o saldo credor que sobra nesse volume de vendas, e que volta depois.";
+        return pagina with { Limite = $"{aviso} {pagina.Limite}", Avisos = [.. pagina.Avisos, aviso] };
     }
 
     /// <summary>

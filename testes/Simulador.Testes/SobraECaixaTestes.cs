@@ -118,6 +118,38 @@ public class SobraECaixaTestes
         Assert.Equal(diz, avisos.Any(a => a.Contains("\"Vendas que empatam no caixa\"", StringComparison.Ordinal)));
     }
 
+    // Com compra de 975,00 para venda de 1.000,00, a conta da tela não tem saldo, e o volume de empate tem.
+    [Theory]
+    [InlineData("visao", 975, true)]
+    [InlineData("transicao", 975, true)]
+    [InlineData("visao", 500, false)]
+    public void Saldo_que_so_existe_no_volume_de_empate_e_avisado(string qual, int compra, bool diz)
+    {
+        // Arrange
+        var c = Contas(Loja.Presumido with { Grupos = [Loja.Venda(1_000), Loja.Mercadoria(compra)] });
+
+        // Act
+        var pagina = Pagina(qual, c);
+
+        // Assert
+        Assert.DoesNotContain(c.Resultado.Periodos, m => m.SaldoCredor > 0);
+        Assert.Equal(diz, pagina.Avisos.Any(a => a.StartsWith("\"Vendas que empatam no caixa\" não conta o saldo credor", StringComparison.Ordinal)));
+    }
+
+    // Repassando tudo não sobra saldo; mantendo o preço de hoje, sobra, e é esse número que a frase cita.
+    [Theory]
+    [InlineData(1_000, true)]
+    [InlineData(500, false)]
+    public void A_sobra_mantendo_o_preco_diz_que_nao_conta_o_saldo(int compra, bool diz)
+    {
+        var c = Contas(Loja.Presumido with { Grupos = [Loja.Venda(1_000), Loja.Mercadoria(compra)] });
+
+        var complemento = PaginasDaEmpresa.VisaoGeral(c, "2027-03").Complemento;
+
+        Assert.Contains("Mantendo o de hoje", complemento, StringComparison.Ordinal);
+        Assert.Equal(diz, complemento.Contains("não conta o saldo credor", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void A_sobra_nao_soma_o_saldo_credor()
     {
