@@ -7,6 +7,7 @@ using Simulador.App.Telas;
 namespace Simulador.App.Testes;
 
 /// <summary>A lista no limite: o que a pessoa sente ao mudar um valor e ao abrir o arquivo.</summary>
+[Collection("Medicao")]
 public sealed class ListasGrandesTestes
 {
     private static readonly string[] Ncm = ["3924.10.00", "1006.30.21", "3401.11.90", "7323.93.00", "2203.00.00", "9999.99.99"];
