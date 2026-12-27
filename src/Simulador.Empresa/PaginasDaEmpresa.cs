@@ -552,7 +552,7 @@ public static partial class PaginasDaEmpresa
 
     /// <summary>
     /// O PDF do contrato pode ir ao cliente ou ao fornecedor. Só leva o que muda os números dele, em contrato de venda: o sublimite
-    /// e, se a vigência alcança o monofásico, o DAS que pode estar errado e o crédito do atacadista de bebidas que não entra.
+    /// e, se a vigência alcança o monofásico, o DAS que pode estar errado e o que o crédito do comprador tem em dúvida.
     /// Do que é da empresa, só diz que a conta está incompleta, sem o motivo.
     /// </summary>
     public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato)
@@ -576,8 +576,8 @@ public static partial class PaginasDaEmpresa
         }
         if (alcanca)
         {
-            // Este é do comprador, e vai com o motivo.
-            avisos.AddRange(Comparador.AvisosDoCredito(venda, c.Hipoteses, c.Tabelas).Where(a => a.Codigo == "simples-monofasico-atacado").Select(a => a.Texto));
+            // O crédito é do comprador, e vai com o motivo.
+            avisos.AddRange(Comparador.AvisosDoCredito(venda, c.Hipoteses, c.Tabelas).Select(a => a.Texto));
         }
         return avisos;
     }

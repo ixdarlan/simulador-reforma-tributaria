@@ -325,6 +325,16 @@ public class DasDoMonofasicoTestes
         Assert.Equal(["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS.", SemOCreditoDoAtacado], PaginasDaEmpresa.AvisosDoContrato(contas, contrato));
     }
 
+    // Sem a resposta, o contrato mostra ao comprador um crédito que ele pode não ter.
+    [Fact]
+    public void O_PDF_do_contrato_diz_que_o_credito_do_comprador_pode_nao_existir_sem_a_confirmacao()
+    {
+        const string autopeca = "40169990";
+        var op = NoSimples(autopeca) with { Comprador = TipoComprador.LucroReal, CompradorRevende = true };
+
+        Assert.Equal([Incompleta, "Se o produto é mesmo monofásico, quem compra para revender não toma os 9,25% de PIS e Cofins até fevereiro de 2027: o custo mostrado está a menos."], NoPdfDoContrato(op));
+    }
+
     // O Anexo é assunto da empresa: quem recebe o PDF só sabe que a conta pode mudar.
     [Theory]
     [InlineData(AnexoSimples.I, true)]
