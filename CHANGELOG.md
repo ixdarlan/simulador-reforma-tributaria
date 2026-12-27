@@ -6,6 +6,7 @@
 - As páginas da empresa avisam, sem bloquear a conta, quando as vendas do mês não combinam com a receita em 12 meses ou passam do limite do Simples ou do Lucro Presumido.
 - **O imposto de hoje de quem fabrica ou importa monofásico no Simples muda, até fevereiro de 2027:** em remédios, perfumaria, autopeças e pneus, o PIS e a Cofins saem do DAS e são pagos à parte, pelas alíquotas do produto, sobre o preço inteiro (não tirar o ICMS dessa base é interpretação). Na empresa, vão em linha própria, além do DAS. Bebidas continuam com o DAS inteiro e um aviso, e quem está no Anexo I é avisado de que a Receita manda usar o II.
 - No Simples, a venda pergunta "É da lista?" quando o código do produto não decide, e "Cliente é" ao fabricante de autopeça. A empresa do Simples passa a perguntar o que ela é em todos os monofásicos.
+- Página nova, "Regimes ano a ano": a empresa no Simples dentro do DAS, no Simples por fora, no Lucro Presumido e no Lucro Real, de hoje a 2033, nos impostos sobre vendas e compras. O IRPJ, a CSLL e a folha do Presumido e do Real não são calculados, e a página só conclui quando isso não muda a resposta. Quem não está no Simples informa o Anexo e a receita de 12 meses, que ficam salvos com a empresa.
 
 **Sobra e caixa**
 

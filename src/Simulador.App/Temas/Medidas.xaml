@@ -96,7 +96,7 @@
     <!-- Cinco linhas dos produtos da empresa -->
     <s:Double x:Key="AlturaDosGrupos">152</s:Double>
     <s:Double x:Key="AlturaDeDuasLinhas">36</s:Double>
-    <s:Double x:Key="AlturaDaLinhaDoMenu">28</s:Double>
+    <s:Double x:Key="AlturaDaLinhaDoMenu">26</s:Double>
     <s:Double x:Key="LarguraDoMenu">216</s:Double>
     <s:Double x:Key="LarguraDoMenuEstreito">52</s:Double>
     <s:Double x:Key="LarguraDaEntrada">292</s:Double>

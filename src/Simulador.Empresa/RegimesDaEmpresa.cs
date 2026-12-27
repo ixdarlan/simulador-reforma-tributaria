@@ -1,0 +1,366 @@
+using Simulador.Motor;
+using Simulador.Relatorio;
+
+namespace Simulador.Empresa;
+
+public enum RegimeComparado { SimplesDentro, SimplesPorFora, Presumido, Real }
+
+/// <param name="SemConta">Por que o regime não tem número. Nulo quando tem.</param>
+public sealed record ColunaDoRegime(RegimeComparado Regime, string Nome, bool Atual, string? SemConta);
+
+/// <summary>Um mês da empresa em um regime, com o mesmo preço de venda e de compra dos outros.</summary>
+/// <param name="Principal">Impostos sobre vendas e compras a pagar: cada tributo abate só o próprio crédito.</param>
+/// <param name="SoDoDas">IRPJ, CSLL e CPP, que o DAS junta. Nulo no Presumido e no Real: dependem do lucro e da folha.</param>
+public sealed record ValorDoRegime(decimal Principal, decimal? SoDoDas, decimal SaldoCredor, decimal CreditoAosClientes)
+{
+    public decimal Inteiro => Principal + (SoDoDas ?? 0);
+}
+
+public enum Veredito { PagaMenos, NaoDaParaConcluir, SemConclusao }
+
+/// <summary>Um regime do Simples contra um de fora dele.</summary>
+public sealed record ComparacaoDoSimples(RegimeComparado Simples, RegimeComparado Outro, Veredito Veredito);
+
+/// <param name="Valores">Só os regimes que se aplicam neste período.</param>
+/// <param name="Titulo">Vazio quando algo impede concluir neste período.</param>
+/// <param name="Motivos">O que impede concluir neste período, em algum par de regimes.</param>
+public sealed record RegimesNoPeriodo(
+    string Periodo,
+    IReadOnlyDictionary<RegimeComparado, ValorDoRegime> Valores,
+    string Titulo,
+    IReadOnlyList<ComparacaoDoSimples> Comparacoes,
+    IReadOnlyList<string> Conclusoes,
+    IReadOnlyList<string> Motivos,
+    IReadOnlyList<string> Avisos);
+
+/// <param name="Bloqueios">Tudo o que impede concluir em algum período. Vazio quando nada impede.</param>
+/// <param name="Fora">Grupos que saíram dos quatro regimes.</param>
+public sealed record RegimesComparados(
+    IReadOnlyList<ColunaDoRegime> Colunas,
+    IReadOnlyList<RegimesNoPeriodo> Periodos,
+    IReadOnlyList<string> Bloqueios,
+    IReadOnlyList<string> Avisos,
+    IReadOnlyList<Grupo> Fora);
+
+/// <summary>
+/// A mesma empresa nos quatro regimes, com o preço de venda e o de compra de hoje. Não há fórmula de tributo aqui:
+/// cada regime é uma cópia da empresa passada pela conta de sempre.
+/// </summary>
+public static class RegimesDaEmpresa
+{
+    public const string Premissa = "Mesmo preço de venda e de compra em todos os regimes. O preço real pode mudar.";
+    public const string NaoDiz = "Isso não diz qual regime é melhor: faltam IRPJ, CSLL e folha.";
+    public const string SimplesPagaMenos = "com os dados informados, o Simples paga menos, mesmo sem contar IRPJ, CSLL e folha do outro regime.";
+    public const string Ressalva = "Não inclui créditos que você não informou, benefício de ICMS nem ICMS antecipado em compra de outro estado.";
+    public const string NaoDaParaConcluir = "não dá para concluir: faltam IRPJ, CSLL e folha do outro regime.";
+    public const string Empate = "Presumido e Real empatam nos impostos sobre vendas e compras. A escolha depende de IRPJ e CSLL.";
+    public const decimal LimiteDoSimples = 4_800_000m, LimiteDoPresumido = 78_000_000m;
+    private const decimal IssSuposto = 5;
+
+    /// <summary>Um motivo para não concluir, e onde ele vale.</summary>
+    /// <param name="Contra">Nulo quando vale contra o Presumido e contra o Real.</param>
+    /// <param name="SoDoSimples">Só atinge a comparação com o Simples, e não a do Presumido com o Real.</param>
+    private sealed record Trava(string Motivo, Func<Periodo?, bool> Quando, bool SoDoSimples = false, RegimeComparado? Contra = null);
+
+    private static readonly (RegimeComparado Regime, string Nome)[] Todos =
+    [
+        (RegimeComparado.SimplesDentro, "Simples dentro do DAS"), (RegimeComparado.SimplesPorFora, "Simples por fora"),
+        (RegimeComparado.Presumido, "Lucro Presumido"), (RegimeComparado.Real, "Lucro Real"),
+    ];
+
+    public static RegimesComparados Comparar(DadosDaEmpresa e, Hipoteses h, ITabelas t, CancellationToken cancelar = default)
+    {
+        h = h with { Preco = HipoteseDePreco.SegurarPreco };
+        var simples = e.Regime == RegimeVendedor.SimplesNacional ? e.Simples : e.SimplesParaComparar;
+        var semSimples = simples is null ? "Falta responder o Anexo e a receita de 12 meses."
+            : simples.Receita12Meses > LimiteDoSimples ? "Não pode optar pelo Simples: a receita passa de R$ 4.800.000,00 em 12 meses."
+            : null;
+
+        var atual = e.Regime switch
+        {
+            RegimeVendedor.LucroReal => RegimeComparado.Real,
+            RegimeVendedor.LucroPresumido => RegimeComparado.Presumido,
+            _ => e.PorForaDoDas ? RegimeComparado.SimplesPorFora : RegimeComparado.SimplesDentro,
+        };
+        var colunas = Todos.Select(x => new ColunaDoRegime(x.Regime, x.Nome, x.Regime == atual, EhSimples(x.Regime) ? semSimples : null)).ToList();
+
+        var (grupos, supostos, semIpi) = Preparar(e, t);
+        var contas = new Dictionary<RegimeComparado, ResultadoDaEmpresa>();
+        var fora = new Dictionary<string, Grupo>(StringComparer.Ordinal);
+        foreach (var g in semIpi)
+        {
+            fora[g.Id] = g;
+        }
+        var porRegime = colunas.Where(c => c.SemConta is null).Select(c => c.Regime).ToList();
+        ResultadoDaEmpresa Calcular(RegimeComparado r)
+        {
+            cancelar.ThrowIfCancellationRequested();
+            // Grupos copiados: a conta guardada de cada um é da cópia, e a da tela normal não é expulsa.
+            return CalculoDaEmpresa.Calcular(Copia(e, r, simples, [.. grupos.Where(g => !fora.ContainsKey(g.Id)).Select(g => g with { })]), h, t);
+        }
+        foreach (var r in porRegime)
+        {
+            contas[r] = Calcular(r);
+            foreach (var g in contas[r].ForaDaConta)
+            {
+                fora.TryAdd(g.Id, g);
+            }
+        }
+        // O que fica fora em um regime sai de todos: senão a diferença seria de itens, e não de imposto.
+        foreach (var r in porRegime.Where(r => contas[r].Grupos.Any(g => fora.ContainsKey(g.Grupo))).ToList())
+        {
+            contas[r] = Calcular(r);
+        }
+
+        List<Grupo> naConta = [.. grupos.Where(g => !fora.ContainsKey(g.Id))];
+        var travas = Travas(e, h, t, simples, semSimples, naConta, supostos, [.. fora.Values], contas);
+        var periodos = t.Periodos(h.InicioDaCobranca);
+        var linhas = new List<RegimesNoPeriodo>();
+        foreach (var periodo in new Periodo?[] { null }.Concat(periodos))
+        {
+            var id = periodo?.Id ?? CalculoHoje.Id;
+            var valores = new Dictionary<RegimeComparado, ValorDoRegime>();
+            foreach (var (r, conta) in contas)
+            {
+                // Antes da cobrança, não há o que pagar por fora.
+                if (r == RegimeComparado.SimplesPorFora && periodo is null or { EhTeste: true })
+                {
+                    continue;
+                }
+                var mes = periodo is null ? conta.Hoje : conta.Periodos.First(m => m.Periodo == id);
+                valores[r] = Valor(mes, r, simples, periodo ?? periodos[0], h, t);
+            }
+            var valem = travas.Where(x => x.Quando(periodo)).ToList();
+            bool Travado(RegimeComparado outro, bool comSimples) =>
+                valem.Any(x => (comSimples || !x.SoDoSimples) && (x.Contra is null || x.Contra == outro));
+            var comparacoes = Comparacoes(valores, outro => Travado(outro, true));
+            var motivos = valem.Select(x => x.Motivo).Distinct(StringComparer.Ordinal).ToList();
+            linhas.Add(new(id, valores, motivos.Count == 0 ? Titulo(id, valores) : "", comparacoes,
+                Conclusoes(valores, comparacoes, Travado(RegimeComparado.Presumido, false) || Travado(RegimeComparado.Real, false)),
+                motivos, [.. DoSemestre(id)]));
+        }
+
+        List<string> gerais = [];
+        if (semSimples is null)
+        {
+            gerais.Add("Não conferimos se a atividade da empresa pode optar pelo Simples.");
+        }
+        var vendas = e.Grupos.Where(g => g.Area == Area.Vendas).Sum(g => g.Operacao.ValorDaOperacao);
+        if (vendas * 12 > LimiteDoPresumido)
+        {
+            gerais.Add("Com estas vendas, a empresa passa de R$ 78.000.000,00 no ano, o limite do Lucro Presumido.");
+        }
+        return new(colunas, linhas, [.. travas.Select(x => x.Motivo).Distinct(StringComparer.Ordinal)], gerais, [.. fora.Values]);
+
+        // A opção por fora do primeiro semestre de 2027 já foi feita ou perdida.
+        IReadOnlyList<string> DoSemestre(string id) => semSimples is null && id.StartsWith("2027", StringComparison.Ordinal)
+            ? ["Para o primeiro semestre de 2027, o prazo de escolher o Simples por fora já fechou. A próxima escolha vale a partir de julho de 2027."]
+            : [];
+    }
+
+    private static bool EhSimples(RegimeComparado r) => r is RegimeComparado.SimplesDentro or RegimeComparado.SimplesPorFora;
+
+    private static DadosDaEmpresa Copia(DadosDaEmpresa e, RegimeComparado r, DadosDoSimples? simples, IReadOnlyList<Grupo> grupos) => e with
+    {
+        Regime = r switch { RegimeComparado.Real => RegimeVendedor.LucroReal, RegimeComparado.Presumido => RegimeVendedor.LucroPresumido, _ => RegimeVendedor.SimplesNacional },
+        Simples = EhSimples(r) ? simples : null,
+        SimplesParaComparar = null,
+        PorForaDoDas = r == RegimeComparado.SimplesPorFora,
+        RepasseDosFornecedores = 0,
+        Grupos = grupos,
+    };
+
+    /// <summary>
+    /// Quem está no Simples não guarda o ICMS, o ISS nem o IPI de hoje. Sem eles, os outros regimes sairiam baratos demais:
+    /// o ICMS e o ISS entram supostos, só nesta conta, e o que o IPI faria falta fica de fora.
+    /// </summary>
+    private static (List<Grupo> Grupos, List<Grupo> Supostos, List<Grupo> SemIpi) Preparar(DadosDaEmpresa e, ITabelas t)
+    {
+        List<Grupo> grupos = [], supostos = [], semIpi = [];
+        foreach (var g in e.Grupos.Where(g => g.Area is Area.Vendas or Area.Compras or Area.Despesas && g.Operacao.ValorDaOperacao != 0))
+        {
+            var op = g.Operacao;
+            // Na venda, quem vende é a empresa. Na compra, é o fornecedor, e o do Simples paga pelo DAS.
+            var daEmpresa = g.Area == Area.Vendas;
+            if (e.Regime != RegimeVendedor.SimplesNacional || (!daEmpresa && op.Vendedor == RegimeVendedor.SimplesNacional))
+            {
+                grupos.Add(g);
+                continue;
+            }
+            if (op.Tipo == TipoOperacao.Mercadoria && op.Papel != PapelDoVendedor.Revende && op.Hoje.Ipi == 0)
+            {
+                semIpi.Add(g);
+                continue;
+            }
+            var hoje = op.Hoje;
+            if (op.PagaIcms && hoje.Icms == 0)
+            {
+                hoje = hoje with { Icms = t.IcmsInterno(op.Destino).Valor };
+            }
+            if (op.PagaIss && hoje.Iss == 0)
+            {
+                hoje = hoje with { Iss = IssSuposto };
+            }
+            var suposto = hoje == op.Hoje ? g : g with { Operacao = op with { Hoje = hoje } };
+            grupos.Add(suposto);
+            if (suposto != g)
+            {
+                supostos.Add(suposto);
+            }
+        }
+        return (grupos, supostos, semIpi);
+    }
+
+    private static ValorDoRegime Valor(MesDaEmpresa mes, RegimeComparado r, DadosDoSimples? simples, Periodo periodo, Hipoteses h, ITabelas t)
+    {
+        var principal = mes.Impostos.Where(x => x.Key != Imposto.Das).Sum(x => x.Value.ARecolher);
+        decimal? soDoDas = null;
+        if (EhSimples(r))
+        {
+            var das = mes.Impostos.GetValueOrDefault(Imposto.Das)?.Debito ?? 0;
+            var valores = SimplesNacional.Calcular(simples! with { ReceitaDoMes = mes.Vendas }, periodo, t, h.Arredondamento).Valores;
+            soDoDas = das == 0 ? 0 : new[] { Tributo.Irpj, Tributo.Csll, Tributo.Cpp }.Sum(x => valores.GetValueOrDefault(x));
+            principal += das - soDoDas.Value;
+        }
+        return new(principal, soDoDas, mes.SaldoCredor, mes.Valor("clientes.credito"));
+    }
+
+    private static List<Trava> Travas(
+        DadosDaEmpresa e, Hipoteses h, ITabelas t, DadosDoSimples? simples, string? semSimples,
+        List<Grupo> grupos, List<Grupo> supostos, List<Grupo> fora, Dictionary<RegimeComparado, ResultadoDaEmpresa> contas)
+    {
+        List<Trava> travas = [];
+        static bool Sempre(Periodo? p) => true;
+        // Hoje e os períodos de teste: o PIS e a Cofins ainda valem.
+        static bool ComPisCofins(Periodo? p) => p is null or { EhTeste: true };
+        static bool ComIcms(Periodo? p) => p is null || p.Inicio.Year < 2033;
+        if (fora.Count > 0)
+        {
+            var itens = fora.Count == 1 ? "1 item ficou" : $"{fora.Count} itens ficaram";
+            travas.Add(new($"{itens} fora da conta nos quatro regimes, {FormatoBr.Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês.", Sempre));
+        }
+        if (contas.Values.Any(c => c.Avisos.Any(a => a.Codigo == "falta-responder")))
+        {
+            travas.Add(new("Há pergunta sem resposta na empresa.", Sempre));
+        }
+        if (e.VendasComStFora > 0 || e.ComprasComStFora > 0)
+        {
+            travas.Add(new("Há volume com ICMS-ST que não entra na conta.", Sempre));
+        }
+        if (supostos.Count > 0)
+        {
+            var itens = supostos.Count == 1 ? "1 item" : $"{supostos.Count} itens";
+            travas.Add(new($"O ICMS ou o ISS de {itens} é suposto, porque a empresa no Simples não os guarda: o ICMS pela alíquota do estado e o ISS suposto pelo máximo, 5%. Produto isento, com base reduzida ou com ICMS-ST pode tornar a suposição errada.", Sempre));
+        }
+        if (grupos.Any(g => g.Operacao.Hoje.PisCofins is PisCofinsHoje.Informado or PisCofinsHoje.Cumulativo))
+        {
+            travas.Add(new("Há PIS e Cofins de hoje digitado ou cumulativo, que fica igual em todos os regimes.", ComPisCofins));
+        }
+        foreach (var g in grupos.Where(g => g.Area != Area.Vendas))
+        {
+            var (semPisCofins, semIcms) = SemRespostaSobreCredito(g, e, h, t);
+            if (semPisCofins)
+            {
+                travas.Add(new("Há compra ou despesa sem resposta sobre o crédito de PIS e Cofins.", ComPisCofins, Contra: RegimeComparado.Real));
+            }
+            if (semIcms)
+            {
+                travas.Add(new("Há compra ou despesa sem resposta sobre o crédito de ICMS.", ComIcms));
+            }
+        }
+        if (semSimples is not null)
+        {
+            return travas;
+        }
+        if (simples!.Receita12Meses > SimplesNacional.Sublimite)
+        {
+            travas.Add(new("Acima de R$ 3.600.000,00 em 12 meses, o ICMS e o ISS saem do DAS, e a conta do Simples fica incompleta.", Sempre, true));
+        }
+        if (simples.Anexo == AnexoSimples.IV)
+        {
+            travas.Add(new("No Anexo IV, a CPP também fica fora do DAS.", Sempre, true));
+        }
+        if (grupos.Any(g => g.Area != Area.Vendas && g.Operacao.Tipo == TipoOperacao.Mercadoria && g.Operacao.Origem.Length > 0 && g.Operacao.Origem != e.Uf))
+        {
+            travas.Add(new("Há compra de outro estado: o Simples pode pagar ICMS antecipado ou diferença de alíquota fora do DAS.", Sempre, true));
+        }
+        if (e.Grupos.Any(g => g.Area == Area.Bens && g.Operacao.ValorDaOperacao != 0))
+        {
+            travas.Add(new("Há máquina: o crédito dela diminui a conta do Presumido e do Real, e não está na tabela.", Sempre, true));
+        }
+        if (EstoqueDeAbertura.ComDireito(e, t) > 0)
+        {
+            var pedido = EstoqueDeAbertura.Pedido(e, h);
+            travas.Add(new("A parcela do estoque de abertura diminui a CBS do Presumido e do Real, e a tabela não a desconta.",
+                p => p is not null && EstoqueDeAbertura.CaiNo(pedido, p), true));
+        }
+        var doSimples = grupos.Where(g => g.Area == Area.Vendas).Select(g => CalculoDaEmpresa.ParaAConta(g, Copia(e, RegimeComparado.SimplesDentro, simples, []), t).Operacao);
+        // Cada aviso só impede concluir enquanto o imposto de que ele fala existe: o monofásico é do PIS e da Cofins,
+        // e o Seletivo começa junto com a CBS.
+        static Func<Periodo?, bool> Quando(string codigo) => codigo.StartsWith("simples-monofasico", StringComparison.Ordinal) ? ComPisCofins
+            : codigo == "seletivo-simples" ? p => p is { EhTeste: false }
+            : Sempre;
+        travas.AddRange(doSimples.SelectMany(op => Comparador.AvisosDoDas(op, h, t)).DistinctBy(a => a.Texto)
+            .Select(a => new Trava(a.Texto, Quando(a.Codigo), true)));
+        return travas;
+    }
+
+    /// <summary>
+    /// A regra padrão não deu crédito, ninguém disse que não dá, e respondendo que sim haveria crédito.
+    /// Na revenda o crédito é automático, e não há o que perguntar.
+    /// </summary>
+    private static (bool PisCofins, bool Icms) SemRespostaSobreCredito(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    {
+        var op = CalculoDaEmpresa.ParaAConta(g, Copia(e, RegimeComparado.Real, null, []), t).Operacao;
+        var hoje = CalculoHoje.Calcular(op, h, t);
+        var padrao = CreditosDoComprador.Calcular(hoje, true, op, t).PorTributo;
+        var (icms, pisCofins, cbsEIbs) = (op.Creditos?.Icms, op.Creditos?.PisCofins, op.Creditos?.CbsEIbs);
+        var sim = CreditosDoComprador.Calcular(hoje, true, op with { Creditos = new(icms ?? true, pisCofins ?? true, cbsEIbs) }, t).PorTributo;
+        bool Falta(Tributo x, bool? resposta) => resposta is null && padrao.GetValueOrDefault(x) == 0 && sim.GetValueOrDefault(x) > 0;
+        return (Falta(Tributo.Pis, pisCofins), Falta(Tributo.Icms, icms));
+    }
+
+    private static List<ComparacaoDoSimples> Comparacoes(Dictionary<RegimeComparado, ValorDoRegime> valores, Func<RegimeComparado, bool> travado) =>
+    [
+        .. from simples in Todos.Select(x => x.Regime).Where(x => EhSimples(x) && valores.ContainsKey(x))
+           from outro in new[] { RegimeComparado.Presumido, RegimeComparado.Real }.Where(valores.ContainsKey)
+               // O que falta no outro só pode aumentar a conta dele: por isso a conclusão vale em um sentido só.
+           let veredito = travado(outro) ? Veredito.SemConclusao
+               : valores[simples].Inteiro < valores[outro].Principal - valores[outro].SaldoCredor ? Veredito.PagaMenos
+               : Veredito.NaoDaParaConcluir
+           select new ComparacaoDoSimples(simples, outro, veredito),
+    ];
+
+    private static string Titulo(string periodo, Dictionary<RegimeComparado, ValorDoRegime> valores)
+    {
+        if (valores.Count == 0)
+        {
+            return "";
+        }
+        var menor = valores.Values.Min(v => v.Principal);
+        var quais = Todos.Where(x => valores.TryGetValue(x.Regime, out var v) && v.Principal - menor <= Indicador.Tolerancia).Select(x => x.Nome).ToList();
+        var quando = periodo == CalculoHoje.Id ? "hoje" : $"em {Textos.NaFrase(periodo)}";
+        // Empatados todos os que há, nenhum paga menos que outro.
+        var frase = quais.Count == 1 ? "paga menos" : quais.Count == valores.Count ? "pagam o mesmo" : "pagam menos";
+        return $"Nos impostos sobre vendas e compras, {Textos.Lista(quais)} {frase} {quando}.";
+    }
+
+    private static string Nome(RegimeComparado r) => Todos.First(x => x.Regime == r).Nome;
+
+    private static List<string> Conclusoes(Dictionary<RegimeComparado, ValorDoRegime> valores, List<ComparacaoDoSimples> comparacoes, bool semPresumidoComReal)
+    {
+        List<string> frases = [.. comparacoes.Select(c => $"{Nome(c.Simples)} contra {Nome(c.Outro)}: " + c.Veredito switch
+        {
+            Veredito.PagaMenos => SimplesPagaMenos,
+            Veredito.NaoDaParaConcluir => NaoDaParaConcluir,
+            _ => "sem conclusão neste período.",
+        })];
+        if (!semPresumidoComReal && valores.TryGetValue(RegimeComparado.Presumido, out var presumido) && valores.TryGetValue(RegimeComparado.Real, out var real))
+        {
+            var diferenca = presumido.Principal - real.Principal;
+            frases.Add(Math.Abs(diferenca) <= Indicador.Tolerancia ? Empate
+                : $"Lucro {(diferenca < 0 ? "Presumido" : "Real")} tem {FormatoBr.Reais(Math.Abs(diferenca))} a menos que o Lucro {(diferenca < 0 ? "Real" : "Presumido")} nesses impostos.");
+        }
+        return frases;
+    }
+}

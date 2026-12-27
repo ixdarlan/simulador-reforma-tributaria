@@ -80,6 +80,9 @@
         <DataTemplate DataType="{x:Type t:TabelasVM}">
             <p:PaginaDasTabelas />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type t:RegimesVM}">
+            <p:PaginaDosRegimes />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type t:ImportarVM}">
             <p:PaginaImportar />
         </DataTemplate>

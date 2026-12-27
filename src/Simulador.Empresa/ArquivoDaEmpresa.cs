@@ -40,6 +40,7 @@ public static class ArquivoDaEmpresa
             || !PapeisServem(e.PapeisNosMonofasicos) || !FornecedoresServem(e.PapeisDosFornecedores)
             || e.Inventario is null || e.Inventario.Any(i => i?.Nome is null || i.Valor is < 0 or > MaiorValor)
             || (e.Regime == RegimeVendedor.SimplesNacional) != (e.Simples is not null)
+            || (e.SimplesParaComparar is { } s && (s.Receita12Meses is < 0 or > MaiorValor || s.ReceitaDoMes is < 0 or > MaiorValor || !Enum.IsDefined(s.Anexo)))
             || e.RepasseDosFornecedores is < 0 or > 100 || e.OutrasDespesas is < 0 or > MaiorValor || e.Estoque is < 0 or > MaiorValor
             || e.VendasComStFora is < 0 or > MaiorValor || e.ComprasComStFora is < 0 or > MaiorValor
             || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650
