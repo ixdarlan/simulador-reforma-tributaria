@@ -293,19 +293,23 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
         var q = Tabela!;
         var situacoes = q.Linhas.First(l => l.Titulo == Situacoes).Celulas;
         var texto = new StringBuilder("período;item;valor;unidade;situação\r\n");
-        for (var c = 0; c < q.Colunas.Count; c++)
+        IReadOnlyList<IReadOnlyList<LinhaDoQuadro>> blocos = q.BlocosDaPlanilha.Count > 0 ? q.BlocosDaPlanilha : [[.. q.Linhas.Where(l => l.Titulo != Situacoes)]];
+        foreach (var bloco in blocos)
         {
-            foreach (var l in q.Linhas.Where(l => l.Titulo != Situacoes))
+            for (var c = 0; c < q.Colunas.Count; c++)
             {
-                var celula = l.Celulas[c];
-                if (celula == NaoCalculado)
+                foreach (var l in bloco)
                 {
-                    texto.Append(Textos.Curto(q.Periodos[c])).Append(';').Append(ParaCelula(l.Titulo)).Append(';').Append(celula).Append(";;").Append(situacoes[c]).Append("\r\n");
-                    continue;
+                    var celula = l.Celulas[c];
+                    if (celula == NaoCalculado)
+                    {
+                        texto.Append(Textos.Curto(q.Periodos[c])).Append(';').Append(ParaCelula(l.Titulo)).Append(';').Append(celula).Append(";;").Append(situacoes[c]).Append("\r\n");
+                        continue;
+                    }
+                    var valor = celula.TrimEnd('%').Replace(".", "", StringComparison.Ordinal).Replace("+", "", StringComparison.Ordinal).Replace('−', '-');
+                    texto.Append(Textos.Curto(q.Periodos[c])).Append(';').Append(ParaCelula(l.Titulo)).Append(';').Append(valor.Contains(',', StringComparison.Ordinal) ? valor : valor + ",0").Append(';')
+                        .Append(celula.EndsWith('%') ? "%" : "R$").Append(';').Append(situacoes[c]).Append("\r\n");
                 }
-                var valor = celula.TrimEnd('%').Replace(".", "", StringComparison.Ordinal).Replace("+", "", StringComparison.Ordinal).Replace('−', '-');
-                texto.Append(Textos.Curto(q.Periodos[c])).Append(';').Append(ParaCelula(l.Titulo)).Append(';').Append(valor.Contains(',', StringComparison.Ordinal) ? valor : valor + ",0").Append(';')
-                    .Append(celula.EndsWith('%') ? "%" : "R$").Append(';').Append(situacoes[c]).Append("\r\n");
             }
         }
         return ComRessalva(texto.ToString(), ParaCelula(Ressalva));
