@@ -66,6 +66,30 @@ public class ErrosDaPlanilhaTestes
         Assert.Equal(1500, Entram(c));
     }
 
+    // O Subtotal do Excel escreve o grupo antes: "Bebidas Total", sem código.
+    [Fact]
+    public void Nome_terminado_em_total_sem_codigo_que_fecha_o_bloco_e_total()
+    {
+        var c = Conferir("Produto | Valor\nCerveja | 60,00\nSuco | 40,00\nBebidas Total | 100,00\nPanela | 30,00\nUtensílios Total | 30,00\nTotal Geral | 130,00");
+
+        Assert.Equal([false, false, true, false, true, true], c.Select(l => l.Situacao == SituacaoDaLinha.Total));
+        Assert.Equal(130, Entram(c));
+    }
+
+    [Theory]
+    // Não fecha a soma do bloco: é um produto.
+    [InlineData("Produto | Valor\nArroz | 10,00\nFeijão | 20,00\nCreme dental Total | 12,00")]
+    // Fecha a soma, mas tem NCM: é um produto.
+    [InlineData("Produto | NCM | Valor\nArroz | | 10,00\nFeijão | | 20,00\nCreme dental Total | 3306.10.00 | 30,00")]
+    // O bloco é o que vem depois do último subtotal, e não a lista inteira.
+    [InlineData("Produto | Valor\nArroz | 10,00\nSubtotal | 10,00\nFeijão | 20,00\nCreme dental Total | 30,00")]
+    public void Produto_com_total_no_fim_do_nome_continua_produto(string texto)
+    {
+        var c = Conferir(texto);
+
+        Assert.True(c[^1].Entra);
+    }
+
     [Theory]
     [InlineData(OndeColar.Vendas)]
     [InlineData(OndeColar.Estoque)]

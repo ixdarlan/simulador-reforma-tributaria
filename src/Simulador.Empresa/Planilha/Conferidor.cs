@@ -68,7 +68,7 @@ public static partial class Conferidor
             var (nome, codigo, escrito) = (Na(linha, Campo.Nome), Na(linha, Campo.Codigo), Na(linha, Campo.Valor));
             var valor = FormatoBr.Ler(escrito);
             var oculta = linha.Oculta && !escolhas.ComOcultas;
-            var total = EhTotal(linha, temNome && nome.Length == 0, Codigo(codigo, _ => { }), valor, soma, desdeOTotal);
+            var total = EhTotal(linha, nome, temNome, Codigo(codigo, _ => { }), valor, soma, desdeOTotal);
             LinhaConferida Conferida(SituacaoDaLinha situacao, LinhaColada? lida) => new(linha.Numero, nome, codigo, escrito, situacao, problemas, lida);
             // A soma vai pelo que está escondido no Excel, e não pela escolha de incluir: o total da planilha não muda com ela.
             void Acumular(decimal quanto)
@@ -280,16 +280,24 @@ public static partial class Conferidor
         }
     }
 
-    /// <summary>Diz total, ou não tem nome nem código e o valor é a soma do que veio antes.</summary>
-    private static bool EhTotal(LinhaDaPlanilha linha, bool faltaNome, string? codigo, decimal? valor, Somas soma, Somas desdeOTotal)
+    /// <summary>
+    /// Sem código: diz total; ou o valor é a soma do que veio antes e a linha não tem nome ou começa com total; ou o nome
+    /// acaba em total, como no Subtotal do Excel, e o valor é a soma do que veio depois do último total.
+    /// </summary>
+    private static bool EhTotal(LinhaDaPlanilha linha, string nome, bool temNome, string? codigo, decimal? valor, Somas soma, Somas desdeOTotal)
     {
         if (codigo is not null)
         {
             return false;
         }
-        var fecha = valor is > 0 && (soma.Fecha(valor.Value) || desdeOTotal.Fecha(valor.Value));
-        return SoTotal(linha) || (fecha && (faltaNome || linha.Celulas.Any(ComecaComTotal)));
+        var fechaOBloco = valor is > 0 && desdeOTotal.Fecha(valor.Value);
+        var fecha = fechaOBloco || (valor is > 0 && soma.Fecha(valor.Value));
+        return SoTotal(linha)
+            || (fecha && ((temNome && nome.Length == 0) || linha.Celulas.Any(ComecaComTotal)))
+            || (fechaOBloco && TerminaComTotal(nome));
     }
+
+    private static bool TerminaComTotal(string nome) => Palpite.Palavras(nome) is [_, .., "total" or "totais" or "subtotal"];
 
     // "Total do mês" é um total. "Total Flex, óleo de motor" é um produto.
     private static bool SoTotal(LinhaDaPlanilha linha) => linha.Celulas.Any(c => ComecaComTotal(c) && Palpite.Palavras(c).Skip(1).All(p => DepoisDeTotal.Contains(p) || DeTotal.Contains(p)));
