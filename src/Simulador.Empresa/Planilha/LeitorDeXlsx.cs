@@ -12,7 +12,10 @@ namespace Simulador.Empresa.Planilha;
 internal sealed class LeitorDeXlsx : ArquivoDePlanilha
 {
     private const long MaiorAberto = 300_000_000;
-    private const int MaximoDePartes = 2_000, MaximoDeTextos = 1_000_000, MaximoDeCelulas = 5_000_000, LinhasDeTitulo = 20, MaiorTitulo = 5, AvisarACada = 500, MaiorTexto = 100_000;
+    private const int MaximoDePartes = 2_000, MaximoDeTextos = 1_000_000, MaximoDeCelulas = 5_000_000, LinhasDeTitulo = 20, MaiorTitulo = 5, AvisarACada = 500, MaiorTexto = 32_767;
+
+    /// <summary>As letras de todas as células somadas: um texto repetido custa pouco no arquivo e muito na conta.</summary>
+    private const long MaximoDeLetras = 50_000_000;
 
     private readonly byte[] _arquivo;
     private readonly List<(string Nome, string Parte)> _abas = [];
@@ -131,7 +134,8 @@ internal sealed class LeitorDeXlsx : ArquivoDePlanilha
             if (xml is { NodeType: XmlNodeType.Element, LocalName: "si" })
             {
                 cancelar.ThrowIfCancellationRequested();
-                textos.Add(TextoRico(xml));
+                // Arrumado uma vez só: arrumar a cada célula copiaria o texto a cada uma.
+                textos.Add(TextoEmLinhas.Limpar(TextoRico(xml)));
                 if (textos.Count > MaximoDeTextos)
                 {
                     throw new ErroDaPlanilha(ErroDaPlanilha.Grande);
@@ -229,7 +233,7 @@ internal sealed class LeitorDeXlsx : ArquivoDePlanilha
         List<LinhaDaPlanilha> linhas = [];
         List<string> celulas = [];
         List<(int Linha, int De, int Ate)> mescladas = [];
-        var (numero, coluna, oculta, total, cortada) = (0, 0, false, 0, false);
+        var (numero, coluna, oculta, total, letras, cortada) = (0, 0, false, 0, 0L, false);
         using var xml = Abrir(zip, parte) ?? throw new ErroDaPlanilha(ErroDaPlanilha.Estragada);
         while (xml.Read())
         {
@@ -263,7 +267,7 @@ internal sealed class LeitorDeXlsx : ArquivoDePlanilha
                         }
                         celulas[onde] = valor;
                     }
-                    if (++total > MaximoDeCelulas)
+                    if (++total > MaximoDeCelulas || (letras += valor.Length) > MaximoDeLetras)
                     {
                         throw new ErroDaPlanilha(ErroDaPlanilha.Grande);
                     }
@@ -341,13 +345,13 @@ internal sealed class LeitorDeXlsx : ArquivoDePlanilha
         {
             return temFormula && !temValor ? FormulaSemValor : "";
         }
-        return TextoEmLinhas.Limpar(tipo switch
+        return tipo switch
         {
             "s" => int.TryParse(texto, out var i) && i >= 0 && i < _textos!.Length ? _textos[i] : throw new ErroDaPlanilha(ErroDaPlanilha.Estragada),
             "b" => texto == "1" ? "Sim" : "Não",
-            "n" => Numero(texto, estilo >= 0 && estilo < _formatos!.Length ? _formatos[estilo] : Formato.Numero),
-            _ => texto,
-        });
+            "n" => TextoEmLinhas.Limpar(Numero(texto, estilo >= 0 && estilo < _formatos!.Length ? _formatos[estilo] : Formato.Numero)),
+            _ => TextoEmLinhas.Limpar(texto),
+        };
     }
 
     /// <summary>Do jeito que se escreve no Brasil, para passar pelo mesmo leitor dos campos da tela.</summary>

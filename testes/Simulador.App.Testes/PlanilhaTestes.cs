@@ -55,7 +55,7 @@ public sealed class PlanilhaTestes : IDisposable
     {
         var p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha());
         Assert.True(p.NasColunas);
-        Assert.Equal(["A: Descrição", "C: Valor total", "B: NCM", "D: Alíq. ICMS"], p.Campos.Select(c => c.Opcoes.First(o => o.Valor == c.Coluna).Nome));
+        Assert.Equal(["A: Descrição", "C: Valor total", "B: NCM", "D: Alíq. ICMS", "Não tem"], p.Campos.Select(c => c.Opcoes.First(o => o.Valor == c.Coluna).Nome));
         Esperar(p.Seguir());
         Assert.Equal("2 produtos, R$ 1.500,00.", Limpo(p.Resposta));
         Assert.Equal(("Trazer 2 produtos", "4", "3", "1"), (p.TextoDoBotao, p.QuantasTodas, p.QuantasEntram, p.QuantasDeFora));
@@ -104,7 +104,7 @@ public sealed class PlanilhaTestes : IDisposable
         var valor = p.Campos.First(c => c.Campo == Campo.Valor);
         Assert.Equal(CampoDaPlanilha.Nenhuma, valor.Coluna);
         Esperar(p.Seguir());
-        Assert.Equal((true, "Escolha a coluna de Valor."), (p.NasColunas, valor.Erro));
+        Assert.Equal((true, "Escolha a coluna de Valor do mês."), (p.NasColunas, valor.Erro));
         valor.Coluna = 0;
         Assert.Equal("Esta coluna já é a de Produto. Escolha outra.", valor.Erro);
         Esperar(p.Seguir());
@@ -247,6 +247,71 @@ public sealed class PlanilhaTestes : IDisposable
         Assert.Equal((false, true), (p.TemErro, p.NasColunas));
     });
 
+    [Fact]
+    public void A_janela_mostra_o_que_ficou_de_fora_e_o_que_falta() => ComEmpresa((vm, _) =>
+    {
+        const string texto = "Produto;NCM;Valor;CST\nArroz;;10.000,00;000\nCopo;3924.10.00;5.000,00;000\nCerveja;2203.00.00;300,00;060\nDevolução;3924.10.00;-200,00;000\n";
+        const string devolucao = "R$ 200,00 em linhas negativas, como devolução ou desconto, não foram descontados.";
+        const string substituicao = "Ficou de fora o que tem substituição tributária, R$ 300,00. O programa ainda não faz essa conta.";
+        var p = new PlanilhaVM(vm.Empresa.Vendas.DaPlanilha(), vm.Arquivo.Colunas);
+        var janela = ForaDaTela.Levar(new JanelaPlanilha(p, _ => null));
+        List<string> ditas = [];
+        Leitor.Disse += ditas.Add;
+        janela.Show();
+        try
+        {
+            Esperar(p.Abrir("loja.csv", Texto(texto)));
+            var cst = p.Campos.First(c => c.Campo == Campo.Cst);
+            Assert.Equal((3, false, "CST ou CSOSN"), (cst.Coluna, cst.Obrigatorio, cst.Nome));
+            Esperar(p.Seguir());
+
+            var alertas = (TextBlock)janela.FindName("Alertas");
+            Assert.True(alertas.IsVisible);
+            Assert.Equal($"{devolucao}\n{substituicao}\n1 produto sem NCM ou NBS (67% do valor): entra com a tributação integral.", Limpo(alertas.Text));
+            Assert.Contains(ditas, d => Limpo(d).Contains(substituicao, StringComparison.Ordinal));
+            Assert.Equal("Sem código: entra com a tributação integral.", p.Linhas.First(l => l.Nome == "Arroz").Motivo);
+            var cerveja = p.Linhas.First(l => l.Nome == "Cerveja");
+            Assert.Equal((false, true, "O programa ainda não faz a conta da substituição tributária."), (cerveja.Entra, cerveja.PodeEntrar, cerveja.Motivo));
+
+            // Marcada pela pessoa, sai do aviso.
+            cerveja.Entra = true;
+            Assert.Equal($"{devolucao}\n1 produto sem NCM ou NBS (65% do valor): entra com a tributação integral.", Limpo(p.Alertas));
+            cerveja.Entra = false;
+            Esperar(p.Seguir());
+            // Muda o aviso, não a conta.
+            Assert.Equal([("Arroz", null, 10_000m), ("Copo", "39241000", 5_000m)], vm.Empresa.Vendas.Itens.Select(i => (i.Nome, i.Grupo.Operacao.Produto, i.Grupo.Operacao.ValorDaOperacao)));
+        }
+        finally
+        {
+            Leitor.Disse -= ditas.Add;
+            janela.Close();
+        }
+    });
+
+    [Fact]
+    public void Colar_sem_coluna_de_codigo_nao_abre_a_janela_e_o_recado_diz() => ComEmpresa((vm, janela) =>
+    {
+        List<JanelaPlanilha> abertas = [];
+        janela.Mostrar = j => abertas.Add((JanelaPlanilha)j);
+
+        janela.Colar(vm.Empresa.Compras.DaPlanilha(), "Produto\tValor\nCopo\t10,00\nPrato\t20,00");
+
+        Assert.Empty(abertas);
+        Assert.Equal($"2 linhas, R$ 30,00. {Colagem.SemColunaDeCodigo}", Limpo(vm.Arquivo.Recado));
+    });
+
+    [Fact]
+    public void Vendas_e_compras_dizem_que_o_valor_e_do_mes() => ComEmpresa((vm, _) =>
+    {
+        ListaDaPlanilha[] listas = [vm.Empresa.Vendas.DaPlanilha(), vm.Empresa.Compras.DaPlanilha(), vm.Empresa.EstoqueDaPlanilha(), vm.Empresa.Bens.DaPlanilha()];
+
+        var abertas = listas.Select(l => Aberta(vm, l)).ToList();
+
+        Assert.Equal(["Valor do mês", "Valor do mês", "Custo", "Preço"], abertas.Select(p => p.Campos.First(c => c.Campo == Campo.Valor).Nome));
+        abertas.ForEach(p => Esperar(p.Seguir()));
+        Assert.Equal([true, true, false, false], abertas.Select(p => p.Complemento.StartsWith("É o valor de um mês.", StringComparison.Ordinal)));
+    });
+
     [Theory]
     [InlineData(100)]
     [InlineData(200)]
@@ -319,7 +384,7 @@ public sealed class PlanilhaTestes : IDisposable
         void Colar(string texto) => janela.Colar(vm.Empresa.Vendas.DaPlanilha(), texto);
         Colar("Produto\tValor\nCopo\t10,00");
         Assert.Empty(abertas);
-        Assert.Equal("1 linha, R$ 10,00.", Limpo(vm.Arquivo.Recado));
+        Assert.Equal($"1 linha, R$ 10,00. {Colagem.SemColunaDeCodigo}", Limpo(vm.Arquivo.Recado));
         // Já há um: a pessoa diz se troca ou se junta.
         Colar("Produto\tValor\nPrato\t10,00");
         var p = (PlanilhaVM)Assert.Single(abertas).DataContext;

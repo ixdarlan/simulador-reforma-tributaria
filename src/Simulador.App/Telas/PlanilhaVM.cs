@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using Simulador.App.Base;
 using Simulador.Empresa;
 using Simulador.Empresa.Planilha;
@@ -18,7 +19,7 @@ public sealed record ListaDaPlanilha(OndeColar Onde, string Titulo, string Um, s
 }
 
 /// <summary>Um campo da lista e a coluna que o preenche.</summary>
-public sealed class CampoDaPlanilha(Campo campo, string nome, bool obrigatorio, Action<CampoDaPlanilha> mudou) : Observavel
+public sealed class CampoDaPlanilha(Campo campo, string nome, bool obrigatorio, Action<CampoDaPlanilha> mudou, string dica = "") : Observavel
 {
     public const int Nenhuma = -1;
     private int _coluna = Nenhuma;
@@ -29,6 +30,11 @@ public sealed class CampoDaPlanilha(Campo campo, string nome, bool obrigatorio, 
     public string Nome => nome;
 
     public bool Obrigatorio => obrigatorio;
+
+    /// <summary>O que se escreve na coluna e onde achar.</summary>
+    public string Dica => dica;
+
+    public bool TemDica => Dica.Length > 0;
 
     public IReadOnlyList<Opcao<int>> Opcoes { get; private set; } = [];
 
@@ -148,16 +154,22 @@ public sealed class PlanilhaVM : Observavel
     {
         (_lista, _lembradas) = (lista, lembradas);
         _somar = lista.Onde is not (OndeColar.Contratos or OndeColar.Bens);
-        CampoDaPlanilha Novo(Campo campo, string nome, bool obrigatorio = false) => new(campo, nome, obrigatorio, Escolheu);
+        CampoDaPlanilha Novo(Campo campo, string nome, bool obrigatorio = false) => new(campo, nome, obrigatorio, Escolheu, campo switch
+        {
+            Campo.Codigo => "NCM tem 8 números e NBS, 9. Vem na nota fiscal.",
+            Campo.Aliquota when lista.Onde == OndeColar.Estoque => "Como 9,25. Com 0, o item não dá crédito.",
+            Campo.Aliquota => "Como 18 ou 18%. Vazia, vale a padrão.",
+            _ => "",
+        });
         var codigo = Novo(Campo.Codigo, lista.Onde is OndeColar.Contratos ? "NBS ou NCM" : "NCM ou NBS");
         Campos = lista.Onde switch
         {
             OndeColar.Cadastros => [Novo(Campo.Nome, "Produto", true), codigo],
             OndeColar.Estoque => [Novo(Campo.Nome, "Item", true), Novo(Campo.Valor, "Custo", true), codigo, Novo(Campo.Aliquota, "Alíquota de PIS e Cofins")],
             OndeColar.Contratos => [Novo(Campo.Nome, "Contrato", true), Novo(Campo.Valor, "Valor do mês", true), codigo, Novo(Campo.Aliquota, "Alíquota de ISS ou ICMS"), Novo(Campo.Inicio, "Começa em"), Novo(Campo.Fim, "Acaba em")],
-            OndeColar.Compras => [Novo(Campo.Nome, "Produto", true), Novo(Campo.Valor, "Valor", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS"), Novo(Campo.Tipo, "Mercadoria ou despesa")],
+            OndeColar.Compras => [Novo(Campo.Nome, "Produto", true), Novo(Campo.Valor, "Valor do mês", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS"), Novo(Campo.Cst, "CST ou CSOSN"), Novo(Campo.Tipo, "Mercadoria ou despesa")],
             OndeColar.Bens => [Novo(Campo.Nome, "Máquina", true), Novo(Campo.Valor, "Preço", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS")],
-            _ => [Novo(Campo.Nome, "Produto", true), Novo(Campo.Valor, "Valor", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS ou ISS")],
+            _ => [Novo(Campo.Nome, "Produto", true), Novo(Campo.Valor, "Valor do mês", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS ou ISS"), Novo(Campo.Cst, "CST ou CSOSN")],
         };
     }
 
@@ -170,7 +182,8 @@ public sealed class PlanilhaVM : Observavel
             return copiadas.Count > 0 && lista.JaTem > 0;
         }
         var (linhas, avisos) = Colagem.Ler(texto, lista.Onde);
-        return linhas.Count == 0 ? copiadas.Any(l => l.Celulas.Count > 1) : lista.JaTem > 0 || avisos.Count > 0;
+        // A falta da coluna de código o recado diz: sozinha, não vale uma janela.
+        return linhas.Count == 0 ? copiadas.Any(l => l.Celulas.Count > 1) : lista.JaTem > 0 || avisos.Any(a => a != Colagem.SemColunaDeCodigo);
     }
 
     /// <summary>As linhas já estão na lista, ou a pessoa foi para outro lugar.</summary>
@@ -183,6 +196,11 @@ public sealed class PlanilhaVM : Observavel
     public string Recado { get; private set; } = "";
 
     public string Titulo => _lista.Titulo;
+
+    public string NomeDoModelo => ModeloDePlanilha.Nome(_lista.Onde);
+
+    /// <summary>A planilha de exemplo desta lista, com a marca que faz o Excel ler os acentos.</summary>
+    public byte[] Modelo() => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(ModeloDePlanilha.Texto(_lista.Onde))];
 
     public string NomeDoArquivo { get; private set; } = "";
 
@@ -284,7 +302,13 @@ public sealed class PlanilhaVM : Observavel
     public string Resposta => _somadas.Count == 0 ? "Nenhuma linha serve. Veja o que houve em cada uma."
         : _lista.Onde == OndeColar.Cadastros ? $"{_lista.Contar(_somadas.Count)}." : $"{_lista.Contar(_somadas.Count)}, {FormatoBr.Reais(_somadas.Sum(l => l.Valor))}.";
 
-    public string Complemento => _lista.Onde == OndeColar.Cadastros || _somadas.Count == 0 ? "Desmarque o que não deve entrar." : "Confira com o total da sua planilha e desmarque o que não deve entrar.";
+    public string Complemento => _lista.Onde == OndeColar.Cadastros || _somadas.Count == 0 ? "Desmarque o que não deve entrar."
+        : $"{(EhVendaOuCompra ? "É o valor de um mês. " : "")}Confira com o total da sua planilha e desmarque o que não deve entrar.";
+
+    /// <summary>O que muda a conta e não aparece olhando as primeiras linhas.</summary>
+    public string Alertas { get; private set; } = "";
+
+    public bool TemAlertas => Alertas.Length > 0;
 
     public string QuantasTodas => _todas.Count.ToString("0", null);
 
@@ -592,10 +616,27 @@ public sealed class PlanilhaVM : Observavel
         TemRepetidos = somadas.Count < _entram.Count;
         TextoDeSomar = $"{(_lista.Onde == OndeColar.Cadastros ? "Juntar" : "Somar")} os repetidos: {FormatoBr.SemZeros(_entram.Count)} linhas viram {_lista.Contar(somadas.Count)}";
         _somadas = Somar ? somadas : _entram;
-        foreach (var nome in (string[])[nameof(Resposta), nameof(Complemento), nameof(QuantasEntram), nameof(QuantasDeFora), nameof(TemRepetidos), nameof(TextoDeSomar), nameof(Falta), nameof(TextoDoBotao), nameof(PodeSeguir)])
+        Alertas = string.Join('\n', Conferidor.DoQueFicouDeFora(_todas.Where(l => !l.Entra).Select(l => l.Linha)).Concat(SemCodigo()));
+        foreach (var nome in (string[])[nameof(Alertas), nameof(TemAlertas), nameof(Resposta), nameof(Complemento), nameof(QuantasEntram), nameof(QuantasDeFora), nameof(TemRepetidos), nameof(TextoDeSomar), nameof(Falta), nameof(TextoDoBotao), nameof(PodeSeguir)])
         {
             Avisar(nome);
         }
+    }
+
+    private bool EhVendaOuCompra => _lista.Onde is OndeColar.Vendas or OndeColar.Compras;
+
+    /// <summary>Um resumo só, mesmo com milhares de linhas sem código.</summary>
+    private IEnumerable<string> SemCodigo()
+    {
+        var sem = _somadas.Where(l => !l.Despesa && l.Codigo is null).ToList();
+        if (!EhVendaOuCompra || sem.Count == 0)
+        {
+            yield break;
+        }
+        var parte = sem.Sum(l => l.Valor) * 100 / _somadas.Sum(l => l.Valor);
+        // Arredondar não pode dizer "0%" de algo, nem "100%" do que não é tudo.
+        var porcento = parte < 1 ? "menos de 1%" : parte > 99 && sem.Count < _somadas.Count ? "mais de 99%" : FormatoBr.Porcento(decimal.Round(parte, 0, MidpointRounding.AwayFromZero));
+        yield return $"{_lista.Contar(sem.Count)} sem NCM ou NBS ({porcento} do valor): {(sem.Count == 1 ? "entra" : "entram")} com a tributação integral.";
     }
 
     private void Trazer()
