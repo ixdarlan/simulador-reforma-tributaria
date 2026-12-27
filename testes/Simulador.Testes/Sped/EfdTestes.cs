@@ -421,6 +421,23 @@ public class EfdTestes
         Assert.DoesNotContain(Montar(Tres(g with { Mais = "|C180|55|01112026|30112026|P01|39241000||100,00|\r\n|C181|06|5102|100,00|0,00||||||" })).Empresa.Inventario, i => i.ForaDoCredito);
     }
 
+    // LC 214, art. 381: o monofásico das Leis 10.147 e 10.485 dá o crédito do estoque; o comprado em alíquota zero, não.
+    [Theory]
+    [InlineData("33030010", "04", "5102", false)]
+    [InlineData("10063021", null, null, true)]
+    [InlineData("94036000", "08", "7102", false)]
+    [InlineData("94036000", "06", "5102", true)]
+    public void No_estoque_o_credito_depende_de_como_o_item_foi_comprado(string ncm, string? cst, string? cfop, bool fora)
+    {
+        var g = G with { Inventario = new(2025, 12, 31) };
+        var venda = cst is null ? "" : $"\r\n|C180|55|01112026|30112026|ITEM|{ncm}||1000,00|\r\n|C181|{cst}|{cfop}|1000,00|0,00||||||";
+        var item = $"|0200|ITEM|Item||||00|{ncm}||||\r\n|H010|ITEM|UN|1,000|700,00|700,00|0||||";
+
+        var empresa = Montar(new ArquivosLidos().Com(Contribuicoes(g with { Mais = venda.TrimStart() })).Com(Icms(g with { Mais = item }))).Empresa;
+
+        Assert.Equal(fora, empresa.Inventario.Single(i => i.Valor == 700m).ForaDoCredito);
+    }
+
     [Fact]
     public void Inventarios_das_filiais_somam_e_lista_grande_demais_fica_no_total()
     {

@@ -291,8 +291,17 @@ public static class RascunhoDaEmpresa
                 var itens = Detalhe.Inventarios.SelectMany(i => i.Itens).GroupBy(i => i.Codigo).Select(g => g.First() with { Valor = Centavos(g.Sum(i => i.Valor)) })
                     .Where(i => i.Valor > 0).OrderByDescending(i => i.Valor).ToList();
                 // Pela metade, a lista daria um crédito menor: acima do limite, fica só o total.
-                return itens.Count > MaximoDoInventario ? [] : [.. itens.Select(i => new Empresa.ItemDoInventario(i.Nome.Length > 0 ? i.Nome : i.Codigo, i.Ncm.Length > 0 ? i.Ncm : null, i.Valor, semPisCofins.Contains(i.Ncm)))];
+                return itens.Count > MaximoDoInventario ? [] : [.. itens.Select(i => new Empresa.ItemDoInventario(i.Nome.Length > 0 ? i.Nome : i.Codigo, i.Ncm.Length > 0 ? i.Ncm : null, i.Valor, SemCredito(i.Ncm, semPisCofins)))];
             }
+        }
+
+        // LC 214, art. 381: o monofásico das Leis 10.147 e 10.485 dá o crédito do estoque (II), mesmo revendido em zero; o que
+        // foi comprado com alíquota zero não dá (§ 1º, II).
+        private bool SemCredito(string ncm, IReadOnlySet<string> semPisCofins)
+        {
+            var regra = _t.RegraDoPisCofins(ncm);
+            return regra?.Tipo is not ("remedios" or "perfumaria" or "autopecas" or "pneus")
+                && (regra is { Tratamento: TratamentoDoPisCofins.Zero, Confirmar: false } || semPisCofins.Contains(ncm));
         }
 
         /// <summary>O que não dá crédito, mais o que ninguém respondeu, menos as outras receitas. IRPJ e CSLL ficam de fora.</summary>

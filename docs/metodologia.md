@@ -272,7 +272,7 @@ Cada produto vendido, cada compra e cada despesa é uma operação das seções 
 
 **Caixa.** Hoje, do meio do mês da venda até o vencimento passam cerca de 45 dias. Quando o banco separar CBS e IBS no pagamento, esse dinheiro deixa de girar: `−(CBS + IBS das vendas) × (45 − dias que o cliente leva para pagar) ÷ 30`. É uma vez só, e é estimativa.
 
-**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque voltam como crédito contra a CBS: `estoque × 9,25% ÷ 12` por mês, em 2027. Item com alíquota zero ou isento não entra. Sem a lista de itens, a conta é sobre o estoque inteiro. A parcela não entra na sobra do mês, porque acaba.
+**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque voltam como crédito contra a CBS: `estoque × 9,25% ÷ 12` por mês, em 2027. Item comprado com alíquota zero ou isento não entra. Remédios, perfumaria, autopeças e pneus entram, mesmo vendidos com alíquota zero (LC 214, art. 381, II); o crédito que o mesmo inciso dá a esses itens no Lucro Real ainda não é calculado. Sem a lista de itens, a conta é sobre o estoque inteiro. A parcela não entra na sobra do mês, porque acaba.
 
 **Máquinas.** O crédito de CBS e IBS vem inteiro na compra: `custo = preço − CBS − IBS`. O de ICMS vem em 48 parcelas e aparece à parte. No Lucro Real, hoje, o PIS e a Cofins também voltam. Para quem está no Lucro Presumido, uma máquina de R$ 10.000,00:
 
