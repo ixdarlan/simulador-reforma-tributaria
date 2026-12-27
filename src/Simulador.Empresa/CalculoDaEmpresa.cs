@@ -219,7 +219,8 @@ public static class CalculoDaEmpresa
     }
 
     /// <summary>Hoje e depois cada período.</summary>
-    internal static List<Linha> DaVenda(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    /// <param name="precoQueSobra">No Simples por fora, repassando: o preço que deixa sobrar o de hoje, e não o de dentro do DAS.</param>
+    internal static List<Linha> DaVenda(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t, bool precoQueSobra = false)
     {
         var hoje = CalculoHoje.Calcular(g.Operacao, h, t);
         List<Linha> linhas = [Vendida(g, hoje, true, t)];
@@ -227,9 +228,9 @@ public static class CalculoDaEmpresa
         var contas = Comparador.Periodos(g.Operacao, h, t);
         for (var i = 0; i < periodos.Count; i++)
         {
-            var conta = EhPorFora(e) && !periodos[i].EhTeste
-                ? SimplesForaDoDas.Venda(contas[i].PrecoFinal, g.Operacao, periodos[i], h, t)
-                : contas[i];
+            var conta = !EhPorFora(e) || periodos[i].EhTeste ? contas[i]
+                : precoQueSobra && h.Preco == HipoteseDePreco.RepassarTudo ? SimplesForaDoDas.VendaQueSobra(hoje.PrecoLiquido, g.Operacao, periodos[i], h, t)
+                : SimplesForaDoDas.Venda(contas[i].PrecoFinal, g.Operacao, periodos[i], h, t);
             // Segurando, o preço é o de hoje, e não o que a conta de trás para a frente conseguiu fechar.
             linhas.Add(Vendida(g, h.Preco == HipoteseDePreco.SegurarPreco ? NoPreco(conta, hoje.PrecoFinal) : conta, periodos[i].EhTeste, t));
         }

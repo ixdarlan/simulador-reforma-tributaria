@@ -277,6 +277,27 @@ public sealed class EstoqueContratosECadastrosTestes
     });
 
     [Fact]
+    public void Contrato_do_Simples_por_fora_mostra_o_reajuste_na_tela_e_no_CSV() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        var k = ComContrato(vm, janela);
+        k.Preco = PrecoDoContrato.MaisImpostos;
+
+        // Act
+        vm.Empresa.Regime = RegimeVendedor.SimplesNacional;
+        vm.Empresa.PorForaDoDas = true;
+        EmDia(vm);
+
+        // Assert
+        Assert.Contains(" a mais até 12/2033", Resposta(vm));
+        var marco = vm.Ferramenta!.Tabela!.Linhas.First(l => l.Titulo.StartsWith("mar", StringComparison.OrdinalIgnoreCase));
+        Assert.NotEqual(("10.000,00", "0,00"), (marco.Celulas[0], marco.Celulas[1]));
+        var csv = vm.Ferramenta.Csv();
+        Assert.Contains($";Para sobrar igual;{marco.Celulas[0].Replace(".", "", StringComparison.Ordinal)};", csv);
+        Assert.DoesNotContain("mar/27;Para sobrar igual;10000,00;", csv);
+    });
+
+    [Fact]
     public void Data_que_nao_da_para_entender_e_dita_ao_lado_do_campo() => Palco.Abrir(1280, (vm, janela) =>
     {
         var k = ComContrato(vm, janela);

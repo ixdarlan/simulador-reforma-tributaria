@@ -48,7 +48,7 @@ public sealed class ContaDoContrato
         var g = CalculoDaEmpresa.ParaAConta(contrato, e, t);
         // Na compra, quem vende é o fornecedor: o Simples por fora desta empresa não é o dele.
         var quemVende = g.Area == Area.ContratosDeCompra ? e with { PorForaDoDas = false } : e;
-        var repassando = CalculoDaEmpresa.DaVenda(g, quemVende, h with { Preco = HipoteseDePreco.RepassarTudo }, t);
+        var repassando = CalculoDaEmpresa.DaVenda(g, quemVende, h with { Preco = HipoteseDePreco.RepassarTudo }, t, precoQueSobra: true);
         var travado = CalculoDaEmpresa.DaVenda(g, quemVende, h with { Preco = HipoteseDePreco.SegurarPreco }, t);
         var periodos = t.Periodos(h.InicioDaCobranca);
         var meses = Meses(g.Vigencia!, periodos);

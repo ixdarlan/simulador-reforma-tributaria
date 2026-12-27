@@ -1,0 +1,81 @@
+using Simulador.Empresa;
+using Simulador.Motor;
+using Simulador.Parametros;
+
+namespace Simulador.Testes;
+
+/// <summary>O achado do QA: no Simples por fora do DAS, o preço que deixa sobrar o mesmo ficava igual ao de hoje.</summary>
+public class ContratoPorForaTestes
+{
+    private static readonly TabelasEmbutidas T = Casos.Tabelas;
+    private static readonly Hipoteses H = new();
+
+    private static readonly Grupo Contrato = new("contrato", "Manutenção", Area.ContratosDeVenda,
+        Casos.Servico() with { Valor = 10_000, Comprador = TipoComprador.LucroReal })
+    { Vigencia = new(new(2027, 1, 1), new(2027, 12, 31), PrecoTravado: false) };
+
+    private static readonly DadosDaEmpresa PorFora = Loja.NoSimples with
+    {
+        PorForaDoDas = true,
+        Simples = new(AnexoSimples.III, 600_000, 50_000),
+        Grupos = [Contrato],
+    };
+
+    [Fact]
+    public void O_preco_igual_deixa_sobrar_o_mesmo_que_hoje()
+    {
+        // Act
+        var k = ContaDoContrato.Calcular(Contrato, PorFora, H, T);
+        var marco = k.Periodos.Single(p => p.Periodo == "2027-03");
+
+        // Assert
+        Assert.Equal((8_944.00m, 8_201.68m), (k.SobraDeHoje, marco.SobraTravada));
+        Assert.InRange(marco.PrecoIgual, 10_905.06m, 10_905.10m);
+        Assert.InRange(marco.PrecoIgual * marco.SobraTravada / k.PrecoDeHoje, k.SobraDeHoje - 0.02m, k.SobraDeHoje + 0.02m);
+        Assert.Equal(10 * (marco.PrecoIgual - 10_000), k.ACobrarEm(marco));
+        Assert.True(k.ACobrar > 0);
+    }
+
+    [Fact]
+    public void A_memoria_do_preco_igual_fecha_no_preco_mostrado()
+    {
+        // Arrange
+        var k = ContaDoContrato.Calcular(Contrato, PorFora, H, T);
+
+        // Act
+        var preco = k.MemoriaDoMes("2027-03", travado: false).Single(l => l.Id == "precoFinal");
+
+        // Assert
+        Assert.Equal(k.Periodos.Single(p => p.Periodo == "2027-03").PrecoIgual, preco.Valor);
+        Assert.Contains("sobr", preco.Operandos[0].Nome, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_pagina_e_o_PDF_dizem_o_reajuste()
+    {
+        // Arrange
+        var contas = new ContasDaEmpresa(PorFora, H, T);
+        var pagina = PaginasDaEmpresa.Contrato(contas, Contrato.Id, "2027-03");
+
+        // Act
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(Contrato.Id)!, pagina, H, null, _ => null);
+
+        // Assert
+        var marco = pagina.Tabela.Linhas.Single(l => l.Titulo.StartsWith("mar", StringComparison.OrdinalIgnoreCase));
+        Assert.NotEqual("10.000,00", marco.Celulas[0].Texto);
+        Assert.NotEqual("0,00", marco.Celulas[1].Texto);
+        Assert.Contains("a mais", pagina.Resposta);
+        Assert.Equal(pagina.Resposta, folha.Resposta);
+        Assert.Contains(folha.Linhas, l => l.Celulas[0] == marco.Celulas[0].Texto && l.Celulas[1] == marco.Celulas[1].Texto);
+    }
+
+    [Fact]
+    public void Dentro_do_DAS_o_preco_continua_o_mesmo()
+    {
+        // Act
+        var k = ContaDoContrato.Calcular(Contrato, PorFora with { PorForaDoDas = false }, H, T);
+
+        // Assert
+        Assert.All(k.Periodos.Where(p => p.Meses > 0), p => Assert.Equal(10_000m, p.PrecoIgual));
+    }
+}
