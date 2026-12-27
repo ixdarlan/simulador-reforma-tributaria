@@ -24,6 +24,7 @@ public sealed class ArquivosAntigosTestes
 
         // Assert
         Assert.NotNull(lida);
+        Assert.Null(lida.Empresa.ApropriacaoDoEstoque);
         var conta = CalculoDaEmpresa.Calcular(lida.Empresa, lida.Hipoteses, T);
         Assert.Equal("22807.01 22807.01 22807.01 27675.59 27675.59 27743.57 27804.48 27865.66 27927.12 28302.23", string.Join(' ', conta.Periodos.Prepend(conta.Hoje).Select(p => p.Sobra.ToString(CultureInfo.InvariantCulture))));
     }

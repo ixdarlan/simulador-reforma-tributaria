@@ -20,6 +20,9 @@
                         <Button x:Name="BotaoColar" Margin="{StaticResource EntreBotoes}" Content="Colar do Excel" Click="Colar" ToolTip="Copie com os títulos: nome, código e custo de cada item. Se houver a alíquota de PIS e Cofins, o item com zero já sai da conta" />
                         <Button x:Name="BotaoTotal" Style="{StaticResource Discreto}" Content="Usar só o total" Click="SoOTotal" Margin="{StaticResource EntreBotoes}" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}" />
                     </WrapPanel>
+                    <c:Campo DockPanel.Dock="Top" Margin="{StaticResource Acima8}" Visibility="{Binding PedeCreditoDoEstoque, Converter={StaticResource Ver}}" Nome="Mês do pedido" Erro="{Binding Erros[MesDoPedido]}" Nota="{Binding NotaDoPedido}">
+                        <ComboBox x:Name="MesDoPedido" ItemsSource="{Binding MesesDoPedido}" SelectedValue="{Binding MesDoPedido}" SelectedValuePath="Valor" AutomationProperties.Name="Mês do pedido do crédito do estoque" />
+                    </c:Campo>
                     <StackPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}">
                         <TextBlock x:Name="Resumo" Style="{StaticResource Corpo}" Text="{Binding ResumoDoInventario, Mode=OneWay}" />
                         <TextBlock Style="{StaticResource Suave}" Text="Desmarque o que tem alíquota zero de PIS e Cofins ou é isento." />

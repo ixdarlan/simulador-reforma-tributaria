@@ -207,13 +207,13 @@
     {
       "codigo": "A35",
       "duvida": "Se o estoque que dá crédito de abertura continua a ser o de 31/12/2026, com a cobrança em março",
-      "enquantoIsso": "Usa o estoque que a pessoa informa e divide o crédito em 12 meses.",
+      "enquantoIsso": "Usa o estoque informado, em 12 parcelas iguais a partir do mês seguinte ao do pedido, abatidas só da CBS das vendas.",
       "decide": "Receita"
     },
     {
       "codigo": "A36",
       "duvida": "Se PIS e Cofins continuam em janeiro e fevereiro de 2027",
-      "enquantoIsso": "Segue o acordo do STF: a regra antiga vale até fevereiro.",
+      "enquantoIsso": "Segue o acordo do STF e o comunicado da Receita e do CGIBS de 23/12/2026: a regra antiga vale até 28/02/2027. Falta o referendo.",
       "decide": "STF, Receita"
     },
     {
@@ -233,6 +233,12 @@
       "duvida": "Se um contrato entre particulares pode ser revisto por causa da reforma",
       "enquantoIsso": "Mostra o tamanho da diferença, sem dizer que há direito.",
       "decide": "Justiça"
+    },
+    {
+      "codigo": "A40",
+      "duvida": "O que acontece com a parte da parcela do estoque que não cabe no débito de CBS do mês",
+      "enquantoIsso": "Mostra como não abatida neste mês, e não soma ao mês seguinte.",
+      "decide": "Receita"
     },
     {
       "codigo": "A41",

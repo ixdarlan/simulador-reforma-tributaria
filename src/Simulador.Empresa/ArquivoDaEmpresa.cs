@@ -42,7 +42,8 @@ public static class ArquivoDaEmpresa
             || (e.Regime == RegimeVendedor.SimplesNacional) != (e.Simples is not null)
             || e.RepasseDosFornecedores is < 0 or > 100 || e.OutrasDespesas is < 0 or > MaiorValor || e.Estoque is < 0 or > MaiorValor
             || e.VendasComStFora is < 0 or > MaiorValor || e.ComprasComStFora is < 0 or > MaiorValor
-            || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650)
+            || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650
+            || (e.ApropriacaoDoEstoque is { } pedido && !EstoqueDeAbertura.NoPrazo(pedido)))
         {
             return false;
         }
