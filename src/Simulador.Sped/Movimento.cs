@@ -1,3 +1,5 @@
+using Simulador.Empresa;
+
 namespace Simulador.Sped;
 
 /// <summary>O que uma nota é para a conta da empresa.</summary>
@@ -43,7 +45,7 @@ public static class Movimentos
 
     /// <summary>ICMS cobrado antes, ou por quem vende, em nome dos outros.</summary>
     public static bool TemSt(string cfop, string cst = "") =>
-        cfop.Length == 4 && cfop[1..] is "401" or "402" or "403" or "404" or "405" or "410" or "411" or "413" || (cst.Length >= 2 && cst[^2..] is "10" or "30" or "60" or "70");
+        cfop.Length == 4 && cfop[1..] is "401" or "402" or "403" or "404" or "405" or "410" or "411" or "413" || CstDoIcms.TemSt(cst);
 
     /// <summary>Cancelada, denegada ou com o número inutilizado.</summary>
     internal static bool NaoVale(string situacao) => situacao is "02" or "03" or "04" or "05";

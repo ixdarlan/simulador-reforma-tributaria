@@ -6,6 +6,15 @@ using Simulador.Relatorio;
 
 namespace Simulador.App.Telas;
 
+/// <summary>As linhas da lista de PIS e Cofins. Os cinco últimos têm o nome de <see cref="PisCofinsHoje"/>.</summary>
+public enum EscolhaDaRevenda { NaoSei, Atacado, Varejo }
+
+public enum EscolhaDaAtividade { NaoSei, Fabricante, Atacado, Varejo }
+
+public enum EscolhaDaZonaFranca { NaoSei, Sim, Nao }
+
+public enum EscolhaDoPisCofins { PelaRegra, DaLei, ComoNaEfd, Normal, Zero, ZeroComCorte, Informado, Cumulativo }
+
 /// <summary>O erro de cada campo. Campo certo devolve texto vazio.</summary>
 public sealed class ErrosDoFormulario(Dictionary<string, string> erros)
 {
@@ -37,6 +46,7 @@ public sealed class FormularioVM : Observavel
     public static readonly IReadOnlyDictionary<string, string> NomesDosCampos = new Dictionary<string, string>
     {
         ["Valor"] = "Valor",
+        ["Revenda"] = "Atacado ou varejo",
         ["Frete"] = "Frete",
         ["Seguro"] = "Seguro",
         ["Outras"] = "Outras",
@@ -83,6 +93,11 @@ public sealed class FormularioVM : Observavel
     private TipoComprador _comprador;
     private AnexoSimples _anexo;
     private PisCofinsHoje _pisCofins;
+    private string? _marcaDoPisCofins;
+    private (string Marca, PisCofinsHoje Modo)? _daEfd;
+    private TipoDeRevenda? _revenda;
+    private AtividadeDoComprador? _atividade;
+    private (string? Regra, bool DaEfd, IReadOnlyList<Opcao<EscolhaDoPisCofins>> Lista)? _escolhasDoPisCofins;
     private ServicoSemIss? _semIss;
     private string _origem = "SP", _destino = "SP", _textoDaBusca = "";
     private ProdutoEncontrado? _produto;
@@ -125,6 +140,8 @@ public sealed class FormularioVM : Observavel
     ];
 
     public static IReadOnlyList<Opcao<PapelDoVendedor>> Papeis { get; } = [.. Enum.GetValues<PapelDoVendedor>().Select(v => new Opcao<PapelDoVendedor>(v, v.Nome()))];
+
+    private const string PisCofinsDaPessoa = "manual";
 
     public static IReadOnlyList<Opcao<PisCofinsHoje>> OpcoesDePisCofins { get; } =
     [
@@ -169,9 +186,9 @@ public sealed class FormularioVM : Observavel
 
     public string Ipi { get => Texto(); set => Gravar(value); }
 
-    public string Pis { get => Texto(); set => Gravar(value); }
+    public string Pis { get => Texto(); set => GravarAliquota(value); }
 
-    public string Cofins { get => Texto(); set => Gravar(value); }
+    public string Cofins { get => Texto(); set => GravarAliquota(value); }
 
     public string Receita12Meses { get => Texto(); set => Gravar(value); }
 
@@ -237,6 +254,71 @@ public sealed class FormularioVM : Observavel
 
     public PapelDoVendedor Papel { get => _papel; set => Escolher(ref _papel, value); }
 
+    // O WPF trata nulo como "nada escolhido": a falta de resposta precisa de um valor próprio.
+    public EscolhaDaRevenda RevendaEscolhida
+    {
+        get => _revenda is { } r ? (EscolhaDaRevenda)((int)r + 1) : EscolhaDaRevenda.NaoSei;
+        set => Escolher(ref _revenda, value == EscolhaDaRevenda.NaoSei ? null : (TipoDeRevenda)((int)value - 1));
+    }
+
+    public EscolhaDaAtividade AtividadeEscolhida
+    {
+        get => _atividade is { } a ? (EscolhaDaAtividade)((int)a + 1) : EscolhaDaAtividade.NaoSei;
+        set => Escolher(ref _atividade, value == EscolhaDaAtividade.NaoSei ? null : (AtividadeDoComprador)((int)value - 1));
+    }
+
+    /// <summary>"Sim" deixa a venda com o que a EFD declarou. "Não" devolve o produto à regra.</summary>
+    public EscolhaDaZonaFranca ZonaFrancaEscolhida
+    {
+        get => EscolhaDaZonaFranca.NaoSei;
+        set
+        {
+            if (value != EscolhaDaZonaFranca.NaoSei && VerZonaFranca)
+            {
+                if (value == EscolhaDaZonaFranca.Sim)
+                {
+                    _marcaDoPisCofins = "operacao.zonaFranca";
+                }
+                else
+                {
+                    (_marcaDoPisCofins, _pisCofins) = (null, PisCofinsHoje.Normal);
+                }
+                AvisarTudo();
+                Mudou?.Invoke(nameof(PisCofins));
+            }
+        }
+    }
+
+    public static IReadOnlyList<Opcao<EscolhaDaRevenda>> Revendas { get; } =
+        [new(EscolhaDaRevenda.NaoSei, "Não sei"), new(EscolhaDaRevenda.Atacado, "Atacado"), new(EscolhaDaRevenda.Varejo, "Varejo")];
+
+    public static IReadOnlyList<Opcao<EscolhaDaAtividade>> Atividades { get; } =
+        [new(EscolhaDaAtividade.NaoSei, "Não sei"), new(EscolhaDaAtividade.Fabricante, "Fabricante"), new(EscolhaDaAtividade.Atacado, "Atacadista"), new(EscolhaDaAtividade.Varejo, "Varejista")];
+
+    public static IReadOnlyList<Opcao<EscolhaDaZonaFranca>> RespostasDaZonaFranca { get; } =
+        [new(EscolhaDaZonaFranca.NaoSei, "Não sei"), new(EscolhaDaZonaFranca.Sim, "Sim"), new(EscolhaDaZonaFranca.Nao, "Não")];
+
+    // O tipo de monofásico cuja regra está valendo. Nulo quando vale uma escolha da pessoa ou o benefício daquela venda.
+    private string? TipoDoMonofasico => !ForaDoSimples || RegraDoProduto is not { Tipo: { } tipo, Confirmar: var confirmar } ? null
+        : PisCofinsEscolhido switch
+        {
+            EscolhaDoPisCofins.PelaRegra when !confirmar => tipo,
+            EscolhaDoPisCofins.DaLei => tipo,
+            EscolhaDoPisCofins.ComoNaEfd when _marcaDoPisCofins?.StartsWith("declarado", StringComparison.Ordinal) == true => tipo,
+            _ => null,
+        };
+
+    public bool VerRevenda => Papel == PapelDoVendedor.Revende && TipoDoMonofasico is not null;
+
+    public bool VerAtividade => VerUsoDaCompra && TipoDoMonofasico switch
+    {
+        "bebidasFrias" => Papel != PapelDoVendedor.Revende || _revenda == TipoDeRevenda.Atacado,
+        "autopecas" => Papel != PapelDoVendedor.Revende,
+        _ => false,
+    };
+
+    public bool VerZonaFranca => Papel != PapelDoVendedor.Revende && _marcaDoPisCofins == "declarado.05" && TipoDoMonofasico is "perfumaria" or "autopecas" or "pneus";
+
     public TipoComprador Comprador { get => _comprador; set => Escolher(ref _comprador, value); }
 
     public AnexoSimples Anexo
@@ -252,7 +334,61 @@ public sealed class FormularioVM : Observavel
         }
     }
 
-    public PisCofinsHoje PisCofins { get => _pisCofins; set => Escolher(ref _pisCofins, value); }
+    /// <summary>Mudar aqui é escolha da pessoa: vale mais que a regra do produto.</summary>
+    public PisCofinsHoje PisCofins
+    {
+        get => _pisCofins;
+        set
+        {
+            if (value != _pisCofins)
+            {
+                (_pisCofins, _marcaDoPisCofins) = (value, PisCofinsDaPessoa);
+                AvisarTudo();
+            }
+        }
+    }
+
+    /// <summary>O que a lista de PIS e Cofins mostra: a regra, o que veio da EFD ou a escolha da pessoa.</summary>
+    public EscolhaDoPisCofins PisCofinsEscolhido
+    {
+        get => _marcaDoPisCofins switch
+        {
+            null when _pisCofins == PisCofinsHoje.Normal => EscolhaDoPisCofins.PelaRegra,
+            null or PisCofinsDaPessoa => Enum.Parse<EscolhaDoPisCofins>($"{_pisCofins}"),
+            { } m when DaEfd(m) => EscolhaDoPisCofins.ComoNaEfd,
+            _ => EscolhaDoPisCofins.DaLei,
+        };
+        set
+        {
+            if (value == PisCofinsEscolhido)
+            {
+                return;
+            }
+            (_marcaDoPisCofins, _pisCofins) = value switch
+            {
+                EscolhaDoPisCofins.PelaRegra => (null, PisCofinsHoje.Normal),
+                EscolhaDoPisCofins.DaLei => (RegraDoProduto?.Id, PisCofinsHoje.Normal),
+                EscolhaDoPisCofins.ComoNaEfd when _daEfd is { } efd => (efd.Marca, efd.Modo),
+                EscolhaDoPisCofins.ComoNaEfd => (_marcaDoPisCofins, _pisCofins),
+                _ => (PisCofinsDaPessoa, Enum.Parse<PisCofinsHoje>($"{value}")),
+            };
+            AvisarTudo();
+        }
+    }
+
+    /// <summary>A mesma lista enquanto nada muda, para a caixa não perder a seleção.</summary>
+    public IReadOnlyList<Opcao<EscolhaDoPisCofins>> EscolhasDoPisCofins
+    {
+        get
+        {
+            var regra = RegraDoProduto;
+            if (_escolhasDoPisCofins is not { } feita || feita.Regra != regra?.Id || feita.DaEfd != (_daEfd is not null))
+            {
+                _escolhasDoPisCofins = feita = (regra?.Id, _daEfd is not null, ListarEscolhas(regra));
+            }
+            return feita.Lista;
+        }
+    }
 
     public string Origem { get => _origem; set => MudarEstado(ref _origem, value); }
 
@@ -354,6 +490,10 @@ public sealed class FormularioVM : Observavel
             if (value is not null && value.Servico != Servico)
             {
                 TrocarTipo(value.Servico);
+            }
+            if (value?.Codigo != _produto?.Codigo)
+            {
+                EsquecerDoProdutoAnterior();
             }
             _produto = value;
             _tributacao = value?.Classificacao ?? _tabelas.Classificacao(RegraGeral);
@@ -507,6 +647,8 @@ public sealed class FormularioVM : Observavel
             Desconto = Ler("Desconto"),
             Vendedor = Vendedor,
             Papel = Mercadoria ? Papel : PapelDoVendedor.Revende,
+            Revenda = Mercadoria && Papel == PapelDoVendedor.Revende ? _revenda : null,
+            AtividadeDoComprador = Mercadoria && VerUsoDaCompra ? _atividade : null,
             ProdutoImportado = VerImportado && ProdutoImportado,
             Comprador = Comprador,
             CompradorRevende = VerUsoDaCompra && CompradorRevende,
@@ -524,6 +666,8 @@ public sealed class FormularioVM : Observavel
                 Ipi = Ler("Ipi", Mercadoria && Completo && Papel != PapelDoVendedor.Revende),
                 Iss = Ler("Iss", Servico && Completo && PagaIss),
                 PisCofins = Completo ? PisCofins : PisCofinsHoje.Normal,
+                // A marca da empresa salva antes é deduzida na hora: nunca vai para o arquivo.
+                RegraDoPisCofins = Completo && _marcaDoPisCofins != "declarado.antigo" ? _marcaDoPisCofins : null,
                 PisInformado = Ler("Pis", Completo && PisCofins == PisCofinsHoje.Informado),
                 CofinsInformado = Ler("Cofins", Completo && PisCofins == PisCofinsHoje.Informado),
             },
@@ -546,6 +690,9 @@ public sealed class FormularioVM : Observavel
         (_vendedor, _papel, _importado, _comprador) = (op.Vendedor, op.Papel, op.ProdutoImportado, op.Comprador);
         _revende = op.CompradorRevende || !op.CompradorEhEmpresa;
         (_origem, _destino, _pisCofins, _icmsInterestadual) = (op.Origem, op.Destino, op.Hoje.PisCofins, op.Hoje.IcmsInterestadual);
+        _marcaDoPisCofins = op.Hoje.RegraDoPisCofins;
+        (_revenda, _atividade) = (op.Revenda, op.AtividadeDoComprador);
+        _daEfd = _marcaDoPisCofins is { } marca && DaEfd(marca) ? (marca, _pisCofins) : null;
         _textos["Valor"] = FormatoBr.Numero(op.Valor);
         (_textos["Frete"], _textos["Seguro"], _textos["Outras"], _textos["Desconto"]) = (N(op.Frete), N(op.Seguro), N(op.Outras), N(op.Desconto));
         _detalhes = (op.Frete, op.Seguro, op.Outras, op.Desconto) != (0, 0, 0, 0);
@@ -682,6 +829,54 @@ public sealed class FormularioVM : Observavel
             _textos[campo] = valor;
             Avisar(campo);
             Mudou?.Invoke(campo);
+        }
+    }
+
+    // Alíquota digitada por cima do que veio da EFD passa a ser da pessoa.
+    private void GravarAliquota(string valor, [CallerMemberName] string campo = "")
+    {
+        if (_textos[campo] != valor && _marcaDoPisCofins is { } m && DaEfd(m))
+        {
+            _marcaDoPisCofins = PisCofinsDaPessoa;
+            Avisar(nameof(PisCofinsEscolhido));
+        }
+        Gravar(valor, campo);
+    }
+
+    private static bool DaEfd(string marca) => marca.StartsWith("declarado", StringComparison.Ordinal) || marca.StartsWith("operacao", StringComparison.Ordinal);
+
+    /// <summary>A regra de PIS e Cofins do código escolhido. Só em mercadoria.</summary>
+    private RegraDoPisCofins? RegraDoProduto => Mercadoria ? _tabelas.RegraDoPisCofins(Produto?.Codigo) : null;
+
+    private List<Opcao<EscolhaDoPisCofins>> ListarEscolhas(RegraDoPisCofins? regra)
+    {
+        var deHoje = regra switch
+        {
+            null => "Sem regra para este código: vale a comum",
+            { Confirmar: false, Tratamento: TratamentoDoPisCofins.Zero } => $"Alíquota zero: {regra.Nome} ({regra.Lei})",
+            { Confirmar: false, Tratamento: TratamentoDoPisCofins.ZeroComCorte } => $"Zero com o corte: {regra.Nome} ({regra.Lei})",
+            _ => "O código sozinho não responde",
+        };
+        List<Opcao<EscolhaDoPisCofins>> lista = [new(EscolhaDoPisCofins.PelaRegra, "Pela regra", deHoje)];
+        if (regra is { Confirmar: true, Tratamento: not TratamentoDoPisCofins.Escolher })
+        {
+            lista.Add(new(EscolhaDoPisCofins.DaLei, "É o da lei", $"{regra.Nome} ({regra.Lei})"));
+        }
+        if (_daEfd is not null)
+        {
+            lista.Add(new(EscolhaDoPisCofins.ComoNaEfd, "Como na EFD", "O que o arquivo declarou, sem passar por cima da lei"));
+        }
+        lista.AddRange(OpcoesDePisCofins.Select(o => new Opcao<EscolhaDoPisCofins>(Enum.Parse<EscolhaDoPisCofins>($"{o.Valor}"), o.Nome, o.Detalhe)));
+        return lista;
+    }
+
+    // Outro código: o que a EFD declarou, ou a confirmação, era do anterior.
+    private void EsquecerDoProdutoAnterior()
+    {
+        _daEfd = null;
+        if (_marcaDoPisCofins is not (null or PisCofinsDaPessoa))
+        {
+            (_marcaDoPisCofins, _pisCofins) = (null, PisCofinsHoje.Normal);
         }
     }
 

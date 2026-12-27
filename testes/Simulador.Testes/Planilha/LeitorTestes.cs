@@ -154,6 +154,20 @@ public class LeitorTestes
     }
 
     [Fact]
+    public void Texto_grande_repetido_em_muitas_celulas_para_no_limite()
+    {
+        // O espaço no fim obrigava a copiar o texto a cada célula: 1,5 KB de arquivo passavam de 1 GB na memória.
+        var x = new Xlsx { Textos = $"<si><t xml:space=\"preserve\">{new string('a', 32_000)} </t></si>" }
+            .Aba(string.Concat(Enumerable.Range(1, 2_000).Select(i => $"<row r=\"{i}\">{string.Concat("ABCD".Select(c => $"<c r=\"{c}{i}\" t=\"s\"><v>0</v></c>"))}</row>"))).Gravar().ToArray();
+        var antes = GC.GetAllocatedBytesForCurrentThread();
+
+        var erro = Erro(x);
+
+        Assert.Equal(ErroDaPlanilha.Grande, erro);
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - antes < 100_000_000);
+    }
+
+    [Fact]
     public void Linhas_e_colunas_demais()
     {
         var csv = Csv(string.Concat(Enumerable.Range(1, ArquivoDePlanilha.MaximoDeLinhas + 5).Select(i => $"p{i};1\n"))).Ler(0);

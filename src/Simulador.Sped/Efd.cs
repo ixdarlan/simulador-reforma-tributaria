@@ -9,7 +9,8 @@ public enum PisCofinsDoProduto { Normal, Zero, Informado }
 /// <param name="Ncm">Só números. Vazio quando o arquivo não diz.</param>
 /// <param name="Nome">Do item que mais vendeu com esse código.</param>
 /// <param name="Pis">Em porcentagem. Só com alíquota diferente da comum.</param>
-public sealed record VendaDoProduto(string Ncm, string Nome, decimal Valor, bool TemSt, PisCofinsDoProduto PisCofins, decimal Pis, decimal Cofins);
+/// <param name="Motivo">Vazio na venda comum; "05", "07", "08" (CST 08 e 09) ou "zonaFranca" (pelo CFOP).</param>
+public sealed record VendaDoProduto(string Ncm, string Nome, decimal Valor, bool TemSt, PisCofinsDoProduto PisCofins, decimal Pis, decimal Cofins, string Motivo = "");
 
 /// <summary>O que o programa usa de um mês de EFD-Contribuições.</summary>
 public sealed record EfdContribuicoes

@@ -8,13 +8,13 @@ namespace Simulador.Empresa.Planilha;
 public sealed class ErroDaPlanilha(string texto, bool ehSped = false) : Exception(texto)
 {
     public const string Antiga = "Este é o formato antigo do Excel. Abra a planilha e salve como .xlsx.";
-    public const string OutroFormato = "O programa lê .xlsx e .csv. Salve a planilha em um desses.";
+    public const string OutroFormato = "O programa lê .xlsx, .xlsm, .csv e .txt. Salve a planilha em um desses.";
     public const string ComSenha = "A planilha tem senha. Salve uma cópia sem senha e abra de novo.";
     public const string Presa = "Não consegui ler o arquivo. Feche-o no Excel e tente de novo.";
     public const string Estragada = "A planilha está incompleta ou estragada. Abra no Excel e salve de novo.";
     public const string Grande = "A planilha é grande demais. Deixe só o mês que interessa.";
     public const string Pagina = "Este arquivo é uma página com nome de planilha. Abra no Excel e salve como .xlsx.";
-    public const string NaoEhPlanilha = "Este arquivo não é uma planilha.";
+    public const string NaoEhPlanilha = "Este arquivo não é uma planilha. O programa lê .xlsx, .xlsm, .csv e .txt.";
     public const string Sped = "Este arquivo é do SPED. Use Importar SPED, no menu da empresa.";
 
     public bool EhSped => ehSped;

@@ -85,10 +85,13 @@ public sealed class JanelaVM : Observavel
     private bool _entrando;
 
     /// <param name="pasta">Onde lembrar as preferências, os recentes e o que não foi salvo. Sem ela, só enquanto a janela está aberta.</param>
+    private readonly TabelasEmbutidas _tabelas;
+
     public JanelaVM(TabelasEmbutidas tabelas, PastaDoPrograma? pasta = null, Func<DateTimeOffset>? relogio = null)
     {
         pasta ??= new();
         Preferencias = new(pasta);
+        _tabelas = tabelas;
         Venda = new(tabelas);
         relogio ??= () => DateTimeOffset.Now;
         Empresa = new(tabelas, relogio);
@@ -488,7 +491,8 @@ public sealed class JanelaVM : Observavel
     public void AbrirComoVenda(GrupoVM grupo)
     {
         Empresa.EmDia();
-        var op = CalculoDaEmpresa.DaEmpresa(grupo.Grupo, Empresa.Dados!).Operacao with { Creditos = null };
+        // A venda avulsa não tem a empresa: leva junto o que ela respondeu nos monofásicos.
+        var op = CalculoDaEmpresa.ParaAConta(grupo.Grupo, Empresa.Dados!, _tabelas).Operacao with { Creditos = null };
         if (Arquivo.Carregar(ArquivoDeCaso.Escrever(new(op, Empresa.Hipoteses.Atual))))
         {
             Arquivo.Recado = $"Aberto como venda: {grupo.Nome}.";

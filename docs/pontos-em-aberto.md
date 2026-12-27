@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-São **40 pontos** que as normas não resolviam em 26/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
+São **41 pontos** que as normas não resolviam em 26/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
 
 ## 1. O que já dá para afirmar
 
@@ -51,7 +51,7 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A12** | Se o FCP cai junto com o ICMS de 2029 a 2032 | A lei fala em alíquotas do ICMS. O FCP é um adicional dele | Cai na mesma proporção. Marcado como interpretação | Estados |
 | **A13** | Como calcular o DIFAL de quem compra para uso próprio | Duas leituras da LC 87. Em R$ 1.000,00 (12% e 18%): 64,39 ou 73,17 | Não calcula. A tela avisa que quem paga é o comprador | Estados |
 | **A14** | Desde quando o ISS sai da base do PIS e da Cofins | O STF tirou em 21/10/2026, por 6 a 5. Falta a modulação | Mantém dentro. Com a opção ligada: PIS/Cofins de 36,50 para 34,68 (−1,82); preço líquido de 913,50 para 915,32 | STF |
-| **A15** | Produtos com alíquota zero de PIS/Cofins depois da LC 224 | Pagam uma parte desde 01/04/2026: 0,165% + 0,76%, ou 0,065% + 0,30%. Até 28/02/2027 o corte é de 10%. A LC 239/2026 (art. 15, I) sobe para 20% desde 01/03/2027, só para PIS e Cofins. Há ação no STF (ADI 8.002) | O usuário escolhe: normal, zero, zero com o corte da LC 224, ou informa | STF, Receita |
+| **A15** | Produtos com alíquota zero de PIS/Cofins depois da LC 224 | Pagam uma parte desde 01/04/2026: 0,165% + 0,76%, ou 0,065% + 0,30%. Até 28/02/2027 o corte é de 10%. A LC 239/2026 (art. 15, I) sobe para 20% desde 01/03/2027, só para PIS e Cofins. Há ação no STF (ADI 8.002) | Cobra os 10% no que a Lei 10.925 zera e o Anexo I não inclui; a venda pode ser trocada | STF, Receita |
 | **A16** | Qual é a base da CBS e do IBS quando a empresa do Simples paga por fora do DAS | A regra geral tira ICMS e ISS da base, mas no Simples eles estão dentro do DAS | Tira o valor do ICMS ou ISS que está no DAS. Marcado como interpretação. Só mexe no ponto de empate do Simples: sem tirar, o de 2027 passa de 104,7% para 107,6%, pelo valor da nota e com ICMS de 18% | CGIBS, Receita |
 | **A17** | Como arredondar | Nenhuma norma fixa. A calculadora oficial usa metade para o par, por convenção dela | Metade para o par, com opção de metade para cima | CGIBS, Receita |
 
@@ -87,6 +87,7 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A38** | Se CBS e IBS entram na base do IRPJ e da CSLL no Lucro Presumido | Não foi achada posição oficial. Há [quem diga que não](https://www.conjur.com.br/2026-jul-18/ibs-e-cbs-nao-compoem-a-base-do-irpj-e-da-csll-no-lucro-presumido/), e o STJ manteve o ICMS nessa base (Tema 1.008) | Não calcula IRPJ nem CSLL, e explica | Receita, Justiça |
 | **A39** | Se um contrato entre particulares pode ser revisto por causa da reforma | A LC 214 (arts. 373 a 377) só dá reequilíbrio aos contratos com o governo. Para os outros resta o Código Civil, caso a caso | Mostra o tamanho da diferença, sem dizer que há direito | Justiça |
 | **A40** | O que acontece com a parte da parcela do estoque que não cabe no débito de CBS do mês | A LC 214 (arts. 381 a 383) manda usar a parcela antes dos créditos das compras, só contra a CBS, e não traz regra expressa para o que passa do débito do mês | Mostra como não abatida neste mês, e não soma ao mês seguinte | Receita |
+| **A41** | Se o corte de 10% da LC 224 alcança a revenda de produtos monofásicos (perfumaria, remédios, autopeças, pneus, bebidas no varejo), que hoje sai com alíquota zero | A LC 224 cita a Lei 10.147 só pelo crédito presumido do art. 3º, e a IN RFB 2.305/2025 não traz a revenda. O anexo da IN não é exaustivo | Não aplica o corte. Em Hipóteses dá para escolher 10% da alíquota normal | Receita |
 
 ## 7. Como o programa mostra a incerteza
 

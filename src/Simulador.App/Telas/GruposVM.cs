@@ -300,7 +300,7 @@ public sealed class GruposVM : Observavel
             var montada = formulario.Montar(_empresa.Hipoteses.Atual);
             if (montada is null && antes is not null)
             {
-                // Não derruba a linha: fica a alíquota do estado.
+                // Não derruba a linha: fica a alíquota que o formulário já tinha.
                 semAliquota.Add($"{FormatoBr.Aliquota(l.Aliquota ?? 0)}% de {(nome.Length > 0 ? nome : "uma linha sem nome")}");
             }
             if ((montada ?? antes) is { } op)
@@ -331,7 +331,8 @@ public sealed class GruposVM : Observavel
         }
         if (semAliquota.Count > 0)
         {
-            problemas.Add(semAliquota.Count == 1 ? $"Não usei a alíquota de {semAliquota[0]}: ficou a do estado." : $"Não usei {semAliquota.Count} alíquotas, como {semAliquota[0]}: ficaram as do estado.");
+            var (uma, varias) = SaoContratos ? ("a padrão", "as padrão") : ("a do estado", "as do estado");
+            problemas.Add(semAliquota.Count == 1 ? $"Não usei a alíquota de {semAliquota[0]}: ficou {uma}." : $"Não usei {semAliquota.Count} alíquotas, como {semAliquota[0]}: ficaram {varias}.");
         }
         if (semPrazo > 0)
         {

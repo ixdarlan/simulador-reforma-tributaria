@@ -1,0 +1,307 @@
+using System.Globalization;
+using Simulador.Empresa;
+using Simulador.Motor;
+using Simulador.Relatorio;
+
+namespace Simulador.Testes;
+
+/// <summary>Os monofásicos de hoje: a alíquota depende do produto, do papel de quem vende e, às vezes, de quem compra.</summary>
+public class MonofasicoTestes
+{
+    private const string Perfume = "33030010", Remedio = "30049099", Autopeca = "87089990", Pneu = "40111000", Refrigerante = "22021000";
+
+    private static readonly Hipoteses H = new();
+
+    private static decimal D(string texto) => decimal.Parse(texto, CultureInfo.InvariantCulture);
+
+    private static Operacao Venda(string ncm, PapelDoVendedor papel = PapelDoVendedor.Revende, TipoDeRevenda? revenda = null,
+        TipoComprador comprador = TipoComprador.ConsumidorFinal, AtividadeDoComprador? atividade = null, RegimeVendedor regime = RegimeVendedor.LucroReal) =>
+        Casos.Mercadoria() with
+        {
+            Produto = ncm,
+            Papel = papel,
+            Revenda = revenda,
+            Comprador = comprador,
+            CompradorRevende = comprador != TipoComprador.ConsumidorFinal,
+            AtividadeDoComprador = atividade,
+            Vendedor = regime,
+        };
+
+    private static decimal PisECofins(Operacao op, Hipoteses? h = null)
+    {
+        var hoje = Comparador.Comparar(op, h ?? H, Casos.Tabelas).Hoje;
+        return hoje.Valor(Tributo.Pis) + hoje.Valor(Tributo.Cofins);
+    }
+
+    private static string? Falta(Operacao op) => Comparador.MotivoSemConta(op, H, Casos.Tabelas);
+
+    [Theory]
+    [InlineData(Perfume, "102.50")]
+    [InlineData(Remedio, "98.40")]
+    [InlineData(Autopeca, "107.42")]
+    [InlineData(Pneu, "94.30")]
+    [InlineData(Refrigerante, "85.28")]
+    public void Industria_vendendo_ao_consumidor_paga_a_aliquota_propria(string ncm, string esperado)
+    {
+        foreach (var papel in new[] { PapelDoVendedor.Fabrica, PapelDoVendedor.Importa })
+        {
+            Assert.Equal(D(esperado), PisECofins(Venda(ncm, papel)));
+        }
+    }
+
+    [Theory]
+    [InlineData(Perfume, TipoDeRevenda.Varejo)]
+    [InlineData(Perfume, TipoDeRevenda.Atacado)]
+    [InlineData(Remedio, TipoDeRevenda.Varejo)]
+    [InlineData(Autopeca, TipoDeRevenda.Atacado)]
+    [InlineData(Pneu, TipoDeRevenda.Varejo)]
+    [InlineData(Refrigerante, TipoDeRevenda.Varejo)]
+    public void Revenda_nao_paga(string ncm, TipoDeRevenda revenda) => Assert.Equal(0, PisECofins(Venda(ncm, revenda: revenda)));
+
+    [Theory]
+    [InlineData(AtividadeDoComprador.Varejo, "85.28")]
+    [InlineData(AtividadeDoComprador.Atacado, "106.60")]
+    [InlineData(AtividadeDoComprador.Fabricante, "106.60")]
+    public void Bebida_no_atacado_paga_como_a_industria(AtividadeDoComprador atividade, string esperado) =>
+        Assert.Equal(D(esperado), PisECofins(Venda(Refrigerante, revenda: TipoDeRevenda.Atacado, comprador: TipoComprador.LucroReal, atividade: atividade)));
+
+    [Theory]
+    [InlineData(AtividadeDoComprador.Fabricante, "75.85")]
+    [InlineData(AtividadeDoComprador.Varejo, "107.42")]
+    public void Autopeca_para_fabricante_tem_outra_aliquota(AtividadeDoComprador atividade, string esperado) =>
+        Assert.Equal(D(esperado), PisECofins(Venda(Autopeca, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal, atividade: atividade)));
+
+    [Theory]
+    [InlineData(Perfume, PapelDoVendedor.Revende, TipoComprador.ConsumidorFinal, "vende no atacado ou vende no varejo")]
+    [InlineData(Refrigerante, PapelDoVendedor.Fabrica, TipoComprador.LucroReal, "o que o comprador faz")]
+    [InlineData(Autopeca, PapelDoVendedor.Importa, TipoComprador.SimplesNacional, "o que o comprador faz")]
+    public void Sem_resposta_fica_sem_conta(string ncm, PapelDoVendedor papel, TipoComprador comprador, string pergunta)
+    {
+        var resultado = Comparador.Comparar(Venda(ncm, papel, comprador: comprador), H, Casos.Tabelas);
+
+        Assert.Empty(resultado.Periodos);
+        Assert.Contains(pergunta, Assert.Single(resultado.Avisos, a => a.Codigo == "sem-conta").Texto);
+    }
+
+    [Fact]
+    public void No_Simples_o_monofasico_nao_pergunta_nada() =>
+        Assert.Null(Falta(Venda(Perfume, regime: RegimeVendedor.SimplesNacional) with { Simples = new(AnexoSimples.I, 600_000, 50_000) }));
+
+    [Theory]
+    [InlineData(RegimeVendedor.LucroReal, "7.58")]
+    [InlineData(RegimeVendedor.LucroPresumido, "2.99")]
+    public void Com_o_corte_a_revenda_paga_10_por_cento_da_normal(RegimeVendedor regime, string esperado)
+    {
+        var corte = H with { CorteNaRevendaDeMonofasicos = true };
+        var varejo = Venda(Perfume, revenda: TipoDeRevenda.Varejo, regime: regime);
+
+        Assert.Equal(D(esperado), PisECofins(varejo, corte));
+        Assert.Equal(D(esperado), PisECofins(varejo with { Produto = Refrigerante }, corte));
+        Assert.Equal(0, PisECofins(varejo));
+    }
+
+    [Fact]
+    public void O_corte_nao_muda_quem_paga_a_aliquota_propria() =>
+        Assert.Equal(D("85.28"), PisECofins(Venda(Refrigerante, revenda: TipoDeRevenda.Atacado, comprador: TipoComprador.LucroReal, atividade: AtividadeDoComprador.Varejo), H with { CorteNaRevendaDeMonofasicos = true }));
+
+    [Fact]
+    public void O_corte_aparece_como_ponto_em_aberto_com_o_efeito()
+    {
+        var op = Venda(Perfume, revenda: TipoDeRevenda.Varejo);
+
+        var abertos = Comparador.Comparar(op, H, Casos.Tabelas).Abertos;
+
+        Assert.Contains(abertos, e => e.Ponto == "A41");
+        Assert.Contains(Parametros.PontoDaLei.Todos, p => p.Codigo == "A41");
+        Assert.DoesNotContain(Comparador.Comparar(Casos.Mercadoria(), H, Casos.Tabelas).Abertos, e => e.Ponto == "A41");
+    }
+
+    [Theory]
+    [InlineData(TipoDeRevenda.Atacado, AtividadeDoComprador.Varejo, true)]
+    [InlineData(TipoDeRevenda.Varejo, AtividadeDoComprador.Varejo, false)]
+    public void Quem_compra_bebida_no_atacado_para_revender_no_atacado_toma_o_credito_destacado(TipoDeRevenda revendaDoFornecedor, AtividadeDoComprador atividade, bool temImposto)
+    {
+        var op = Venda(Refrigerante, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal, atividade: AtividadeDoComprador.Atacado);
+        var aoVarejo = Venda(Refrigerante, revenda: revendaDoFornecedor, comprador: TipoComprador.LucroReal, atividade: atividade);
+
+        var doAtacadista = Comparador.Comparar(op, H, Casos.Tabelas).Custos[0];
+        var doVarejista = Comparador.Comparar(aoVarejo, H, Casos.Tabelas);
+
+        Assert.Equal(D("106.60"), doAtacadista.PorTributo[Tributo.Pis] + doAtacadista.PorTributo[Tributo.Cofins]);
+        Assert.Equal(temImposto, doVarejista.Hoje.Valor(Tributo.Pis) > 0);
+        Assert.False(doVarejista.Custos[0].PorTributo.ContainsKey(Tributo.Pis));
+    }
+
+    [Theory]
+    [InlineData("1.86", "8.54", "85.28")]
+    [InlineData("2", "9.2", "91.84")]
+    public void EFD_com_aliquota_propria_dispensa_perguntar_o_comprador(string pis, string cofins, string esperado)
+    {
+        var op = Venda(Refrigerante, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal) with
+        {
+            Hoje = new() { Icms = 18, PisCofins = PisCofinsHoje.Informado, PisInformado = D(pis), CofinsInformado = D(cofins), RegraDoPisCofins = "declarado" },
+        };
+
+        Assert.Null(Falta(op));
+        Assert.Equal(D(esperado), PisECofins(op));
+        Assert.NotNull(Falta(op with { Hoje = op.Hoje with { RegraDoPisCofins = "declarado.antigo" } }));
+    }
+
+    [Fact]
+    public void CST_05_de_industria_pergunta_pela_Zona_Franca()
+    {
+        var op = Venda(Perfume, PapelDoVendedor.Fabrica) with { Hoje = new() { Icms = 18, PisCofins = PisCofinsHoje.Zero, RegraDoPisCofins = "declarado.05" } };
+
+        Assert.Contains("Zona Franca", Falta(op));
+        Assert.Equal(D("102.50"), PisECofins(op with { Hoje = op.Hoje with { RegraDoPisCofins = null, PisCofins = PisCofinsHoje.Normal } }));
+    }
+
+    [Fact]
+    public void Revendedor_com_CST_01_nao_paga_e_recebe_o_aviso()
+    {
+        var op = Venda(Perfume, revenda: TipoDeRevenda.Varejo) with { Hoje = new() { Icms = 18, RegraDoPisCofins = "declarado" } };
+
+        Assert.Equal(0, PisECofins(op));
+        Assert.Contains("imposto pago a mais", Assert.Single(Comparador.Comparar(op, H, Casos.Tabelas).Avisos, a => a.Codigo == "pis-cofins-efd").Texto);
+    }
+
+    [Theory]
+    [InlineData(PapelDoVendedor.Revende, true)]
+    [InlineData(PapelDoVendedor.Fabrica, false)]
+    public void Na_revenda_o_aviso_diz_que_falta_o_novo_preco_do_fornecedor(PapelDoVendedor papel, bool avisa)
+    {
+        var op = Venda(Perfume, papel, papel == PapelDoVendedor.Revende ? TipoDeRevenda.Varejo : null);
+
+        var avisos = Comparador.Comparar(op, H, Casos.Tabelas).Avisos;
+
+        Assert.Equal(avisa, avisos.Any(a => a.Codigo == "monofasico-revenda" && a.Texto.Contains("fornecedor", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(null, "Revenda de monofásicos: alíquota zero, sem o corte de 10% da LC 224 (interpretação).")]
+    [InlineData(true, "Fora do padrão: revenda de monofásicos com 10% da alíquota normal, pelo corte da LC 224. efeito")]
+    public void As_hipoteses_do_PDF_dizem_a_leitura_do_corte(bool? corte, string esperado)
+    {
+        var usadas = Textos.HipotesesUsadas(H with { CorteNaRevendaDeMonofasicos = corte }, _ => "efeito", revendeMonofasicos: true);
+
+        Assert.Single(usadas, x => x.Texto.Contains("monofásicos", StringComparison.Ordinal));
+        Assert.Contains(usadas, x => x.Texto == esperado && x.ForaDoPadrao == (corte == true));
+    }
+
+    [Fact]
+    public void Sem_revenda_de_monofasico_as_hipoteses_nao_falam_do_corte() =>
+        Assert.DoesNotContain(Textos.HipotesesUsadas(H, _ => ""), x => x.Texto.Contains("monofásicos", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData(null, "alíquota zero", "Se o corte alcançar a revenda")]
+    [InlineData(true, "10% da alíquota normal", "Se a revenda ficar em zero")]
+    public void O_ponto_em_aberto_do_corte_diz_a_leitura_em_uso_e_a_outra(bool? corte, string uso, string seTrocar)
+    {
+        var (op, h) = (Venda(Perfume, revenda: TipoDeRevenda.Varejo), H with { CorteNaRevendaDeMonofasicos = corte });
+
+        var ponto = Assert.Single(Textos.Abertos(Comparador.Comparar(op, h, Casos.Tabelas), op, h), p => p.Codigo == "A41");
+
+        Assert.Contains("LC 224", ponto.Titulo);
+        Assert.EndsWith($"Você está usando: {uso}.", ponto.Explicacao);
+        Assert.StartsWith($"{seTrocar}, ", ponto.Efeito);
+    }
+
+    [Theory]
+    [InlineData(TipoDeRevenda.Varejo, true)]
+    [InlineData(TipoDeRevenda.Atacado, true)]
+    [InlineData(null, false)]
+    public void O_contrato_diz_a_leitura_do_corte_no_PDF_so_quando_revende_monofasico(TipoDeRevenda? revenda, bool diz)
+    {
+        var contrato = new Grupo("c", "Perfume", Area.ContratosDeVenda, revenda is null ? Casos.Mercadoria() : Venda(Perfume, revenda: revenda))
+        {
+            Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)),
+        };
+        var contas = new ContasDaEmpresa(new() { Nome = "Loja", Uf = "SP", Regime = RegimeVendedor.LucroReal, Grupos = [contrato] }, H, Casos.Tabelas);
+
+        var folha = RelatorioDoContrato.Folha(contas.Contrato("c")!, PaginasDaEmpresa.Contrato(contas, "c", "2027-03"), H, [], _ => null);
+
+        Assert.Equal(diz, folha.Notas.SelectMany(n => n.Textos).Any(t => t.Contains("monofásicos", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void O_que_muda_entre_duas_vendas_diz_a_leitura_do_corte()
+    {
+        var op = Venda(Perfume, revenda: TipoDeRevenda.Varejo);
+
+        var mudancas = OQueMuda.Entre(new(op, H), new(op, H with { CorteNaRevendaDeMonofasicos = true }), o => o.Produto ?? "");
+
+        Assert.Equal("Revenda de monofásicos: alíquota zero em A, 10% da alíquota normal em B", Assert.Single(mudancas).ToString());
+    }
+
+    private static DadosDaEmpresa Loja(Area area, params PapelNoMonofasico[] papeis) => new()
+    {
+        Nome = "Loja",
+        Uf = "SP",
+        Regime = RegimeVendedor.LucroReal,
+        PapeisNosMonofasicos = papeis,
+        Grupos = [new("g", "Perfume", area, Venda(Perfume))],
+    };
+
+    [Fact]
+    public void Na_empresa_a_resposta_por_tipo_vale_para_as_vendas()
+    {
+        var sem = Loja(Area.Vendas);
+        var com = Loja(Area.Vendas, new PapelNoMonofasico("perfumaria", PapelDoVendedor.Revende, TipoDeRevenda.Varejo));
+
+        Assert.Single(CalculoDaEmpresa.Calcular(sem, H, Casos.Tabelas).ForaDaConta);
+        Assert.Empty(CalculoDaEmpresa.Calcular(com, H, Casos.Tabelas).ForaDaConta);
+    }
+
+    [Fact]
+    public void Na_compra_o_papel_da_empresa_nao_vira_o_do_fornecedor()
+    {
+        var com = Loja(Area.Compras, new PapelNoMonofasico("perfumaria", PapelDoVendedor.Revende, TipoDeRevenda.Varejo));
+
+        Assert.Single(CalculoDaEmpresa.Calcular(com, H, Casos.Tabelas).ForaDaConta);
+    }
+
+    [Theory]
+    [InlineData(TipoDeRevenda.Atacado, "106.60", true)]
+    [InlineData(TipoDeRevenda.Varejo, "85.28", false)]
+    public void Na_compra_de_bebida_o_papel_da_empresa_diz_o_que_ela_e_como_compradora(TipoDeRevenda daEmpresa, string esperado, bool daCredito)
+    {
+        var e = Loja(Area.Compras, new PapelNoMonofasico("bebidasFrias", PapelDoVendedor.Revende, daEmpresa)) with
+        {
+            Grupos = [new("g", "Refrigerante", Area.Compras, Venda(Refrigerante, PapelDoVendedor.Fabrica) with { CompradorRevende = true })],
+        };
+
+        var compra = CalculoDaEmpresa.ParaAConta(e.Grupos[0], e, Casos.Tabelas).Operacao;
+        var custo = Comparador.Comparar(compra, H, Casos.Tabelas).Custos[0];
+
+        Assert.Equal(D(esperado), PisECofins(compra));
+        Assert.Equal(daCredito, custo.PorTributo.ContainsKey(Tributo.Pis));
+    }
+
+    [Fact]
+    public void Empresa_salva_e_aberta_guarda_as_respostas()
+    {
+        var e = Loja(Area.Vendas, new PapelNoMonofasico("perfumaria", PapelDoVendedor.Revende, TipoDeRevenda.Atacado));
+        var h = H with { CorteNaRevendaDeMonofasicos = true };
+
+        var lida = ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(e, h)), Casos.Tabelas)!;
+
+        Assert.Equal(e, lida.Empresa);
+        Assert.Equal(h, lida.Hipoteses);
+    }
+
+    [Fact]
+    public void Sem_respostas_o_arquivo_nao_ganha_campo_novo()
+    {
+        var texto = ArquivoDaEmpresa.Escrever(new(Loja(Area.Vendas) with { PapeisNosMonofasicos = null }, H));
+
+        Assert.DoesNotContain("revenda", texto, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("papeisNosMonofasicos", texto);
+        Assert.DoesNotContain("atividadeDoComprador", texto);
+    }
+
+    [Theory]
+    [InlineData(PapelDoVendedor.Fabrica)]
+    [InlineData(PapelDoVendedor.Importa)]
+    public void Revenda_marcada_em_quem_nao_revende_e_erro(PapelDoVendedor papel) =>
+        Assert.Contains(Validador.Validar(Venda(Perfume, papel, TipoDeRevenda.Varejo), H), e => e.Campo == "Revenda");
+}

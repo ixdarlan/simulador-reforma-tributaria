@@ -14,7 +14,7 @@ public sealed class HipotesesVM : Observavel
     private const string Personalizado = "personalizado";
     private Hipoteses _h = new();
     private string _cbs = "8,80", _ibs = "17,70";
-    private bool _aberta;
+    private bool _aberta, _revendeMonofasicos;
 
     /// <summary>Leva o nome do campo quando é texto digitado.</summary>
     public event Action<string>? Mudou;
@@ -57,6 +57,25 @@ public sealed class HipotesesVM : Observavel
 
     public bool IssFora { get => _h.IssForaDoPisCofins; set => Se(value, _h with { IssForaDoPisCofins = true }); }
 
+    /// <summary>Quem calcula diz se a conta tem revenda de monofásico: sem ela, a pergunta do corte não aparece.</summary>
+    public bool RevendeMonofasicos
+    {
+        get => _revendeMonofasicos;
+        set
+        {
+            if (Mudar(ref _revendeMonofasicos, value))
+            {
+                Avisar();
+            }
+        }
+    }
+
+    public bool PerguntaDoCorte => RevendeMonofasicos || ComCorte;
+
+    public bool SemCorte { get => !ComCorte; set => Se(value, _h with { CorteNaRevendaDeMonofasicos = null }); }
+
+    public bool ComCorte { get => _h.CorteNaRevendaDeMonofasicos == true; set => Se(value, _h with { CorteNaRevendaDeMonofasicos = true }); }
+
     public bool ParaPar { get => _h.Arredondamento == MidpointRounding.ToEven; set => Se(value, _h with { Arredondamento = MidpointRounding.ToEven }); }
 
     public bool ParaCima { get => !ParaPar; set => Se(value, _h with { Arredondamento = MidpointRounding.AwayFromZero }); }
@@ -80,6 +99,7 @@ public sealed class HipotesesVM : Observavel
         Pergunta("CBS e IBS somados, de 2029 a 2033", ("26,5%, o teto que a lei persegue", Teto), ("27,91%, a estimativa do Comitê Gestor", Cgibs), ("29,2%, com a CBS de 2027 mantida", Mantida), ("Outra", Outra)),
         Pergunta("CBS e IBS na base do ICMS e do ISS", ("Entram", NovosDentro), ("Ficam fora", NovosFora)),
         Pergunta("ISS na base do PIS e da Cofins", ("Dentro", IssDentro), ("Fora", IssFora)),
+        .. PerguntaDoCorte ? [Pergunta("Revenda de monofásicos", ("Alíquota zero, sem o corte (interpretação)", SemCorte), ("10% da alíquota normal, com o corte da LC 224", ComCorte))] : Array.Empty<Escolha>(),
         Pergunta("Metade de um centavo", ("Vai para o par, como na calculadora oficial", ParaPar), ("Vai para cima", ParaCima)),
     ];
 
@@ -98,6 +118,7 @@ public sealed class HipotesesVM : Observavel
         "A4" => _h with { Cenario = _h.Cenario switch { "cgibs" => "mantida", "mantida" => "teto", _ => "cgibs" } },
         "A9" => _h with { NovosNaBaseDoIcmsEIss = !_h.NovosNaBaseDoIcmsEIss },
         "A14" => _h with { IssForaDoPisCofins = !_h.IssForaDoPisCofins },
+        "A41" => _h with { CorteNaRevendaDeMonofasicos = ComCorte ? null : true },
         _ => _h with { Arredondamento = ParaPar ? MidpointRounding.AwayFromZero : MidpointRounding.ToEven },
     };
 

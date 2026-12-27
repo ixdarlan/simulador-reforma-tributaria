@@ -94,7 +94,7 @@ public class ComparacaoTestes
     [InlineData("08023200", "A34", "000001", -124.63, 0)]
     [InlineData("08023200", "A34", "200034", 0, 124.63)]
     public void Efeito_do_desconto_que_a_lei_nao_deixa_claro(string ncm, string ponto, string classe, double menor, double maior) =>
-        Efeito(Comparar(Casos.Mercadoria() with { Produto = ncm, Classificacao = classe }), ponto, "2033", (decimal)menor, (decimal)maior);
+        Efeito(Comparar(Casos.Mercadoria() with { Produto = ncm, Classificacao = classe, Hoje = new() { Icms = 18, RegraDoPisCofins = "manual" } }), ponto, "2033", (decimal)menor, (decimal)maior);
 
     /// <summary>Com ICMS é telecomunicação, e PIS e Cofins são cumulativos: 505,29. Sem ele, 9,25%: 580,39. Com ISS de 5%: 548,42.</summary>
     [Theory]

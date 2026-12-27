@@ -163,7 +163,7 @@ public class RelatorioTestes
         "Nos outros jeitos, o preço de 2033 sobe no máximo R$ 207,70.")]
     public void Ponto_do_desconto_que_a_lei_nao_deixa_claro(string ncm, string classe, string titulo, string explicacao, string efeito)
     {
-        var op = Casos.Mercadoria() with { Produto = ncm, Classificacao = classe };
+        var op = Casos.Mercadoria() with { Produto = ncm, Classificacao = classe, Hoje = new() { Icms = 18, RegraDoPisCofins = "manual" } };
         var ponto = Textos.Abertos(Comparar(op), op, new(), "2033").Single(p => p.Codigo is "A33" or "A34");
         Assert.Equal((titulo, explicacao, efeito), (ponto.Titulo, ponto.Explicacao, ponto.Efeito));
     }

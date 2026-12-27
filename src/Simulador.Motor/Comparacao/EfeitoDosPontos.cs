@@ -12,6 +12,8 @@ public static class EfeitoDosPontos
             ("A9", [(op, h with { NovosNaBaseDoIcmsEIss = !h.NovosNaBaseDoIcmsEIss })]),
             ("A14", [(op, h with { IssForaDoPisCofins = !h.IssForaDoPisCofins })]),
             ("A17", [(op, h with { Arredondamento = h.Arredondamento == MidpointRounding.ToEven ? MidpointRounding.AwayFromZero : MidpointRounding.ToEven })]),
+            // Só muda o preço na revenda de monofásico: nas outras vendas o efeito é zero e o ponto não aparece.
+            ("A41", [(op, h with { CorteNaRevendaDeMonofasicos = h.CorteNaRevendaDeMonofasicos == true ? null : true })]),
             .. DoProduto(op, t).Select(p => (p.Ponto, p.Trocas.Select(o => (o, h)))),
         ];
         var efeitos = new List<EfeitoDePonto>();

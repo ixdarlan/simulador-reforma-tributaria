@@ -29,6 +29,23 @@ internal static class Saidas
         }
     }
 
+    public static void SalvarModelo(Window dona, string nome, byte[] conteudo)
+    {
+        var caixa = new SaveFileDialog { FileName = nome, Filter = "Planilha CSV (*.csv)|*.csv", Title = "Salvar o modelo" };
+        if (caixa.ShowDialog(dona) != true)
+        {
+            return;
+        }
+        try
+        {
+            File.WriteAllBytes(caixa.FileName, conteudo);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(dona, ArquivoVM.NaoGravou, "Salvar o modelo", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     /// <summary>Qual planilha abrir. Nulo quando a pessoa desiste.</summary>
     public static string? EscolherPlanilha(Window dona, ArquivoVM arquivo)
     {

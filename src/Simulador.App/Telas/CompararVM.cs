@@ -86,6 +86,7 @@ public sealed class CompararVM : FerramentaVM
             return false;
         }
         (_a, _b) = (venda, new(op, hipoteses));
+        Hipoteses.RevendeMonofasicos = Comparador.AvisosDaEmpresa(op, hipoteses, Tabelas).Any(a => a.Codigo == "monofasico-revenda");
         _linhas = CompararVendas.Calcular(_a.Operacao, _b.Operacao, _a.Hipoteses, _b.Hipoteses, Tabelas);
         _mudancas = OQueMuda.Entre(_a, _b, Produto);
         return true;

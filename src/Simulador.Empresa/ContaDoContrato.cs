@@ -23,6 +23,9 @@ public sealed class ContaDoContrato
 
     public Grupo Contrato { get; }
 
+    /// <summary>A venda do contrato é revenda de um monofásico: o PDF precisa dizer a leitura do corte que valeu.</summary>
+    public bool RevendeMonofasico { get; private init; }
+
     public decimal PrecoDeHoje { get; }
 
     public decimal SobraDeHoje { get; }
@@ -42,7 +45,7 @@ public sealed class ContaDoContrato
     /// <summary>O contrato precisa ter conta: quem chama confere antes.</summary>
     public static ContaDoContrato Calcular(Grupo contrato, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
-        var g = CalculoDaEmpresa.DaEmpresa(contrato, e);
+        var g = CalculoDaEmpresa.ParaAConta(contrato, e, t);
         // Na compra, quem vende é o fornecedor: o Simples por fora desta empresa não é o dele.
         var quemVende = g.Area == Area.ContratosDeCompra ? e with { PorForaDoDas = false } : e;
         var repassando = CalculoDaEmpresa.DaVenda(g, quemVende, h with { Preco = HipoteseDePreco.RepassarTudo }, t);
@@ -50,7 +53,10 @@ public sealed class ContaDoContrato
         var periodos = t.Periodos(h.InicioDaCobranca);
         var meses = Meses(g.Vigencia!, periodos);
         return new(g, repassando, travado, [.. periodos.Select((p, i) =>
-            new ContratoNoPeriodo(p.Id, meses[i], repassando[i + 1].Preco, travado[i + 1].Fica, repassando[i + 1].Situacao > travado[i + 1].Situacao ? repassando[i + 1].Situacao : travado[i + 1].Situacao))], t);
+            new ContratoNoPeriodo(p.Id, meses[i], repassando[i + 1].Preco, travado[i + 1].Fica, repassando[i + 1].Situacao > travado[i + 1].Situacao ? repassando[i + 1].Situacao : travado[i + 1].Situacao))], t)
+        {
+            RevendeMonofasico = Comparador.AvisosDaEmpresa(g.Operacao, h, t).Any(a => a.Codigo == "monofasico-revenda"),
+        };
     }
 
     /// <summary>Cada mês é do período em que ele começa. Depois do último, vale a regra dele.</summary>

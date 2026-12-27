@@ -1,7 +1,7 @@
 namespace Simulador.Sped;
 
 /// <summary>Uma venda ou compra de um código, na média do mês. <see cref="DoSimples"/> só vale na compra.</summary>
-internal sealed record ProdutoDoMes(string Ncm, string Nome, decimal Valor, PisCofinsDoProduto PisCofins = PisCofinsDoProduto.Normal, decimal Pis = 0, decimal Cofins = 0, bool DoSimples = false);
+internal sealed record ProdutoDoMes(string Ncm, string Nome, decimal Valor, PisCofinsDoProduto PisCofins = PisCofinsDoProduto.Normal, decimal Pis = 0, decimal Cofins = 0, bool DoSimples = false, string Motivo = "");
 
 /// <summary>As EFD somadas e divididas pelos meses que vieram: filiais do mesmo mês contam um mês só.</summary>
 internal sealed class DetalheDasEfd
@@ -23,8 +23,8 @@ internal sealed class DetalheDasEfd
         var vendas = _contribuicoes.SelectMany(e => e.Vendas).ToList();
         Produtos =
         [
-            .. vendas.Where(v => !v.TemSt).GroupBy(v => (v.Ncm, v.PisCofins, v.Pis, v.Cofins))
-                .Select(g => new ProdutoDoMes(g.Key.Ncm, g.MaxBy(v => v.Valor)!.Nome, g.Sum(v => v.Valor) / _mesesDeContribuicoes, g.Key.PisCofins, g.Key.Pis, g.Key.Cofins)).OrderByDescending(p => p.Valor),
+            .. vendas.Where(v => !v.TemSt).GroupBy(v => (v.Ncm, v.PisCofins, v.Pis, v.Cofins, v.Motivo))
+                .Select(g => new ProdutoDoMes(g.Key.Ncm, g.MaxBy(v => v.Valor)!.Nome, g.Sum(v => v.Valor) / _mesesDeContribuicoes, g.Key.PisCofins, g.Key.Pis, g.Key.Cofins, Motivo: g.Key.Motivo)).OrderByDescending(p => p.Valor),
         ];
         VendasComSt = PelasContribuicoes ? vendas.Where(v => v.TemSt).Sum(v => v.Valor) / _mesesDeContribuicoes : DoIcms(e => e.VendasComSt);
         VendasSemProduto = PelasContribuicoes ? DasContribuicoes(e => e.VendaSemProduto) : DoIcms(e => e.Vendas);
@@ -80,9 +80,12 @@ internal sealed class DetalheDasEfd
     /// <summary>O mais novo, um para cada filial.</summary>
     public IReadOnlyList<Inventario> Inventarios { get; }
 
-    /// <summary>Os códigos que a empresa vende só com PIS e Cofins zerados.</summary>
+    /// <summary>
+    /// Os códigos que a empresa vende só com PIS e Cofins zerados pelo que o produto é: CST 04, 06 ou 07. A venda zerada
+    /// por causa da operação, como a exportação, não diz como o item foi comprado.
+    /// </summary>
     public IReadOnlySet<string> SemPisCofins => _contribuicoes.SelectMany(e => e.Vendas).Where(v => v.Ncm.Length > 0).GroupBy(v => v.Ncm)
-        .Where(g => g.All(v => v.PisCofins == PisCofinsDoProduto.Zero)).Select(g => g.Key).ToHashSet();
+        .Where(g => g.All(v => v.PisCofins == PisCofinsDoProduto.Zero) && g.Any(v => v.Motivo is "" or "07")).Select(g => g.Key).ToHashSet();
 
     public bool TemIcms => _icms.Count > 0;
     public bool TemContribuicoes => _contribuicoes.Count > 0;

@@ -8,6 +8,8 @@ public enum RegimeVendedor { LucroReal, LucroPresumido, SimplesNacional }
 public enum PapelDoVendedor { Revende, Fabrica, Importa }
 
 public enum TipoComprador { ConsumidorFinal, LucroReal, LucroPresumido, SimplesNacional, Governo }
+public enum TipoDeRevenda { Atacado, Varejo }
+public enum AtividadeDoComprador { Fabricante, Atacado, Varejo }
 
 /// <summary>Cumulativo: a receita que paga 0,65% e 3% mesmo no Lucro Real, como a de telefonia.</summary>
 public enum PisCofinsHoje { Normal, Zero, ZeroComCorte, Informado, Cumulativo }
@@ -39,11 +41,17 @@ public sealed record Operacao
     public decimal Desconto { get; init; }
     public required RegimeVendedor Vendedor { get; init; }
     public PapelDoVendedor Papel { get; init; }
+
+    /// <summary>Só para quem revende. Nulo: ninguém respondeu.</summary>
+    public TipoDeRevenda? Revenda { get; init; }
     public bool ProdutoImportado { get; init; }
     public required TipoComprador Comprador { get; init; }
 
     /// <summary>Compra para revender, industrializar ou usar como insumo.</summary>
     public bool CompradorRevende { get; init; }
+
+    /// <summary>O que o comprador faz, quando a alíquota de hoje depende disso. Nulo: ninguém respondeu.</summary>
+    public AtividadeDoComprador? AtividadeDoComprador { get; init; }
     public required string Origem { get; init; }
     public required string Destino { get; init; }
     public string Classificacao { get; init; } = "000001";
@@ -87,6 +95,12 @@ public sealed record TributosDeHoje
     public decimal Ipi { get; init; }
     public decimal Iss { get; init; }
     public PisCofinsHoje PisCofins { get; init; }
+
+    /// <summary>
+    /// De onde vem o PisCofins: "manual", "declarado", "operacao" ou a regra que a pessoa confirmou. O que vem depois do ponto é o motivo.
+    /// Nulo: a regra do produto decide.
+    /// </summary>
+    public string? RegraDoPisCofins { get; init; }
     public decimal PisInformado { get; init; }
     public decimal CofinsInformado { get; init; }
 }
@@ -110,6 +124,9 @@ public sealed record Hipoteses
     public decimal? IbsPersonalizado { get; init; }
     public bool NovosNaBaseDoIcmsEIss { get; init; } = true;
     public bool IssForaDoPisCofins { get; init; }
+
+    /// <summary>Verdadeiro: a revenda de monofásico paga 10% da alíquota normal (LC 224). Nulo: paga zero, que é o padrão.</summary>
+    public bool? CorteNaRevendaDeMonofasicos { get; init; }
     public HipoteseDePreco Preco { get; init; } = HipoteseDePreco.RepassarTudo;
     public MidpointRounding Arredondamento { get; init; } = MidpointRounding.ToEven;
 }
@@ -147,7 +164,11 @@ public sealed record CustoDoComprador(string Periodo, decimal PrecoPago, decimal
 /// <summary>Quanto o preço do período muda se o ponto em aberto se resolver de outro jeito.</summary>
 public sealed record EfeitoDePonto(string Ponto, string Periodo, decimal Menor, decimal Maior);
 
-public sealed record Aviso(string Codigo, string Texto);
+public sealed record Aviso(string Codigo, string Texto)
+{
+    /// <summary>Na empresa, o nome do item de que o aviso fala. O texto já começa por ele.</summary>
+    public string? De { get; init; }
+}
 
 public sealed record ErroDeEntrada(string Campo, string Texto);
 

@@ -114,6 +114,57 @@ public class EfdTestes
         Assert.Equal(("1.000,00", Como.ForaDaConta), r.Itens.Where(i => i.Id == "st").Select(i => (i.Valor, i.Como)).Single());
     }
 
+    // A base da EFD vem sem o ICMS, e a conta aplica a alíquota em uma base sem ICMS: dividir pelo valor do item tirava o ICMS duas vezes.
+    [Fact]
+    public void Aliquota_do_cst_02_sai_da_base_declarada_e_nao_do_valor_da_venda()
+    {
+        var e = Contribuicoes(G with
+        {
+            Mais = "|C180|55|01112026|30112026|X2|33049910||1000,00|\r\n|C181|02|5102|1000,00|0,00|820,00|1,8600|||15,25||\r\n|C185|02|5102|1000,00|0,00|820,00|8,5400|||70,03||",
+        });
+
+        var venda = e.Vendas.Single(v => v.Ncm == "33049910");
+
+        Assert.Equal((PisCofinsDoProduto.Informado, 1.8598m, 8.5402m), (venda.PisCofins, venda.Pis, venda.Cofins));
+        Assert.Equal(85.28m, decimal.Round(820 * (venda.Pis + venda.Cofins) / 100, 2));
+    }
+
+    [Fact]
+    public void Imposto_por_unidade_sem_base_em_reais_nao_vira_aliquota()
+    {
+        var e = Contribuicoes(G with
+        {
+            Mais = "|C180|55|01112026|30112026|X2|22030000||1000,00|\r\n|C181|02|5102|1000,00|0,00|0,00||100,000|0,0900|9,00||\r\n|C185|02|5102|1000,00|0,00|0,00||100,000|0,4200|42,00||",
+        });
+
+        var venda = e.Vendas.Single(v => v.Ncm == "22030000");
+
+        Assert.Equal((PisCofinsDoProduto.Normal, 0m, 0m), (venda.PisCofins, venda.Pis, venda.Cofins));
+        Assert.Contains(e.Avisos, a => a.Codigo == "efd-aliquota-por-unidade");
+    }
+
+    private static string Vendido(string item, string ncm, string cst, string cfop, string bases = "||||||", string cofins = "||||||") =>
+        $"|C180|55|01112026|30112026|{item}|{ncm}||1000,00|\r\n|C181|{cst}|{cfop}|1000,00|0,00|{bases}\r\n|C185|{cst}|{cfop}|1000,00|0,00|{cofins}\r\n";
+
+    [Fact]
+    public void Venda_da_EFD_guarda_de_onde_veio_o_PIS_e_a_Cofins()
+    {
+        var r = Montar(new ArquivosLidos().Com(Contribuicoes(G with
+        {
+            Mais = Vendido("X1", "10019900", "09", "5102") + Vendido("X2", "33030010", "06", "6102") + Vendido("X3", "33030010", "06", "6109")
+                + Vendido("X4", "10063021", "07", "5102") + Vendido("X5", "40111000", "05", "5102", "1000,00|1,6500|||16,50||", "1000,00|7,6000|||76,00||"),
+        })));
+        IEnumerable<Grupo> De(string ncm) => r.Empresa.Grupos.Where(g => g.Operacao.Produto == ncm);
+        string? Marca(string ncm) => De(ncm).Single().Operacao.Hoje.RegraDoPisCofins;
+
+        Assert.Equal(("efd:v:10019900", "operacao"), (De("10019900").Single().Id, Marca("10019900")));
+        Assert.Equal("operacao.07", Marca("10063021"));
+        Assert.Equal(["declarado", "operacao.zonaFranca"], De("33030010").Select(g => g.Operacao.Hoje.RegraDoPisCofins).Order());
+        Assert.Equal(2, De("33030010").Select(g => g.Id).Distinct().Count());
+        var pneu = De("40111000").Single().Operacao.Hoje;
+        Assert.Equal(("declarado.05", PisCofinsHoje.Informado, 1.65m, 7.6m), (pneu.RegraDoPisCofins, pneu.PisCofins, pneu.PisInformado, pneu.CofinsInformado));
+    }
+
     [Fact]
     public void Servicos_despesas_e_receitas_fora_das_notas()
     {
@@ -368,6 +419,23 @@ public class EfdTestes
         Assert.Empty(Montar(Tres(G with { Inventario = new(2026, 6, 30) })).Empresa.Inventario);
         // Vendido às vezes com imposto: dá crédito.
         Assert.DoesNotContain(Montar(Tres(g with { Mais = "|C180|55|01112026|30112026|P01|39241000||100,00|\r\n|C181|06|5102|100,00|0,00||||||" })).Empresa.Inventario, i => i.ForaDoCredito);
+    }
+
+    // LC 214, art. 381: o monofásico das Leis 10.147 e 10.485 dá o crédito do estoque; o comprado em alíquota zero, não.
+    [Theory]
+    [InlineData("33030010", "04", "5102", false)]
+    [InlineData("10063021", null, null, true)]
+    [InlineData("94036000", "08", "7102", false)]
+    [InlineData("94036000", "06", "5102", true)]
+    public void No_estoque_o_credito_depende_de_como_o_item_foi_comprado(string ncm, string? cst, string? cfop, bool fora)
+    {
+        var g = G with { Inventario = new(2025, 12, 31) };
+        var venda = cst is null ? "" : $"\r\n|C180|55|01112026|30112026|ITEM|{ncm}||1000,00|\r\n|C181|{cst}|{cfop}|1000,00|0,00||||||";
+        var item = $"|0200|ITEM|Item||||00|{ncm}||||\r\n|H010|ITEM|UN|1,000|700,00|700,00|0||||";
+
+        var empresa = Montar(new ArquivosLidos().Com(Contribuicoes(g with { Mais = venda.TrimStart() })).Com(Icms(g with { Mais = item }))).Empresa;
+
+        Assert.Equal(fora, empresa.Inventario.Single(i => i.Valor == 700m).ForaDoCredito);
     }
 
     [Fact]

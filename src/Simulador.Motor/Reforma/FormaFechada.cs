@@ -10,7 +10,7 @@ public static class FormaFechada
 {
     public static decimal FatorHoje(Operacao op, Hipoteses h, ITabelas t)
     {
-        var (pis, cofins) = CalculoHoje.AliquotasDePisCofins(op, t);
+        var (pis, cofins) = CalculoHoje.AliquotasDePisCofins(op, t, h);
         var pc = Fracao(pis.Valor + cofins.Valor);
         if (!op.PagaIcms)
         {
