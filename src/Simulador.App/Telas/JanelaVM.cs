@@ -8,7 +8,7 @@ using Simulador.Relatorio;
 namespace Simulador.App.Telas;
 
 /// <summary>As páginas do programa. Cada uma entra aqui junto com a tela dela.</summary>
-public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas, VisaoGeral, Vendas, Compras, Fiscal, Caixa, Resultado, Importar, Estoque, Contratos, Cadastros }
+public enum Pagina { UmaVenda, Comparar, Preco, Fornecedores, Simples, EmAberto, Hipoteses, Tabelas, VisaoGeral, Vendas, Compras, Fiscal, Caixa, Resultado, Importar, Estoque, Contratos, Cadastros, Regimes }
 
 /// <summary>A parte da página que recebe o foco do teclado quando a pessoa vai direto a alguma coisa.</summary>
 public enum Lugar { Titulo, Produto, Regua, Conta, Hipotese, Ponto }
@@ -109,6 +109,7 @@ public sealed class JanelaVM : Observavel
             new(Pagina.Fiscal, "Fiscal", "IconeBanco"),
             new(Pagina.Caixa, "Caixa", "IconeCarteira"),
             new(Pagina.Resultado, "Resultado", "IconeBarras"),
+            new(Pagina.Regimes, "Regimes ano a ano", "IconeRegimes"),
             new(Pagina.Estoque, "Estoque e máquinas", "IconeCamadas"),
             new(Pagina.Contratos, "Contratos", "IconePapel"),
             new(Pagina.Cadastros, "Cadastros", "IconeCodigo"),
@@ -119,6 +120,7 @@ public sealed class JanelaVM : Observavel
             new(Pagina.Hipoteses, "Hipóteses", "IconeAjustes"),
             new(Pagina.Tabelas, "Tabelas", "IconeTabela"),
         ];
+        Regimes = new(Empresa, tabelas);
         Importar = new(tabelas, Empresa);
         Importar.PodeTrocar = () => Arquivo.PodeTrocar(Trabalho.Empresa);
         Comparar = new(Venda, tabelas);
@@ -219,7 +221,10 @@ public sealed class JanelaVM : Observavel
     public EmpresaVM Empresa { get; }
 
     /// <summary>Uma área, com empresa aberta: Desfazer e o título da página são os dela.</summary>
-    public bool NaEmpresa => Ferramenta is AreaVM && Empresa.Aberta;
+    public bool NaEmpresa => EditaAEmpresa && Empresa.Aberta;
+
+    /// <summary>As áreas e os regimes: Desfazer e Refazer são os da empresa.</summary>
+    private bool EditaAEmpresa => Ferramenta is AreaVM || Pagina == Pagina.Regimes;
 
     /// <summary>O que Salvar grava. Com uma empresa no alto do menu, é ela, menos nas páginas que têm arquivo próprio.</summary>
     public Trabalho Salva => Pagina == Pagina.Comparar ? Trabalho.Comparacao
@@ -257,9 +262,9 @@ public sealed class JanelaVM : Observavel
     public bool Desatualizado => Ferramenta?.Desatualizado ?? Venda.Desatualizado;
 
     /// <summary>O Desfazer é da venda: em uma ferramenta, ele mexeria no que não está na tela.</summary>
-    public bool PodeDesfazer => Ferramenta is AreaVM ? Empresa.PodeDesfazer : !NaFerramenta && Pagina is not (Pagina.Importar or Pagina.Cadastros) && Arquivo.PodeDesfazer;
+    public bool PodeDesfazer => EditaAEmpresa ? Empresa.PodeDesfazer : !NaFerramenta && Pagina is not (Pagina.Importar or Pagina.Cadastros) && Arquivo.PodeDesfazer;
 
-    public bool PodeRefazer => Ferramenta is AreaVM ? Empresa.PodeRefazer : !NaFerramenta && Pagina is not (Pagina.Importar or Pagina.Cadastros) && Arquivo.PodeRefazer;
+    public bool PodeRefazer => EditaAEmpresa ? Empresa.PodeRefazer : !NaFerramenta && Pagina is not (Pagina.Importar or Pagina.Cadastros) && Arquivo.PodeRefazer;
 
     /// <summary>Com uma empresa aberta há mais de uma coisa para salvar: a frase diz qual falta.</summary>
     public string Situacao => Salva switch
@@ -282,6 +287,8 @@ public sealed class JanelaVM : Observavel
 
     public ImportarVM Importar { get; }
 
+    public RegimesVM Regimes { get; }
+
     public CadastrosVM Cadastros { get; }
 
     public PontosVM Pontos { get; }
@@ -299,6 +306,7 @@ public sealed class JanelaVM : Observavel
         Pagina.Tabelas => Tabelas,
         Pagina.Importar => Importar,
         Pagina.Cadastros => Cadastros,
+        Pagina.Regimes => Regimes,
         _ => (object?)Ferramenta ?? Venda,
     };
 
@@ -386,12 +394,13 @@ public sealed class JanelaVM : Observavel
         if (hipoteses)
         {
             // Nas tabelas, em Importar e em Cadastros, nenhuma hipótese muda nada: a conta volta junto.
-            pagina = Hipoteses.Aberta && Pagina is Pagina.Tabelas or Pagina.Importar or Pagina.Cadastros ? Pagina.UmaVenda : Pagina;
+            pagina = Hipoteses.Aberta && Pagina is Pagina.Tabelas or Pagina.Importar or Pagina.Cadastros or Pagina.Regimes ? Pagina.UmaVenda : Pagina;
         }
         if (pagina != Pagina)
         {
             Pagina = pagina;
             EntrarNaFerramenta();
+            Regimes.Mostrar(pagina == Pagina.Regimes);
             Avisar(nameof(Pagina));
             Avisar(nameof(Conteudo));
             Avisar(nameof(NaVenda));
@@ -472,7 +481,7 @@ public sealed class JanelaVM : Observavel
 
     public void Desfazer()
     {
-        if (Ferramenta is AreaVM)
+        if (EditaAEmpresa)
         {
             Empresa.Desfazer();
         }
@@ -484,7 +493,7 @@ public sealed class JanelaVM : Observavel
 
     public void Refazer()
     {
-        if (Ferramenta is AreaVM)
+        if (EditaAEmpresa)
         {
             Empresa.Refazer();
         }

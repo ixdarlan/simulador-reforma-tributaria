@@ -1,0 +1,67 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaDosRegimes"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:Simulador.App.Base"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource Titulo}" Text="A empresa em cada regime, de hoje a 2033" />
+                <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Premissa, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding NaoDiz, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Ressalva, Mode=OneWay}" />
+
+                <StackPanel x:Name="PerguntaDoSimples" Margin="{StaticResource Acima12}" Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left" Visibility="{Binding PedeSimples, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Trecho}" Text="Para comparar com o Simples" />
+                    <c:Campo Nome="Anexo">
+                        <ComboBox ItemsSource="{x:Static t:EmpresaVM.AnexosParaComparar}" SelectedValue="{Binding Empresa.AnexoParaComparar}" SelectedValuePath="Valor" DisplayMemberPath="Nome" AutomationProperties.Name="Anexo do Simples, para comparar" />
+                    </c:Campo>
+                    <c:Campo Nome="Receita em 12 meses" Erro="{Binding Empresa.Erros[ReceitaParaComparar]}">
+                        <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Empresa.ReceitaParaComparar, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita dos últimos 12 meses em reais, para comparar" />
+                    </c:Campo>
+                    <Button x:Name="Sugestao" Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="{Binding Sugestao}" Click="UsarSugestao" Visibility="{Binding TemSugestao, Converter={StaticResource Ver}}" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Calculando..." Visibility="{Binding Calculando, Converter={StaticResource Ver}}" />
+                <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="{Binding Mensagem}" />
+
+                <ItemsControl ItemsSource="{Binding Quadros}" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="{StaticResource Acima12}">
+                                <TextBlock Style="{StaticResource Trecho}" Text="{Binding Titulo}" />
+                                <c:TabelaNaTela Quadro="{Binding}" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ItemsControl ItemsSource="{Binding Trechos}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="{StaticResource Acima12}">
+                                <TextBlock Style="{StaticResource Trecho}" Text="{Binding Quando}" />
+                                <ItemsControl ItemsSource="{Binding Frases}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ItemsControl ItemsSource="{Binding Avisos}" Margin="{StaticResource Acima12}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

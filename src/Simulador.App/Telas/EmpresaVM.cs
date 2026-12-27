@@ -68,6 +68,8 @@ public sealed class EmpresaVM : Observavel
     private RegimeVendedor _regime;
     private DateOnly? _apropriacao;
     private AnexoSimples _anexo;
+    // Zero é sem resposta; os outros, o Anexo mais um.
+    private int _anexoParaComparar;
     private string _uf = "SP", _campo = "";
     private bool _porFora, _mexeu, _certa = true, _usando;
     private IReadOnlyList<PapelNoMonofasico>? _papeis, _fornecedores;
@@ -230,6 +232,25 @@ public sealed class EmpresaVM : Observavel
         }
     }
 
+    /// <summary>De quem não está no Simples, só para a página dos regimes. Zero é sem resposta.</summary>
+    public int? AnexoParaComparar
+    {
+        get => _anexoParaComparar;
+        set
+        {
+            // A lista, ao sair da tela, devolve nulo.
+            if (value is { } anexo)
+            {
+                Escolher(ref _anexoParaComparar, anexo);
+            }
+        }
+    }
+
+    public static IReadOnlyList<Opcao<int>> AnexosParaComparar { get; } =
+        [new(0, "Falta responder"), .. Enum.GetValues<AnexoSimples>().Select(a => new Opcao<int>((int)a + 1, $"Anexo {a}"))];
+
+    public string ReceitaParaComparar { get => Texto(); set => Digitar(value); }
+
     public bool PorForaDoDas { get => _porFora; set => Escolher(ref _porFora, value); }
 
     public bool NoSimples => Regime == RegimeVendedor.SimplesNacional;
@@ -259,6 +280,7 @@ public sealed class EmpresaVM : Observavel
     {
         [nameof(Nome)] = "Nome",
         [nameof(Receita12Meses)] = "Receita em 12 meses",
+        [nameof(ReceitaParaComparar)] = "Receita em 12 meses",
         [nameof(Repasse)] = "Fornecedores repassam",
         [nameof(Estoque)] = "Estoque",
         [nameof(MesDoPedido)] = "Mês do pedido",
@@ -338,6 +360,7 @@ public sealed class EmpresaVM : Observavel
                 DiasParaPagar = nova.DiasParaPagar == 0 ? antes.DiasParaPagar : nova.DiasParaPagar,
                 Nome = antes.Nome,
                 PorForaDoDas = antes.PorForaDoDas,
+                SimplesParaComparar = antes.SimplesParaComparar,
                 RepasseDosFornecedores = antes.RepasseDosFornecedores,
                 PapeisNosMonofasicos = antes.PapeisNosMonofasicos,
                 PapeisDosFornecedores = antes.PapeisDosFornecedores,
@@ -543,6 +566,7 @@ public sealed class EmpresaVM : Observavel
             _erros[nameof(Nome)] = "Dê um nome à empresa.";
         }
         var receita = NoSimples ? Ler(nameof(Receita12Meses), Validador.LimiteDoSimples, "O Simples vai até R$ 4.800.000,00 em 12 meses.") : 0;
+        var paraComparar = NoSimples ? 0 : Ler(nameof(ReceitaParaComparar), MaiorValor, grande);
         // Desativado, o campo não trava a conta: vale o que já estava guardado.
         var repasse = NoSimples ? Dados!.RepasseDosFornecedores : Ler(nameof(Repasse), 100, "Vai de 0% a 100%.");
         var estoque = Ler(nameof(Estoque), MaiorValor, grande);
@@ -570,6 +594,9 @@ public sealed class EmpresaVM : Observavel
             Regime = Regime,
             Simples = NoSimples ? new(Anexo, receita, antes.Simples?.ReceitaDoMes ?? 0) : null,
             PorForaDoDas = NoSimples && PorForaDoDas,
+            // Sem as duas respostas, nada vai ao arquivo. Quem passa para o Simples guarda o que já respondeu.
+            SimplesParaComparar = NoSimples ? antes.SimplesParaComparar
+                : _anexoParaComparar > 0 && paraComparar > 0 ? new((AnexoSimples)(_anexoParaComparar - 1), paraComparar, 0) : null,
             RepasseDosFornecedores = repasse,
             Estoque = TemInventario ? EstoqueComCredito : estoque,
             ApropriacaoDoEstoque = _apropriacao,
@@ -611,6 +638,8 @@ public sealed class EmpresaVM : Observavel
             _apropriacao = e.ApropriacaoDoEstoque;
             _textos[nameof(Nome)] = e.Nome;
             _textos[nameof(Receita12Meses)] = FormatoBr.Numero(e.Simples?.Receita12Meses ?? 600_000);
+            _anexoParaComparar = e.SimplesParaComparar is { } s ? (int)s.Anexo + 1 : 0;
+            _textos[nameof(ReceitaParaComparar)] = e.SimplesParaComparar is { } r ? FormatoBr.Numero(r.Receita12Meses) : "";
             _textos[nameof(Repasse)] = FormatoBr.Aliquota(e.RepasseDosFornecedores);
             _textos[nameof(Estoque)] = e.Estoque == 0 ? "" : FormatoBr.Numero(e.Estoque);
             _textos[nameof(DiasParaReceber)] = e.DiasParaReceber == 0 ? "" : $"{e.DiasParaReceber}";

@@ -47,6 +47,9 @@ public sealed record DadosDaEmpresa
 
     /// <summary>Só no Simples: paga CBS e IBS pelo regime comum.</summary>
     public bool PorForaDoDas { get; init; }
+
+    /// <summary>Só em quem não é do Simples: o Anexo e a receita para a página que compara os regimes. Nulo: ninguém respondeu.</summary>
+    public DadosDoSimples? SimplesParaComparar { get; init; }
     public int? AnoDosDados { get; init; }
     public IReadOnlyList<Grupo> Grupos { get; init; } = [];
 
@@ -87,6 +90,7 @@ public sealed record DadosDaEmpresa
     public bool Equals(DadosDaEmpresa? outra) =>
         outra is not null
         && (Nome, Cnpj, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Cnpj, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
+        && SimplesParaComparar == outra.SimplesParaComparar
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
         && ApropriacaoDoEstoque == outra.ApropriacaoDoEstoque
         && (VendasComStFora, ComprasComStFora) == (outra.VendasComStFora, outra.ComprasComStFora)

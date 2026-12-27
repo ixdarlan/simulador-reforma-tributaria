@@ -4,6 +4,7 @@
 
 - **Simples por fora, em serviço:** o reajuste máximo que o cliente aceita fica menor. O ISS não dá crédito ao cliente e deixou de ser descontado (Anexo III, março de 2027, com 1,2 milhão em 12 meses: 7,63%, e não 8,00%). Na mercadoria, nada muda.
 - As páginas da empresa avisam, sem bloquear a conta, quando as vendas do mês não combinam com a receita em 12 meses ou passam do limite do Simples ou do Lucro Presumido.
+- Página nova, "Regimes ano a ano": a empresa no Simples dentro do DAS, no Simples por fora, no Lucro Presumido e no Lucro Real, de hoje a 2033, nos impostos sobre vendas e compras. O IRPJ, a CSLL e a folha do Presumido e do Real não são calculados, e a página só conclui quando isso não muda a resposta. Quem não está no Simples informa o Anexo e a receita de 12 meses, que ficam salvos com a empresa.
 
 ## 2.7.0 (2026-12-27)
 
