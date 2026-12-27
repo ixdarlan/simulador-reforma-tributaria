@@ -140,13 +140,28 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Menu -->
-            <Border x:Name="Lateral" Grid.RowSpan="4">
+            <!-- Menu. Este guarda o lugar dele: aberto na janela estreita, o menu passa por cima, e a página não se mexe -->
+            <Border Grid.RowSpan="4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Width" Value="{StaticResource LarguraDoMenu}" />
+                        <Style.Triggers>
+                            <Trigger Property="b:Grade.Estreita" Value="True">
+                                <Setter Property="Width" Value="{StaticResource LarguraDoMenuEstreito}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+            </Border>
+            <Border x:Name="Lateral" Grid.RowSpan="4" Grid.ColumnSpan="3" HorizontalAlignment="Left" Panel.ZIndex="1" b:Grade.Estreita="{Binding MenuSoDeIcones}" Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource Fio}">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Width" Value="{StaticResource LarguraDoMenu}" />
                         <Setter Property="Padding" Value="{StaticResource RespiroDoMenu}" />
                         <Style.Triggers>
+                            <DataTrigger Binding="{Binding MenuAberto}" Value="True">
+                                <Setter Property="BorderThickness" Value="{StaticResource FioInteiro}" />
+                            </DataTrigger>
                             <Trigger Property="b:Grade.Estreita" Value="True">
                                 <Setter Property="Width" Value="{StaticResource LarguraDoMenuEstreito}" />
                                 <Setter Property="Padding" Value="{StaticResource RespiroDoMenuEstreito}" />
@@ -175,8 +190,8 @@
                         </Button.ContextMenu>
                     </Button>
                     <Button x:Name="BotaoIrPara" DockPanel.Dock="Top" Style="{StaticResource BotaoDoIrPara}" Content="Ir para" Margin="{StaticResource Abaixo8}" Click="AbrirIrPara" ToolTip="Ir para (Ctrl+K)" AutomationProperties.Name="Ir para" />
-                    <ContentControl DockPanel.Dock="Bottom" Content="{Binding Venda.Transicao}" ContentTemplate="{StaticResource CartaoDaTransicao}" Focusable="False" />
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ContentControl x:Name="CartaoDoMenu" DockPanel.Dock="Bottom" Content="{Binding Venda.Transicao}" ContentTemplate="{StaticResource CartaoDaTransicao}" Focusable="False" />
+                    <ScrollViewer x:Name="RolagemDoMenu" VerticalScrollBarVisibility="Auto" Focusable="False" ScrollChanged="AjustarCartaoDoMenu">
                         <ItemsControl x:Name="Itens" ItemsSource="{Binding Menu}" ItemTemplate="{StaticResource LinhaDoMenu}" Focusable="False" AutomationProperties.Name="Páginas" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" />
                     </ScrollViewer>
                 </DockPanel>
@@ -184,6 +199,7 @@
 
             <!-- Topo -->
             <DockPanel x:Name="Topo" Grid.Column="1" Grid.ColumnSpan="2" Height="{StaticResource AlturaDoTopo}" Margin="{StaticResource LadosDoConteudo}">
+                <Button x:Name="BotaoDoMenu" DockPanel.Dock="Left" Style="{StaticResource DeIcone}" Content="{StaticResource IconeMenu}" VerticalAlignment="Center" Click="AbrirMenuDePaginas" ToolTip="Abrir o menu" AutomationProperties.Name="Abrir o menu" Visibility="{Binding Estreita, Converter={StaticResource Ver}}" />
                 <c:Pilha DockPanel.Dock="Right" Orientation="Horizontal" Vao="{StaticResource Vao8}" VerticalAlignment="Center">
                     <Button x:Name="BotaoDesfazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeDesfazer}" Click="Desfazer" IsEnabled="{Binding PodeDesfazer, Mode=OneWay}" ToolTip="Desfazer (Ctrl+Z)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Desfazer" />
                     <Button x:Name="BotaoRefazer" Style="{StaticResource DeIcone}" Content="{StaticResource IconeRefazer}" Click="Refazer" IsEnabled="{Binding PodeRefazer, Mode=OneWay}" ToolTip="Refazer (Ctrl+Y)" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Refazer" />
@@ -279,7 +295,7 @@
                 </ContentControl.Style>
             </ContentControl>
 
-            <c:IrPara x:Name="IrPara" Grid.RowSpan="4" Grid.ColumnSpan="3" DataContext="{Binding IrPara}" Visibility="{Binding Aberto, Converter={StaticResource Ver}}" />
+            <c:IrPara x:Name="IrPara" Panel.ZIndex="2" Grid.RowSpan="4" Grid.ColumnSpan="3" DataContext="{Binding IrPara}" Visibility="{Binding Aberto, Converter={StaticResource Ver}}" />
         </Grid>
     </Grid>
 </Window>

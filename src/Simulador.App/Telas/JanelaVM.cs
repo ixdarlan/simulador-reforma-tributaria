@@ -313,6 +313,8 @@ public sealed class JanelaVM : Observavel
         if (Mudar(ref _largura, largura, nameof(Largura)) | Mudar(ref _altura, altura, nameof(Altura)))
         {
             Avisar(nameof(Estreita));
+            MenuAberto = MenuAberto && Estreita;
+            Avisar(nameof(MenuSoDeIcones));
             Avisar(nameof(Larga));
             Avisar(nameof(Empilhada));
             Avisar(nameof(RespostaNoAlto));
@@ -326,6 +328,23 @@ public sealed class JanelaVM : Observavel
     }
 
     public bool Estreita => Largura < 1100;
+
+    /// <summary>Na janela estreita o menu é só de ícones, até a pessoa pedir os nomes.</summary>
+    public bool MenuAberto
+    {
+        get => _menuAberto;
+        set
+        {
+            if (Mudar(ref _menuAberto, value && Estreita))
+            {
+                Avisar(nameof(MenuSoDeIcones));
+            }
+        }
+    }
+
+    public bool MenuSoDeIcones => Estreita && !MenuAberto;
+
+    private bool _menuAberto;
 
     /// <summary>Só com zoom: a menor janela tem 1024 × 640. Com menos que isto, os números, as abas ou a tabela não cabem ao lado da entrada.</summary>
     public bool Empilhada => Largura < 800 || Altura < 560;
@@ -342,6 +361,7 @@ public sealed class JanelaVM : Observavel
     /// </summary>
     public void Ir(Pagina pagina)
     {
+        MenuAberto = false;
         var hipoteses = pagina == Pagina.Hipoteses;
         Hipoteses.Aberta = hipoteses && !Hipoteses.Aberta;
         if (hipoteses)
@@ -366,6 +386,7 @@ public sealed class JanelaVM : Observavel
     /// <summary>Como <see cref="Ir"/>, sem fechar as hipóteses que já estão abertas.</summary>
     public void IrAPagina(Pagina pagina)
     {
+        MenuAberto = false;
         if (pagina == Pagina.Hipoteses)
         {
             IrAHipotese("");

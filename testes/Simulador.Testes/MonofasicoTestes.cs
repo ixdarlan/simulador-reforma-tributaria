@@ -203,6 +203,23 @@ public class MonofasicoTestes
         Assert.Single(CalculoDaEmpresa.Calcular(com, H, Casos.Tabelas).ForaDaConta);
     }
 
+    [Theory]
+    [InlineData(TipoDeRevenda.Atacado, "106.60", true)]
+    [InlineData(TipoDeRevenda.Varejo, "85.28", false)]
+    public void Na_compra_de_bebida_o_papel_da_empresa_diz_o_que_ela_e_como_compradora(TipoDeRevenda daEmpresa, string esperado, bool daCredito)
+    {
+        var e = Loja(Area.Compras, new PapelNoMonofasico("bebidasFrias", PapelDoVendedor.Revende, daEmpresa)) with
+        {
+            Grupos = [new("g", "Refrigerante", Area.Compras, Venda(Refrigerante, PapelDoVendedor.Fabrica) with { CompradorRevende = true })],
+        };
+
+        var compra = CalculoDaEmpresa.ParaAConta(e.Grupos[0], e, Casos.Tabelas).Operacao;
+        var custo = Comparador.Comparar(compra, H, Casos.Tabelas).Custos[0];
+
+        Assert.Equal(D(esperado), PisECofins(compra));
+        Assert.Equal(daCredito, custo.PorTributo.ContainsKey(Tributo.Pis));
+    }
+
     [Fact]
     public void Empresa_salva_e_aberta_guarda_as_respostas()
     {

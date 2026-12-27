@@ -25,7 +25,7 @@ internal static class Saidas
         var caixa = new OpenFileDialog { Filter = FiltroDeCaso, Title = "Abrir simulação", InitialDirectory = PastaInicial(arquivo) };
         if (caixa.ShowDialog(dona) == true)
         {
-            arquivo.Abrir(caixa.FileName);
+            _ = arquivo.AbrirSemTravar(caixa.FileName);
         }
     }
 
