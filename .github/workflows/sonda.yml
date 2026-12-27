@@ -20,11 +20,11 @@ jobs:
           path: sonda
       - uses: actions/checkout@v7
         with:
-          ref: 09401f3
+          ref: 09401f33aec25f104bb66aaf3b66d14d5777f69f
           path: antes
       - uses: actions/checkout@v7
         with:
-          ref: 531c06a
+          ref: 531c06a1d368cfc405b4d1ceb72a35527acaab08
           path: depois
       - uses: actions/setup-dotnet@v6
         with:
