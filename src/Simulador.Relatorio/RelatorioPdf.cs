@@ -292,7 +292,7 @@ public sealed class RelatorioPdf
         }
         // Um link longo quebra onde couber.
         IEnumerable<string> Caber(string palavra) => fonte.Largura(palavra, tamanho) <= largura ? [palavra] : palavra.Chunk(80).Select(p => new string(p));
-        foreach (var palavra in texto.Split(' ').SelectMany(Caber))
+        foreach (var palavra in Unidas(texto).SelectMany(Caber))
         {
             var tentativa = linha.Length == 0 ? palavra : linha + " " + palavra;
             if (linha.Length > 0 && fonte.Largura(tentativa, tamanho) > largura)
@@ -306,6 +306,23 @@ public sealed class RelatorioPdf
             }
         }
         Soltar();
+    }
+
+    /// <summary>"R$" fica junto do valor: sem isso, a quebra de linha separa o R$ do número.</summary>
+    private static IEnumerable<string> Unidas(string texto)
+    {
+        var partes = texto.Split(' ');
+        for (var i = 0; i < partes.Length; i++)
+        {
+            if (partes[i].EndsWith("R$", StringComparison.Ordinal) && i + 1 < partes.Length)
+            {
+                yield return partes[i] + " " + partes[++i];
+            }
+            else
+            {
+                yield return partes[i];
+            }
+        }
     }
 
     private void Direita(FonteTtf f, double tamanho, double x, double y, string texto, string cor) => _pagina.Texto(f, tamanho, x - f.Largura(texto, tamanho), y, texto, cor);
