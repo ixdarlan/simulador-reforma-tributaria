@@ -182,6 +182,10 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
         var codigos = possiveis.Concat(tabelas.ClassificacoesDoProduto(item.Ncm)).Select(c => c.Codigo).Distinct().ToList();
         var umaSo = tabelas.SoUmaRegra(item.Ncm) && sugerida.TemConta;
         var norma = sugerida.Fontes[0].Norma;
+        if (escrito.Length == 0)
+        {
+            return new(Gravidade.Difere, Codigo, "vazio", sugerida.Codigo, NormaDoLeiaute, "O grupo do IBS e da CBS veio sem o cClassTrib.");
+        }
         if (classe is null)
         {
             return new(Gravidade.Confira, Codigo, escrito, sugerida.Codigo, norma, $"O código {escrito} não está na tabela oficial de códigos que o programa usa.");

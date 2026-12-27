@@ -89,6 +89,20 @@ public class RaioXDaNotaTestes
     }
 
     [Fact]
+    public void Codigo_vazio_e_dito_como_vazio()
+    {
+        // Arrange
+        var itens = Com(Panela, IbsCbs(""));
+
+        // Act
+        var achado = Assert.Single(Conferir(itens).Achados);
+
+        // Assert
+        Assert.Equal((Gravidade.Difere, "vazio"), (achado.Gravidade, achado.Escrito));
+        Assert.Contains("Na nota: vazio. Esperado: 000001.", achado.Frase);
+    }
+
+    [Fact]
     public void Combustivel_com_o_codigo_geral_vira_confira()
     {
         // Arrange
