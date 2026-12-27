@@ -6,6 +6,7 @@
 - Os botões com jeito de ligação passam a ter pelo menos 24 px de área de clique.
 - A Visão geral e os períodos lado a lado avisam quando "Vendas que empatam no caixa" ou a sobra mantendo o outro preço não contam um saldo credor que a conta da tela não mostra.
 - Na planilha, uma célula com dois CFOP diferentes entra como venda e pede conferência, em vez de seguir o primeiro.
+- **PDF do contrato de quem é do Simples:** em venda de bebida no atacado, o PDF avisa que o crédito de PIS e Cofins do atacadista (Lei 13.097, art. 30) não está na conta. Quando o código do produto não decide se ele é monofásico e a pergunta está sem resposta, o PDF avisa que o comprador que revende pode não ter os 9,25% mostrados. De quem fabrica ou importa monofásico e está no Anexo I, o PDF diz que a conta está incompleta. Os números do contrato não mudam.
 
 ## 2.8.0 (2026-12-27)
 

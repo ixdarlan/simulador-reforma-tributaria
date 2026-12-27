@@ -283,4 +283,62 @@ public class DasDoMonofasicoTestes
         Assert.Empty(Avisos(Perfume));
         Assert.Equal("Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.", Assert.Single(Avisos(Refrigerante)));
     }
+
+    private const string Incompleta = "Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.";
+
+    // O mesmo texto que a tela já mostra: fala do comprador e do produto, e nada da empresa.
+    private const string SemOCreditoDoAtacado = "Se quem compra é atacadista de bebidas, ele tem um crédito de PIS e Cofins (Lei 13.097, art. 30) que o programa ainda não calcula na compra de quem é do Simples: o custo pode estar a mais até fevereiro de 2027.";
+
+    // O Anexo que vale na conta é o da empresa, e não o da operação.
+    private static IReadOnlyList<string> NoPdfDoContrato(Operacao op, int ano = 2027, int mes = 1, AnexoSimples anexo = AnexoSimples.I)
+    {
+        var contrato = new Grupo("c", "Contrato", Area.ContratosDeVenda, op) { Vigencia = new(new(ano, mes, 1), new(2028, 12, 31)) };
+        return PaginasDaEmpresa.AvisosDoContrato(new ContasDaEmpresa(Loja(contrato) with { Simples = new(anexo, 600_000, 0) }, H, Casos.Tabelas), contrato);
+    }
+
+    private static Operacao AoAtacadista(string ncm = Refrigerante, AtividadeDoComprador? atividade = AtividadeDoComprador.Atacado, TipoComprador comprador = TipoComprador.LucroReal) =>
+        NoSimples(ncm, revenda: TipoDeRevenda.Atacado) with { Comprador = comprador, CompradorRevende = true, AtividadeDoComprador = atividade };
+
+    // Achado do Contador na 2.7.0: a venda avisava, e o PDF do contrato não.
+    [Theory]
+    [InlineData(AtividadeDoComprador.Atacado)]
+    [InlineData(null)]
+    public void O_PDF_do_contrato_diz_que_o_credito_do_atacadista_de_bebidas_nao_entra(AtividadeDoComprador? atividade) =>
+        Assert.Equal([SemOCreditoDoAtacado], NoPdfDoContrato(AoAtacadista(atividade: atividade)));
+
+    [Fact]
+    public void Sem_credito_de_atacadista_o_PDF_do_contrato_nao_fala_dele()
+    {
+        Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(atividade: AtividadeDoComprador.Varejo)));
+        Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(comprador: TipoComprador.LucroPresumido)));
+        Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(Perfume)));
+        // Contrato que começa depois do monofásico.
+        Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(), 2027, 3));
+    }
+
+    [Fact]
+    public void Acima_do_sublimite_o_PDF_do_contrato_tambem_diz_do_atacadista()
+    {
+        var contrato = new Grupo("c", "Contrato", Area.ContratosDeVenda, AoAtacadista()) { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)) };
+        var contas = new ContasDaEmpresa(Loja(contrato) with { Simples = new(AnexoSimples.I, 4_000_000, 0) }, H, Casos.Tabelas);
+
+        Assert.Equal(["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS.", SemOCreditoDoAtacado], PaginasDaEmpresa.AvisosDoContrato(contas, contrato));
+    }
+
+    // Sem a resposta, o contrato mostra ao comprador um crédito que ele pode não ter.
+    [Fact]
+    public void O_PDF_do_contrato_diz_que_o_credito_do_comprador_pode_nao_existir_sem_a_confirmacao()
+    {
+        const string autopeca = "40169990";
+        var op = NoSimples(autopeca) with { Comprador = TipoComprador.LucroReal, CompradorRevende = true };
+
+        Assert.Equal([Incompleta, "Se o produto é mesmo monofásico, quem compra para revender não toma os 9,25% de PIS e Cofins até fevereiro de 2027: o custo mostrado está a menos."], NoPdfDoContrato(op));
+    }
+
+    // O Anexo é assunto da empresa: quem recebe o PDF só sabe que a conta pode mudar.
+    [Theory]
+    [InlineData(AnexoSimples.I, true)]
+    [InlineData(AnexoSimples.II, false)]
+    public void O_PDF_do_contrato_de_quem_fabrica_no_Anexo_I_sai_como_conta_incompleta(AnexoSimples anexo, bool avisa) =>
+        Assert.Equal(avisa ? [Incompleta] : [], NoPdfDoContrato(NoSimples(papel: PapelDoVendedor.Fabrica), anexo: anexo));
 }
