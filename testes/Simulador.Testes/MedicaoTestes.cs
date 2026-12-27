@@ -6,7 +6,7 @@ namespace Simulador.Testes;
 
 /// <summary>Os testes de tempo rodam sozinhos: nenhum outro teste disputa os núcleos com eles.</summary>
 [CollectionDefinition("Medicao", DisableParallelization = true)]
-public sealed class ColecaoDeMedicao;
+public sealed class ColecaoDeMedicao { }
 
 [Collection("Medicao")]
 public class MedicaoTestes
