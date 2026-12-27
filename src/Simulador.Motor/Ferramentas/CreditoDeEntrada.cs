@@ -20,6 +20,32 @@ public sealed record CreditoDeEntrada(decimal Usado, IReadOnlyDictionary<string,
         (Ibs, [Tributo.IbsEstado, Tributo.IbsMunicipio, Tributo.IbsDoDas]),
     ];
 
+    /// <summary>
+    /// Quem revende monofásico não credita a compra (Leis 10.637 e 10.833, art. 3º, I, "b"), e o que tem alíquota zero não
+    /// pagou PIS e Cofins na entrada (art. 3º, § 2º, II). Só muda a conta de quem é do Lucro Real, que é quem tem esse crédito.
+    /// Quem fabrica compra outra coisa, e o produto da venda não diz nada da compra dele.
+    /// </summary>
+    public static bool ProdutoSemCreditoDePisCofins(Operacao op, Hipoteses h, ITabelas t) =>
+        op.Vendedor == RegimeVendedor.LucroReal && op.Tipo == TipoOperacao.Mercadoria && op.Papel == PapelDoVendedor.Revende
+        && PisCofinsDeHoje.Da(op, t, h) is { Pendencia: null } venda
+        // Só o zero que vem da regra do produto: o escolhido à mão pode ser só da venda, e aí a compra foi tributada (Lei 11.033, art. 17).
+        && venda.Regra?.Tratamento is TratamentoDoPisCofins.Monofasico or TratamentoDoPisCofins.Zero or TratamentoDoPisCofins.ZeroComCorte;
+
+    /// <summary>O que dizer na comparação quando o produto muda o crédito das compras. Cada frase diz o lado, se for só um.</summary>
+    public static string AvisoDoProduto(Operacao a, Hipoteses ha, Operacao b, Hipoteses hb, ITabelas t)
+    {
+        (bool SemCredito, bool Atacado) Ver(Operacao op, Hipoteses h) => !ProdutoSemCreditoDePisCofins(op, h, t) ? default
+            : op.Revenda == TipoDeRevenda.Atacado && PisCofinsDeHoje.Da(op, t, h).Regra?.Tipo == PisCofinsDeHoje.Bebidas ? (false, true) : (true, false);
+        static string Lado(bool deA, bool deB) => deA && deB ? "" : deA ? " Em A." : " Em B.";
+        var (x, y) = (Ver(a, ha), Ver(b, hb));
+        var aviso = x.SemCredito || y.SemCredito
+            ? " O produto é monofásico ou tem alíquota zero: a compra para revender não dá crédito de PIS e Cofins, mesmo sem marcar \"Sem PIS e Cofins\"." + Lado(x.SemCredito, y.SemCredito)
+            : "";
+        return x.Atacado || y.Atacado
+            ? aviso + " Na bebida no atacado há crédito pelo valor da nota (Lei 13.097, art. 30), que esta conta não calcula: o imposto a pagar pode estar a mais." + Lado(x.Atacado, y.Atacado)
+            : aviso;
+    }
+
     /// <summary>O crédito que a compra dá a quem faz esta venda, tributo por tributo. O preço do fornecedor é o informado em todos os períodos.</summary>
     /// <param name="impostos">Os impostos da venda que entram na comparação, antes do crédito.</param>
     internal static (CreditoDeEntrada Credito, IReadOnlyList<LinhaDeMemoria> Memoria) Calcular(
@@ -40,7 +66,7 @@ public sealed record CreditoDeEntrada(decimal Usado, IReadOnlyDictionary<string,
             CompradorRevende = true,
             Origem = "",
             Destino = "",
-            Creditos = compras.SemPisCofins ? new(null, false, null) : null,
+            Creditos = compras.SemPisCofins || ProdutoSemCreditoDePisCofins(op, h, t) ? new(null, false, null) : null,
             Hoje = new() { Icms = compras.Icms },
         };
         var nota = periodo is null

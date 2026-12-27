@@ -487,4 +487,62 @@ public class FerramentasTestes
         Assert.DoesNotContain(hoje.A.Memoria, l => l.Id == "sobreAVenda");
     }
 
+
+    // 3303.00.10 é perfume (monofásico); 1006.30.21 é arroz (alíquota zero).
+    [Theory]
+    [InlineData("33030010", PapelDoVendedor.Revende, true)]
+    [InlineData("10063021", PapelDoVendedor.Revende, true)]
+    [InlineData("39241000", PapelDoVendedor.Revende, false)]
+    [InlineData("33030010", PapelDoVendedor.Fabrica, false)]
+    public void Comparar_nao_cria_saldo_de_PIS_e_Cofins_em_compra_que_nao_da_credito(string ncm, PapelDoVendedor papel, bool semCredito)
+    {
+        var venda = Casos.Mercadoria() with { Vendedor = RegimeVendedor.LucroReal, Produto = ncm, Papel = papel, Revenda = TipoDeRevenda.Varejo };
+
+        var hoje = CompararVendas.Calcular(venda, venda, H, H, T, new ComprasDaVenda(600, 18))[0];
+
+        Assert.Equal(semCredito, CreditoDeEntrada.ProdutoSemCreditoDePisCofins(venda, H, T));
+        if (semCredito)
+        {
+            Assert.DoesNotContain(CreditoDeEntrada.PisCofins, hoje.CreditoDeA!.Saldo.Keys);
+            Assert.Equal(108m, hoje.CreditoDeA.Usado);
+        }
+        else
+        {
+            Assert.True(hoje.CreditoDeA!.Usado > 108);
+        }
+    }
+
+    private static Operacao Revenda(string ncm, TipoDeRevenda tipo = TipoDeRevenda.Varejo) => Casos.Mercadoria() with
+    {
+        Vendedor = RegimeVendedor.LucroReal,
+        Produto = ncm,
+        Papel = PapelDoVendedor.Revende,
+        Revenda = tipo,
+        AtividadeDoComprador = AtividadeDoComprador.Varejo,
+    };
+
+    // O zero escolhido à mão pode ser só da venda (Zona Franca, isenção): a compra foi tributada (Lei 11.033, art. 17).
+    [Fact]
+    public void Zero_escolhido_a_mao_mantem_o_credito_da_compra()
+    {
+        var venda = Revenda("10063021");
+        var aMao = venda with { Hoje = venda.Hoje with { PisCofins = PisCofinsHoje.Zero } };
+
+        Assert.False(CreditoDeEntrada.ProdutoSemCreditoDePisCofins(aMao, H, T));
+    }
+
+    [Fact]
+    public void Bebida_no_atacado_avisa_do_credito_que_a_conta_nao_calcula()
+    {
+        var refrigerante = Revenda("22021000", TipoDeRevenda.Atacado);
+
+        var aviso = CreditoDeEntrada.AvisoDoProduto(refrigerante, H, refrigerante, H, T);
+
+        Assert.Contains("Lei 13.097, art. 30", aviso);
+        Assert.DoesNotContain("não dá crédito", aviso);
+    }
+
+    [Fact]
+    public void Aviso_diz_o_lado_em_que_a_compra_nao_da_credito() =>
+        Assert.EndsWith(" Em B.", CreditoDeEntrada.AvisoDoProduto(Revenda("39241000"), H, Revenda("33030010"), H, T));
 }
