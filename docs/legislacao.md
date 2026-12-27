@@ -174,7 +174,7 @@ O valor do tributo é separado no pagamento. Há um modo padrão e um simplifica
 ### 3.8 Simples Nacional e MEI (arts. 516 a 520)
 - CBS e IBS ficam dentro do DAS. A soma quase não muda; muda a divisão.
 - A empresa pode pagar CBS e IBS pelo regime regular, por fora do DAS. A escolha é por semestre, feita em setembro e março, e não volta atrás.
-- Para jan–jun/2027, o prazo foi de 01/09 a 30/10/2026 ([Receita](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/setembro/simples-nacional-2027-entenda-os-novos-prazos-e-faca-sua-escolha-com-consciencia-e-tranquilidade)).
+- Para jan–jun/2027, o prazo foi de 01/09 a 30/10/2026 ([Receita](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/setembro/simples-nacional-2027-entenda-os-novos-prazos-e-faca-sua-escolha-com-consciencia-e-tranquilidade); Resolução CGSN 194/2026).
 - A receita dos 12 meses passa a terminar **um mês antes** (exclui o mês anterior ao da apuração).
 
 ### 3.9 Venda ao governo (arts. 472 e 473)
