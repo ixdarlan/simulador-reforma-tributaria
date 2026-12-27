@@ -187,7 +187,7 @@ public sealed class CompararVM : FerramentaVM
             // Logo abaixo dos impostos: o que ficou de fora, lado a lado.
             linhas.InsertRange(3, [SoDeUmLado("A", l => l.A), SoDeUmLado("B", l => l.B)]);
         }
-        List<LinhaDoQuadro> naTela = linhas, dasCompras = [];
+        List<LinhaDoQuadro> naTela = [.. linhas], dasCompras = [];
         if (ComCompras)
         {
             var aPagar = Linha("B menos A", l => FormatoBr.ComSinal(l.Impostos), "B", "aPagar", true);
@@ -212,6 +212,27 @@ public sealed class CompararVM : FerramentaVM
             dasCompras = [.. credito, aPagar with { Titulo = "B menos A, a pagar" }, .. sobras];
         }
 
+        // Só quando quem compra, de um lado ou do outro, toma crédito: sem isso o custo dele é o preço, que já está acima.
+        List<LinhaDoQuadro> doComprador = [];
+        if (TomaCredito(_a.Operacao) || TomaCredito(_b.Operacao))
+        {
+            LinhaDoQuadro DoComprador(string titulo, string dona, Func<DiferencaDoPeriodo, decimal> valor, string id, Operacao op) =>
+                new(titulo, [.. _linhas.Select(l => FormatoBr.Numero(valor(l)))]) { IdsDaMemoria = TomaCredito(op) ? [id] : [], Dona = dona };
+            doComprador =
+            [
+                DoComprador("Crédito de quem compra em A", "A", l => l.CompradorDeA.Creditos, "creditos", _a.Operacao),
+                DoComprador("Crédito de quem compra em B", "B", l => l.CompradorDeB.Creditos, "creditos", _b.Operacao),
+                DoComprador("Custo de quem compra em A", "A", l => l.CompradorDeA.Custo, "custo", _a.Operacao),
+                DoComprador("Custo de quem compra em B", "B", l => l.CompradorDeB.Custo, "custo", _b.Operacao),
+                new("Custo de quem compra, B menos A", [.. _linhas.Select(l => FormatoBr.ComSinal(l.CompradorDeB.Custo - l.CompradorDeA.Custo))], Forte: true),
+            ];
+            naTela.AddRange(doComprador);
+        }
+        // Na planilha, o que veio depois vai sempre para o fim, e o que já saía fica onde estava.
+        IReadOnlyList<IReadOnlyList<LinhaDoQuadro>> blocos = dasCompras.Count == 0 && doComprador.Count == 0
+            ? []
+            : [.. new[] { linhas, dasCompras, doComprador }.Where(x => x.Count > 0)];
+
         LinhaDoQuadro SoDeUmLado(string dona, Func<DiferencaDoPeriodo, Apuracao> lado)
         {
             var titulo = $"Só no DAS: {Nomes(fora)} em {dona}";
@@ -221,7 +242,7 @@ public sealed class CompararVM : FerramentaVM
         }
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
         return new(resposta, complemento + BebidaNoSimples() + MonofasicoSemConta(),
-            UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], naTela) with { BlocosDaPlanilha = ComCompras ? [linhas, dasCompras] : [] },
+            UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], naTela) with { BlocosDaPlanilha = blocos },
             serie.Length == 0 ? null : new(Medida.Impostos, ComCompras ? "A pagar em B menos em A" : "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
     }
@@ -234,6 +255,8 @@ public sealed class CompararVM : FerramentaVM
             .Select(x => $"{string.Join(" e ", x.Item2!.Saldo.Select(s => $"{FormatoBr.Reais(s.Value)} de {s.Key}"))} em {x.Item1}").ToList();
         return frases.Count == 0 ? "" : $" Sobra saldo credor de {string.Join("; ", frases)}, que não abate outro tributo.";
     }
+
+    private static bool TomaCredito(Operacao op) => op.Comprador is TipoComprador.LucroReal or TipoComprador.LucroPresumido;
 
     private static bool AcimaDoSublimite(Operacao op) =>
         op.Vendedor == RegimeVendedor.SimplesNacional && op.Simples!.Receita12Meses > SimplesNacional.Sublimite;

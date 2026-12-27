@@ -19,6 +19,11 @@ public sealed record DiferencaDoPeriodo(string Periodo, Apuracao A, Apuracao B)
 
     public CreditoDeEntrada? CreditoDeB { get; init; }
 
+    /// <summary>Quanto quem compra recupera e quanto a venda custa a ele, em cada lado.</summary>
+    public CustoDoComprador CompradorDeA { get; init; } = null!;
+
+    public CustoDoComprador CompradorDeB { get; init; } = null!;
+
     public decimal APagarDeA => ImpostosDeA - (CreditoDeA?.Usado ?? 0);
 
     public decimal APagarDeB => ImpostosDeB - (CreditoDeB?.Usado ?? 0);
@@ -55,12 +60,26 @@ public static class CompararVendas
             linhas.AddRange(Comparador.Periodos(a, ha, t).Zip(Comparador.Periodos(b, hb, t), (x, y) => new DiferencaDoPeriodo(x.Periodo, x, y)));
         }
         var separadas = linhas.Select(l => l.SoDeUmLado.Count == 0 ? l : l with { A = ComASeparacao(l, l.A, t), B = ComASeparacao(l, l.B, t) });
+        var periodos = t.Periodos(ha.InicioDaCobranca);
+        List<DiferencaDoPeriodo> comComprador = [.. separadas.Select(l =>
+        {
+            // Nos períodos de teste, como hoje, o crédito é o do sistema antigo.
+            var sistemaDeHoje = periodos.FirstOrDefault(p => p.Id == l.Periodo)?.EhTeste ?? true;
+            var deA = CreditosDoComprador.Calcular(l.A, sistemaDeHoje, a, t);
+            var deB = CreditosDoComprador.Calcular(l.B, sistemaDeHoje, b, t);
+            return l with
+            {
+                A = l.A with { Memoria = [.. l.A.Memoria, .. deA.Memoria] },
+                B = l.B with { Memoria = [.. l.B.Memoria, .. deB.Memoria] },
+                CompradorDeA = deA,
+                CompradorDeB = deB,
+            };
+        })];
         if (compras is not { ValorNasNotas: > 0 })
         {
-            return [.. separadas];
+            return comComprador;
         }
-        var periodos = t.Periodos(ha.InicioDaCobranca);
-        return [.. separadas.Select(l =>
+        return [.. comComprador.Select(l =>
         {
             var periodo = periodos.FirstOrDefault(p => p.Id == l.Periodo);
             var (deA, memoriaDeA) = CreditoDeEntrada.Calcular(l.A, l.ImpostosDeA, a, compras, periodo, ha, t);

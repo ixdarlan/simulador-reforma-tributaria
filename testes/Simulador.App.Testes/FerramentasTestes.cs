@@ -145,7 +145,7 @@ public sealed class FerramentasTestes
     {
         var f = Fornecedores();
         Assert.Equal("Em março de 2027, a proposta A sai mais barata: R$ 7.420,81 depois do crédito, contra R$ 8.682,92.", Limpo(f.Resposta));
-        Assert.Equal("Para empatar, a B teria de vender por R$ 7.691,80. A B está no Simples: o crédito de CBS e IBS dela é só o que ela pagou dentro do DAS, bem menos que a alíquota cheia.", Limpo(f.Complemento));
+        Assert.Equal("Para empatar, a B teria de vender por R$ 7.691,80. A B está no Simples: o crédito de CBS e IBS dela é só o que ela pagou dentro do DAS, bem menos que a alíquota cheia. Em todos os períodos, a proposta A tem o menor custo.", Limpo(f.Complemento));
         Assert.Equal(["7.441,50", "7.420,81"], [Linha(f, "Custo da A")[0], Linha(f, "Custo da A")[3]]);
         f.Propostas[1].PorFora = true;
         f.EmDia();
@@ -188,7 +188,7 @@ public sealed class FerramentasTestes
         (f.Propostas[1].Regime, f.Propostas[1].Preco) = (RegimeVendedor.LucroReal, "10.000,00");
         f.EmDia();
         Assert.Equal("Em março de 2027, as propostas A e B custam o mesmo: R$ 7.420,81 depois do crédito.", Limpo(f.Resposta));
-        Assert.Equal("", f.Complemento);
+        Assert.Equal("Em todos os períodos, A e B empatam no menor custo.", f.Complemento);
     }
 
     // Simples.
@@ -390,6 +390,26 @@ public sealed class FerramentasTestes
 
         // Assert
         Assert.All(saidas, s => Assert.EndsWith($"\r\n\r\n{Ressalva}\r\n", s));
+    }
+
+    [Fact]
+    public void Comparar_mostra_o_credito_e_o_custo_de_quem_compra_no_fim_da_planilha()
+    {
+        // Arrange
+        var f = Aberta(new CompararVM(Venda(), Tabelas));
+        f.Formulario!.Comprador = TipoComprador.LucroReal;
+
+        // Act
+        f.Formulario.Vendedor = RegimeVendedor.LucroPresumido;
+        f.EmDia();
+
+        // Assert
+        // O comprador de A é o do exemplo, consumidor final: o custo dele é o preço. Em B, na reforma, o crédito abate.
+        Assert.Equal(Linha(f, "Preço final em A"), Linha(f, "Custo de quem compra em A"));
+        Assert.NotEqual(Linha(f, "Preço final em B")[^1], Linha(f, "Custo de quem compra em B")[^1]);
+        var itens = f.Csv().Split("\r\n\r\n")[0].Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(l => l.Split(';')[1]).ToList();
+        var primeiraDoComprador = itens.FindIndex(i => i.Contains("quem compra", StringComparison.Ordinal));
+        Assert.All(itens.Skip(primeiraDoComprador), i => Assert.Contains("quem compra", i));
     }
 
     [Fact]

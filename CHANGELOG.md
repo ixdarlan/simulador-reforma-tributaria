@@ -25,6 +25,11 @@
 - A tela Comparar pede as compras e o ICMS delas e abate o crédito de cada lado conforme o regime: Lucro Real e Presumido tomam, o Simples dentro do DAS não. O que passa do débito aparece como saldo credor, em linha separada. Sem compras informadas, nada muda, e o aviso "antes dos créditos das compras" continua.
 - As compras não são gravadas no arquivo da comparação.
 - No CSV de Comparar, o que já saía fica com os mesmos nomes, números e ordem. O que vem das compras vai para o fim do arquivo, com a diferença do que se paga em "B menos A, a pagar".
+- Quando quem compra é do Lucro Real ou Presumido, em A ou em B, a tela mostra o crédito e o custo líquido dele nos dois lados; na planilha, essas linhas vão para o fim.
+
+**Fornecedores**
+
+- A tela diz quem tem o menor custo em cada período, onde isso vira, e que o preço na nota é mantido; lista o que não entra (IPI, redução de base, FCP e importado).
 
 **Simples com CBS e IBS por fora do DAS**
 
