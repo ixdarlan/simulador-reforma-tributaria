@@ -110,6 +110,9 @@ public sealed class PisCofinsNaTelaTestes
 
         Assert.Equal((false, true), (verRevenda, verAtividade));
         Assert.Equal(AtividadeDoComprador.Varejo, f.Montar(new())!.AtividadeDoComprador);
+
+        f.CompradorRevende = false;
+        Assert.False(f.VerAtividade);
     }
 
     [Theory]

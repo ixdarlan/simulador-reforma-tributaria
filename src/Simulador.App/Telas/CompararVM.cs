@@ -100,6 +100,13 @@ public sealed class CompararVM : FerramentaVM
 
     protected override Mostrado Mostrar()
     {
+        if (_linhas.Count == 0)
+        {
+            var (lado, motivo) = Comparador.FaltaDoPisCofins(_a.Operacao, _a.Hipoteses, Tabelas) is { } deA
+                ? ("A", deA)
+                : ("B", Comparador.FaltaDoPisCofins(_b.Operacao, _b.Hipoteses, Tabelas)!);
+            return new($"Falta uma resposta sobre a venda {lado} para comparar.", motivo);
+        }
         static Situacao DasDuas(DiferencaDoPeriodo l) => l.A.Situacao > l.B.Situacao ? l.A.Situacao : l.B.Situacao;
         var hoje = _linhas[0];
         var agora = Periodos.Count == 0 ? hoje : _linhas.First(l => l.Periodo == Periodo);
@@ -133,7 +140,7 @@ public sealed class CompararVM : FerramentaVM
             Linha("Sobra em B", l => FormatoBr.Numero(l.B.PrecoLiquido), "B", "precoLiquido"),
         ];
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
-        return new(resposta, complemento,
+        return new(resposta, complemento + DasAMais(),
             UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], linhas),
             serie.Length == 0 ? null : new(Medida.Impostos, "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
@@ -141,6 +148,14 @@ public sealed class CompararVM : FerramentaVM
 
     /// <summary>"R$ 45,92 a menos", ou "o mesmo".</summary>
     private static string Contra(decimal diferenca) => diferenca == 0 ? "o mesmo" : $"{FormatoBr.Reais(Math.Abs(diferenca))} {(diferenca > 0 ? "a mais" : "a menos")}";
+
+    private string DasAMais()
+    {
+        string[] lados = [.. new[] { ("A", _a), ("B", _b) }
+            .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo == "simples-monofasico"))
+            .Select(x => x.Item1)];
+        return lados.Length == 0 ? "" : $" O DAS de {string.Join(" e de ", lados)} está a mais: o PIS e a Cofins do monofásico saem dele, e o programa ainda não separa.";
+    }
 
     private void Carregar(Caso caso)
     {

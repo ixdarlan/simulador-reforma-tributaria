@@ -7,10 +7,22 @@ internal static class AvisosDoPisCofins
 {
     private static readonly NumberFormatInfo Br = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
 
+    internal const string DasAMais = "O DAS mostrado está a mais: na revenda de monofásico, o PIS e a Cofins saem do DAS (LC 123, art. 18, § 4º-A, I), e o programa ainda não faz essa separação.";
+
     public static IEnumerable<Aviso> Da(Operacao op, Apuracao hoje, Hipoteses h, ITabelas t)
     {
-        if (op.Vendedor == RegimeVendedor.SimplesNacional || op.Tipo != TipoOperacao.Mercadoria)
+        if (op.Tipo != TipoOperacao.Mercadoria)
         {
+            yield break;
+        }
+        if (op.Vendedor == RegimeVendedor.SimplesNacional)
+        {
+            // A regra por produto não muda o DAS desta conta, mas a lei tira o PIS e a Cofins do monofásico revendido.
+            if (op.Papel == PapelDoVendedor.Revende && t.RegraDoPisCofins(op.Produto) is { Tipo: not null } doProduto
+                && (!doProduto.Confirmar || op.Hoje.RegraDoPisCofins == doProduto.Id))
+            {
+                yield return new("simples-monofasico", DasAMais);
+            }
             yield break;
         }
         var usado = PisCofinsDeHoje.Da(op, t, h);

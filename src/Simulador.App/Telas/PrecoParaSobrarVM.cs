@@ -59,6 +59,10 @@ public sealed class PrecoParaSobrarVM : FerramentaVM
     protected override Mostrado Mostrar()
     {
         var sobra = FormatoBr.Reais(_pedido.Valor);
+        if (_precos.Count == 0 && Comparador.FaltaDoPisCofins(_pedido, Venda.Caso.Hipoteses, Tabelas) is { } falta)
+        {
+            return new("Falta uma resposta sobre esta venda para calcular o preço.", falta);
+        }
         if (_precos.Count == 0)
         {
             return new($"Nenhum preço faz sobrarem {sobra}.", "Com estas alíquotas, o imposto leva a venda inteira.");

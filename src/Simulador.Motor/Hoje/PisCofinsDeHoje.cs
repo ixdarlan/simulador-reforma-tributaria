@@ -98,16 +98,18 @@ internal sealed record PisCofinsDeHoje(PisCofinsHoje Modo, Parametro<decimal> Pi
         {
             return daVenda with { Pendencia = "Falta dizer o PIS e a Cofins deste produto: esta venda vai para a Zona Franca de Manaus ou para uma área de livre comércio? Escolha em PIS e Cofins." };
         }
+        // Quem compra para uso próprio é consumidor: só na revenda ou na produção importa o que o comprador faz.
+        var naCadeia = op.CompradorEhEmpresa && op.CompradorRevende;
         var dependeDoComprador = regra.Tipo is Bebidas or "autopecas";
-        if (dependeDoComprador && op.CompradorEhEmpresa && op.AtividadeDoComprador is null)
+        if (dependeDoComprador && naCadeia && op.AtividadeDoComprador is null)
         {
             return DentroDoDeclarado(op, regra, t)
                 ?? daVenda with { Pendencia = $"Falta dizer o que o comprador faz: a alíquota de PIS e Cofins de {regra.Nome} muda se ele fabrica, vende no atacado ou no varejo." };
         }
         var menor = regra.Tipo switch
         {
-            Bebidas => !op.CompradorEhEmpresa || op.AtividadeDoComprador == AtividadeDoComprador.Varejo,
-            "autopecas" => op.CompradorEhEmpresa && op.AtividadeDoComprador == AtividadeDoComprador.Fabricante,
+            Bebidas => !naCadeia || op.AtividadeDoComprador == AtividadeDoComprador.Varejo,
+            "autopecas" => naCadeia && op.AtividadeDoComprador == AtividadeDoComprador.Fabricante,
             _ => false,
         };
         var (pis, cofins) = t.PisCofinsMonofasico(regra.Tipo!, menor);
