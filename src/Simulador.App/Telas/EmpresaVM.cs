@@ -421,6 +421,8 @@ public sealed class EmpresaVM : Observavel
     /// <summary>Refaz a conta se alguma coisa mudou. Falso com campo errado: a anterior continua.</summary>
     public bool EmDia()
     {
+        // PROVA TEMPORÁRIA: atraso que cresce com a lista, como o de antes.
+        System.Threading.Thread.Sleep((Dados?.Grupos.Count ?? 0) / 8);
         if (Dados is null)
         {
             return true;
