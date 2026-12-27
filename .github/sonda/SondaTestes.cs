@@ -74,12 +74,9 @@ public sealed class SondaTestes
     public void Repartir_o_tempo_de_uma_troca()
     {
         List<string> linhas = [];
-        foreach (var (nome, ncm) in new[] { ("original", Original), ("sem-pergunta", SemPergunta) })
+        foreach (var n in new[] { 1000, 5000, 100, 1000, 5000, 100 })
         {
-            foreach (var n in new[] { 100, 5000, 100, 5000 })
-            {
-                linhas.Add($"SONDA {Environment.GetEnvironmentVariable("SONDA_QUAL")} {nome} {Medir(n, ncm)}");
-            }
+            linhas.Add($"SONDA {Environment.GetEnvironmentVariable("SONDA_QUAL")} {Medir(n, SemPergunta)}");
         }
         File.AppendAllLines(Environment.GetEnvironmentVariable("SONDA_SAIDA")!, linhas);
     }
