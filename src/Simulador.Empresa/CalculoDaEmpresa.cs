@@ -32,6 +32,7 @@ public static class CalculoDaEmpresa
         Periodo?[] periodos = [null, .. t.Periodos(h.InicioDaCobranca)];
         var linhas = periodos.Select(_ => new List<Linha>(comConta.Count)).ToArray();
         var revendeMonofasico = false;
+        Aviso? dasAMais = null;
         var contas = ContasGuardadas.De(comConta, e, h, t);
         for (var n = 0; n < contas.Length; n++)
         {
@@ -46,11 +47,19 @@ public static class CalculoDaEmpresa
                 {
                     revendeMonofasico = true;
                 }
+                else if (aviso.Codigo == "simples-monofasico")
+                {
+                    dasAMais = aviso;
+                }
                 else
                 {
                     avisos.Add(aviso with { Texto = $"{nome}: {aviso.Texto}", De = nome });
                 }
             }
+        }
+        if (dasAMais is not null)
+        {
+            avisos.Add(dasAMais);
         }
         if (revendeMonofasico)
         {

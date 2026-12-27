@@ -275,6 +275,57 @@ public class MonofasicoTestes
     public void Bebida_para_uso_proprio_nao_segue_a_atividade_que_ficou_na_venda() =>
         Assert.Equal(D("85.28"), PisECofins(Venda(Refrigerante, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal, atividade: AtividadeDoComprador.Atacado) with { CompradorRevende = false }));
 
+    // Sem a resposta, nem a conta de hoje existe: as ferramentas não mostram número nem afirmam diferença.
+    [Fact]
+    public void Comparar_sem_a_resposta_de_um_lado_nao_calcula_nem_o_hoje()
+    {
+        var (sem, com) = (Venda(Perfume), Venda(Perfume, revenda: TipoDeRevenda.Varejo));
+
+        Assert.Empty(CompararVendas.Calcular(sem, com, H, H, Casos.Tabelas));
+        Assert.Empty(CompararVendas.Calcular(com, sem, H, H, Casos.Tabelas));
+        Assert.NotEmpty(CompararVendas.Calcular(com, com, H, H, Casos.Tabelas));
+        Assert.Contains("atacado", Comparador.FaltaDoPisCofins(sem, H, Casos.Tabelas), StringComparison.Ordinal);
+        Assert.Null(Comparador.FaltaDoPisCofins(com, H, Casos.Tabelas));
+    }
+
+    [Fact]
+    public void Preco_para_sobrar_sem_a_resposta_nao_calcula() =>
+        Assert.Empty(PrecoParaSobrar.Calcular(500, Venda(Perfume), H, Casos.Tabelas));
+
+    private static Operacao NoSimples(PapelDoVendedor papel = PapelDoVendedor.Revende, string ncm = Perfume) =>
+        Venda(ncm, papel, regime: RegimeVendedor.SimplesNacional) with { Simples = new(AnexoSimples.I, 600_000, 50_000) };
+
+    private static bool AvisaDoDas(IEnumerable<Aviso> avisos) => avisos.Any(a => a.Codigo == "simples-monofasico" && a.Texto.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData(PapelDoVendedor.Revende, Perfume, true)]
+    [InlineData(PapelDoVendedor.Fabrica, Perfume, false)]
+    [InlineData(PapelDoVendedor.Revende, "39241000", false)]
+    public void Simples_que_revende_monofasico_avisa_que_o_DAS_esta_a_mais(PapelDoVendedor papel, string ncm, bool avisa) =>
+        Assert.Equal(avisa, AvisaDoDas(Comparador.Comparar(NoSimples(papel, ncm), H, Casos.Tabelas).Avisos));
+
+    [Fact]
+    public void Na_empresa_do_Simples_o_aviso_do_DAS_vem_uma_vez_e_vai_no_PDF_do_contrato_de_venda()
+    {
+        // Arrange
+        var contrato = new Grupo("c", "Perfume por contrato", Area.ContratosDeVenda, NoSimples()) { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)) };
+        var e = new DadosDaEmpresa
+        {
+            Nome = "Loja",
+            Uf = "SP",
+            Regime = RegimeVendedor.SimplesNacional,
+            Simples = new(AnexoSimples.I, 600_000, 0),
+            Grupos = [new("a", "Perfume", Area.Vendas, NoSimples()), new("b", "Creme", Area.Vendas, NoSimples()), contrato],
+        };
+
+        // Act
+        var contas = new ContasDaEmpresa(e, H, Casos.Tabelas);
+
+        // Assert
+        Assert.Single(PaginasDaEmpresa.Avisos(contas), t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
+        Assert.Contains(PaginasDaEmpresa.AvisosDoContrato(contas, contrato), t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
+    }
+
     private static DadosDaEmpresa Loja(Area area, params PapelNoMonofasico[] papeis) => new()
     {
         Nome = "Loja",

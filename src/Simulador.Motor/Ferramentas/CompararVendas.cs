@@ -13,10 +13,14 @@ public sealed record DiferencaDoPeriodo(string Periodo, Apuracao A, Apuracao B)
 /// <summary>Duas vendas lado a lado.</summary>
 public static class CompararVendas
 {
-    /// <summary>Só hoje quando uma das duas não tem conta na reforma. O início da cobrança é o de A: sem isso os períodos não casam.</summary>
+    /// <summary>Vazio quando falta a resposta sobre o PIS e a Cofins de uma das duas. Só hoje quando uma das duas não tem conta na reforma. O início da cobrança é o de A: sem isso os períodos não casam.</summary>
     public static IReadOnlyList<DiferencaDoPeriodo> Calcular(Operacao a, Operacao b, Hipoteses ha, Hipoteses hb, ITabelas t)
     {
         hb = hb with { InicioDaCobranca = ha.InicioDaCobranca };
+        if (Comparador.FaltaDoPisCofins(a, ha, t) is not null || Comparador.FaltaDoPisCofins(b, hb, t) is not null)
+        {
+            return [];
+        }
         List<DiferencaDoPeriodo> linhas = [new(CalculoHoje.Id, CalculoHoje.Calcular(a, ha, t), CalculoHoje.Calcular(b, hb, t))];
         if (Comparador.MotivoSemConta(a, ha, t) is null && Comparador.MotivoSemConta(b, hb, t) is null)
         {

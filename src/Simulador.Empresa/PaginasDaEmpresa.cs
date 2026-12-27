@@ -390,6 +390,7 @@ public static partial class PaginasDaEmpresa
         {
             Levar("saldo-credor");
         }
+        Levar("simples-monofasico");
         Levar("monofasico-revenda");
         DaEfd(c.Resultado.Avisos, avisos);
         return avisos;
@@ -416,11 +417,23 @@ public static partial class PaginasDaEmpresa
     }
 
     /// <summary>
-    /// O PDF do contrato pode ir ao cliente ou ao fornecedor. Só leva o que muda os números dele: o sublimite, em contrato de venda.
+    /// O PDF do contrato pode ir ao cliente ou ao fornecedor. Só leva o que muda os números dele, em contrato de venda: o sublimite
+    /// e o DAS a mais do monofásico.
     /// O resto fala da empresa, e não do contrato.
     /// </summary>
-    public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato) =>
-        contrato.Area == Area.ContratosDeVenda && c.Resultado.Avisos.Any(a => a.Codigo == "sublimite") ? ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."] : [];
+    public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato)
+    {
+        if (contrato.Area != Area.ContratosDeVenda)
+        {
+            return [];
+        }
+        var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
+        return
+        [
+            .. c.Resultado.Avisos.Any(a => a.Codigo == "sublimite") ? ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."] : Array.Empty<string>(),
+            .. Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Where(a => a.Codigo == "simples-monofasico").Select(a => a.Texto),
+        ];
+    }
 
     // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
     private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";
