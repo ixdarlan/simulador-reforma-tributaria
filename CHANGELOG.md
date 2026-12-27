@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.8.0 (em andamento)
+
+- As páginas da empresa avisam, sem bloquear a conta, quando as vendas do mês não combinam com a receita em 12 meses ou passam do limite do Simples ou do Lucro Presumido.
+
 ## 2.7.0 (em andamento)
 
 - O CSV de uma venda leva os avisos da tela e do PDF, em linhas novas no fim. As colunas não mudam.
