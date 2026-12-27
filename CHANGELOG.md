@@ -5,6 +5,12 @@
 - **Simples por fora, em serviço:** o reajuste máximo que o cliente aceita fica menor. O ISS não dá crédito ao cliente e deixou de ser descontado (Anexo III, março de 2027, com 1,2 milhão em 12 meses: 7,63%, e não 8,00%). Na mercadoria, nada muda.
 - As páginas da empresa avisam, sem bloquear a conta, quando as vendas do mês não combinam com a receita em 12 meses ou passam do limite do Simples ou do Lucro Presumido.
 
+**Sobra e caixa**
+
+- **A "Sobra" da empresa muda quando há saldo credor:** o saldo não é dinheiro no mês e deixa de ser somado. Ele aparece em linha própria, com o prazo de uso de cada tributo (CBS e IBS, ICMS, PIS e Cofins). Os outros números de um período sem saldo credor não mudam, salvo os dois cenários abaixo.
+- "Vendas que empatam" passa a se chamar "Vendas que empatam no caixa" e a não contar o saldo credor: o número muda quando há saldo no período ou no preço de empate, mesmo que a tela não mostre saldo em mês nenhum. O mesmo vale para "Mantendo o de hoje, sobram", quando o saldo só existe com o preço mantido. "Para sobrar igual" é por produto e não muda.
+- Nos arquivos (CSV), "Sobra", "Fica" e as outras linhas continuam com o mesmo nome, número e ordem, com o saldo somado; a sobra da tela vai em linhas novas no fim, "sem o saldo credor (como na tela)".
+
 ## 2.7.0 (2026-12-27)
 
 Mostra todos os períodos lado a lado, leva a memória de cálculo ao PDF, compara vendas com o crédito das compras e corrige a conta dos monofásicos e do Simples por fora do DAS.

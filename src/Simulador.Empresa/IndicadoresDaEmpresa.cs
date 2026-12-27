@@ -45,7 +45,7 @@ public static class IndicadoresDaEmpresa
         if (empate.Count > 0)
         {
             var vendas = empate.ToDictionary(x => x.Periodo, x => x.Vendas);
-            lista.Add(Um(r, periodo, Medida.VendasQueEmpatam, "Vendas que empatam", m => vendas.GetValueOrDefault(m.Periodo, m.Vendas)));
+            lista.Add(Um(r, periodo, Medida.VendasQueEmpatam, "Vendas que empatam no caixa", m => vendas.GetValueOrDefault(m.Periodo, m.Vendas)));
         }
         return lista;
     }

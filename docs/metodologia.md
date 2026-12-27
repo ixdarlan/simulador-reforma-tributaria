@@ -290,9 +290,11 @@ Cada produto vendido, cada compra e cada despesa é uma operação das seções 
 | Imposto a recolher | `débito das vendas − crédito das compras`, imposto a imposto, sem ficar negativo |
 | Saldo credor | o que passa quando o crédito é maior que o débito |
 | Compras depois do crédito | `compras − créditos` |
-| Sobra do mês | `vendas − compras − impostos a recolher + saldo credor` |
-| Vendas que empatam | as vendas do mês que deixam a sobra de hoje, com a mesma quantidade e todos os preços reajustados no mesmo tanto |
+| Sobra do mês | `vendas − compras − impostos a recolher`: o dinheiro do mês, sem o saldo credor. No CSV, a linha de sempre continua somando o saldo, e a sobra da tela vai no fim |
+| Vendas que empatam no caixa | `f` × vendas de cada período, onde `f × vendas − compras − Σ máx(0, f × débito − crédito) = sobra de hoje`: mesma quantidade, todos os preços reajustados no mesmo tanto, cada tributo abatendo só o seu crédito. É método do programa, não regra legal |
 | Preço para sobrar igual | o preço de um produto que deixa a mesma sobra de hoje, com a compra de mesmo nome |
+
+**Saldo credor, como volta.** CBS e IBS abatem os meses seguintes ou são devolvidos a pedido, para usar em até 5 anos, com análise em até 180 dias ou menos em alguns casos (LC 214, arts. 39, 40, 53 e 54); quem está por fora e recebe a devolução não volta ao DAS no mesmo ano nem no seguinte (art. 41, § 5º). O ICMS abate os meses seguintes, em até 5 anos (LC 87, art. 23), e o que sobrar no fim de 2032, homologado, abate o IBS em 240 parcelas mensais (LC 227, arts. 132 a 137). PIS e Cofins abatem os meses seguintes, e o que restar na extinção abate a CBS (LC 214, art. 378). O programa não calcula as 240 parcelas: o saldo de um mês típico não diz quanto haverá em 2032.
 
 **Fornecedores.** O imposto deles também muda, e com ele o preço de compra. O repasse vai de 0% a 100%: `preço = preço de hoje + repasse × (preço com tudo repassado − preço de hoje)`. Na empresa do Simples o repasse não se aplica: a conta mantém o preço de compra de hoje (seção 6.5), e o percentual informado fica guardado no arquivo.
 
