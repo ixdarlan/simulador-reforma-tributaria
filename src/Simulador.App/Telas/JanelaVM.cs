@@ -83,10 +83,9 @@ public sealed class JanelaVM : Observavel
     private readonly IReadOnlyDictionary<Pagina, FerramentaVM> _ferramentas;
     private double _largura = 1280, _altura = 760;
     private bool _entrando;
-
-    /// <param name="pasta">Onde lembrar as preferências, os recentes e o que não foi salvo. Sem ela, só enquanto a janela está aberta.</param>
     private readonly TabelasEmbutidas _tabelas;
 
+    /// <param name="pasta">Onde lembrar as preferências, os recentes e o que não foi salvo. Sem ela, só enquanto a janela está aberta.</param>
     public JanelaVM(TabelasEmbutidas tabelas, PastaDoPrograma? pasta = null, Func<DateTimeOffset>? relogio = null)
     {
         pasta ??= new();

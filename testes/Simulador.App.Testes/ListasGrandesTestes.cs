@@ -29,37 +29,58 @@ public sealed class ListasGrandesTestes
         tarefa.GetAwaiter().GetResult();
     }
 
-    [Fact]
-    public void Com_o_maximo_de_linhas_mudar_um_valor_responde_logo() => Palco.Abrir(1280, (vm, janela) =>
+    /// <summary>
+    /// Em milissegundos, a troca de um valor numa lista deste tamanho: do que foi digitado à tela pronta.
+    /// É a menor de seis medidas, porque uma máquina ocupada só faz demorar mais. As duas primeiras trocas pagam o que o programa ainda não tinha preparado.
+    /// </summary>
+    private static long Trocar(int linhas)
     {
-        var e = vm.Empresa;
-        e.Nova();
-        vm.IrAPagina(Pagina.Vendas);
-        var recado = e.Vendas.Colar(Colados(GruposVM.Maximo + 7));
-        e.EmDia();
-        Palco.Assentar();
-        Assert.Equal(GruposVM.Maximo, e.Vendas.Itens.Count);
-        Assert.Contains($"As outras 7 não couberam: o limite é {GruposVM.Maximo}.", recado, StringComparison.Ordinal);
-
-        // A primeira mudança paga o que o programa ainda não tinha preparado.
-        var tempos = new List<(long Conta, long Janela)>();
-        for (var k = 0; k < 6; k++)
+        var tempos = new List<long>();
+        Palco.Abrir(1280, (vm, _) =>
         {
-            var relogio = Stopwatch.StartNew();
-            e.Vendas.Formulario.Valor = $"{125 + k},00";
-            Esperar(e.Adiantar());
-            var conta = relogio.ElapsedMilliseconds;
-            vm.Ferramenta!.EmDia();
+            var e = vm.Empresa;
+            e.Nova();
+            vm.IrAPagina(Pagina.Vendas);
+            var recado = e.Vendas.Colar(Colados(linhas));
+            e.EmDia();
             Palco.Assentar();
-            tempos.Add((conta, relogio.ElapsedMilliseconds - conta));
-        }
+            Assert.Equal(Math.Min(linhas, GruposVM.Maximo), e.Vendas.Itens.Count);
+            if (linhas > GruposVM.Maximo)
+            {
+                Assert.Contains($"As outras {linhas - GruposVM.Maximo} não couberam: o limite é {GruposVM.Maximo}.", recado, StringComparison.Ordinal);
+            }
+            for (var k = 0; k < 8; k++)
+            {
+                var relogio = Stopwatch.StartNew();
+                e.Vendas.Formulario.Valor = $"{125 + k},00";
+                Esperar(e.Adiantar());
+                vm.Ferramenta!.EmDia();
+                Palco.Assentar();
+                tempos.Add(relogio.ElapsedMilliseconds);
+            }
+        });
+        return tempos.Skip(2).Min();
+    }
 
-        var medido = string.Join(" | ", tempos.Select(t => $"conta {t.Conta} + janela {t.Janela} ms"));
-        var meio = tempos.Skip(1).Select(x => x.Conta + x.Janela).Order().ElementAt(2);
-        // O alvo é 300 ms num computador comum. A máquina do CI desenha sem placa de vídeo e fica perto de 340 ms;
-        // o limite daqui serve para pegar a volta ao quase 1 s de antes, sem falhar pela lentidão dela.
-        Assert.True(meio < 600, medido);
-    });
+    /// <summary>
+    /// O alvo é 300 ms num computador comum, mas um limite em milissegundos falha pela lentidão da máquina do CI.
+    /// Por isso a lista no máximo é comparada com uma pequena, medida antes e depois na mesma máquina.
+    /// No CI, a do máximo custou até 2,5 vezes a pequena; a volta ao quase 1 s de antes passa de 4 vezes.
+    /// </summary>
+    [Fact]
+    public void Com_o_maximo_de_linhas_mudar_um_valor_responde_logo()
+    {
+        // Arrange
+        const int Pequena = 100;
+        var antes = Trocar(Pequena);
+
+        // Act
+        var maxima = Trocar(GruposVM.Maximo + 7);
+        var pequena = Math.Min(antes, Trocar(Pequena));
+
+        // Assert
+        Assert.True(maxima < 3.5 * pequena, $"com {GruposVM.Maximo} linhas, {maxima} ms; com {Pequena}, {pequena} ms");
+    }
 
     [Fact]
     public void A_conta_feita_fora_da_janela_e_a_mesma() => Palco.Abrir(1280, (vm, _) =>
