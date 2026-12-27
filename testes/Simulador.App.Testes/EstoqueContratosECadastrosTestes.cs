@@ -277,6 +277,43 @@ public sealed class EstoqueContratosECadastrosTestes
     });
 
     [Fact]
+    public void Contrato_do_Simples_por_fora_mostra_o_reajuste_na_tela_e_no_CSV() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        var k = ComContrato(vm, janela);
+        k.Preco = PrecoDoContrato.MaisImpostos;
+
+        // Act
+        vm.Empresa.Regime = RegimeVendedor.SimplesNacional;
+        vm.Empresa.PorForaDoDas = true;
+        EmDia(vm);
+
+        // Assert
+        Assert.Contains(" a mais até 12/2033", Resposta(vm));
+        var marco = vm.Ferramenta!.Tabela!.Linhas.First(l => l.Titulo.StartsWith("mar", StringComparison.OrdinalIgnoreCase));
+        Assert.NotEqual(("10.000,00", "0,00"), (marco.Celulas[0], marco.Celulas[1]));
+        // Neste CSV, as colunas são as da tabela, e cada período é uma linha.
+        static string NaPlanilha(string numero) => numero.Replace(".", "", StringComparison.Ordinal);
+        Assert.Contains($"\r\n{marco.Titulo};{NaPlanilha(marco.Celulas[0])};{NaPlanilha(marco.Celulas[1])};", vm.Ferramenta.Csv());
+    });
+
+    [Fact]
+    public void Contrato_de_venda_de_quem_e_do_Simples_avisa_na_tela_antes_do_PDF() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        ComContrato(vm, janela);
+        bool Avisa() => Palco.Dentro<TextBlock>(Resultado(janela)).Any(t => t.IsVisible && t.Text == "Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar.");
+        var noRegimeNormal = Avisa();
+
+        // Act
+        vm.Empresa.Regime = RegimeVendedor.SimplesNacional;
+        EmDia(vm);
+
+        // Assert
+        Assert.Equal((false, true, true), (noRegimeNormal, Avisa(), vm.TemPdf));
+    });
+
+    [Fact]
     public void Data_que_nao_da_para_entender_e_dita_ao_lado_do_campo() => Palco.Abrir(1280, (vm, janela) =>
     {
         var k = ComContrato(vm, janela);
