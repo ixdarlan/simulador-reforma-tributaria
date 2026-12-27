@@ -63,7 +63,7 @@
     </DataTemplate>
 
     <DataTemplate x:Key="Normas">
-        <TextBlock Style="{StaticResource Suave}" HorizontalAlignment="Left"><Hyperlink NavigateUri="{Binding Url}" RequestNavigate="AbrirNorma"><Run Text="{Binding Norma, Mode=OneWay}" /></Hyperlink><Run Text="{Binding LidoEm, Mode=OneWay, StringFormat=', lido em {0:dd/MM/yyyy}'}" /></TextBlock>
+        <TextBlock Style="{StaticResource Suave}" HorizontalAlignment="Left"><Hyperlink NavigateUri="{Binding Url}" RequestNavigate="AbrirNorma"><Run Text="{Binding Norma, Mode=OneWay}" b:Explicacao.Norma="{Binding Norma, Mode=OneWay}" /></Hyperlink><Run Text="{Binding LidoEm, Mode=OneWay, StringFormat=', lido em {0:dd/MM/yyyy}'}" /></TextBlock>
     </DataTemplate>
 
     <!-- O símbolo e a palavra: a forma sozinha não diz nada a quem a vê pela primeira vez -->
@@ -412,10 +412,15 @@
                 <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Nome}" />
             </DockPanel>
             <TextBlock Style="{StaticResource Suave}" Text="{Binding Diferenca}" Margin="{StaticResource Acima2}" />
+            <!-- Por que 2027 aparece em duas colunas -->
+            <TextBlock x:Name="nota" Style="{StaticResource Suave}" Text="{Binding Nota}" MaxWidth="260" TextWrapping="Wrap" Margin="{StaticResource Acima4}" />
         </StackPanel>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding Projecao}" Value="True">
                 <Setter TargetName="projecao" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Nota}" Value="">
+                <Setter TargetName="nota" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>

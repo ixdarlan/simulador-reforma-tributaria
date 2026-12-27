@@ -13,6 +13,10 @@ public static class Explicacao
     /// <summary>O que está escrito, em um TextBlock ou em um trecho dele.</summary>
     public static readonly DependencyProperty TermoProperty = DependencyProperty.RegisterAttached("Termo", typeof(string), typeof(Explicacao), new("", Mudou));
 
+    /// <summary>O nome de uma norma: as siglas dele por extenso na dica.</summary>
+    public static readonly DependencyProperty NormaProperty = DependencyProperty.RegisterAttached("Norma", typeof(string), typeof(Explicacao),
+        new("", (d, e) => Explicar(d, Termos.DaNorma(e.NewValue as string ?? ""))));
+
     // Ligada ao tema: quando ele troca, o sublinhado é refeito com a cor nova.
     private static readonly DependencyProperty CorProperty = DependencyProperty.RegisterAttached("Cor", typeof(Brush), typeof(Explicacao), new(null, (d, _) => Sublinhar(d)));
 
@@ -20,9 +24,15 @@ public static class Explicacao
 
     public static void SetTermo(DependencyObject quem, string valor) => quem.SetValue(TermoProperty, valor);
 
-    private static void Mudou(DependencyObject quem, DependencyPropertyChangedEventArgs e)
+    public static string GetNorma(DependencyObject quem) => (string)quem.GetValue(NormaProperty);
+
+    public static void SetNorma(DependencyObject quem, string valor) => quem.SetValue(NormaProperty, valor);
+
+    private static void Mudou(DependencyObject quem, DependencyPropertyChangedEventArgs e) => Explicar(quem, Termos.De(e.NewValue as string ?? ""));
+
+    private static void Explicar(DependencyObject quem, string? explicacao)
     {
-        var (dica, explicacao) = (quem is Inline ? FrameworkContentElement.ToolTipProperty : FrameworkElement.ToolTipProperty, Termos.De(e.NewValue as string ?? ""));
+        var dica = quem is Inline ? FrameworkContentElement.ToolTipProperty : FrameworkElement.ToolTipProperty;
         if (explicacao is null)
         {
             quem.ClearValue(dica);

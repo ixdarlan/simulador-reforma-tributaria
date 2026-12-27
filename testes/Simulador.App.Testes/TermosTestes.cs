@@ -40,6 +40,14 @@ public partial class TermosTestes
     [InlineData("em disputa", "Há discussão sobre esta cobrança")]
     [InlineData("Split, no máximo", "O banco separa o imposto")]
     [InlineData("PIS/Cofins", "PIS e Cofins são contribuições")]
+    [InlineData("jan–fev/2027", "Janeiro e fevereiro de 2027")]
+    [InlineData("mar–dez/2027", "De março a dezembro")]
+    [InlineData("Situação", "Diz quão firme")]
+    [InlineData("Compras que empatam", "A fatia da receita")]
+    [InlineData("Compras com crédito que empatam", "A fatia da receita")]
+    [InlineData("Reajuste que empata (estimativa)", "Quanto subir o preço")]
+    [InlineData("Proposta B empata por", "O preço na nota")]
+    [InlineData("Por fora menos no DAS", "O que CBS e IBS custam")]
     [InlineData("Preço", null)]
     [InlineData("", null)]
     public void Termo_e_achado_pelo_que_esta_na_tela(string texto, string? comeco)
@@ -54,12 +62,30 @@ public partial class TermosTestes
         }
     }
 
-    /// <summary>Os quinze da lista do plano, seis dos impostos, dois do resultado e dez das legendas. As outras chaves são o jeito como eles aparecem na tela.</summary>
+    /// <summary>Os quinze da lista do plano, seis dos impostos, dois do resultado e dezessete das legendas. As outras chaves são o jeito como eles aparecem na tela.</summary>
     [Fact]
-    public void Sao_trinta_e_tres_termos_de_uma_ou_duas_frases()
+    public void Sao_quarenta_termos_de_uma_ou_duas_frases()
     {
-        Assert.Equal(33, Termos.Todos.Values.Distinct().Count());
+        Assert.Equal(40, Termos.Todos.Values.Distinct().Count());
         Assert.All(Termos.Todos.Values, v => Assert.True(v.Length <= 100 && !v.EndsWith('.')));
+    }
+
+    [Theory]
+    [InlineData("LC 214/2025, art. 12", "LC: Lei Complementar")]
+    [InlineData("EC 132/2023 (ADCT, art. 125)", "EC: Emenda Constitucional")]
+    [InlineData("STF, Tema 118 (ISS na base do PIS e da Cofins)", "STF: Supremo Tribunal Federal")]
+    [InlineData("Comunicado conjunto RFB/CGIBS de 23/12/2026", "RFB: Receita Federal do Brasil\nCGIBS: Comitê Gestor do IBS")]
+    [InlineData("Lei 10.833/2003", null)]
+    public void As_siglas_de_uma_norma_sao_explicadas(string norma, string? comeco)
+    {
+        if (comeco is null)
+        {
+            Assert.Null(Termos.DaNorma(norma));
+        }
+        else
+        {
+            Assert.StartsWith(comeco, Termos.DaNorma(norma));
+        }
     }
 
     [Fact]

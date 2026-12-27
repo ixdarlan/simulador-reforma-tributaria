@@ -47,7 +47,7 @@
                     <TextBlock Style="{StaticResource Suave}" Text="Imposto" />
                     <TextBlock Grid.Column="1" Style="{StaticResource Suave}" Text="Alíquota" HorizontalAlignment="Right" Margin="{StaticResource Depois24}" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Suave}" Text="Vale de" />
-                    <TextBlock Grid.Column="3" Style="{StaticResource Suave}" Text="Situação" />
+                    <TextBlock Grid.Column="3" Style="{StaticResource Suave}" Text="Situação" b:Explicacao.Termo="Situação" HorizontalAlignment="Left" />
                     <TextBlock Grid.Column="4" Style="{StaticResource Suave}" Text="Regra e norma" />
                 </Grid>
             </Border>

@@ -42,7 +42,7 @@
                                         <TextBox Style="{StaticResource Numero}" Text="{Binding Receita12Meses, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: receita dos últimos 12 meses em reais'}" />
                                     </c:Campo>
                                     <c:Campo>
-                                        <CheckBox Content="Paga CBS e IBS por fora do DAS" IsChecked="{Binding PorFora}" Margin="0" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: paga CBS e IBS por fora do DAS'}" />
+                                        <CheckBox Content="Paga CBS e IBS por fora do DAS" ToolTip="Este fornecedor paga CBS e IBS fora da guia do Simples, e o seu crédito sobre eles é maior" IsChecked="{Binding PorFora}" Margin="0" AutomationProperties.Name="{Binding Titulo, StringFormat='{}{0}: paga CBS e IBS por fora do DAS'}" />
                                     </c:Campo>
                                 </StackPanel>
                             </StackPanel>
