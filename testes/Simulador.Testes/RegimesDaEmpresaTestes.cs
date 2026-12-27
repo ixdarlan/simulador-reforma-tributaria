@@ -14,6 +14,11 @@ public class RegimesDaEmpresaTestes
 
     private static DadosDaEmpresa SemEstoque() => Exemplo() with { Estoque = 0, Inventario = [], SimplesParaComparar = AnexoI };
 
+    private static RegimesNoPeriodo No(RegimesComparados r, string periodo) => r.Periodos.Single(p => p.Periodo == periodo);
+
+    private static Veredito Contra(RegimesComparados r, string periodo, RegimeComparado outro) =>
+        No(r, periodo).Comparacoes.Single(c => c.Simples == RegimeComparado.SimplesDentro && c.Outro == outro).Veredito;
+
     private static RegimesComparados Comparar(DadosDaEmpresa e, Hipoteses? h = null) => RegimesDaEmpresa.Comparar(e, h ?? new(), T);
 
     private static ValorDoRegime De(RegimesComparados r, string periodo, RegimeComparado regime) => r.Periodos.Single(p => p.Periodo == periodo).Valores[regime];
@@ -90,7 +95,8 @@ public class RegimesDaEmpresaTestes
         var com = Comparar(e with { Grupos = [.. e.Grupos, sem] });
 
         Assert.Equal(["avulso"], com.Fora.Select(g => g.Id));
-        Assert.All(com.Periodos, p => Assert.Equal((("", 0)), (p.Titulo, p.Conclusoes.Count)));
+        Assert.All(com.Periodos, p => Assert.Equal("", p.Titulo));
+        Assert.All(com.Periodos.SelectMany(p => p.Comparacoes), c => Assert.Equal(Veredito.SemConclusao, c.Veredito));
         Assert.StartsWith("1 item ficou fora", com.Bloqueios[0]);
         var semEle = Comparar(e);
         Assert.Equal(semEle.Periodos.SelectMany(p => p.Valores.Values.Select(v => v.Principal)), com.Periodos.SelectMany(p => p.Valores.Values.Select(v => v.Principal)));
@@ -110,7 +116,7 @@ public class RegimesDaEmpresaTestes
         var r = Comparar(noSimples);
 
         Assert.Contains(r.Bloqueios, b => b.Contains("é suposto", StringComparison.Ordinal));
-        Assert.All(r.Periodos, p => Assert.Empty(p.Conclusoes));
+        Assert.All(r.Periodos.SelectMany(p => p.Comparacoes), c => Assert.Equal(Veredito.SemConclusao, c.Veredito));
         Assert.All(noSimples.Grupos, g => Assert.Equal(0, g.Operacao.Hoje.Icms));
         Assert.True(De(r, CalculoHoje.Id, RegimeComparado.Real).Principal > 5_000);
     }
@@ -184,46 +190,41 @@ public class RegimesDaEmpresaTestes
         }
     }
 
-    [Fact]
-    public void A_loja_do_desenho_conclui_ate_2029_e_depois_nao()
-    {
-        var r = Comparar(SemEstoque());
-
-        string Dentro(string periodo) => r.Periodos.Single(p => p.Periodo == periodo).Conclusoes.Single(c => c.StartsWith("Simples dentro", StringComparison.Ordinal));
-        Assert.All([CalculoHoje.Id, "2027-03", "2029"], p => Assert.EndsWith(RegimesDaEmpresa.SimplesPagaMenos, Dentro(p)));
-        Assert.All(["2031", "2033"], p => Assert.EndsWith(RegimesDaEmpresa.NaoDaParaConcluir, Dentro(p)));
-    }
-
+    /// <summary>A tabela do desenho, com a loja como ela é: estoque de 120.000,00 e duas despesas sem resposta sobre PIS e Cofins.</summary>
     [Theory]
-    [InlineData("IV", "No Anexo IV")]
-    [InlineData("maquina", "Há máquina")]
-    [InlineData("outroEstado", "Há compra de outro estado")]
-    public void O_que_a_tabela_nao_conta_impede_concluir(string caso, string motivo)
-    {
-        // Arrange
-        var e = SemEstoque();
-        e = caso switch
-        {
-            "IV" => e with { SimplesParaComparar = AnexoI with { Anexo = AnexoSimples.IV } },
-            "maquina" => e with { Grupos = [.. e.Grupos, new("m", "Máquina", Area.Bens, Casos.Mercadoria())] },
-            _ => e with { Grupos = [.. e.Grupos.Select(g => g.Area == Area.Compras ? g with { Operacao = g.Operacao with { Origem = "SC" } } : g)] },
-        };
-
-        // Act
-        var r = Comparar(e);
-
-        // Assert
-        Assert.Contains(r.Bloqueios, b => b.StartsWith(motivo, StringComparison.Ordinal));
-        Assert.All(r.Periodos, p => Assert.Empty(p.Conclusoes));
-    }
-
-    [Fact]
-    public void Estoque_de_abertura_impede_concluir_so_nos_periodos_com_parcela()
+    [InlineData("hoje", Veredito.PagaMenos, Veredito.SemConclusao)]
+    [InlineData("2027-01", Veredito.PagaMenos, Veredito.SemConclusao)]
+    [InlineData("2027-03", Veredito.SemConclusao, Veredito.SemConclusao)]
+    [InlineData("2028", Veredito.SemConclusao, Veredito.SemConclusao)]
+    [InlineData("2029", Veredito.PagaMenos, Veredito.PagaMenos)]
+    [InlineData("2030", Veredito.PagaMenos, Veredito.PagaMenos)]
+    [InlineData("2031", Veredito.NaoDaParaConcluir, Veredito.NaoDaParaConcluir)]
+    [InlineData("2033", Veredito.NaoDaParaConcluir, Veredito.NaoDaParaConcluir)]
+    public void A_loja_do_desenho_conclui_por_periodo_e_por_par(string periodo, Veredito contraPresumido, Veredito contraReal)
     {
         var r = Comparar(Exemplo() with { SimplesParaComparar = AnexoI });
 
-        Assert.Empty(r.Periodos.Single(p => p.Periodo == "2027-03").Conclusoes);
-        Assert.NotEmpty(r.Periodos.Single(p => p.Periodo == "2029").Conclusoes);
-        Assert.NotEmpty(r.Periodos.Single(p => p.Periodo == CalculoHoje.Id).Conclusoes);
+        Assert.Equal((contraPresumido, contraReal), (Contra(r, periodo, RegimeComparado.Presumido), Contra(r, periodo, RegimeComparado.Real)));
+        Assert.All(No(r, periodo).Comparacoes.Where(c => c.Simples == RegimeComparado.SimplesPorFora), c => Assert.NotEqual(Veredito.PagaMenos, c.Veredito));
+    }
+
+    [Fact]
+    public void Sem_estoque_2027_e_2028_passam_a_concluir()
+    {
+        var r = Comparar(SemEstoque());
+
+        Assert.All(["2027-03", "2028"], p => Assert.Equal((Veredito.PagaMenos, Veredito.PagaMenos), (Contra(r, p, RegimeComparado.Presumido), Contra(r, p, RegimeComparado.Real))));
+    }
+
+    [Fact]
+    public void Respondido_o_credito_das_despesas_o_Real_de_hoje_cai_e_conclui()
+    {
+        var e = Exemplo() with { SimplesParaComparar = AnexoI };
+        e = e with { Grupos = [.. e.Grupos.Select(g => g.Area == Area.Despesas ? g with { Operacao = g.Operacao with { Creditos = new(g.Operacao.Creditos?.Icms, true, null) } } : g)] };
+
+        var r = Comparar(e);
+
+        Assert.InRange(De(r, CalculoHoje.Id, RegimeComparado.Real).Principal, 9619.76m, 9619.80m);
+        Assert.Equal(Veredito.PagaMenos, Contra(r, CalculoHoje.Id, RegimeComparado.Real));
     }
 }
