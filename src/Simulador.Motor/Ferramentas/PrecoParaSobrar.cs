@@ -19,9 +19,13 @@ public sealed record PrecoDoPeriodo(decimal Valor, Apuracao Conta)
 /// <summary>Por quanto vender para sobrar o que a pessoa pediu.</summary>
 public static class PrecoParaSobrar
 {
-    /// <summary>Vazio quando nenhum preço deixa sobrar: o imposto leva tudo. Só hoje, quando a venda não tem conta na reforma.</summary>
+    /// <summary>Vazio quando falta a resposta sobre o PIS e a Cofins, ou quando nenhum preço deixa sobrar: o imposto leva tudo. Só hoje, quando a venda não tem conta na reforma.</summary>
     public static IReadOnlyList<PrecoDoPeriodo> Calcular(decimal sobra, Operacao op, Hipoteses h, ITabelas t)
     {
+        if (Comparador.FaltaDoPisCofins(op, h, t) is not null)
+        {
+            return [];
+        }
         var aParte = op.ValorDaOperacao - op.Valor;
         var periodos = t.Periodos(h.InicioDaCobranca);
         var simples = op.Vendedor == RegimeVendedor.SimplesNacional;

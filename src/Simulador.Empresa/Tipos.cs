@@ -30,6 +30,10 @@ public sealed record Vigencia(DateOnly Inicio, DateOnly Fim, bool PrecoTravado =
 /// <param name="ForaDoCredito">Alíquota zero, isento, usado, de uso próprio ou comprado de pessoa física.</param>
 public sealed record ItemDoInventario(string Nome, string? Codigo, decimal Valor, bool ForaDoCredito = false);
 
+/// <summary>O que a empresa é num tipo de monofásico: indústria, importador, atacado ou varejo.</summary>
+/// <param name="Tipo">O da tabela: perfumaria, remedios, autopecas, pneus ou bebidasFrias.</param>
+public sealed record PapelNoMonofasico(string Tipo, PapelDoVendedor Papel, TipoDeRevenda? Revenda = null);
+
 /// <summary>Um mês médio da empresa.</summary>
 public sealed record DadosDaEmpresa
 {
@@ -67,6 +71,9 @@ public sealed record DadosDaEmpresa
     /// <summary>Quanto da mudança de imposto dos fornecedores chega ao preço de compra, de 0 a 100.</summary>
     public decimal RepasseDosFornecedores { get; init; } = 100;
 
+    /// <summary>Uma resposta por tipo de produto. Nulo quando não há nenhuma.</summary>
+    public IReadOnlyList<PapelNoMonofasico>? PapeisNosMonofasicos { get; init; }
+
     /// <summary>Com os mesmos grupos na mesma ordem: a igualdade que o record dá compararia as listas, e não o que há nelas.</summary>
     public bool Equals(DadosDaEmpresa? outra) =>
         outra is not null
@@ -74,6 +81,7 @@ public sealed record DadosDaEmpresa
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
         && ApropriacaoDoEstoque == outra.ApropriacaoDoEstoque
         && (VendasComStFora, ComprasComStFora) == (outra.VendasComStFora, outra.ComprasComStFora)
+        && (PapeisNosMonofasicos ?? []).SequenceEqual(outra.PapeisNosMonofasicos ?? [])
         && Inventario.SequenceEqual(outra.Inventario)
         && Grupos.SequenceEqual(outra.Grupos);
 

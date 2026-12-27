@@ -400,15 +400,53 @@ public static partial class PaginasDaEmpresa
         {
             Levar("saldo-credor");
         }
+        Levar("simples-monofasico");
+        Levar("simples-monofasico-bebidas");
+        Levar("monofasico-revenda");
+        DaEfd(c.Resultado.Avisos, avisos);
         return avisos;
     }
 
+    // Um por texto, com os nomes juntos: com a lista da EFD inteira, um por produto não caberia na página.
+    private static void DaEfd(IReadOnlyList<Aviso> daConta, List<string> avisos)
+    {
+        const int Textos = 3, Nomes = 3;
+        var porTexto = daConta.Where(a => a.Codigo == "pis-cofins-efd" && a.De is not null)
+            .GroupBy(a => a.Texto[(a.De!.Length + 2)..], a => a.De!)
+            .ToList();
+        foreach (var grupo in porTexto.Take(Textos))
+        {
+            var nomes = grupo.ToList();
+            var quem = string.Join(", ", nomes.Take(Nomes)) + (nomes.Count > Nomes ? $" e mais {nomes.Count - Nomes}" : "");
+            avisos.Add($"{quem}: {grupo.Key}");
+        }
+        var resto = porTexto.Skip(Textos).Sum(g => g.Count());
+        if (resto > 0)
+        {
+            avisos.Add($"Outros {resto} produtos também têm aviso sobre o PIS e a Cofins da EFD.");
+        }
+    }
+
     /// <summary>
-    /// O PDF do contrato pode ir ao cliente ou ao fornecedor. Só leva o que muda os números dele: o sublimite, em contrato de venda.
+    /// O PDF do contrato pode ir ao cliente ou ao fornecedor. Só leva o que muda os números dele, em contrato de venda: o sublimite
+    /// e, se a vigência alcança o período, o DAS a mais do monofásico.
     /// O resto fala da empresa, e não do contrato.
     /// </summary>
-    public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato) =>
-        contrato.Area == Area.ContratosDeVenda && c.Resultado.Avisos.Any(a => a.Codigo == "sublimite") ? ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."] : [];
+    public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato)
+    {
+        if (contrato.Area != Area.ContratosDeVenda)
+        {
+            return [];
+        }
+        var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
+        // O DAS só sai a mais enquanto há monofásico: contrato que começa depois não leva o aviso.
+        var alcanca = contrato.Vigencia is not { } v || v.Inicio < c.Hipoteses.InicioDaCobranca;
+        return
+        [
+            .. c.Resultado.Avisos.Any(a => a.Codigo == "sublimite") ? ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."] : Array.Empty<string>(),
+            .. Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Where(a => alcanca && a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Select(a => a.Texto),
+        ];
+    }
 
     // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
     private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";

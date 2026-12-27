@@ -37,6 +37,7 @@ public static class ArquivoDaEmpresa
         if (string.IsNullOrWhiteSpace(e.Nome) || e.Grupos is null || e.Grupos.Any(g => g?.Operacao?.Hoje is null || string.IsNullOrEmpty(g.Id) || g.Nome is null)
             || e.Grupos.Select(g => g.Id).Distinct().Count() != e.Grupos.Count
             || e.Grupos.Any(g => (g.Area is Area.ContratosDeVenda or Area.ContratosDeCompra) != (g.Vigencia is not null) || (g.Vigencia is { } v && v.Fim < v.Inicio))
+            || !PapeisServem(e.PapeisNosMonofasicos)
             || e.Inventario is null || e.Inventario.Any(i => i?.Nome is null || i.Valor is < 0 or > MaiorValor)
             || (e.Regime == RegimeVendedor.SimplesNacional) != (e.Simples is not null)
             || e.RepasseDosFornecedores is < 0 or > 100 || e.OutrasDespesas is < 0 or > MaiorValor || e.Estoque is < 0 or > MaiorValor
@@ -47,7 +48,7 @@ public static class ArquivoDaEmpresa
             return false;
         }
         t.IcmsInterno(e.Uf);
-        foreach (var op in e.Grupos.Select(g => CalculoDaEmpresa.DaEmpresa(g, e).Operacao))
+        foreach (var op in e.Grupos.Select(g => CalculoDaEmpresa.ParaAConta(g, e, t).Operacao))
         {
             t.IcmsInterno(op.Origem);
             t.IcmsInterno(op.Destino);
@@ -65,4 +66,9 @@ public static class ArquivoDaEmpresa
         }
         return true;
     }
+
+    // Recusa só o que se contradiz. Tipo que esta versão não conhece fica guardado e não responde nada.
+    private static bool PapeisServem(IReadOnlyList<PapelNoMonofasico>? papeis) => papeis is null
+        || (papeis.All(p => p?.Tipo is not null && (p.Papel == PapelDoVendedor.Revende) == (p.Revenda is not null))
+            && papeis.Select(p => p.Tipo).Distinct().Count() == papeis.Count);
 }

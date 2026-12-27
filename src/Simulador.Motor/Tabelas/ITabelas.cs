@@ -56,6 +56,16 @@ public sealed record RegraDoServico(
         : PisCofinsHoje.Normal;
 }
 
+/// <summary>O que a lei faz hoje com o PIS e a Cofins do produto. Em Escolher, o código sozinho não responde.</summary>
+public enum TratamentoDoPisCofins { Zero, ZeroComCorte, Escolher, Monofasico }
+
+/// <param name="Confirmar">A lei cobre só parte do código: quem vende precisa dizer que é o produto dela.</param>
+public sealed record RegraDoPisCofins(string Id, string Nome, TratamentoDoPisCofins Tratamento, bool Confirmar, string Lei, IReadOnlyList<Fonte> Fontes)
+{
+    /// <summary>Só nos monofásicos: perfumaria, remedios, autopecas, pneus ou bebidasFrias. A empresa responde o papel dela por tipo.</summary>
+    public string? Tipo { get; init; }
+}
+
 public sealed record FaixaDoSimples(decimal Ate, decimal Nominal, decimal Deduzir, IReadOnlyDictionary<Tributo, decimal> Reparticao);
 
 public sealed record TabelaDoSimples(
@@ -89,6 +99,13 @@ public interface ITabelas
     Parametro<decimal> IcmsInterno(string uf);
     Parametro<decimal> Fcp(string uf);
     decimal IcmsInterestadual(string origem, string destino, bool importado);
+    /// <summary>Nulo quando o NCM não está em nenhuma lista de PIS e Cofins: vale a alíquota comum.</summary>
+    RegraDoPisCofins? RegraDoPisCofins(string? ncm);
+
+    RegraDoPisCofins? RegraDoPisCofinsPorId(string id);
+
+    /// <summary>A alíquota de quem paga o monofásico. A menor é a de autopeça para fabricante e a de bebida para varejista ou consumidor.</summary>
+    (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsMonofasico(string tipo, bool menor);
     Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo);
     Parametro<decimal> Cofins(RegimeVendedor regime, PisCofinsHoje modo);
     TabelaDoSimples Simples(AnexoSimples anexo, Periodo periodo);

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using Simulador.Motor;
 
@@ -22,6 +23,10 @@ public sealed class TabelasEmbutidas : ITabelas
     private readonly List<ClassificacaoJson> _comOpcoes;
     private readonly List<(AlcanceJson Alcance, DuvidaDoProduto Duvida)> _duvidas;
     private readonly List<SeletivoJson> _seletivo;
+    private readonly List<(AlcanceJson Alcance, RegraDoPisCofins Regra)> _pisCofins;
+
+    // A conta de uma empresa grande pergunta o mesmo código milhares de vezes, e fora da linha da janela também.
+    private readonly ConcurrentDictionary<string, RegraDoPisCofins?> _regraDoCodigo = new(StringComparer.Ordinal);
     private readonly List<(ServicoJson Linha, RegraDoServico Regra)> _servicos;
 
     private TabelasEmbutidas(LeitorDeTabelas leitor)
@@ -51,6 +56,10 @@ public sealed class TabelasEmbutidas : ITabelas
         _servicos = [.. leitor.Ler<ArquivoDeServicos>("servicos.json").Servicos.Select(s => (s, new RegraDoServico(
             Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.Telecomunicacao, s.Explicacao,
             Enum.Parse<Situacao>(s.Situacao, ignoreCase: true), [.. s.Fontes.Select(Norma)], s.Ponto)))];
+        _pisCofins = [.. from r in leitor.Ler<ArquivoDoPisCofins>("pis-cofins.json").Regras
+            let regra = new RegraDoPisCofins(r.Id, r.Nome, Enum.Parse<TratamentoDoPisCofins>(r.Tratamento, ignoreCase: true), r.Confirmar, r.Lei, [.. r.Fontes.Select(Norma)]) { Tipo = r.Tipo }
+            from a in r.Ncm
+            select (a, regra)];
         Vencimentos = [.. leitor.Ler<ArquivoDeVencimentos>("vencimentos.json").Vencimentos.Select(v =>
             new Vencimento(v.Imposto, DateOnly.ParseExact(v.Mes + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture), v.Dia))];
         Ncm = leitor.Ler<Dictionary<string, string>>("ncm.json");
@@ -170,6 +179,18 @@ public sealed class TabelasEmbutidas : ITabelas
             : _icms.OrigemCom7.Contains(origem) && !_icms.DestinoSem7.Contains(destino) ? "reduzida"
             : "geral";
         return Vigente($"interestadual.{qual}", Fim).Valor;
+    }
+
+    // Vale o código mais longo: 1902.1 (massa comum) vence 19.02.
+    public RegraDoPisCofins? RegraDoPisCofins(string? ncm) =>
+        ncm is null ? null : _regraDoCodigo.GetOrAdd(ncm, n => _pisCofins.Where(x => x.Alcance.Cobre(n)).OrderByDescending(x => x.Alcance.Codigo.Length).Select(x => x.Regra).FirstOrDefault());
+
+    public RegraDoPisCofins? RegraDoPisCofinsPorId(string id) => _pisCofins.Find(x => x.Regra.Id == id).Regra;
+
+    public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsMonofasico(string tipo, bool menor)
+    {
+        var serie = $"mono.{tipo}{(menor ? "Menor" : "")}";
+        return (Vigente($"pis.{serie}", new(2026, 12, 31)), Vigente($"cofins.{serie}", new(2026, 12, 31)));
     }
 
     public Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo) => Federal("pis", regime, modo);

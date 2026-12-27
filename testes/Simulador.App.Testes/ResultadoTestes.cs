@@ -213,7 +213,7 @@ public sealed class ResultadoTestes
         Assert.StartsWith("Repassando todo o imposto", vm.Resposta);
         Assert.EndsWith("em março de 2027.", vm.Resposta);
         Assert.True(vm.Abrir(Ler("cerveja-de-fabrica")));
-        Assert.StartsWith("Em 2033, R$ 193,52 (projeção). O IPI vai a zero quando a CBS começa", SemMarcas(vm.Complemento));
+        Assert.StartsWith("Em 2033, R$ 185,53 (projeção). O IPI vai a zero quando a CBS começa", SemMarcas(vm.Complemento));
         vm.Hipoteses.Mantida = true;
         vm.Calcular();
         Assert.EndsWith("Hipóteses trocadas: alíquota de 2029 a 2033: 29,2%.", vm.Complemento);

@@ -60,7 +60,32 @@ flowchart LR
 
 **O IPI entra na base do ICMS?** Não, se as três condições valem: comprador contribuinte, compra para revender ou industrializar, e os dois tributos incidem. Senão, entra.
 
-**PIS/Cofins do vendedor:** Lucro Real, 1,65% e 7,6%. Lucro Presumido, 0,65% e 3%. Produtos monofásicos (bebidas, combustíveis, remédios, cosméticos, autopeças, veículos) têm alíquota própria na indústria e zero no varejo. No atacado de bebidas, o vendedor paga as mesmas alíquotas da indústria e a compra gera crédito (Lei 13.097/2015, arts. 17, 27, 30 e 31). O programa ainda não pergunta essa escolha.
+**PIS/Cofins do vendedor:** Lucro Real, 1,65% e 7,6%. Lucro Presumido, 0,65% e 3%.
+
+**Pelo código do produto** (mercadoria, fora do Simples), até 28/02/2027:
+
+| O produto | PIS e Cofins | Base legal |
+| --- | --- | --- |
+| Na Lei 10.925 e no Anexo I da LC 214 (arroz, feijão, café, carnes) | Zero | Lei 10.925/2004, art. 1º |
+| Só na Lei 10.925 (papel higiênico, óleo de soja, trigo) | 10% da alíquota normal, desde 01/04/2026 | LC 224/2025, arts. 4º e 14, I |
+| Hortícolas, frutas e ovos do Anexo XV da LC 214 | Zero | Lei 10.865/2004, art. 28, III |
+| Fora das duas leis, mesmo que no Anexo I (arroz quebrado, sal) | Normal | — |
+
+Onde a lei cobre o código só em parte (pão, queijo, leite pasteurizado), o programa pergunta, e a venda fica sem conta até a resposta. A escolha feita na venda vale mais que a regra. Na EFD-Contribuições, o que o arquivo declara cede à lei, com aviso; benefício daquela venda (CST 07, 08, 09 e venda para a Zona Franca) continua como declarado. A tabela está em [`dados/parametros/pis-cofins.json`](../dados/parametros/pis-cofins.json).
+
+A tabela não traz as outras leis de alíquota zero (por exemplo, livros, Lei 10.865/2004, art. 28, VI): esses produtos saem com a alíquota normal, e a escolha é em PIS e Cofins.
+
+Monofásicos pelo código do produto, fora do Simples, até 28/02/2027:
+
+| O produto | Indústria ou importador | Quem revende | Base legal |
+| --- | --- | --- | --- |
+| Perfumaria e higiene | 2,2% + 10,3% | Zero | Lei 10.147/2000, arts. 1º e 2º |
+| Remédios | 2,1% + 9,9% | Zero | Lei 10.147/2000, arts. 1º e 2º |
+| Autopeças | 2,3% + 10,8%; para fabricante, 1,65% + 7,6% | Zero | Lei 10.485/2002, art. 3º |
+| Pneus e câmaras | 2% + 9,5% | Zero | Lei 10.485/2002, art. 5º |
+| Águas, refrigerantes e cervejas | 2,32% + 10,68%; para varejista ou consumidor, 1,86% + 8,54% | Zero no varejo; no atacado, como a indústria, com crédito da compra | Lei 13.097/2015, arts. 14, 17, 25, 28, 30 e 31 |
+
+A venda fica sem conta até se saber o papel de quem vende (fabrica ou importa, atacado ou varejo) e, em bebidas e autopeças vendidas a empresa, o que o comprador faz. Na empresa, o papel é respondido uma vez por tipo de produto. Quem compra para uso próprio paga como o consumidor. "Fabricante", nas autopeças, é o fabricante dos veículos e máquinas do art. 1º ou das autopeças da Lei 10.485, comprando para essa produção; outra fábrica paga 2,3% e 10,8%. "Varejo", nas bebidas, é quem teve 75% ou mais da receita do ano anterior de consumidor final (Lei 13.097, art. 17), e empresa ligada à fabricante não tem o zero. Ficam fora da conta a redução das cervejas especiais (Lei 13.097, art. 26) e a montadora que revende autopeça, que paga 2,3% e 10,8%. O corte de 10% da LC 224 na revenda é uma leitura à escolha em Hipóteses, e o padrão é não aplicar ([pontos em aberto](pontos-em-aberto.md), A41). Combustíveis, cigarros e veículos não têm regra: escolha a alíquota em PIS e Cofins. No Simples, o programa não separa do DAS a receita monofásica: quem revende vê o aviso de que o DAS mostrado está a mais. Em bebidas o aviso é só do varejo, porque o atacado paga dentro do DAS. Sem saber se é atacado ou varejo, o aviso vem condicionado. Sem a resposta que falta, Comparar, a comparação de fornecedores e o preço para sobrar não mostram número, nem o de hoje. Na comparação de fornecedores, o atacado ou varejo só é perguntado em bebidas: nos outros monofásicos a revenda é zero nos dois.
 
 ## 3. Hoje: serviço
 
@@ -247,7 +272,7 @@ Cada produto vendido, cada compra e cada despesa é uma operação das seções 
 
 **Caixa.** Hoje, do meio do mês da venda até o vencimento passam cerca de 45 dias. Quando o banco separar CBS e IBS no pagamento, esse dinheiro deixa de girar: `−(CBS + IBS das vendas) × (45 − dias que o cliente leva para pagar) ÷ 30`. É uma vez só, e é estimativa.
 
-**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque de 31/12/2026 voltam como crédito contra a CBS, em 12 parcelas iguais. Item com alíquota zero ou isento não entra. Sem a lista de itens, a conta é sobre o estoque inteiro.
+**Estoque.** No Lucro Presumido, o PIS e a Cofins que já estão no preço do estoque de 31/12/2026 voltam como crédito contra a CBS, em 12 parcelas iguais. Item comprado com alíquota zero ou isento não entra. Remédios, perfumaria, autopeças e pneus entram, mesmo vendidos com alíquota zero (LC 214, art. 381, II); o crédito que o mesmo inciso dá a esses itens no Lucro Real ainda não é calculado. Sem a lista de itens, a conta é sobre o estoque inteiro.
 
 - **Conta**, como na [Nota Técnica EFD-Contribuições 13/2026](https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-contribuicoes/documentos-tecnicos/nota-tecnica-013_2026-alteracoes-efd-contribuicoes-para-rtc-2027.pdf/@@display-file/file): `base = estoque ÷ 12`, `PIS = base × 1,65%`, `Cofins = base × 7,6%`, `parcela = PIS + Cofins` e `total = parcela × 12`. Cada passo é arredondado em 2 casas, com o meio para cima: é uma convenção do programa, porque a nota não define o arredondamento.
 - **Quando.** O crédito é pedido de janeiro a junho de 2027. A primeira parcela vem no mês seguinte ao do pedido, e a última, 12 meses depois dele. Sem escolha, o programa usa o primeiro mês de cobrança da CBS, e o número sai como interpretação. Com o mês escolhido, sai como informado.

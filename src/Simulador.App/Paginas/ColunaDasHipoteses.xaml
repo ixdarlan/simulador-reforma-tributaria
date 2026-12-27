@@ -37,6 +37,10 @@
                 <RadioButton Content="Dentro" GroupName="iss" IsChecked="{Binding IssDentro}" />
                 <RadioButton Content="Fora" GroupName="iss" IsChecked="{Binding IssFora}" />
 
+                <TextBlock Style="{StaticResource Trecho}" Text="Revenda de monofásicos" Visibility="{Binding PerguntaDoCorte, Converter={StaticResource Ver}}" />
+                <RadioButton Content="Alíquota zero, sem o corte (interpretação)" GroupName="corte" IsChecked="{Binding SemCorte}" Visibility="{Binding PerguntaDoCorte, Converter={StaticResource Ver}}" />
+                <RadioButton Content="10% da alíquota normal, com o corte da LC 224" GroupName="corte" IsChecked="{Binding ComCorte}" Visibility="{Binding PerguntaDoCorte, Converter={StaticResource Ver}}" />
+
                 <TextBlock Style="{StaticResource Trecho}" Text="Metade de um centavo" />
                 <RadioButton Content="Vai para o par, como na calculadora oficial" GroupName="centavo" IsChecked="{Binding ParaPar}" />
                 <RadioButton Content="Vai para cima" GroupName="centavo" IsChecked="{Binding ParaCima}" />

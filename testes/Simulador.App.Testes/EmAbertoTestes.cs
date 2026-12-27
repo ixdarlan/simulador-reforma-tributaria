@@ -70,9 +70,9 @@ public sealed class EmAbertoTestes
         Palco.Assentar();
         var pagina = Palco.Dentro<PaginaDosPontos>(janela.Conteudo).Single();
         List<string> Letras() => [.. Palco.Dentro<TextBlock>(pagina).Where(t => t.IsVisible).Select(t => t.Text)];
-        Assert.Equal((3, 37), (vm.Venda.Abertos.Count, vm.Pontos.Outros.Count));
+        Assert.Equal((3, 38), (vm.Venda.Abertos.Count, vm.Pontos.Outros.Count));
         Assert.Contains("Mexem nesta venda", Letras());
-        Assert.Contains("Os outros 37", Letras());
+        Assert.Contains("Os outros 38", Letras());
         Assert.All(vm.Pontos.Outros, p => Assert.All([p.Duvida, p.EnquantoIsso, p.Decide], t => Assert.Contains(t, Letras())));
         Assert.Equal("Em aberto", vm.Titulo);
         Assert.False(janela.BotaoExportar.IsVisible);

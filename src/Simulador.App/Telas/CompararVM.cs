@@ -93,6 +93,7 @@ public sealed class CompararVM : FerramentaVM
             return false;
         }
         (_a, _b) = (venda, new(op, hipoteses));
+        Hipoteses.RevendeMonofasicos = Comparador.AvisosDaEmpresa(op, hipoteses, Tabelas).Any(a => a.Codigo == "monofasico-revenda");
         _linhas = CompararVendas.Calcular(_a.Operacao, _b.Operacao, _a.Hipoteses, _b.Hipoteses, Tabelas);
         _mudancas = OQueMuda.Entre(_a, _b, Produto);
         return true;
@@ -106,6 +107,13 @@ public sealed class CompararVM : FerramentaVM
 
     protected override Mostrado Mostrar()
     {
+        if (_linhas.Count == 0)
+        {
+            var (lado, motivo) = Comparador.FaltaDoPisCofins(_a.Operacao, _a.Hipoteses, Tabelas) is { } deA
+                ? ("A", deA)
+                : ("B", Comparador.FaltaDoPisCofins(_b.Operacao, _b.Hipoteses, Tabelas)!);
+            return new($"Falta uma resposta sobre a venda {lado} para comparar.", motivo);
+        }
         static Situacao DasDuas(DiferencaDoPeriodo l) => l.A.Situacao > l.B.Situacao ? l.A.Situacao : l.B.Situacao;
         var hoje = _linhas[0];
         var agora = Periodos.Count == 0 ? hoje : _linhas.First(l => l.Periodo == Periodo);
@@ -166,7 +174,7 @@ public sealed class CompararVM : FerramentaVM
                 : new(titulo, [.. _linhas.Select(_ => NaoCalculado)], Apoio: true);
         }
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
-        return new(resposta, complemento,
+        return new(resposta, complemento + DasAMais(),
             UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], linhas),
             serie.Length == 0 ? null : new(Medida.Impostos, "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
@@ -184,6 +192,17 @@ public sealed class CompararVM : FerramentaVM
 
     /// <summary>"R$ 45,92 a menos", ou "o mesmo".</summary>
     private static string Contra(decimal diferenca) => diferenca == 0 ? "o mesmo" : $"{FormatoBr.Reais(Math.Abs(diferenca))} {(diferenca > 0 ? "a mais" : "a menos")}";
+
+    private string DasAMais()
+    {
+        var mes = Comparador.UltimoMesDoMonofasico(_a.Hipoteses);
+        string Lados(string codigo) => string.Join(" e de ", new[] { ("A", _a), ("B", _b) }
+            .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo == codigo))
+            .Select(x => x.Item1));
+        var (certos, seVarejo) = (Lados("simples-monofasico"), Lados("simples-monofasico-bebidas"));
+        return (certos.Length == 0 ? "" : $" Até {mes}, o DAS de {certos} está a mais: o PIS e a Cofins do monofásico saem dele, e o programa ainda não separa.")
+            + (seVarejo.Length == 0 ? "" : $" Se a venda de bebidas de {seVarejo} é no varejo, o DAS está a mais até {mes}.");
+    }
 
     private void Carregar(Caso caso)
     {

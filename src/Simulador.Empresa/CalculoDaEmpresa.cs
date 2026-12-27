@@ -17,7 +17,7 @@ public static class CalculoDaEmpresa
         var avisos = new List<Aviso>();
         foreach (var original in e.Grupos.Where(g => g.Area is Area.Vendas or Area.Compras or Area.Despesas && g.Operacao.ValorDaOperacao != 0))
         {
-            var g = DaEmpresa(original, e);
+            var g = ParaAConta(original, e, t);
             if (Comparador.MotivoSemConta(g.Operacao, h, t) is { } motivo)
             {
                 fora.Add(g);
@@ -31,12 +31,36 @@ public static class CalculoDaEmpresa
 
         Periodo?[] periodos = [null, .. t.Periodos(h.InicioDaCobranca)];
         var linhas = periodos.Select(_ => new List<Linha>(comConta.Count)).ToArray();
-        foreach (var contas in ContasGuardadas.De(comConta, e, h, t))
+        var revendeMonofasico = false;
+        var dasAMais = new SortedDictionary<string, Aviso>(StringComparer.Ordinal);
+        var contas = ContasGuardadas.De(comConta, e, h, t);
+        for (var n = 0; n < contas.Length; n++)
         {
-            for (var i = 0; i < contas.Length; i++)
+            for (var i = 0; i < contas[n].Linhas.Length; i++)
             {
-                linhas[i].Add(contas[i]);
+                linhas[i].Add(contas[n].Linhas[i]);
             }
+            var nome = comConta[n].DaConta.Nome;
+            foreach (var aviso in contas[n].Avisos)
+            {
+                if (aviso.Codigo == "monofasico-revenda")
+                {
+                    revendeMonofasico = true;
+                }
+                else if (aviso.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))
+                {
+                    dasAMais[aviso.Codigo] = aviso;
+                }
+                else
+                {
+                    avisos.Add(aviso with { Texto = $"{nome}: {aviso.Texto}", De = nome });
+                }
+            }
+        }
+        avisos.AddRange(dasAMais.Values);
+        if (revendeMonofasico)
+        {
+            avisos.Add(new("monofasico-revenda", "Nos monofásicos que a empresa revende, o PIS e a Cofins de hoje vêm no preço do fornecedor e saem em março de 2027. A comparação usa o custo de compra de hoje: falta o novo preço do fornecedor."));
         }
         // Um período não depende do outro.
         var meses = new MesDaEmpresa[periodos.Length];
@@ -78,7 +102,11 @@ public static class CalculoDaEmpresa
     {
         if (g.Area is Area.Vendas or Area.ContratosDeVenda)
         {
-            return g with { Operacao = g.Operacao with { Vendedor = e.Regime, Simples = e.Simples, Creditos = null } };
+            // Venda importada da EFD antes de o arquivo dizer de onde vinha o PIS e a Cofins. Só na conta: nada é gravado.
+            var hoje = g.Operacao.Hoje.RegraDoPisCofins is null && g.Id.StartsWith("efd:v:", StringComparison.Ordinal)
+                ? g.Operacao.Hoje with { RegraDoPisCofins = "declarado.antigo" }
+                : g.Operacao.Hoje;
+            return g with { Operacao = g.Operacao with { Vendedor = e.Regime, Simples = e.Simples, Creditos = null, Hoje = hoje } };
         }
         var porFora = e is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true };
         var comprador = e.Regime switch
@@ -94,10 +122,40 @@ public static class CalculoDaEmpresa
         return g with { Operacao = g.Operacao with { Comprador = comprador, Creditos = creditos } };
     }
 
+    /// <summary>
+    /// Como o grupo entra na conta: o regime da empresa e o que ela é nos monofásicos.
+    /// Não serve para carregar o formulário: gravaria no produto uma resposta que é da empresa.
+    /// </summary>
+    public static Grupo ParaAConta(Grupo g, DadosDaEmpresa e, ITabelas t)
+    {
+        g = DaEmpresa(g, e);
+        var op = g.Operacao;
+        if (op.Tipo != TipoOperacao.Mercadoria || e.PapeisNosMonofasicos is not { } papeis
+            || t.RegraDoPisCofins(op.Produto)?.Tipo is not { } tipo || papeis.FirstOrDefault(p => p.Tipo == tipo) is not { } resposta)
+        {
+            return g;
+        }
+        if (g.Area is Area.Vendas or Area.ContratosDeVenda)
+        {
+            // A resposta do próprio produto vale mais.
+            return op.Papel == PapelDoVendedor.Revende && op.Revenda is null
+                ? g with { Operacao = op with { Papel = resposta.Papel, Revenda = resposta.Revenda } }
+                : g;
+        }
+        // Na compra, Papel e Revenda são do fornecedor: a empresa só responde pelo que ela é como compradora.
+        var atividade = resposta switch
+        {
+            { Papel: PapelDoVendedor.Fabrica } => AtividadeDoComprador.Fabricante,
+            { Revenda: TipoDeRevenda.Varejo } => AtividadeDoComprador.Varejo,
+            _ => AtividadeDoComprador.Atacado,
+        };
+        return g with { Operacao = op with { AtividadeDoComprador = op.AtividadeDoComprador ?? atividade } };
+    }
+
     /// <summary>A conta de um grupo em um período: a venda ou, na compra, o preço e o crédito.</summary>
     public static IReadOnlyList<LinhaDeMemoria> ContaDoGrupo(Grupo g, string periodo, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
-        g = DaEmpresa(g, e);
+        g = ParaAConta(g, e, t);
         var i = periodo == CalculoHoje.Id ? 0 : 1 + t.Periodos(h.InicioDaCobranca).ToList().FindIndex(p => p.Id == periodo);
         return (g.Area == Area.Vendas ? DaVenda(g, e, h, t) : DaCompra(g, e, h, t))[i].Memoria;
     }

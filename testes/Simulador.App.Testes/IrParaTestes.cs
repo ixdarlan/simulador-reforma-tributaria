@@ -312,6 +312,10 @@ public sealed class IrParaTestes
         Assert.Equal("2031", coluna.Content);
 
         Assert.Same(Palco.Dentro<EntradaDaVenda>(janela.Conteudo).Single().Busca, Foco("cerveja", "Produtos"));
+        // A cerveja é monofásica: a venda só volta a ter conta depois de dizer atacado ou varejo.
+        vm.Venda.Formulario.RevendaEscolhida = EscolhaDaRevenda.Varejo;
+        vm.Venda.EmDia();
+        Palco.Assentar();
 
         var opcao = Assert.IsType<RadioButton>(Foco("teto", "Hipóteses"));
         Assert.Equal((true, "27,91%, a estimativa do Comitê Gestor"), (opcao.IsChecked, opcao.Content));
@@ -330,7 +334,7 @@ public sealed class IrParaTestes
         vm.Ir(Pagina.Hipoteses);
         Palco.Assentar();
         var titulos = Palco.Dentro<TextBlock>(janela.Hipoteses).Select(t => t.Text).ToHashSet();
-        var opcoes = Palco.Dentro<RadioButton>(janela.Hipoteses).Select(r => (string)r.Content).ToList();
+        var opcoes = Palco.Dentro<RadioButton>(janela.Hipoteses).Where(r => r.IsVisible).Select(r => (string)r.Content).ToList();
         Assert.Equal(5, vm.Venda.Hipoteses.Escolhas.Count);
         Assert.All(vm.Venda.Hipoteses.Escolhas, e => Assert.Contains(e.Nome, titulos));
         Assert.Equal(opcoes, vm.Venda.Hipoteses.Escolhas.SelectMany(e => e.Opcoes));
