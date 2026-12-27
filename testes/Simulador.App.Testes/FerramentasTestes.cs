@@ -404,7 +404,9 @@ public sealed class FerramentasTestes
         f.EmDia();
 
         // Assert
-        Assert.NotEqual(Linha(f, "Preço final em A")[0], Linha(f, "Custo de quem compra em A")[0]);
+        // O comprador de A é o do exemplo, consumidor final: o custo dele é o preço. Em B, na reforma, o crédito abate.
+        Assert.Equal(Linha(f, "Preço final em A"), Linha(f, "Custo de quem compra em A"));
+        Assert.NotEqual(Linha(f, "Preço final em B")[^1], Linha(f, "Custo de quem compra em B")[^1]);
         var itens = f.Csv().Split("\r\n\r\n")[0].Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(l => l.Split(';')[1]).ToList();
         var primeiraDoComprador = itens.FindIndex(i => i.Contains("quem compra", StringComparison.Ordinal));
         Assert.All(itens.Skip(primeiraDoComprador), i => Assert.Contains("quem compra", i));

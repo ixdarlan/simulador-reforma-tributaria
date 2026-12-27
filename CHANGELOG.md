@@ -25,6 +25,11 @@
 - A tela Comparar pede as compras e o ICMS delas e abate o crédito de cada lado conforme o regime: Lucro Real e Presumido tomam, o Simples dentro do DAS não. O que passa do débito aparece como saldo credor, em linha separada. Sem compras informadas, nada muda, e o aviso "antes dos créditos das compras" continua.
 - As compras não são gravadas no arquivo da comparação.
 - No CSV de Comparar, o que já saía fica com os mesmos nomes, números e ordem. O que vem das compras vai para o fim do arquivo, com a diferença do que se paga em "B menos A, a pagar".
+- Quando quem compra é do Lucro Real ou Presumido, em A ou em B, a tela mostra o crédito e o custo líquido dele nos dois lados; na planilha, essas linhas vão para o fim.
+
+**Fornecedores**
+
+- A tela diz quem tem o menor custo em cada período, onde isso vira, e que o preço na nota é mantido; lista o que não entra (IPI, redução de base, FCP e importado).
 
 **Simples com CBS e IBS por fora do DAS**
 
@@ -32,8 +37,6 @@
 - Com "Segurar o preço", a tela "Simples por fora" e a conta da empresa dão a mesma diferença entre ficar no DAS e sair. Com "Repassar tudo", a conta da empresa sobe o preço das vendas de quem está por fora, e a diferença é outra. As duas escrevem a premissa do preço de compra ao lado do número.
 - Para quem está por fora, as páginas da empresa dizem, junto da sobra repassando tudo, que ela supõe clientes aceitando o preço maior, e que a comparação com ficar no DAS é com o mesmo preço.
 - A tela "Simples por fora" conclui com o reajuste que empata e o reajuste máximo que o cliente aceita, como estimativa, e o crédito dos clientes segue a parte das vendas para empresas.
-- Comparar: mostra o crédito e o custo líquido de quem compra em A e em B; na planilha, as linhas vão para o fim.
-- Fornecedores: diz quem tem o menor custo em cada período, onde isso vira, e que o preço na nota é mantido; lista o que não entra (IPI, redução de base, FCP e importado).
 
 ## 2.6.0 (2026-12-27)
 
