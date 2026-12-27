@@ -90,6 +90,22 @@ public class NotasDoMesTestes
         Assert.Equal((0, 2, true), (recebeu.Vendas.Count, recebeu.Compras.Count, recebeu.EmDuvida));
     }
 
+    /// <summary>Achado do QA: com as compras de um fornecedor lidas primeiro, a pasta das vendas apagava as compras.</summary>
+    [Fact]
+    public void Enquanto_o_lado_for_duvida_as_notas_novas_nao_recomecam_a_importacao()
+    {
+        // Arrange: o programa chutou que a empresa é o fornecedor, que não aparece nas vendas.
+        var antes = Separar(Compra(1), Compra(2));
+        var semDuvida = Separar(Venda(1), Venda(2));
+        NotaFiscal[] vendas = [Venda(5)], deOutra = [Venda(6, emitente: Cliente)];
+
+        // Act e Assert
+        Assert.False(NotasDoMes.DeOutraEmpresa(antes, vendas));
+        Assert.True(NotasDoMes.DeOutraEmpresa(semDuvida, deOutra));
+        Assert.False(NotasDoMes.DeOutraEmpresa(semDuvida, [Compra(3)]));
+        Assert.False(NotasDoMes.DeOutraEmpresa(null, vendas));
+    }
+
     [Fact]
     public void Venda_a_consumidor_tira_a_duvida() =>
         Assert.False(Separar(Venda(1, destinatario: Cliente), Venda(2)).EmDuvida);

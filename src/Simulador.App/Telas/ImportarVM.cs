@@ -339,7 +339,7 @@ public sealed class ImportarVM : Observavel
         {
             var (hipoteses, aberta) = (_empresa.Hipoteses.Atual, _empresa.Dados);
             var respostas = new Dictionary<string, decimal>(_respostas);
-            var (antes, deAntes) = (_notas ?? NotasLidas.Nenhuma, _separadas?.Empresa);
+            var (antes, separadasAntes) = (_notas ?? NotasLidas.Nenhuma, _separadas);
             var leitura = Task.Run<(NotasLidas? Juntas, NotasSeparadas? Separadas, Rascunho? Rascunho, string Erro)>(() =>
             {
                 var novas = ler(progresso, cancelar);
@@ -348,10 +348,7 @@ public sealed class ImportarVM : Observavel
                     var porQue = novas.Problemas.Count > 0 ? string.Join(Environment.NewLine, novas.Problemas) : "Não há nenhuma nota nestes arquivos.";
                     return (null, null, null, porQue);
                 }
-                // Notas em que a empresa das anteriores não aparece são de outra, e começam outra importação. Uma compra dela não.
-                var outra = deAntes is not null && novas.Notas.Any(n => n.Emitente is not null)
-                    && !novas.Notas.Any(n => n.Emitente == deAntes || n.Destinatario == deAntes);
-                var juntas = (outra ? NotasLidas.Nenhuma : antes).Com(novas);
+                var juntas = (NotasDoMes.DeOutraEmpresa(separadasAntes, novas.Notas) ? NotasLidas.Nenhuma : antes).Com(novas);
                 if (juntas.Notas.Count > PastaDeNotas.Maximo)
                 {
                     return (null, null, null, PastaDeNotas.Demais);
