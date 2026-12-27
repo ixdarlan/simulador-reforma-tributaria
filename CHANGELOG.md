@@ -1,5 +1,58 @@
 # Mudanças
 
+## 2.6.0 (não publicada)
+
+Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, mostra os avisos nas telas e nos PDFs, e pede o crédito do estoque em 12 parcelas. Os arquivos salvos na 2.5.1 continuam abrindo.
+
+**Planilha**
+
+- Abrir planilha lê .xlsx e .csv sem programa de fora. Você escolhe as colunas e confere as linhas antes de trazer; nada muda antes do último botão.
+- Cada linha que não entra diz o motivo: total com devolução, linha oculta ou subtotal do Excel, sem código, alíquota zero, valor negativo ou fração duvidosa.
+- CST com substituição tributária ou de combustível é avisado, com o valor em reais, para conferir com a planilha.
+- O erro mostra o modelo de planilha, dicas de NCM e de alíquota, e os formatos aceitos.
+- Copiar conta: um tab no nome não parte a célula ao colar no Excel.
+
+**Avisos e siglas**
+
+- As seis páginas da empresa, o CSV e o PDF mostram o que ficou fora da conta, com valor e percentual: sublimite, compra sem resposta, saldo credor, item fora da conta e ICMS-ST da EFD.
+- O PDF de Contratos, que pode ir a terceiros, não mostra itens, ICMS-ST, saldo credor nem compra sem resposta. Acima do sublimite, avisa que a conta está incompleta, sem citar a receita.
+- O PDF de venda lista as hipóteses usadas, destaca as que estão fora do padrão e mostra o efeito de cada uma em reais.
+- CBS, IBS, ICMS, ISS, PIS e Cofins ganham explicação no dicionário e nas dicas.
+
+**ICMS-ST da EFD**
+
+- A EFD mostra, por mês, quanto de vendas e de compras tem ICMS-ST. Esse valor fica fora da conta e aparece como aviso, com o percentual sobre as vendas.
+- Os CSTs 12, 13, 52, 72 e 74 passam a contar como substituição tributária, junto com 10, 30, 60 e 70. O CST 02 (combustível) não entra como substituição.
+- Quem importou a EFD antes desta versão precisa importar de novo para ver esse valor.
+
+**Estoque em 12 parcelas**
+
+- O crédito de abertura do estoque de 31/12/2026 abate em 12 parcelas, a partir do mês seguinte ao do pedido. Cada parcela abate só a CBS das vendas, antes dos créditos das compras. O que não cabe no mês aparece como não abatido.
+- Na tela, dá para escolher o mês do pedido em 2027. O automático acompanha o início da cobrança.
+
+**Cadastros**
+
+- Mostra quantas regras tem cada NCM e por onde escolher. Colar na empresa avisa quando a primeira regra foi usada.
+- A redução aparece como "Redução de 60% da alíquota".
+- No CSV e na tabela copiada, um nome que começa com sinal de fórmula vira texto, e não é lido como fórmula no Excel.
+
+**Telas e busca**
+
+- Lista grande responde sem travar a janela: a conta de cada produto fica guardada, e só a do que mudou é refeita.
+- O menu aparece por cima quando a janela está estreita.
+- A busca distingue itens quase iguais, como 1006.30 e 1006.30.1, e aceita uma letra errada.
+- "das" em Ir para leva à página Simples.
+
+**Arquivos**
+
+- **Salvar na 2.5.1 uma empresa feita na 2.6.0 apaga o mês do pedido do estoque e o aviso de ICMS-ST.** Nenhuma venda, compra, imposto ou sobra muda por isso.
+
+**Linha de comando e textos**
+
+- `simular` não quebra com um JSON que não é objeto.
+- Mensagens de período, de alíquota zero e do `simular` dizem o que corrigir.
+- A metodologia explica como as bebidas são tributadas no atacado.
+
 ## 2.5.1 (2026-12-26)
 
 Conserta o que uma revisão crítica do programa achou. Nenhuma conta mudou, e os arquivos salvos continuam abrindo.

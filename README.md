@@ -33,7 +33,7 @@ Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os imp
 - **Qual fornecedor sai mais barato?** De duas a quatro propostas, depois do crédito, e o preço em que cada uma empata.
 - **No Simples, vale pagar CBS e IBS por fora do DAS?** O que muda por mês, para você e para o seu cliente.
 - **E se fosse outro regime, estado ou produto?** Duas vendas lado a lado, em um arquivo só.
-- **E a empresa inteira?** Vendas, compras, imposto a recolher, caixa e o que sobra no mês. Os produtos entram um a um ou colados do Excel.
+- **E a empresa inteira?** Vendas, compras, imposto a recolher, caixa e o que sobra no mês. Os produtos entram um a um, colados do Excel ou abertos de uma planilha .xlsx ou .csv.
 - **O contrato aguenta até 2033?** Quanto sobra a menos com o preço travado, em um PDF de uma página.
 - **O estoque e as máquinas dão crédito?** Quanto, e até quando pedir.
 - **Que código vai na nota?** O cClassTrib de uma lista inteira de produtos, com o artigo da lei.
@@ -143,7 +143,7 @@ São 17 vendas prontas e uma empresa de exemplo no menu do alto. **Ctrl+K** acha
 ## Limites
 
 - Explica e estima. **Não substitui o contador nem a legislação.**
-- A empresa é **estimativa para decidir. Não serve para pagar imposto.** Os números são digitados, colados do Excel ou lidos do SPED (ECD, EFD-Contribuições e EFD ICMS/IPI), em uma leitura testada só com arquivos inventados.
+- A empresa é **estimativa para decidir. Não serve para pagar imposto.** Os números são digitados, colados ou abertos de planilha (.xlsx e .csv), ou lidos do SPED (ECD, EFD-Contribuições e EFD ICMS/IPI), em uma leitura testada só com arquivos inventados.
 - Não recomenda regime: isso depende da folha e do lucro, que ele não vê.
 - Não calcula substituição tributária, combustíveis, bancos e seguros, apostas, ônibus e metrô na cidade, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
 - O cClassTrib sugerido vem do NCM. A lei dá a regra ao produto, e não só ao código: a classificação final é da empresa.
