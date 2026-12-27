@@ -113,7 +113,7 @@ public class LeitorDaNfeTestes
     {
         var n = Ler(Nota(Item(nome: "Panela\tde&#10;ferro&#x2028;&#x2029;" + new string('a', 300))));
 
-        Assert.StartsWith("Panela de ferro", n.Itens[0].Nome);
+        Assert.StartsWith("Panela de ferro aaa", n.Itens[0].Nome);
         Assert.Equal(120, n.Itens[0].Nome.Length);
     }
 
