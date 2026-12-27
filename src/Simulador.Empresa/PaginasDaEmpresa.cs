@@ -439,8 +439,7 @@ public static partial class PaginasDaEmpresa
         {
             Levar("saldo-credor");
         }
-        Levar("simples-monofasico");
-        Levar("simples-monofasico-bebidas");
+        avisos.AddRange(c.Resultado.Avisos.Where(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Select(a => a.Texto));
         Levar("monofasico-revenda");
         DaEfd(c.Resultado.Avisos, avisos);
         return avisos;
@@ -482,10 +481,10 @@ public static partial class PaginasDaEmpresa
             return ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."];
         }
         var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
-        // O DAS só sai a mais enquanto há monofásico: contrato que começa depois não leva o aviso.
+        // Sem a resposta, ou sem a conta de quem fabrica, o DAS de hoje pode estar errado. Contrato que começa depois do monofásico não leva o aviso.
         var alcanca = contrato.Vigencia is not { } v || v.Inicio < c.Hipoteses.InicioDaCobranca;
         // O motivo é assunto da empresa, e não de quem recebe o PDF.
-        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))
+        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo is "simples-monofasico-bebidas" or "simples-monofasico-fabrica" or "simples-monofasico-confirmar")
             ? ["Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado."]
             : [];
     }

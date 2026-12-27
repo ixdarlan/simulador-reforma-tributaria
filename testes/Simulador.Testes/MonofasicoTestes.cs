@@ -324,21 +324,21 @@ public class MonofasicoTestes
     private static Operacao NoSimples(PapelDoVendedor papel = PapelDoVendedor.Revende, string ncm = Perfume) =>
         Venda(ncm, papel, regime: RegimeVendedor.SimplesNacional) with { Simples = new(AnexoSimples.I, 600_000, 50_000) };
 
-    private static bool AvisaDoDas(IEnumerable<Aviso> avisos) => avisos.Any(a => a.Codigo == "simples-monofasico" && a.Texto.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
+    private static bool AvisaDoDas(IEnumerable<Aviso> avisos) => avisos.Any(a => a.Codigo == "simples-monofasico" && a.Texto.Contains("o DAS sai sem o PIS e a Cofins", StringComparison.Ordinal));
 
     [Theory]
     [InlineData(PapelDoVendedor.Revende, Perfume, true)]
     [InlineData(PapelDoVendedor.Fabrica, Perfume, false)]
     [InlineData(PapelDoVendedor.Revende, "39241000", false)]
-    public void Simples_que_revende_monofasico_avisa_que_o_DAS_esta_a_mais(PapelDoVendedor papel, string ncm, bool avisa) =>
+    public void Simples_que_revende_monofasico_avisa_que_o_DAS_sai_sem_PIS_e_Cofins(PapelDoVendedor papel, string ncm, bool avisa) =>
         Assert.Equal(avisa, AvisaDoDas(Comparador.Comparar(NoSimples(papel, ncm), H, Casos.Tabelas).Avisos));
 
     // Em bebidas, o zero é só do varejista: o atacadista do Simples paga dentro do DAS, e o valor está certo (Lei 13.097, arts. 25, § 2º, e 28).
     [Theory]
-    [InlineData(Refrigerante, TipoDeRevenda.Varejo, "Até fevereiro de 2027, o DAS mostrado está a mais")]
+    [InlineData(Refrigerante, TipoDeRevenda.Varejo, "Até fevereiro de 2027, o DAS sai sem o PIS e a Cofins")]
     [InlineData(Refrigerante, TipoDeRevenda.Atacado, "")]
-    [InlineData(Refrigerante, null, "Se a venda de bebidas é no varejo, o DAS mostrado está a mais até fevereiro de 2027.")]
-    [InlineData(Perfume, TipoDeRevenda.Atacado, "Até fevereiro de 2027, o DAS mostrado está a mais")]
+    [InlineData(Refrigerante, null, "Se a venda de bebidas é no varejo, o PIS e a Cofins saem do DAS até fevereiro de 2027")]
+    [InlineData(Perfume, TipoDeRevenda.Atacado, "Até fevereiro de 2027, o DAS sai sem o PIS e a Cofins")]
     public void No_Simples_o_aviso_do_DAS_em_bebidas_depende_do_varejo(string ncm, TipoDeRevenda? revenda, string comeco)
     {
         var avisos = Comparador.Comparar(NoSimples(ncm: ncm) with { Revenda = revenda }, H, Casos.Tabelas).Avisos
@@ -370,7 +370,8 @@ public class MonofasicoTestes
         var contas = new ContasDaEmpresa(e, H, Casos.Tabelas);
 
         // Assert
-        var naEmpresa = PaginasDaEmpresa.Avisos(contas).Where(t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal)).ToList();
+        var naEmpresa = PaginasDaEmpresa.Avisos(contas).Where(t => t.Contains("monofásico", StringComparison.Ordinal) && t.Contains("DAS", StringComparison.Ordinal)
+            || t.Contains("venda de bebidas é no varejo", StringComparison.Ordinal)).ToList();
         Assert.Equal(2, naEmpresa.Count);
         Assert.Equal("Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.", Assert.Single(PaginasDaEmpresa.AvisosDoContrato(contas, bebida)));
     }
@@ -386,7 +387,7 @@ public class MonofasicoTestes
     }
 
     [Fact]
-    public void Na_empresa_do_Simples_o_aviso_do_DAS_vem_uma_vez_e_o_PDF_do_contrato_so_diz_que_a_conta_esta_incompleta()
+    public void Na_empresa_do_Simples_o_aviso_do_DAS_vem_uma_vez_e_o_PDF_do_contrato_nao_o_leva()
     {
         // Arrange
         var contrato = new Grupo("c", "Perfume por contrato", Area.ContratosDeVenda, NoSimples()) { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)) };
@@ -403,10 +404,8 @@ public class MonofasicoTestes
         var contas = new ContasDaEmpresa(e, H, Casos.Tabelas);
 
         // Assert
-        Assert.Single(PaginasDaEmpresa.Avisos(contas), t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
-        Assert.Equal("Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.", Assert.Single(PaginasDaEmpresa.AvisosDoContrato(contas, contrato)));
-        var depois = contrato with { Vigencia = new(new(2027, 3, 1), new(2028, 12, 31)) };
-        Assert.Empty(PaginasDaEmpresa.AvisosDoContrato(new ContasDaEmpresa(e with { Grupos = [depois] }, H, Casos.Tabelas), depois));
+        Assert.Single(PaginasDaEmpresa.Avisos(contas), t => t.Contains("o DAS sai sem o PIS e a Cofins", StringComparison.Ordinal));
+        Assert.Empty(PaginasDaEmpresa.AvisosDoContrato(contas, contrato));
     }
 
     private static DadosDaEmpresa Loja(Area area, params PapelNoMonofasico[] papeis) => new()

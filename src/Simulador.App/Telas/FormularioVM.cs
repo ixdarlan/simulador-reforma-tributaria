@@ -310,6 +310,9 @@ public sealed class FormularioVM : Observavel
 
     public bool VerRevenda => Papel == PapelDoVendedor.Revende && TipoDoMonofasico is not null;
 
+    /// <summary>No Simples, os impostos de hoje não aparecem, mas em bebidas o atacado ou varejo muda o DAS.</summary>
+    public bool VerRevendaNoSimples => NoSimples && Papel == PapelDoVendedor.Revende && RegraDoProduto is { Tipo: "bebidasFrias", Confirmar: false };
+
     public bool VerAtividade => VerUsoDaCompra && CompradorRevende && TipoDoMonofasico switch
     {
         "bebidasFrias" => Papel != PapelDoVendedor.Revende || _revenda == TipoDeRevenda.Atacado,
