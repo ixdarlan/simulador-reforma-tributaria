@@ -1,5 +1,12 @@
 # Mudanças
 
+## 2.8.0
+
+**Fabricante e importador de monofásico no Simples**
+
+- **O imposto de hoje deles muda, até fevereiro de 2027:** em remédios, perfumaria, autopeças e pneus, o PIS e a Cofins saem do DAS e são pagos à parte, pelas alíquotas do produto, sobre o preço inteiro (não tirar o ICMS dessa base é interpretação). Na empresa, vão em linha própria, além do DAS. Bebidas continuam com o DAS inteiro e um aviso, e quem está no Anexo I é avisado de que a Receita manda usar o II.
+- No Simples, a venda pergunta "É da lista?" quando o código do produto não decide, e "Cliente é" ao fabricante de autopeça. A empresa do Simples passa a perguntar o que ela é em todos os monofásicos.
+
 ## 2.7.0 (2026-12-27)
 
 Mostra todos os períodos lado a lado, leva a memória de cálculo ao PDF, compara vendas com o crédito das compras e corrige a conta dos monofásicos e do Simples por fora do DAS.
