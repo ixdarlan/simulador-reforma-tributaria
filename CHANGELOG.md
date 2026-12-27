@@ -9,7 +9,7 @@
 **Telas, busca e PDF**
 
 - O PDF da venda leva a memória de cálculo de hoje até o período, com a norma de cada linha, e pode trazer o nome do cliente e de quem fez a conta. Com o cliente identificado, o Simples não abre o detalhe do DAS, e a tela avisa que os valores ainda permitem estimar a receita.
-- O PDF do contrato diz quem vende, quem compra e o produto, e traz a memória de um mês até o período. No Simples, a memória não abre o imposto de quem vende, mas a sobra que o PDF mostra ainda permite calculá-lo.
+- O PDF do contrato diz quem vende, quem compra e o produto, e traz a memória de um mês até o período. No Simples, a memória não abre o imposto de quem vende.
 - A Visão geral diz de onde vem a sobra a mais ou a menos, Vendas diz por que "Para sobrar igual" difere de "Repassando", e Fiscal e Fornecedores explicam o saldo credor e o crédito menor do fornecedor no Simples. Na linha escolhida de "A conta", cada número mostra o nome.
 - O título do gráfico diz quando os pontos mostram a diferença, e um ano igual a hoje não fica vazio.
 - No PDF, "R$" não se separa do valor, e a data das tabelas sai como dia/mês/ano.
@@ -94,7 +94,8 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 
 - No contrato de quem é do Simples e paga CBS e IBS por fora do DAS, "Para sobrar igual" e "A cobrar a mais" passam a mostrar o reajuste que deixa sobrar o mesmo que hoje. Antes ficavam no preço de hoje e em zero.
 - Pela mesma causa, na conta da empresa "Repassar tudo" passa a subir o preço das vendas de quem está por fora, na página Vendas e nas que somam as vendas.
-- Na página Contratos, em contrato de venda de quem é do Simples, a tela avisa que os valores do PDF permitem estimar a receita da empresa. O PDF não muda.
+- Na página Contratos, em contrato de venda de quem é do Simples, a tela avisa que os valores do PDF permitem estimar a receita da empresa.
+- No PDF de contrato, quando quem vende é do Simples, saem as colunas "Travado, sobra" e "A menos", que deixavam deduzir a receita.
 
 **Telas e busca**
 

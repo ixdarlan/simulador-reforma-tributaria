@@ -236,6 +236,73 @@ public class EstoqueEContratosTestes
         Assert.DoesNotContain(avisos, a => a.Contains("Receita", StringComparison.Ordinal) || a.Contains("sublimite", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PDF_do_contrato_de_quem_e_do_Simples_nao_mostra_o_que_sobra(bool travado)
+    {
+        // Arrange
+        var contrato = Servico(new(2027, 1, 1), new(2028, 12, 31), travado);
+        var empresa = Loja.NoSimples with { Grupos = [contrato] };
+        var hipoteses = H with { Cenario = "teto" };
+        var contas = new ContasDaEmpresa(empresa, hipoteses, T);
+        var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
+
+        // Act
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, "2027-03", hipoteses, [], h => new ContasDaEmpresa(empresa, h, T).Contrato(contrato.Id));
+
+        // Assert
+        Assert.Equal(["Para sobrar igual", "A cobrar a mais"], folha.Colunas);
+        Assert.All(folha.Linhas, l => Assert.Equal(2, l.Celulas.Count));
+        var tudo = string.Join('\n', folha.Notas.SelectMany(n => n.Textos).Append(folha.Resposta).Append(folha.Complemento));
+        Assert.DoesNotContain("Travado, sobra", tudo);
+        Assert.DoesNotContain("perda com o preço travado", tudo);
+        Assert.DoesNotContain("sobram R$", tudo);
+        // A tela continua com as quatro colunas.
+        Assert.Equal(4, pagina.Tabela.Colunas.Count);
+    }
+
+    [Fact]
+    public void PDF_do_contrato_do_Simples_sem_preco_a_mais_nao_deixa_a_sobra_mudar_a_resposta()
+    {
+        // Arrange
+        var contrato = Servico(new(2027, 1, 1), new(2027, 12, 31), travado: false);
+        var empresa = Loja.NoSimples with { Grupos = [contrato] };
+        var contas = new ContasDaEmpresa(empresa, H, T);
+        var k = contas.Contrato(contrato.Id)!;
+        var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03") with
+        {
+            Resposta = "Com os impostos somados ao preço, o cliente paga R$ 0,00 a menos até 12/2027.",
+        };
+        Assert.Equal(0m, k.ACobrar);
+
+        // Act
+        var folha = RelatorioDoContrato.Folha(k, pagina, "2027-03", H, [], _ => null);
+
+        // Assert
+        Assert.Equal("O preço combinado aguenta até 12/2027: nada muda.", folha.Resposta);
+    }
+
+    [Theory]
+    [InlineData(RegimeVendedor.LucroReal)]
+    [InlineData(RegimeVendedor.LucroPresumido)]
+    public void PDF_do_contrato_nos_outros_regimes_continua_igual_a_tela(RegimeVendedor regime)
+    {
+        // Arrange
+        var contrato = Servico(new(2027, 1, 1), new(2028, 12, 31));
+        var contas = new ContasDaEmpresa(Loja.Presumido with { Regime = regime, Grupos = [contrato] }, H, T);
+        var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
+
+        // Act
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, "2027-03", H, [], _ => null);
+
+        // Assert
+        Assert.Equal(pagina.Tabela.Colunas, folha.Colunas);
+        Assert.Equal(pagina.Resposta, folha.Resposta);
+        Assert.All(folha.Linhas, l => Assert.Equal(4, l.Celulas.Count));
+        Assert.Contains(folha.Notas.SelectMany(n => n.Textos), t => t.StartsWith("Travado, sobra", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void PDF_do_contrato_diz_o_efeito_de_tirar_CBS_e_IBS_da_base_do_ISS()
     {
