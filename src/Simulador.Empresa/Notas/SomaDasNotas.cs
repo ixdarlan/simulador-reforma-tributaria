@@ -39,6 +39,13 @@ public static class SomaDasNotas
         var meses = Math.Max(1, s.Meses.Count);
         List<string> avisos = [];
 
+        var deOutroMes = s.Compras.Concat(s.Devolucoes).Concat(s.DevolucoesDeCompra)
+            .Any(n => n.Emissao is { } dia && !s.Meses.Contains(NotasDoMes.Mes(dia)));
+        if (deOutroMes)
+        {
+            avisos.Add("Há compras ou devoluções de outro mês nestas notas: entraram no mês das vendas.");
+        }
+
         var vendas = new Soma(Area.Vendas);
         foreach (var n in s.Vendas)
         {

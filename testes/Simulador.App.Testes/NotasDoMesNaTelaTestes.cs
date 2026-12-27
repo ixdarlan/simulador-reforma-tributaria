@@ -54,6 +54,37 @@ public sealed class NotasDoMesNaTelaTestes : IDisposable
     }
 
     [Fact]
+    public void Juntar_uma_compra_depois_nao_descarta_as_vendas()
+    {
+        // Arrange
+        Gravar("a.xml", 1);
+        Gravar("b.xml", 2);
+        var compra = Path.Combine(Directory.CreateDirectory(Path.Combine(_pasta, "..", Path.GetFileName(_pasta) + "-c")).FullName, "compra.xml");
+        File.WriteAllText(compra, XmlDeTeste.Nota(XmlDeTeste.Item(), chave: XmlDeTeste.Chave[..^4] + "0009", emitente: XmlDeTeste.Fornecedor,
+            destinatario: XmlDeTeste.Matriz, consumidorFinal: 0, indicadorDoDestinatario: 1));
+        try
+        {
+            Palco.Abrir(1280, (vm, janela) =>
+            {
+                vm.Arquivo.Soltar([_pasta]);
+                Esperar(() => vm.Importar.Conferindo);
+
+                // Act
+                _ = vm.Importar.Ler([compra]);
+                Esperar(() => vm.Importar.Cartoes[0].Arquivo == "3 notas");
+
+                // Assert
+                Assert.Contains("2 de venda", vm.Importar.Cartoes[0].Resumo);
+                Assert.Contains("1 de compra", vm.Importar.Cartoes[0].Resumo);
+            });
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(compra)!, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Varios_XML_soltos_vao_para_Importar_e_atualizar_nao_apaga_o_que_foi_digitado()
     {
         // Arrange

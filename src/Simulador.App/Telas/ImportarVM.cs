@@ -324,16 +324,17 @@ public sealed class ImportarVM : Observavel
                     var porQue = novas.Problemas.Count > 0 ? string.Join(Environment.NewLine, novas.Problemas) : "Não há nenhuma nota nestes arquivos.";
                     return (null, null, null, porQue);
                 }
-                // Notas de outra empresa começam outra importação.
-                var dona = NotasDoMes.Separar(novas.Notas, novas.Canceladas).Empresa;
-                var juntas = (deAntes is not null && dona is not null && dona != deAntes ? NotasLidas.Nenhuma : antes).Com(novas);
+                // Notas em que a empresa das anteriores não aparece são de outra, e começam outra importação. Uma compra dela não.
+                var outra = deAntes is not null && novas.Notas.Any(n => n.Emitente is not null)
+                    && !novas.Notas.Any(n => n.Emitente == deAntes || n.Destinatario == deAntes);
+                var juntas = (outra ? NotasLidas.Nenhuma : antes).Com(novas);
                 if (juntas.Notas.Count > PastaDeNotas.Maximo)
                 {
                     return (null, null, null, PastaDeNotas.Demais);
                 }
                 cancelar.ThrowIfCancellationRequested();
                 var montado = RascunhoDasNotas.Montar(juntas, aberta, respostas, hipoteses, _tabelas);
-                return (juntas, NotasDoMes.Separar(juntas.Notas, juntas.Canceladas), montado, "");
+                return (juntas, RascunhoDasNotas.Separar(juntas, aberta, respostas), montado, "");
             }, CancellationToken.None);
             if (await Task.WhenAny(leitura, Task.Delay(Espera, CancellationToken.None)) != leitura && !cancelar.IsCancellationRequested)
             {
@@ -646,9 +647,16 @@ public sealed class ImportarVM : Observavel
 
     private void Remontar()
     {
-        _rascunho = _notas is { } notas
-            ? RascunhoDasNotas.Montar(notas, _empresa.Dados, _respostas, Hipoteses, _tabelas)
-            : RascunhoDaEmpresa.Montar(_arquivos, _respostas, Hipoteses, _tabelas, _classificador.Value);
+        if (_notas is { } notas)
+        {
+            // A resposta sobre o lado muda de quem é a pasta.
+            _separadas = RascunhoDasNotas.Separar(notas, _empresa.Dados, _respostas);
+            _rascunho = RascunhoDasNotas.Montar(notas, _empresa.Dados, _respostas, Hipoteses, _tabelas);
+        }
+        else
+        {
+            _rascunho = RascunhoDaEmpresa.Montar(_arquivos, _respostas, Hipoteses, _tabelas, _classificador.Value);
+        }
         (_resposta, _erroDaResposta) = ("", "");
         AcertarAsLinhas();
         Avisar();
