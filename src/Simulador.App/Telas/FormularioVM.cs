@@ -780,14 +780,14 @@ public sealed class FormularioVM : Observavel
             { Confirmar: false, Tratamento: TratamentoDoPisCofins.ZeroComCorte } => $"Zero com o corte: {regra.Nome} ({regra.Lei})",
             _ => "O código sozinho não responde",
         };
-        List<Opcao<EscolhaDoPisCofins>> lista = [new(EscolhaDoPisCofins.PelaRegra, "Pela regra do produto", deHoje)];
+        List<Opcao<EscolhaDoPisCofins>> lista = [new(EscolhaDoPisCofins.PelaRegra, "Pela regra", deHoje)];
         if (regra is { Confirmar: true, Tratamento: not TratamentoDoPisCofins.Escolher })
         {
             lista.Add(new(EscolhaDoPisCofins.DaLei, "É o da lei", $"{regra.Nome} ({regra.Lei})"));
         }
         if (_daEfd is not null)
         {
-            lista.Add(new(EscolhaDoPisCofins.ComoNaEfd, "Como veio da EFD", "O que o arquivo declarou, sem passar por cima da lei"));
+            lista.Add(new(EscolhaDoPisCofins.ComoNaEfd, "Como na EFD", "O que o arquivo declarou, sem passar por cima da lei"));
         }
         lista.AddRange(OpcoesDePisCofins.Select(o => new Opcao<EscolhaDoPisCofins>(Enum.Parse<EscolhaDoPisCofins>($"{o.Valor}"), o.Nome, o.Detalhe)));
         return lista;
