@@ -26,6 +26,14 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 - Os CSTs de ICMS 12, 13, 52, 72 e 74 passam a contar como substituição tributária, junto com 10, 30, 60 e 70. O CST 02 de ICMS (combustível) não entra como substituição, e a planilha o avisa.
 - Quem importou a EFD antes desta versão precisa importar de novo para ver o valor de ICMS-ST, que a versão anterior não guardava.
 
+**PIS e Cofins de hoje**
+
+- Cesta básica e monofásicos (remédios, perfumaria, autopeças, pneus e bebidas frias) seguem a regra do produto. A metodologia traz a tabela.
+- O programa pergunta o que o código não responde: se a empresa fabrica ou importa, e se vende no atacado ou no varejo. Sem a resposta, não mostra número.
+- O corte de 10% da LC 224 na revenda de monofásicos é uma hipótese: vem com zero marcado, e dá para escolher o outro em Hipóteses.
+- No Simples, o DAS de quem revende monofásico está a mais, e o programa avisa. O PDF do contrato só diz que a conta está incompleta.
+- Na EFD-Contribuições, o PIS e a Cofins de itens com CST 02 saíam errados: uma venda de R$ 1.000,00 dava R$ 69,93, e o certo é R$ 85,28. Um CST 05 com PIS ou Cofins no item deixa de ser tratado como zero. Quem importou a EFD antes precisa importar de novo.
+
 **Estoque em 12 parcelas**
 
 - O crédito de abertura do estoque de 31/12/2026 abate em 12 parcelas, a partir do mês seguinte ao do pedido. Cada parcela abate só a CBS das vendas, antes dos créditos das compras. O que não cabe no mês aparece como não abatido.
@@ -53,7 +61,7 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 
 **Arquivos**
 
-- **Salvar na 2.5.1 uma empresa feita na 2.6.0 apaga o mês do pedido do estoque e o aviso de ICMS-ST.** Nenhuma venda, compra, imposto ou sobra muda por isso.
+- **Salvar na 2.5.1 uma empresa feita na 2.6.0 apaga o mês do pedido do estoque e o aviso de ICMS-ST.** Essas duas perdas não mudam venda, compra, imposto nem sobra. Também apaga as respostas dos monofásicos, como fabricante ou importador, e atacado ou varejo.
 
 **Linha de comando e textos**
 
