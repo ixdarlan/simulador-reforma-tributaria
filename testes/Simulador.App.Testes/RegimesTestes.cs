@@ -67,7 +67,8 @@ public sealed class RegimesTestes
         NaLoja(vm);
         Responder(vm);
 
-        while (vm.PodeDesfazer)
+        // Só o que foi respondido: desfazer mais fecharia a empresa.
+        while (vm.PodeDesfazer && vm.Empresa.Dados!.SimplesParaComparar is not null)
         {
             vm.Desfazer();
         }
