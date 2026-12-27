@@ -53,6 +53,8 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
 {
     private const string Codigo = "Código de classificação";
 
+    private const string RegraGeral = "000001";
+
     public string Resumo
     {
         get
@@ -195,10 +197,19 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
             return new(Gravidade.Confira, Codigo, escrito, sugerida.Codigo, classe.Fontes[0].Norma,
                 $"O código {escrito} depende da operação, e não do NCM: o programa sugere o {sugerida.Codigo} pelo produto.");
         }
-        return umaSo
-            ? new(Gravidade.Difere, Codigo, escrito, sugerida.Codigo, norma, Diferenca(r, sugerida))
+        // O código escrito é uma regra da lei para este NCM: vale conforme a condição dela, que o XML não diz.
+        if (escrito != RegraGeral && codigos.Contains(escrito))
+        {
+            return new(Gravidade.Confira, Codigo, escrito, string.Join(", ", codigos), classe.Fontes[0].Norma,
+                $"O {escrito} é uma regra da lei para este NCM e vale conforme a condição dela. Confira se é o caso.");
+        }
+        // Sugerir o geral quando há outra regra para o NCM não é dizer que se paga o imposto cheio.
+        var geralComOutra = sugerida.Codigo == RegraGeral && codigos.Count > 1;
+        var valor = geralComOutra ? "" : Diferenca(r, sugerida);
+        return umaSo && !geralComOutra
+            ? new(Gravidade.Difere, Codigo, escrito, sugerida.Codigo, norma, valor)
             : new(Gravidade.Confira, Codigo, escrito, string.Join(", ", codigos), norma,
-                $"O NCM tem mais de uma regra. O programa sugere o {sugerida.Codigo}. {Diferenca(r, sugerida)}".TrimEnd());
+                $"O NCM tem mais de uma regra. O programa sugere o {sugerida.Codigo}. {valor}".TrimEnd());
     }
 
     /// <summary>Quanto de CBS e IBS o item teria com o código sugerido. Vazio quando não muda ou não há como comparar.</summary>

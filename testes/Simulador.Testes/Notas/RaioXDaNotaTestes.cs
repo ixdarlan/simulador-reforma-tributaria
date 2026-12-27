@@ -73,6 +73,40 @@ public class RaioXDaNotaTestes
     }
 
     [Theory]
+    [InlineData("87131000", "200007", 100)] // cadeira de rodas
+    [InlineData("90181100", "200004", 100)] // eletrocardiógrafo
+    [InlineData("49119100", "200039", 60)] // estampas
+    public void Codigo_que_a_tabela_da_ao_NCM_nunca_difere_do_geral(string ncm, string classe, int reducao)
+    {
+        // Arrange
+        var itens = Com(ncm, IbsCbs(classe, reducao: reducao));
+
+        // Act
+        var achado = Assert.Single(Conferir(itens).Achados);
+
+        // Assert
+        Assert.Equal((Gravidade.Confira, classe), (achado.Gravidade, achado.Escrito));
+        Assert.Contains(classe, achado.Esperado);
+        // Sem dizer quanto seria pelo geral: quem confiasse pagaria a mais.
+        Assert.DoesNotContain("R$", achado.Detalhe);
+    }
+
+    [Fact]
+    public void Codigo_de_outro_produto_onde_ha_regra_listada_nao_diz_o_valor_pelo_geral()
+    {
+        // Arrange: cadeira de rodas com o código de outro dispositivo.
+        var itens = Com("87131000", IbsCbs("200004", reducao: 100));
+
+        // Act
+        var achado = Assert.Single(Conferir(itens).Achados);
+
+        // Assert
+        Assert.Equal(Gravidade.Confira, achado.Gravidade);
+        Assert.Contains("200007", achado.Esperado);
+        Assert.DoesNotContain("R$", achado.Detalhe);
+    }
+
+    [Theory]
     [InlineData("999999", "não está na tabela")]
     [InlineData("000002", "depende da operação")]
     public void Codigo_que_o_NCM_nao_julga_vira_confira(string classe, string motivo)
