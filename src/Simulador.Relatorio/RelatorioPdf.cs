@@ -259,7 +259,10 @@ public sealed class RelatorioPdf
         _y = Margem + 12;
         _pagina.Texto(_forte, 16, Margem, _y, titulo, Tinta);
         _y += 22;
-        var rodape = $"Programa {_id.VersaoDoPrograma} · Tabelas de {_id.VersaoDasTabelas} · Gerado em {_id.GeradoEm:dd/MM/yyyy HH:mm}";
+        var versaoDasTabelas = DateOnly.TryParseExact(_id.VersaoDasTabelas, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var dia)
+            ? FormatoBr.Data(dia)
+            : _id.VersaoDasTabelas;
+        var rodape = $"Programa {_id.VersaoDoPrograma} · Tabelas de {versaoDasTabelas} · Gerado em {_id.GeradoEm:dd/MM/yyyy HH:mm}";
         _pagina.Linha(Margem, Altura - 52, Margem + Util, Altura - 52, 0.6, Fio);
         _pagina.Texto(_normal, 7.5, Margem, Altura - 40, rodape, Apoio);
         Direita(_normal, 7.5, Margem + Util, Altura - 40, $"{_numero}", Apoio);
@@ -292,7 +295,7 @@ public sealed class RelatorioPdf
         }
         // Um link longo quebra onde couber.
         IEnumerable<string> Caber(string palavra) => fonte.Largura(palavra, tamanho) <= largura ? [palavra] : palavra.Chunk(80).Select(p => new string(p));
-        foreach (var palavra in texto.Split(' ').SelectMany(Caber))
+        foreach (var palavra in Unidas(texto).SelectMany(Caber))
         {
             var tentativa = linha.Length == 0 ? palavra : linha + " " + palavra;
             if (linha.Length > 0 && fonte.Largura(tentativa, tamanho) > largura)
@@ -306,6 +309,23 @@ public sealed class RelatorioPdf
             }
         }
         Soltar();
+    }
+
+    /// <summary>"R$" fica junto do valor: sem isso, a quebra de linha separa o R$ do número.</summary>
+    private static IEnumerable<string> Unidas(string texto)
+    {
+        var partes = texto.Split(' ');
+        for (var i = 0; i < partes.Length; i++)
+        {
+            if (partes[i].EndsWith("R$", StringComparison.Ordinal) && i + 1 < partes.Length)
+            {
+                yield return partes[i] + " " + partes[++i];
+            }
+            else
+            {
+                yield return partes[i];
+            }
+        }
     }
 
     private void Direita(FonteTtf f, double tamanho, double x, double y, string texto, string cor) => _pagina.Texto(f, tamanho, x - f.Largura(texto, tamanho), y, texto, cor);
