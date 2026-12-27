@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Simulador.App.Base;
@@ -47,6 +48,22 @@ public sealed class ComponentesTestes
         Palco.Montar(new Border { Child = botao });
 
         Assert.True(botao.ActualHeight >= 24 && botao.ActualWidth >= 24, $"{estilo}: {botao.ActualWidth} x {botao.ActualHeight}");
+    });
+
+    /// <summary>Caixas e opções também: com texto de uma linha, e sem texto, como a caixa de cada linha da planilha.</summary>
+    [Theory]
+    [InlineData("a")]
+    [InlineData(null)]
+    public void Toda_caixa_e_opcao_tem_pelo_menos_24_px_de_area_de_clique(string? texto) => Palco.Rodar(() =>
+    {
+        foreach (var controle in new ToggleButton[] { new CheckBox(), new RadioButton() })
+        {
+            (controle.Content, controle.HorizontalAlignment, controle.VerticalAlignment) = (texto, HorizontalAlignment.Left, VerticalAlignment.Top);
+
+            Palco.Montar(new Border { Child = controle });
+
+            Assert.True(controle.ActualHeight >= 24 && controle.ActualWidth >= 24, $"{controle.GetType().Name}: {controle.ActualWidth} x {controle.ActualHeight}");
+        }
     });
 
     private static Style Estilo(string nome) => (Style)Application.Current.FindResource(nome);

@@ -173,11 +173,14 @@ public sealed class TabelaNaTela : Panel
                 titulo.SetResourceReference(TextBlock.ForegroundProperty, "Texto");
                 titulo.FontWeight = FontWeights.SemiBold;
             }
+            Explicacao.SetTermo(titulo, q.Colunas[c]);
             Celula(titulo, 0, c + 1, muitas);
         }
         if (q.ComSituacao)
         {
-            Celula(Texto("Situação", "Suave"), 0, q.Colunas.Count + 1, muitas, aEsquerda: true);
+            var situacao = Texto("Situação", "Suave");
+            Explicacao.SetTermo(situacao, situacao.Text);
+            Celula(situacao, 0, q.Colunas.Count + 1, muitas, aEsquerda: true);
         }
         else if (q.TituloDoTexto.Length > 0)
         {

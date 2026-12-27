@@ -16,7 +16,7 @@ public sealed record LinhaDaDica(string Cor, bool Vazado, string Nome, string Va
 }
 
 /// <summary>O que aparece com o mouse ou o foco em uma coluna.</summary>
-public sealed record DicaDoPeriodo(string Titulo, IReadOnlyList<LinhaDaDica> Partes, string Nome, string Valor, string Diferenca, bool Projecao);
+public sealed record DicaDoPeriodo(string Titulo, IReadOnlyList<LinhaDaDica> Partes, string Nome, string Valor, string Diferenca, bool Projecao, string Nota);
 
 /// <summary>
 /// A régua da transição: mostra um número em todos os períodos e escolhe um deles.
@@ -160,7 +160,8 @@ public sealed class Regua : Control
         var v = i.Serie.First(x => x.Periodo == periodo);
         var partes = (i.Partes?.First(s => s.Periodo == periodo).Partes ?? []).Where(p => p.Valor > 0).Reverse()
             .Select(p => new LinhaDaDica(p.Camada.ToString(), p.Projecao, p.Camada.Nome(), FormatoBr.Numero(p.Valor)));
-        return new(Textos.Maiusculo(Textos.Longo(periodo)), [.. partes], i.Titulo, FormatoBr.Numero(v.Valor), Textos.Contra(i.Referencia, v.Valor - i.Hoje), v.Projecao);
+        return new(Textos.Maiusculo(Textos.Longo(periodo)), [.. partes], i.Titulo, FormatoBr.Numero(v.Valor), Textos.Contra(i.Referencia, v.Valor - i.Hoje), v.Projecao,
+            Termos.De(Textos.Curto(periodo)) ?? "");
     }
 
     /// <summary>Acende a coluna do período, deslizando até ela quando a troca é da pessoa.</summary>

@@ -581,11 +581,12 @@
     <Style TargetType="RadioButton">
         <Setter Property="Foreground" Value="{DynamicResource Texto}" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Foco}" />
-        <Setter Property="Margin" Value="0,4" />
+        <Setter Property="Margin" Value="0,2" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <DockPanel x:Name="raiz" Background="Transparent">
+                    <!-- A área que recebe o clique tem pelo menos 24 por 24 px (WCAG 2.2, 2.5.8) -->
+                    <DockPanel x:Name="raiz" Background="Transparent" MinHeight="{StaticResource AlturaDaOpcao}" MinWidth="{StaticResource AlturaDaOpcao}">
                         <VisualStateManager.CustomVisualStateManager>
                             <b:Movimento />
                         </VisualStateManager.CustomVisualStateManager>
@@ -604,13 +605,13 @@
                                 <VisualState x:Name="Checked" Storyboard="{StaticResource Escolhido}" />
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Grid Width="16" Height="16" Margin="0,1,8,1" VerticalAlignment="Top">
+                        <Grid Width="16" Height="16" Margin="0,4,8,4" VerticalAlignment="Top">
                             <Ellipse Fill="{DynamicResource Painel}" Stroke="{DynamicResource Borda}" />
                             <Ellipse x:Name="mouse" Opacity="0" Fill="{DynamicResource Realce}" Stroke="{DynamicResource Apoio}" />
                             <Ellipse x:Name="apertado" Opacity="0" Fill="{DynamicResource Relevo}" Stroke="{DynamicResource Apoio}" />
                             <Ellipse x:Name="escolhido" Opacity="0" Margin="4" Fill="{DynamicResource Texto}" />
                         </Grid>
-                        <ContentPresenter VerticalAlignment="Center">
+                        <ContentPresenter VerticalAlignment="Center" Margin="0,2">
                             <!-- Texto comprido continua na linha de baixo, em vez de sumir na borda -->
                             <ContentPresenter.Resources>
                                 <Style TargetType="TextBlock">
@@ -626,11 +627,12 @@
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource Texto}" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Foco}" />
-        <Setter Property="Margin" Value="0,8,0,0" />
+        <Setter Property="Margin" Value="0,4,0,0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <DockPanel x:Name="raiz" Background="Transparent">
+                    <!-- A área que recebe o clique tem pelo menos 24 por 24 px (WCAG 2.2, 2.5.8) -->
+                    <DockPanel x:Name="raiz" Background="Transparent" MinHeight="{StaticResource AlturaDaOpcao}" MinWidth="{StaticResource AlturaDaOpcao}">
                         <VisualStateManager.CustomVisualStateManager>
                             <b:Movimento />
                         </VisualStateManager.CustomVisualStateManager>
@@ -649,13 +651,13 @@
                                 <VisualState x:Name="Checked" Storyboard="{StaticResource Escolhido}" />
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Grid Width="16" Height="16" Margin="0,1,8,1" VerticalAlignment="Top">
+                        <Grid Width="16" Height="16" Margin="0,4,8,4" VerticalAlignment="Top">
                             <Border Background="{DynamicResource Painel}" BorderBrush="{DynamicResource Borda}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioOpcao}" />
                             <Border x:Name="mouse" Opacity="0" Background="{DynamicResource Realce}" BorderBrush="{DynamicResource Apoio}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioOpcao}" />
                             <Border x:Name="apertado" Opacity="0" Background="{DynamicResource Relevo}" BorderBrush="{DynamicResource Apoio}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioOpcao}" />
                             <Path x:Name="escolhido" Opacity="0" Data="M4,8.2 L7,11 L12,5" Stroke="{DynamicResource Texto}" StrokeThickness="2" />
                         </Grid>
-                        <ContentPresenter VerticalAlignment="Center">
+                        <ContentPresenter VerticalAlignment="Center" Margin="0,2">
                             <!-- Texto comprido continua na linha de baixo, em vez de sumir na borda -->
                             <ContentPresenter.Resources>
                                 <Style TargetType="TextBlock">
