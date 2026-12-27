@@ -34,6 +34,41 @@ public class OQueMudaTestes
         ["CBS e IBS na base do ICMS e do ISS: entram em A, ficam fora em B"],
         Lista(Casos.Mercadoria(), new() { NovosNaBaseDoIcmsEIss = false, Preco = HipoteseDePreco.SegurarPreco }));
 
+    [Theory]
+    [InlineData(RegimeVendedor.LucroReal)]
+    [InlineData(RegimeVendedor.SimplesNacional)]
+    public void So_a_revenda_trocada_entra_na_lista_e_volta_do_arquivo(RegimeVendedor regime)
+    {
+        // Arrange
+        var a = Casos.Mercadoria() with { Produto = "22021000", Vendedor = regime };
+        if (regime == RegimeVendedor.SimplesNacional)
+        {
+            a = a with { Hoje = new(), Simples = new(AnexoSimples.I, 600_000, 50_000) };
+        }
+        var (deA, deB) = (new Caso(a, new()), new Caso(a with { Revenda = TipoDeRevenda.Varejo }, new()));
+
+        // Act
+        var mudancas = OQueMuda.Entre(deA, deB, o => o.Produto ?? "");
+        var lida = ArquivoDeCaso.LerComparacao(ArquivoDeCaso.EscreverComparacao(deA, deB), Casos.Tabelas)!.Value;
+
+        // Assert
+        Assert.Equal(["Atacado ou varejo: não sei em A, varejo em B"], mudancas.Select(m => m.ToString()));
+        Assert.Equal(TipoDeRevenda.Varejo, lida.B.Operacao.Revenda);
+    }
+
+    [Fact]
+    public void O_que_o_comprador_faz_e_a_confirmacao_do_PIS_e_Cofins_entram()
+    {
+        var empresa = Casos.Mercadoria() with { Comprador = TipoComprador.LucroReal, CompradorRevende = true };
+        var b = empresa with { AtividadeDoComprador = AtividadeDoComprador.Atacado, Hoje = empresa.Hoje with { RegraDoPisCofins = "operacao.zonaFranca" } };
+
+        var mudancas = OQueMuda.Entre(new(empresa, new()), new(b, new()), o => o.Classificacao);
+
+        Assert.Equal(
+            ["O que o comprador faz: não sei em A, atacadista em B", "Resposta sobre o PIS e a Cofins: pela regra do produto em A, benefício desta venda em B"],
+            mudancas.Select(m => m.ToString()));
+    }
+
     [Fact]
     public void Arquivo_da_comparacao_volta_igual()
     {

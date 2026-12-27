@@ -196,7 +196,7 @@ public static partial class PaginasDaEmpresa
         var mudou = m.ARecolher - hoje.ARecolher;
         var resposta = $"Você recolhe {Reais(m.ARecolher)} por mês em {Quando(m)}: {(Igual(mudou) ? "o mesmo de hoje" : AMais(mudou))}.";
         var oIcms = Recolhe(m, Imposto.Icms) - Recolhe(hoje, Imposto.Icms);
-        var doSaldo = $"Além disso, o crédito das compras passa do imposto em {Reais(m.SaldoCredor)}. É saldo credor, a devolver no prazo da lei.";
+        var doSaldo = $"Além disso, o crédito das compras passa do imposto em {Reais(m.SaldoCredor)}. É saldo credor, que abate os próximos meses; o de CBS e IBS pode ser pedido de volta.";
         var complemento = p.EhTeste ? "Os impostos de hoje continuam valendo."
             : oIcms > 0.02m && c.Hipoteses.NovosNaBaseDoIcmsEIss ? $"O ICMS sobe {Reais(oIcms)}, porque CBS e IBS entram na base dele. Esse ponto ainda está em aberto."
             : m.SaldoCredor > 0 ? doSaldo

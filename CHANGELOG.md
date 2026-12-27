@@ -16,8 +16,14 @@
 - Buscar "potes" ou "potes de plástico" abre o produto, e não um serviço.
 - No contrato, quando a diferença é zero, a resposta diz que o cliente paga o mesmo.
 
+**Planilha de vendas**
+
+- **O total das vendas pode cair:** a planilha passa a ler a coluna CFOP. Devolução, transferência, brinde, remessa, exportação e nota de entrada não entram mais como venda, e cada linha diz o motivo. A devolução não é descontada das vendas: a tela mostra o valor dela.
+- O CFOP de substituição tributária deixa a linha de fora, como o CST já fazia. CFOP que não dá para ler entra como venda, com aviso.
+
 **Monofásicos no Simples**
 
+- **O crédito de quem compra para revender cai, até fevereiro de 2027:** o Lucro Real não toma mais os 9,25% de PIS e Cofins no monofásico comprado de fornecedor do Simples (Leis 10.637 e 10.833, art. 3º, I, "b"); fica o ICMS. Vale em Uma venda, Comparar, Fornecedores, Empresa e no PDF do contrato. Quem usa o produto na produção também perde os 9,25% quando o fornecedor do Simples revende e o PIS e a Cofins saem do DAS dele; mantém quando ele fabrica ou importa, ou é atacadista de bebidas. Mercadoria comum e cesta não mudam. O crédito próprio do atacadista de bebidas ainda não é calculado (a conta mostra zero), e produto cujo código pede confirmação segue com os 9,25%: nos dois casos a conta avisa.
 - **O DAS de hoje de quem revende produto monofásico fica menor:** o PIS e a Cofins saem dele (na bebida fria, só no varejo). Na bebida, a tela pergunta se a revenda é no atacado ou no varejo. A conta de quem fabrica ou importa ainda não é feita, e o programa avisa.
 
 **Comparar com o crédito das compras**
@@ -26,6 +32,8 @@
 - As compras não são gravadas no arquivo da comparação.
 - No CSV de Comparar, o que já saía fica com os mesmos nomes, números e ordem. O que vem das compras vai para o fim do arquivo, com a diferença do que se paga em "B menos A, a pagar".
 - Quando quem compra é do Lucro Real ou Presumido, em A ou em B, a tela mostra o crédito e o custo líquido dele nos dois lados; na planilha, essas linhas vão para o fim.
+- Trocar só "Atacado ou varejo", o que o comprador faz ou a resposta sobre o PIS e a Cofins em B agora conta como mudança: a frase compara, B não se perde quando A muda, e dá para salvar.
+- Em "Ver todos os períodos", a frase sobre o preço diz de que período fala.
 
 **Fornecedores**
 
