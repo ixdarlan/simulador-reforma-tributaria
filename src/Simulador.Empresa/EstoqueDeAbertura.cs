@@ -22,6 +22,8 @@ public enum CompraDoItem
     Monofasica,
     /// <summary>Fora das 12 parcelas: o crédito é o PIS e a Cofins da nota (Lei 15.588/2026, art. 39), que o programa não calcula.</summary>
     BebidaFria,
+    /// <summary>O código cobre bebida fria e outras coisas: começa fora, e a pessoa marca se não for.</summary>
+    TalvezBebidaFria,
 }
 
 /// <summary>O que a lei devolve do PIS e da Cofins que já estão no preço do estoque: 12 parcelas, só contra a CBS.</summary>
@@ -36,7 +38,7 @@ public static class EstoqueDeAbertura
     // MP 2.158-35, art. 43) e cigarros (Lei 9.532, art. 53). A cigarrilha (Lei 12.402) divide o código com o charuto, que não está na lista.
     private static readonly string[] VeiculosECigarros =
     [
-        "7309", "731029", "76129012", "842481", "8429", "84306990", "8432", "8433", "8434", "8435", "8436", "8437",
+        "7309", "731029", "76129012", "842482", "8429", "84306990", "8432", "8433", "8434", "8435", "8436", "8437",
         "8701", "8702", "8703", "8704", "8705", "8706", "87162000", "8711", "240220",
     ];
 
@@ -53,6 +55,7 @@ public static class EstoqueDeAbertura
         }
         return t.RegraDoPisCofins(ncm) switch
         {
+            { Tipo: "bebidasFrias", Confirmar: true } => CompraDoItem.TalvezBebidaFria,
             // A lei cobre só parte do código: quem decide é a pessoa.
             null or { Confirmar: true } => CompraDoItem.Comum,
             { Tipo: "bebidasFrias" } => CompraDoItem.BebidaFria,
@@ -69,13 +72,19 @@ public static class EstoqueDeAbertura
     public static decimal ComDireito(DadosDaEmpresa e, ITabelas t) => e.Regime switch
     {
         RegimeVendedor.LucroPresumido when e.Inventario.Count == 0 => e.Estoque,
-        _ => ComDireito(e.Inventario, e.Regime, t),
+        _ => ComDireito(e.Inventario, e.Regime, t, e.PapeisNosMonofasicos),
     };
 
     /// <summary>O mesmo sobre uma lista de itens, sem os que a pessoa ou a importação tiraram. O que o NCM exclui não entra nem marcado.</summary>
-    public static decimal ComDireito(IReadOnlyList<ItemDoInventario> itens, RegimeVendedor regime, ITabelas t) => regime == RegimeVendedor.SimplesNacional ? 0
+    public static decimal ComDireito(IReadOnlyList<ItemDoInventario> itens, RegimeVendedor regime, ITabelas t, IReadOnlyList<PapelNoMonofasico>? papeis = null) =>
+        regime == RegimeVendedor.SimplesNacional ? 0
         : itens.Where(i => !i.ForaDoCredito && Compra(i.Codigo, t) is var compra && !NuncaEntra(compra)
-            && (regime != RegimeVendedor.LucroReal || compra == CompraDoItem.Monofasica)).Sum(i => i.Valor);
+            && (regime != RegimeVendedor.LucroReal || compra == CompraDoItem.Monofasica && !EDaPropriaIndustria(i, t, papeis))).Sum(i => i.Valor);
+
+    // Quem fabrica ou importa não comprou o produto com o imposto cobrado na indústria: o dele é cobrado na venda.
+    private static bool EDaPropriaIndustria(ItemDoInventario i, ITabelas t, IReadOnlyList<PapelNoMonofasico>? papeis) =>
+        t.RegraDoPisCofins(i.Codigo?.Replace(".", "", StringComparison.Ordinal).Trim())?.Tipo is { } tipo
+        && papeis?.Any(p => p.Tipo == tipo && p.Papel is PapelDoVendedor.Fabrica or PapelDoVendedor.Importa) == true;
 
     public static decimal ComDireito(IReadOnlyList<ItemDoInventario> itens) => itens.Where(i => !i.ForaDoCredito).Sum(i => i.Valor);
 

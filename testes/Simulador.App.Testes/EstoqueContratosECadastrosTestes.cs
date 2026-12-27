@@ -173,7 +173,7 @@ public sealed class EstoqueContratosECadastrosTestes
     public void Item_que_o_NCM_exclui_fica_desmarcado_e_sem_escolha() => Palco.Abrir(1280, (vm, _) =>
     {
         // Arrange
-        const string Farmacia = "Item\tNCM\tCusto\tAlíquota\nPerfume\t3303.00.10\t10.000,00\t0\nCerveja\t2203.00.00\t5.000,00\t9,25";
+        const string Farmacia = "Item\tNCM\tCusto\tAlíquota\nPerfume\t3303.00.10\t10.000,00\t0\nCerveja\t2203.00.00\t5.000,00\t9,25\nÁgua\t2201.10.00\t1.000,00\t9,25";
         NaLoja(vm, Pagina.Estoque);
 
         // Act
@@ -181,7 +181,7 @@ public sealed class EstoqueContratosECadastrosTestes
         EmDia(vm);
 
         // Assert
-        Assert.Equal([(true, true), (false, false)], vm.Empresa.Inventario.Select(i => (i.Dentro, i.PodeMarcar)));
+        Assert.Equal([(true, true), (false, false), (false, true)], vm.Empresa.Inventario.Select(i => (i.Dentro, i.PodeMarcar)));
         Assert.Equal("10.000,00", vm.Empresa.Estoque);
     });
 

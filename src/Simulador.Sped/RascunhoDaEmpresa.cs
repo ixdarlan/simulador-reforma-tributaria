@@ -299,7 +299,7 @@ public static class RascunhoDaEmpresa
         // alíquota zero não dá (§ 1º, II). Pelo CST da venda só se tira o que o NCM não resolve.
         private bool SemCredito(string ncm, IReadOnlySet<string> semPisCofins) => EstoqueDeAbertura.Compra(ncm, _t) switch
         {
-            CompraDoItem.SemImposto or CompraDoItem.BebidaFria => true,
+            CompraDoItem.SemImposto or CompraDoItem.BebidaFria or CompraDoItem.TalvezBebidaFria => true,
             CompraDoItem.Monofasica => false,
             _ => _t.RegraDoPisCofins(ncm)?.Tipo is not ("remedios" or "perfumaria" or "autopecas" or "pneus") && semPisCofins.Contains(ncm),
         };

@@ -25,7 +25,7 @@
                     </c:Campo>
                     <StackPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}" Visibility="{Binding TemInventario, Converter={StaticResource Ver}}">
                         <TextBlock x:Name="Resumo" Style="{StaticResource Corpo}" Text="{Binding ResumoDoInventario, Mode=OneWay}" />
-                        <TextBlock Style="{StaticResource Suave}" Text="Desmarque o que foi comprado com alíquota zero ou isenção. O que o NCM já exclui fica desmarcado." />
+                        <TextBlock Style="{StaticResource Suave}" Text="Desmarque o que foi comprado com alíquota zero ou isenção, o usado, o comprado de pessoa física e o importado pela empresa. No Lucro Real, desmarque também o que é insumo: já deu crédito. O que o NCM já exclui fica desmarcado." />
                         <ListBox x:Name="Itens" ItemsSource="{Binding Inventario}" MaxHeight="{StaticResource AlturaDaLista}" Margin="{StaticResource Acima8}" ItemContainerStyle="{StaticResource LinhaDaConta}" KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="Itens do estoque">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
