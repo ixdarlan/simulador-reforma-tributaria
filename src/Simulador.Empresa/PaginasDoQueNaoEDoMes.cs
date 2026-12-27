@@ -10,7 +10,8 @@ public static partial class PaginasDaEmpresa
     public static PaginaDaEmpresa Estoque(ContasDaEmpresa c, string periodo, int maximo = LinhasNaTela)
     {
         var (e, m) = (c.Empresa, c.Mes(periodo));
-        var credito = EstoqueDeAbertura.Calcular(e.EstoqueComCredito, e.Regime) ?? 0;
+        var credito = EstoqueDeAbertura.Total(EstoqueDeAbertura.ComDireito(e, c.Tabelas));
+        var real = e.Regime == RegimeVendedor.LucroReal;
         var parcela = m.Valor("estoque.parcela");
         var bens = c.Bens.Where(b => c.Bem(b.Id) is not null).ToList();
         var fora = c.Bens.Where(b => c.Bem(b.Id) is null).ToList();
@@ -18,11 +19,14 @@ public static partial class PaginasDaEmpresa
 
         var resposta = credito > 0 ? $"O estoque de 31/12/2026 dá {Reais(credito)} de crédito, em {EstoqueDeAbertura.Parcelas} parcelas de {Reais(EstoqueDeAbertura.Parcela(credito))}."
             : bens.Count > 0 ? OsBens()
-            : e.Regime == RegimeVendedor.LucroReal ? "No Lucro Real, o estoque não dá crédito novo."
+            : real && e.Inventario.Count > 0 ? "No Lucro Real, nenhum item da lista dá crédito novo."
+            : real ? "No Lucro Real, só a lista de itens mostra se o estoque dá crédito."
             : e.Regime == RegimeVendedor.SimplesNacional ? "No Simples, o estoque não dá esse crédito."
             : "Nenhum item do estoque dá crédito.";
-        var complemento = credito > 0 ? $"{PorAno()} É preciso pedir até o fim de junho de 2027. Ele só abate a CBS, e o que passar da CBS do mês não volta em dinheiro." + (bens.Count > 0 ? " " + OsBens() : "")
-            : e.EstoqueComCredito > 0 && e.Regime == RegimeVendedor.LucroReal ? "O PIS e a Cofins já viraram crédito na compra. Mercadoria com substituição tributária tem regra própria, fora desta conta."
+        const string SoMonofasico = "No Lucro Real, contam só os itens com PIS e Cofins cobrados na fábrica, como remédio, perfume, autopeça, pneu, veículo e cigarro.";
+        var complemento = credito > 0 ? $"{PorAno()} É preciso pedir até o fim de junho de 2027. Ele só abate a CBS, e o que passar da CBS do mês não volta em dinheiro."
+                + (real ? " " + SoMonofasico : "") + (bens.Count > 0 ? " " + OsBens() : "")
+            : real && e.EstoqueComCredito > 0 ? SoMonofasico + (e.Inventario.Count == 0 ? " Traga a lista com o NCM de cada item." : " O resto já deu crédito na compra.")
             : "";
 
         MesDaEmpresa[] meses = [.. new[] { c.Hoje, m, c.Resultado.Periodos[^1] }.DistinctBy(x => x.Periodo)];
@@ -65,6 +69,20 @@ public static partial class PaginasDaEmpresa
         }
         var limite = fora.Count > 0 ? $"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} bens ficaram")} fora da conta. "
             : e.Inventario.Count == 0 && credito > 0 ? "Conta sobre o estoque inteiro. Item com alíquota zero ou isento não entra. " : "";
+        // A lei permite ainda a parte do estoque com crédito vedado por receita cumulativa (art. 381, III), que o programa não sabe medir.
+        if (real && e.EstoqueComCredito > 0)
+        {
+            limite += "Quem tem parte da receita no cumulativo pode ter mais crédito, que fica fora desta conta. ";
+        }
+        var compras = e.Inventario.Select(i => (Item: i, Compra: EstoqueDeAbertura.Compra(i.Codigo, c.Tabelas))).ToList();
+        if (e.Regime != RegimeVendedor.SimplesNacional && compras.Any(x => x.Compra is CompraDoItem.BebidaFria or CompraDoItem.TalvezBebidaFria))
+        {
+            limite += "Bebidas frias em estoque têm crédito próprio: o PIS e a Cofins informados na nota de compra (Lei 15.588/2026, art. 39). Não entram nas 12 parcelas e o programa ainda não calcula. A Receita vai regulamentar. ";
+        }
+        if (e.Regime == RegimeVendedor.LucroPresumido && compras.Any(x => x.Compra == CompraDoItem.TalvezBebidaFria && x.Item.ForaDoCredito))
+        {
+            limite += "Há item que pode ser bebida fria e está desmarcado: marque se não for. ";
+        }
         var naoAbatido = m.Valor("estoque.naoAbatido");
         var aviso = naoAbatido == 0 ? ""
             : $"{Reais(naoAbatido)} não abatido neste mês: {(c.Periodo(periodo)!.EhTeste ? "ainda não há CBS cobrada" : "a CBS das vendas é menor que a parcela")}. ";

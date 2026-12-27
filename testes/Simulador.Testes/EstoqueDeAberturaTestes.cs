@@ -5,7 +5,7 @@ using Simulador.Parametros;
 
 namespace Simulador.Testes;
 
-/// <summary>As 12 parcelas do crédito do estoque de abertura, no Lucro Presumido.</summary>
+/// <summary>As 12 parcelas do crédito do estoque de abertura e o que entra nelas.</summary>
 public class EstoqueDeAberturaTestes
 {
     private static readonly TabelasEmbutidas T = Casos.Tabelas;
@@ -31,7 +31,7 @@ public class EstoqueDeAberturaTestes
 
         // Act
         var mensal = EstoqueDeAbertura.Mensal(D(estoque));
-        var credito = EstoqueDeAbertura.Calcular(D(estoque), RegimeVendedor.LucroPresumido);
+        var credito = EstoqueDeAbertura.Total(D(estoque));
         var anos = EstoqueDeAbertura.PorAno(pedido).Select(a => a.Parcelas * mensal.Parcela);
 
         // Assert
@@ -239,5 +239,112 @@ public class EstoqueDeAberturaTestes
         Assert.Contains("\"apropriacaoDoEstoque\": \"2027-04-01\"", arquivo);
         Assert.Equal(e, lida);
         Assert.NotEqual(Loja.Presumido, lida);
+    }
+
+    private static DadosDaEmpresa ComItem(RegimeVendedor regime, string? ncm, bool fora = false) =>
+        Loja.Presumido with { Regime = regime, Inventario = [new("Item", ncm, 10_000, fora)] };
+
+    // LC 214, art. 381: o que decide é como o item foi comprado.
+    [Theory]
+    [InlineData("48181000", "0", "0")]            // papel higiênico: zero com o corte da LC 224, § 7º
+    [InlineData("10063021", "0", "0")]            // arroz: zero
+    [InlineData("33030010", "924.96", "924.96")]  // perfume para revenda
+    [InlineData("87032100", "924.96", "924.96")]  // carro
+    [InlineData("87112010", "924.96", "924.96")]  // moto
+    [InlineData("24022000", "924.96", "924.96")]  // cigarro
+    [InlineData("24021000", "924.96", "0")]       // charuto divide o código com a cigarrilha e não está na lista
+    [InlineData("22030000", "0", "0")]            // cerveja
+    [InlineData("84248229", "924.96", "924.96")]  // irrigador, Lei 10.485
+    [InlineData("22011000", "924.96", "0")]       // água: pode ser bebida fria, e vale a marca da pessoa
+    [InlineData("94036000", "924.96", "0")]       // móvel: mercadoria comum
+    [InlineData("8703.21.00", "924.96", "924.96")]
+    [InlineData("1001", "924.96", "0")]           // código interno da loja, que não é NCM
+    [InlineData(null, "924.96", "0")]
+    public void Credito_de_10_mil_de_estoque_pelo_NCM(string? ncm, string presumido, string real)
+    {
+        // Arrange
+        DadosDaEmpresa[] empresas = [ComItem(RegimeVendedor.LucroPresumido, ncm), ComItem(RegimeVendedor.LucroReal, ncm), ComItem(RegimeVendedor.SimplesNacional, ncm)];
+
+        // Act
+        var totais = empresas.Select(e => EstoqueDeAbertura.Total(EstoqueDeAbertura.ComDireito(e, T))).ToList();
+
+        // Assert
+        Assert.Equal([D(presumido), D(real), 0], totais);
+    }
+
+    [Fact]
+    public void Lucro_Real_tem_a_parcela_dos_monofasicos_e_so_deles()
+    {
+        // Arrange
+        var e = Loja.Presumido with { Regime = RegimeVendedor.LucroReal, Inventario = [new("Perfume", "33030010", 10_000), new("Móvel", "94036000", 50_000), new("Carro", "87032100", 10_000, ForaDoCredito: true)] };
+
+        // Act
+        var pagina = PaginasDaEmpresa.Estoque(Contas(e), "2027-03");
+        var parcela = Contas(e).Mes("2027-03").Valor("estoque.parcela");
+
+        // Assert
+        Assert.Equal(77.08m, parcela);
+        Assert.StartsWith("O estoque de 31/12/2026 dá R$ 924,96 de crédito", pagina.Resposta.Replace('\u00a0', ' '));
+        Assert.Contains("No Lucro Real, contam só os itens", pagina.Complemento);
+    }
+
+    [Fact]
+    public void Lucro_Real_sem_a_lista_de_itens_pede_o_NCM()
+    {
+        // Arrange
+        var e = Loja.Presumido with { Regime = RegimeVendedor.LucroReal };
+
+        // Act
+        var pagina = PaginasDaEmpresa.Estoque(Contas(e), "2027-03");
+
+        // Assert
+        Assert.Equal("No Lucro Real, só a lista de itens mostra se o estoque dá crédito.", pagina.Resposta);
+        Assert.Contains("Traga a lista com o NCM de cada item.", pagina.Complemento);
+    }
+
+    [Theory]
+    [InlineData(RegimeVendedor.LucroPresumido)]
+    [InlineData(RegimeVendedor.LucroReal)]
+    public void Bebida_fria_fica_fora_mesmo_marcada_e_a_pagina_diz_por_que(RegimeVendedor regime)
+    {
+        // Arrange
+        var e = ComItem(regime, "22030000", fora: false);
+
+        // Act
+        var pagina = PaginasDaEmpresa.Estoque(Contas(e), "2027-03");
+
+        // Assert
+        Assert.Equal(0, EstoqueDeAbertura.ComDireito(e, T));
+        Assert.Contains("Lei 15.588/2026, art. 39", pagina.Limite);
+    }
+
+    [Theory]
+    [InlineData(PapelDoVendedor.Fabrica, "0")]
+    [InlineData(PapelDoVendedor.Importa, "0")]
+    [InlineData(PapelDoVendedor.Revende, "924.96")]
+    public void No_Lucro_Real_quem_fabrica_ou_importa_nao_tem_o_credito_do_monofasico(PapelDoVendedor papel, string total)
+    {
+        // Arrange
+        var e = ComItem(RegimeVendedor.LucroReal, "33030010") with { PapeisNosMonofasicos = [new("perfumaria", papel)] };
+
+        // Act
+        var credito = EstoqueDeAbertura.Total(EstoqueDeAbertura.ComDireito(e, T));
+
+        // Assert
+        Assert.Equal(D(total), credito);
+    }
+
+    [Fact]
+    public void O_que_pode_ser_bebida_fria_e_esta_desmarcado_e_dito_na_pagina()
+    {
+        // Arrange
+        var e = ComItem(RegimeVendedor.LucroPresumido, "22011000", fora: true);
+
+        // Act
+        var pagina = PaginasDaEmpresa.Estoque(Contas(e), "2027-03");
+
+        // Assert
+        Assert.Contains("Lei 15.588/2026, art. 39", pagina.Limite);
+        Assert.Contains("marque se não for", pagina.Limite);
     }
 }

@@ -63,10 +63,8 @@ public class PaginasDaEmpresaTestes
     [Fact]
     public void E12_estoque_de_abertura()
     {
-        Assert.Equal(11_100, EstoqueDeAbertura.Calcular(120_000, RegimeVendedor.LucroPresumido));
+        Assert.Equal(11_100, EstoqueDeAbertura.Total(120_000));
         Assert.Equal(925, EstoqueDeAbertura.Parcela(11_100));
-        Assert.Null(EstoqueDeAbertura.Calcular(120_000, RegimeVendedor.LucroReal));
-        Assert.Null(EstoqueDeAbertura.Calcular(120_000, RegimeVendedor.SimplesNacional));
         Assert.DoesNotContain(PaginasDaEmpresa.VisaoGeral(Contas(), "2029").Tabela.Linhas, l => l.Titulo == "Estoque");
     }
 

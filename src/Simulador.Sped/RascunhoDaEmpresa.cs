@@ -295,14 +295,14 @@ public static class RascunhoDaEmpresa
             }
         }
 
-        // LC 214, art. 381: o monofásico das Leis 10.147 e 10.485 dá o crédito do estoque (II), mesmo revendido em zero; o que
-        // foi comprado com alíquota zero não dá (§ 1º, II).
-        private bool SemCredito(string ncm, IReadOnlySet<string> semPisCofins)
+        // LC 214, art. 381: o monofásico dá o crédito do estoque (II), mesmo revendido em zero; o que foi comprado com
+        // alíquota zero não dá (§ 1º, II). Pelo CST da venda só se tira o que o NCM não resolve.
+        private bool SemCredito(string ncm, IReadOnlySet<string> semPisCofins) => EstoqueDeAbertura.Compra(ncm, _t) switch
         {
-            var regra = _t.RegraDoPisCofins(ncm);
-            return regra?.Tipo is not ("remedios" or "perfumaria" or "autopecas" or "pneus")
-                && (regra is { Tratamento: TratamentoDoPisCofins.Zero, Confirmar: false } || semPisCofins.Contains(ncm));
-        }
+            CompraDoItem.SemImposto or CompraDoItem.BebidaFria or CompraDoItem.TalvezBebidaFria => true,
+            CompraDoItem.Monofasica => false,
+            _ => _t.RegraDoPisCofins(ncm)?.Tipo is not ("remedios" or "perfumaria" or "autopecas" or "pneus") && semPisCofins.Contains(ncm),
+        };
 
         /// <summary>O que não dá crédito, mais o que ninguém respondeu, menos as outras receitas. IRPJ e CSLL ficam de fora.</summary>
         private decimal Outras(IReadOnlyDictionary<string, decimal> r) => Centavos(
