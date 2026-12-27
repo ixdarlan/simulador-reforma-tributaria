@@ -57,9 +57,11 @@ public static class CreditosDoComprador
         // No monofásico cobrado, quem usa na produção credita como em qualquer insumo.
         var monofasico = vendido.Modo == PisCofinsHoje.Informado ? vendido.Regra?.Tipo : null;
         // Para o Simples o produto não muda a alíquota da venda, mas quem revende monofásico não credita (art. 3º, I, "b").
+        // Quem usa na produção também não, se o PIS e a Cofins saem do DAS do fornecedor: a compra não os paga (art. 3º, § 2º, II).
         // O crédito próprio do atacadista de bebidas ainda não é calculado nesta compra.
-        var revendaDoSimples = doSimples && op.AtividadeDoComprador != AtividadeDoComprador.Fabricante && SimplesNacional.Monofasico(op, t) is not null;
-        var daPisCofins = op.Creditos?.PisCofins ?? (op.CompradorRevende && !revendaDoSimples
+        var semPisCofinsDoSimples = doSimples && SimplesNacional.Monofasico(op, t) is not null
+            && (op.AtividadeDoComprador != AtividadeDoComprador.Fabricante || SimplesNacional.SemPisCofinsNoDas(op, t));
+        var daPisCofins = op.Creditos?.PisCofins ?? (op.CompradorRevende && !semPisCofinsDoSimples
             && (vendido.Modo is PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo || (monofasico is not null && op.AtividadeDoComprador == AtividadeDoComprador.Fabricante)));
         // O atacadista de bebidas credita o que veio destacado na nota (Lei 13.097, arts. 30 e 31).
         if (op.Comprador == TipoComprador.LucroReal && op.Creditos?.PisCofins is null && monofasico == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador == AtividadeDoComprador.Atacado)

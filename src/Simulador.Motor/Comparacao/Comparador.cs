@@ -20,9 +20,6 @@ public static class Comparador
             Avisos(op, h, t, hoje));
     }
 
-    /// <summary>O aviso de quem compra bebida no atacado de um fornecedor do Simples.</summary>
-    public const string CodigoDoCreditoDoAtacado = "simples-monofasico-atacado";
-
     /// <summary>Só a venda, sem o comprador nem os avisos. Quem chama confere antes se há conta.</summary>
     public static IReadOnlyList<Apuracao> Periodos(Operacao op, Hipoteses h, ITabelas t)
     {
@@ -38,6 +35,9 @@ public static class Comparador
         PisCofinsDeHoje.Marca(op) is PisCofinsDeHoje.Declarado or PisCofinsDeHoje.DaOperacao || t.RegraDoPisCofins(op.Produto)?.Tipo is not null
             ? [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo is "pis-cofins-efd" or "monofasico-revenda" || a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))]
             : [];
+
+    /// <summary>Só o que se avisa do crédito de quem compra: na compra de uma empresa, o DAS do fornecedor não é assunto.</summary>
+    public static IReadOnlyList<Aviso> AvisosDoCredito(Operacao op, Hipoteses h, ITabelas t) => [.. AvisosDoPisCofins.DoCredito(op, h, t)];
 
     /// <summary>O monofásico do PIS e da Cofins vale até o mês anterior ao começo da CBS.</summary>
     public static string UltimoMesDoMonofasico(Hipoteses h) => h.InicioDaCobranca == Hipoteses.Marco ? "fevereiro de 2027" : "dezembro de 2026";

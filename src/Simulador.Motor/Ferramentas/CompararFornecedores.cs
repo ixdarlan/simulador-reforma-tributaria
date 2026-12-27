@@ -53,12 +53,11 @@ public static class CompararFornecedores
         return propostas.Select(p => Comparador.FaltaDoPisCofins(VendaDe(revendido, p), h, t)).FirstOrDefault(f => f is not null);
     }
 
-    /// <summary>O crédito que a conta mostra como zero e que quem compra pode ter. Vazio quando não há.</summary>
+    /// <summary>O que o crédito mostrado deixa em dúvida, em alguma das propostas. Vazio quando não há.</summary>
     public static string CreditoQueFalta(Operacao modelo, IReadOnlyList<Proposta> propostas, Hipoteses h, ITabelas t)
     {
         var revendido = Revendido(modelo, t);
-        return propostas.SelectMany(p => Comparador.AvisosDaEmpresa(VendaDe(revendido, p), h, t))
-            .FirstOrDefault(a => a.Codigo == Comparador.CodigoDoCreditoDoAtacado)?.Texto ?? "";
+        return string.Join(' ', propostas.SelectMany(p => Comparador.AvisosDoCredito(VendaDe(revendido, p), h, t)).Select(a => a.Texto).Distinct());
     }
 
     // Quem fornece revende. Fora das bebidas, a revenda do monofásico é zero no atacado e no varejo: não há o que perguntar.

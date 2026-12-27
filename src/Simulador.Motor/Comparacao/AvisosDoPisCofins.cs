@@ -19,7 +19,7 @@ internal static class AvisosDoPisCofins
             {
                 yield return doDas;
             }
-            if (DoAtacadoDeBebidas(op, h, t) is { } doCredito)
+            foreach (var doCredito in DoCredito(op, h, t))
             {
                 yield return doCredito;
             }
@@ -47,15 +47,24 @@ internal static class AvisosDoPisCofins
         }
     }
 
-    /// <summary>Quem compra para revender no atacado tem crédito próprio, que a conta mostra como zero.</summary>
-    private static Aviso? DoAtacadoDeBebidas(Operacao op, Hipoteses h, ITabelas t) =>
-        op is { Comprador: TipoComprador.LucroReal, CompradorRevende: true, AtividadeDoComprador: null or AtividadeDoComprador.Atacado }
-        && op.Creditos?.PisCofins is null && SimplesNacional.Monofasico(op, t) == PisCofinsDeHoje.Bebidas
-            ? new(Comparador.CodigoDoCreditoDoAtacado, $"{CreditoDoAtacadoDeBebidas} até {Comparador.UltimoMesDoMonofasico(h)}.")
-            : null;
-
-    private const string CreditoDoAtacadoDeBebidas =
-        "Se quem compra é atacadista de bebidas, ele tem um crédito de PIS e Cofins (Lei 13.097, art. 30) que o programa ainda não calcula na compra de quem é do Simples: o custo pode estar a mais";
+    /// <summary>O que o crédito mostrado a quem compra de fornecedor do Simples deixa em dúvida.</summary>
+    public static IEnumerable<Aviso> DoCredito(Operacao op, Hipoteses h, ITabelas t)
+    {
+        if (op is not { Tipo: TipoOperacao.Mercadoria, Vendedor: RegimeVendedor.SimplesNacional, Comprador: TipoComprador.LucroReal, CompradorRevende: true }
+            || op.Creditos?.PisCofins is not null || t.RegraDoPisCofins(op.Produto) is not { Tipo: { } tipo } regra)
+        {
+            yield break;
+        }
+        var mes = Comparador.UltimoMesDoMonofasico(h);
+        if (regra.Confirmar && op.Hoje.RegraDoPisCofins != regra.Id)
+        {
+            yield return new("simples-monofasico-credito", $"Se o produto é mesmo monofásico, quem compra para revender não toma os 9,25% de PIS e Cofins até {mes}: o custo mostrado está a menos.");
+        }
+        else if (tipo == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador is null or AtividadeDoComprador.Atacado)
+        {
+            yield return new("simples-monofasico-atacado", $"Se quem compra é atacadista de bebidas, ele tem um crédito de PIS e Cofins (Lei 13.097, art. 30) que o programa ainda não calcula na compra de quem é do Simples: o custo pode estar a mais até {mes}.");
+        }
+    }
 
     /// <summary>O que o monofásico faz com o DAS desta venda, ou o que a conta não consegue dizer dele.</summary>
     private static Aviso? DoSimples(Operacao op, Hipoteses h, ITabelas t)

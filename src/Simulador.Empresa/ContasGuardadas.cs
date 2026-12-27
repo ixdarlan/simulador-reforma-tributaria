@@ -64,7 +64,7 @@ internal static class ContasGuardadas
             var vende = daConta.Area == Area.Vendas;
             var condicao = (vende ? venda : compra).Para(daConta.Operacao);
             var feitas = vende ? CalculoDaEmpresa.DaVenda(daConta, e, h, t) : CalculoDaEmpresa.DaCompra(daConta, e, h, t);
-            contas[i] = new([.. feitas.Select(l => l with { Memoria = [] })], vende ? Comparador.AvisosDaEmpresa(daConta.Operacao, h, t) : []);
+            contas[i] = new([.. feitas.Select(l => l with { Memoria = [] })], vende ? Comparador.AvisosDaEmpresa(daConta.Operacao, h, t) : Comparador.AvisosDoCredito(daConta.Operacao, h, t));
             // Se duas linhas de execução guardarem ao mesmo tempo, uma se perde e é refeita depois.
             Guardada[] antes = guardadas.TryGetValue(original, out var dele) ? dele : [];
             guardadas.AddOrUpdate(original, [new(condicao, contas[i]), .. antes.Where(g => g.Condicao != condicao).Take(Condicoes - 1)]);
