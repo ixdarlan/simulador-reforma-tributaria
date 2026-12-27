@@ -39,7 +39,10 @@ public sealed class RelatorioPdf
     private readonly FonteTtf _normal;
     private readonly FonteTtf _forte;
     private readonly Identificacao _id;
-    /// <summary>Quem é do Simples não entrega a um cliente a conta que leva à sua receita.</summary>
+    /// <summary>
+    /// No Simples, com o cliente identificado, sai o detalhe do DAS. O total sobre o preço ainda dá a alíquota:
+    /// fica porque sem o resultado o relatório não serve (decisão de produto na 2.7.0).
+    /// </summary>
     private bool _semDas;
     private PaginaPdf _pagina = null!;
     private int _numero;
