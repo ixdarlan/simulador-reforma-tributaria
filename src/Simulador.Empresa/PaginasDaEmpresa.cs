@@ -441,6 +441,7 @@ public static partial class PaginasDaEmpresa
             }
         }
         Levar("sublimite", AcimaDoSublimite);
+        DeCoerencia(c.Empresa, avisos);
         Levar("falta-responder");
         if (!dizOSaldo)
         {
@@ -517,6 +518,34 @@ public static partial class PaginasDaEmpresa
 
     // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
     private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";
+
+    private const decimal LimiteDoPresumido = 78_000_000m;
+
+    /// <summary>
+    /// Receita, mês e limite do regime que não combinam, quase sempre um zero a mais. Só avisa: a conta segue como foi digitada.
+    /// O "três vezes a média" não é da lei: é a folga para o mês forte de quem vende por época.
+    /// </summary>
+    private static void DeCoerencia(DadosDaEmpresa e, List<string> avisos)
+    {
+        var mes = e.Grupos.Where(g => g.Area == Area.Vendas).Sum(g => g.Operacao.ValorDaOperacao) + (e.VendasComStFora ?? 0);
+        var ano = 12 * mes;
+        if (e.Regime == RegimeVendedor.SimplesNacional && e.Simples is { } s)
+        {
+            if (ano > Validador.LimiteDoSimples)
+            {
+                avisos.Add($"Vendendo {Reais(mes)} por mês, o ano passa de {Reais(Validador.LimiteDoSimples)}, o limite do Simples. Confira as vendas do mês e a receita em 12 meses.");
+            }
+            else if (ano > 3 * s.Receita12Meses)
+            {
+                avisos.Add($"As vendas do mês ({Reais(mes)}) passam de três vezes a média da receita em 12 meses informada ({Reais(s.Receita12Meses / 12)} por mês). Confira os dois valores.");
+            }
+        }
+        // Lei 9.718, art. 13: vale a receita do ano anterior. Quem passa fica no Lucro Real no ano seguinte (art. 14, I).
+        else if (e.Regime == RegimeVendedor.LucroPresumido && ano > LimiteDoPresumido)
+        {
+            avisos.Add($"Vendendo {Reais(mes)} por mês, o ano passa de {Reais(LimiteDoPresumido)}, o limite do Lucro Presumido: quem passa vai para o Lucro Real no ano seguinte. Confira as vendas do mês.");
+        }
+    }
 
     /// <summary>" (5% das compras)": a parte de cada área que ficou fora, sobre tudo o que a empresa tem nela.</summary>
     private static string ParteFora(DadosDaEmpresa e, IReadOnlyList<Grupo> fora)
