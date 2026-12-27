@@ -62,6 +62,40 @@ public sealed class ListasGrandesTestes
     });
 
     [Fact]
+    public void Sonda_temporaria()
+    {
+        var saida = new StringBuilder();
+        for (var volta = 0; volta < 3; volta++)
+        {
+            foreach (var linhas in new[] { 100, 1000, GruposVM.Maximo })
+            {
+                Palco.Abrir(1280, (vm, _) =>
+                {
+                    var e = vm.Empresa;
+                    e.Nova();
+                    vm.IrAPagina(Pagina.Vendas);
+                    e.Vendas.Colar(Colados(linhas));
+                    e.EmDia();
+                    Palco.Assentar();
+                    saida.Append($"[{linhas}:");
+                    for (var k = 0; k < 8; k++)
+                    {
+                        var relogio = Stopwatch.StartNew();
+                        e.Vendas.Formulario.Valor = $"{125 + k},00";
+                        Esperar(e.Adiantar());
+                        var conta = relogio.ElapsedMilliseconds;
+                        vm.Ferramenta!.EmDia();
+                        Palco.Assentar();
+                        saida.Append($" {conta}+{relogio.ElapsedMilliseconds - conta}");
+                    }
+                    saida.Append(']');
+                });
+            }
+        }
+        Assert.Fail("SONDA " + saida);
+    }
+
+    [Fact]
     public void A_conta_feita_fora_da_janela_e_a_mesma() => Palco.Abrir(1280, (vm, _) =>
     {
         var e = vm.Empresa;
