@@ -155,6 +155,7 @@ public static class LeitorDaNfe
             Total = Valor(Filho(Filho(info, "total"), "ICMSTot"), "vNF", obrigatorio: true),
             DeTeste = Texto(ide, "tpAmb") == "2",
             Autorizada = protocolo is "100" or "150",
+            Totais = Totais(Filho(info, "total")),
             Itens = [.. detalhes.Select(Item)],
         }, null);
     }
@@ -226,7 +227,7 @@ public static class LeitorDaNfe
         {
             return null;
         }
-        var lido = new IbsCbsDaNota(Digitos(Texto(grupo, "CST"), 3), Digitos(Texto(grupo, "cClassTrib"), 6));
+        var lido = new IbsCbsDaNota(Digitos(Texto(grupo, "CST"), 3), Digitos(Texto(grupo, "cClassTrib"), 6)) { Parcelas = Parcelas(imposto, grupo) };
         return grupo.Element(Nfe + "gIBSCBS") is not { } conta ? lido : lido with
         {
             Base = Valor(conta, "vBC", obrigatorio: true),
@@ -234,6 +235,56 @@ public static class LeitorDaNfe
             IbsMun = Tributo(conta, "gIBSMun", "pIBSMun", "vIBSMun"),
             Cbs = Tributo(conta, "gCBS", "pCBS", "vCBS"),
             Ibs = conta.Element(Nfe + "vIBS") is null ? null : Valor(conta, "vIBS"),
+        };
+    }
+
+    private static ParcelasDaBase Parcelas(XElement imposto, XElement reforma)
+    {
+        var icms = imposto.Element(Nfe + "ICMS")?.Elements().FirstOrDefault();
+        var pis = imposto.Element(Nfe + "PIS")?.Elements().FirstOrDefault();
+        var cofins = imposto.Element(Nfe + "COFINS")?.Elements().FirstOrDefault();
+        var destino = imposto.Element(Nfe + "ICMSUFDest");
+        decimal Em(XElement? grupo, string nome) => grupo is null ? 0 : Valor(grupo, nome);
+        return new()
+        {
+            Importacao = Em(imposto.Element(Nfe + "II"), "vII"),
+            Seletivo = Em(imposto.Element(Nfe + "IS"), "vIS"),
+            Icms = Em(icms, "vICMS") + Em(icms, "vFCP") + Em(icms, "vICMSMono"),
+            IcmsDoDestino = Em(destino, "vICMSUFDest") + Em(destino, "vICMSUFRemet") + Em(destino, "vFCPUFDest"),
+            Pis = Em(pis, "vPIS"),
+            Cofins = Em(cofins, "vCOFINS"),
+            Iss = Em(imposto.Element(Nfe + "ISSQN"), "vISSQN"),
+            // CST 60 e 61: o ICMS foi cobrado antes por outro.
+            EmAberto = Em(icms, "vICMSDeson") != 0 || Em(icms, "vICMSDif") != 0 || Em(icms, "vICMSMonoRet") != 0
+                || (icms is not null && Texto(icms, "CST") is "60" or "61") || (icms is not null && Texto(icms, "CSOSN") == "500")
+                || reforma.Element(Nfe + "gIBSCBS")?.Element(Nfe + "gRedBC") is not null,
+        };
+    }
+
+    private static TotaisDaReforma? Totais(XElement total)
+    {
+        if (total.Element(Nfe + "IBSCBSTot") is not { } grupo)
+        {
+            return null;
+        }
+        var ibs = grupo.Element(Nfe + "gIBS");
+        var uf = ibs?.Element(Nfe + "gIBSUF");
+        var municipio = ibs?.Element(Nfe + "gIBSMun");
+        var cbs = grupo.Element(Nfe + "gCBS");
+        static decimal? Escrito(XElement? pai, string nome) => pai?.Element(Nfe + nome) is null ? null : Valor(pai, nome);
+        return new()
+        {
+            Base = Escrito(grupo, "vBCIBSCBS"),
+            IbsUfDiferido = Escrito(uf, "vDif"),
+            IbsUfDevolvido = Escrito(uf, "vDevTrib"),
+            IbsUf = Escrito(uf, "vIBSUF"),
+            IbsMunDiferido = Escrito(municipio, "vDif"),
+            IbsMunDevolvido = Escrito(municipio, "vDevTrib"),
+            IbsMun = Escrito(municipio, "vIBSMun"),
+            Ibs = Escrito(ibs, "vIBS"),
+            CbsDiferido = Escrito(cbs, "vDif"),
+            CbsDevolvido = Escrito(cbs, "vDevTrib"),
+            Cbs = Escrito(cbs, "vCBS"),
         };
     }
 

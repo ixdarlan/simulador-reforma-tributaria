@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.12.0
+
+- **Raio X: base de cálculo e totais.** O Raio X da nota passa a refazer a base do IBS e da CBS de cada item (LC 214, art. 12: sem ICMS, ISS, PIS, Cofins e desconto) e a comparar os totais de IBS e CBS com a soma dos itens. Cada diferença vem com o valor escrito, o esperado, a composição e a norma. Onde o XML não diz quanto sai da base, o programa pede para conferir. A Receita não valida essa base: "Difere" não quer dizer nota rejeitada.
+
 ## 2.11.0 (2026-12-27)
 
 Confere a nota fiscal com o Raio X, soma IRPJ, CSLL e CPP à comparação de regimes ano a ano e melhora legendas e áreas de clique.

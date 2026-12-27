@@ -36,6 +36,7 @@ public sealed record Achado(Gravidade Gravidade, string Assunto, string Escrito,
 
     private string QuaisItens => Itens switch
     {
+        [] => "nota inteira",
         [var um] => $"item {um}",
         { Count: <= MaximoDeItens } => $"itens {string.Join(", ", Itens.Take(Itens.Count - 1))} e {Itens[^1]}",
         _ => $"itens {string.Join(", ", Itens.Take(MaximoDeItens))} e mais {Itens.Count - MaximoDeItens}",
@@ -46,8 +47,8 @@ public sealed record Achado(Gravidade Gravidade, string Assunto, string Escrito,
 }
 
 /// <summary>
-/// Revisa o que já foi emitido: o código de classificação contra o NCM, a redução contra a tabela e a conta de IBS e CBS.
-/// Não confere a base de cálculo nem diz se a Sefaz aceita a nota, que passa por centenas de outras regras.
+/// Revisa o que já foi emitido: o código de classificação contra o NCM, a redução contra a tabela, a base de cálculo,
+/// a conta de IBS e CBS e os totais. Não diz se a Sefaz aceita a nota, que passa por centenas de outras regras.
 /// </summary>
 public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int ComCampos)
 {
@@ -74,6 +75,10 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
 
     private const string NormaDoLeiaute = "Leiaute da NF-e, NT 2025.002";
 
+    private const string NormaDaBase = "LC 214/2025, art. 12";
+
+    private const string Base = "Base de cálculo";
+
     private static readonly DateOnly RegimeRegular = new(2026, 8, 3);
     private static readonly DateOnly SemInscricao = new(2026, 12, 1);
     private static readonly DateOnly MonofasicoEImportacao = new(2027, 1, 1);
@@ -85,7 +90,7 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
             .Select(a => (Achado: a, i.Numero)));
         // O mesmo recado em vários itens aparece uma vez, com a lista deles.
         return new(
-            [.. achados.GroupBy(x => x.Achado with { Itens = [] }).Select(g => g.Key with { Itens = [.. g.Select(x => x.Numero)] })],
+            [.. achados.GroupBy(x => x.Achado with { Itens = [] }).Select(g => g.Key with { Itens = [.. g.Select(x => x.Numero)] }), .. DosTotais(nota)],
             nota.Itens.Count,
             nota.Itens.Count(i => i.IbsCbs is not null));
     }
@@ -119,6 +124,10 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
         if (r.Base is not { } baseDaConta)
         {
             yield break;
+        }
+        if (DaBase(nota, item, r, classe, baseDaConta) is { } daBase)
+        {
+            yield return daBase;
         }
         var teste = nota.Emissao is { Year: 2026 } && nota.Crt == 3 ? Teste(tabelas) : null;
         (string Nome, TributoDaNota? Lido, decimal? Reducao, Parametro<decimal>? Aliquota)[] tributos =
@@ -165,6 +174,82 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
         {
             yield return new(Gravidade.Difere, "Total do IBS", FormatoBr.Reais(soma), FormatoBr.Reais(uf.Valor + municipio.Valor), NormaDoLeiaute,
                 "É a parte do estado mais a do município.");
+        }
+    }
+
+    /// <summary>
+    /// A base é o valor da operação sem os tributos que o art. 12, § 2º, tira. Só a do regime normal: o Simples não destaca
+    /// o que vai no DAS. A importação tem base própria, e o complemento e o ajuste não repetem a operação.
+    /// </summary>
+    private static Achado? DaBase(NotaFiscal nota, ItemDaNota item, IbsCbsDaNota r, Classificacao? classe, decimal escrita)
+    {
+        if (nota.Crt != 3 || item.Cfop.StartsWith('3') || nota.Finalidade is not (1 or 4))
+        {
+            return null;
+        }
+        var p = r.Parcelas;
+        (string Nome, decimal Valor)[] mais =
+            [("frete", item.Frete), ("seguro", item.Seguro), ("outras despesas", item.Outras), ("Imposto de Importação", p.Importacao), ("Imposto Seletivo", p.Seletivo)];
+        (string Nome, decimal Valor)[] menos =
+        [
+            ("desconto", item.Desconto), ("ICMS", p.Icms), ("ICMS do destino", p.IcmsDoDestino), ("PIS", p.Pis), ("Cofins", p.Cofins), ("ISS", p.Iss),
+        ];
+        var certa = item.Valor + mais.Sum(x => x.Valor) - menos.Sum(x => x.Valor);
+        if (Math.Abs(escrita - certa) <= 0.01m)
+        {
+            return null;
+        }
+        static string Lista(IEnumerable<(string Nome, decimal Valor)> parcelas) =>
+            Juntar([.. parcelas.Where(x => x.Valor != 0).Select(x => $"{x.Nome} {FormatoBr.Reais(x.Valor)}")]);
+        var composicao = $"Valor {FormatoBr.Reais(item.Valor)}"
+            + (Lista(mais) is { Length: > 0 } soma ? $", mais {soma}" : "")
+            + (Lista(menos) is { Length: > 0 } sai ? $", menos {sai}" : "") + ".";
+        var duvida = p.EmAberto || !item.NoTotal || nota.Finalidade == 4 || r.Cst is not ("000" or "200") || classe is not { TemConta: true };
+        return new(duvida ? Gravidade.Confira : Gravidade.Difere, Base, FormatoBr.Reais(escrita), FormatoBr.Reais(certa), NormaDaBase, composicao);
+    }
+
+    private static string Juntar(IReadOnlyList<string> partes) => partes.Count switch
+    {
+        0 => "",
+        1 => partes[0],
+        _ => $"{string.Join(", ", partes.Take(partes.Count - 1))} e {partes[^1]}",
+    };
+
+    /// <summary>Cada total escrito é a soma do mesmo campo nos itens (regras W34 a W56 da NT 2025.002).</summary>
+    private static IEnumerable<Achado> DosTotais(NotaFiscal nota)
+    {
+        var itens = nota.Itens.Select(i => i.IbsCbs).OfType<IbsCbsDaNota>().ToList();
+        if (nota.Totais is not { } t)
+        {
+            if (itens.Count > 0)
+            {
+                yield return new(Gravidade.Difere, "Totais do IBS e da CBS", "Sem o grupo", "o grupo com os totais", $"{NormaDoLeiaute}, regra W34-20");
+            }
+            yield break;
+        }
+        (string Nome, string Regra, decimal? Escrito, Func<IbsCbsDaNota, decimal?> DoItem)[] totais =
+        [
+            ("da base de cálculo", "W35", t.Base, i => i.Base),
+            ("do diferimento do IBS do estado", "W38-10", t.IbsUfDiferido, i => i.IbsUf?.Diferido),
+            ("do IBS do estado devolvido", "W39-10", t.IbsUfDevolvido, i => i.IbsUf?.Devolvido),
+            ("do IBS do estado", "W41-10", t.IbsUf, i => i.IbsUf?.Valor),
+            ("do diferimento do IBS do município", "W43-10", t.IbsMunDiferido, i => i.IbsMun?.Diferido),
+            ("do IBS do município devolvido", "W44-10", t.IbsMunDevolvido, i => i.IbsMun?.Devolvido),
+            ("do IBS do município", "W46-10", t.IbsMun, i => i.IbsMun?.Valor),
+            ("do IBS", "W47-10", t.Ibs, i => i.Ibs),
+            ("do diferimento da CBS", "W53-10", t.CbsDiferido, i => i.Cbs?.Diferido),
+            ("da CBS devolvida", "W54-10", t.CbsDevolvido, i => i.Cbs?.Devolvido),
+            ("da CBS", "W56-10", t.Cbs, i => i.Cbs?.Valor),
+        ];
+        foreach (var (nome, regra, escrito, doItem) in totais)
+        {
+            var soma = itens.Sum(i => doItem(i) ?? 0);
+            if (escrito is { } total && Math.Abs(total - soma) > 0.01m)
+            {
+                // A regra W35-10 foi retirada da NT: o total da base é opcional, mas continua sendo a soma.
+                var norma = regra == "W35" ? NormaDoLeiaute : $"{NormaDoLeiaute}, regra {regra}";
+                yield return new(Gravidade.Difere, $"Total {nome}", FormatoBr.Reais(total), FormatoBr.Reais(soma), norma, "É a soma do mesmo campo nos itens.");
+            }
         }
     }
 

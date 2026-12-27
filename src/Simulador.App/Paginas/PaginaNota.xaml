@@ -31,7 +31,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Style="{StaticResource Corpo}" Text="{Binding SobraDoRaioX, Mode=OneWay}" Visibility="{Binding TemSobraDoRaioX, Converter={StaticResource Ver}}" />
-                        <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="O Raio X olha o código de cada item pelo NCM, a redução e a conta de IBS e CBS. Não confere a base de cálculo nem diz se a Sefaz aceita a nota." />
+                        <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="O Raio X olha o código de cada item pelo NCM, a redução, a base de cálculo, a conta de IBS e CBS e os totais. A base segue a LC 214, art. 12, e a Receita não a valida: Difere é para conferir, e não quer dizer nota rejeitada. A folga de 1 centavo é escolha do programa." />
                     </StackPanel>
 
                     <StackPanel x:Name="Perguntas" Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left">
