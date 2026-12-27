@@ -73,11 +73,13 @@ public static class CalculoDaEmpresa
         }
         if (meses.Any(m => m.SaldoCredor > 0))
         {
-            avisos.Add(new("saldo-credor", "Em algum período o crédito passa do débito. O que sobra vira saldo credor, a devolver no prazo da lei, e está na sobra do mês."));
+            avisos.Add(new("saldo-credor", "Em algum período o crédito passa do débito. O que sobra é saldo credor: não é dinheiro no mês, e a sobra da tela não o soma."
+                + (comConta.Any(g => g.DaConta.Area == Area.Vendas) ? " \"Vendas que empatam no caixa\" também não conta esse saldo, que volta depois." : "")));
+            avisos.Add(new("saldo-credor-prazo", PrazoDeUso(e, [.. meses.SelectMany(m => m.Impostos.Where(i => i.Value.SaldoCredor > 0).Select(i => i.Key))])));
         }
         if (meses.Any(m => m.Valor("estoque.naoAbatido") > 0))
         {
-            avisos.Add(new("estoque-nao-abatido", "Em algum período a CBS das vendas do mês não alcança a parcela do estoque. A diferença fica como não abatida no mês."));
+            avisos.Add(new("estoque-nao-abatido", "Em algum período a CBS das vendas do mês não alcança a parcela do estoque. A diferença fica como não abatida no mês e não é devolvida em dinheiro."));
         }
         if (e.Simples is { } s && s.Receita12Meses > SimplesNacional.Sublimite)
         {
@@ -316,6 +318,32 @@ public static class CalculoDaEmpresa
         _ => Imposto.Das,
     };
 
+    /// <summary>
+    /// Como cada saldo credor volta, só para os tributos que têm saldo (LC 214, arts. 39, 41, 54 e 378; LC 87, art. 23;
+    /// LC 227, arts. 132 a 137). O IPI não tem crédito nesta conta.
+    /// </summary>
+    private static string PrazoDeUso(DadosDaEmpresa e, HashSet<Imposto> comSaldo)
+    {
+        List<string> frases = [];
+        if (comSaldo.Contains(Imposto.Cbs) || comSaldo.Contains(Imposto.Ibs))
+        {
+            frases.Add("CBS e IBS: o que sobra abate os próximos meses ou pode ser pedido de volta, para usar em até 5 anos. A análise do pedido leva até 180 dias, ou menos em alguns casos.");
+            if (e is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true })
+            {
+                frases.Add("Quem recebe a devolução não pode voltar a pagar CBS e IBS no DAS no mesmo ano nem no seguinte.");
+            }
+        }
+        if (comSaldo.Contains(Imposto.Icms))
+        {
+            frases.Add("ICMS: abate o dos próximos meses, para usar em até 5 anos. O que sobrar no fim de 2032 depende da homologação do estado e abate o IBS em 240 parcelas mensais.");
+        }
+        if (comSaldo.Contains(Imposto.PisCofins))
+        {
+            frases.Add("PIS e Cofins: abatem os próximos meses, e o que sobrar quando acabarem abate a CBS.");
+        }
+        return string.Join(' ', frases);
+    }
+
     /// <summary>O DAS do mês é um só, sobre a receita somada: arredondar venda a venda daria outro número.</summary>
     private static ImpostoDoMes Das(Periodo? p, decimal vendas, decimal monofasicas, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
@@ -405,9 +433,10 @@ public static class CalculoDaEmpresa
         {
             DoEstoque(m, p, impostos.GetValueOrDefault(Imposto.Cbs), estoque, e, t);
         }
-        var sobra = m.Registrar("sobra", "Sobra do mês", saldo == 0 ? "{0} − {1} − {2}" : "{0} − {1} − {2} + {3}",
-            [Reais("vendas", vendas), Reais("compras", compras), Reais("impostos a recolher", aRecolher), Reais("saldo credor", saldo)],
-            vendas - compras - aRecolher + saldo, pior, metodo);
+        // O saldo credor não é dinheiro no mês: fica fora da sobra, com linha própria.
+        var sobra = m.Registrar("sobra", "Sobra do mês", "{0} − {1} − {2}",
+            [Reais("vendas", vendas), Reais("compras", compras), Reais("impostos a recolher", aRecolher)],
+            vendas - compras - aRecolher, pior, metodo);
         var dasVendas = m.Somar("debitos", "Impostos das vendas", impostos.Select(x => Reais(Nome(x.Key), x.Value.Debito)), "nenhum imposto", pior, metodo);
         m.Registrar("vendaSemImpostos", "Venda sem impostos", "{0} − {1}", [Reais("vendas", vendas), Reais("impostos das vendas", dasVendas)], vendas - dasVendas, pior, metodo);
         List<Linha> semCredito = [.. compradas.Where(l => l.Impostos.Sum(x => x.Valor) == 0)];

@@ -76,32 +76,32 @@ public static class RascunhoDaEmpresa
         if (l.TamanhosDiferentes)
         {
             Por(Tamanho, Tudo, $"A ECD tem {FormatoBr.Reais(l.PelaEcd)} de vendas por mês, e as EFD, {FormatoBr.Reais(l.PelasEfd)}. Qual usar?",
-                $"A ECD é de {l.AnoDaEcd}, e as EFD, de {l.AnoDasEfd}.", m => m.Sobra, new($"ECD, {l.AnoDaEcd}", 0), new($"EFD, {l.AnoDasEfd}", Tudo));
+                $"A ECD é de {l.AnoDaEcd}, e as EFD, de {l.AnoDasEfd}.", m => m.SobraComSaldo, new($"ECD, {l.AnoDaEcd}", 0), new($"EFD, {l.AnoDasEfd}", Tudo));
         }
         if (l.Suspeitos.Count > 0)
         {
             var nomes = string.Join(", ", l.Suspeitos.Take(3).Select(s => s.Nome)) + (l.Suspeitos.Count > 3 ? $" e mais {l.Suspeitos.Count - 3}" : "");
             Por(FornecedoresDoSimples, 0, l.Suspeitos.Count == 1 ? $"{nomes} é do Simples?" : $"Estes fornecedores são do Simples: {nomes}?",
-                "O ICMS nas notas é do tamanho do que o Simples passa. O crédito de CBS e IBS também é menor.", m => m.Sobra, new("Sim", Tudo), new("Não", 0));
+                "O ICMS nas notas é do tamanho do que o Simples passa. O crédito de CBS e IBS também é menor.", m => m.SobraComSaldo, new("Sim", Tudo), new("Não", 0));
         }
         if (l.Servicos > 0)
         {
             Por(ServicosDeEmpresa, Tudo, $"Dos {FormatoBr.Reais(l.Servicos)} de serviços por mês, quanto é de empresa?",
-                "A conta da ECD junta empresa e pessoa física. Só o serviço de empresa dá crédito.", m => m.Sobra);
+                "A conta da ECD junta empresa e pessoa física. Só o serviço de empresa dá crédito.", m => m.SobraComSaldo);
         }
         if (l.CustoDeProducao > 0)
         {
             Por(Material, Tudo, $"Do custo de {FormatoBr.Reais(l.CustoDeProducao)} por mês, quanto é compra de material?",
-                "Esse custo tem salário no meio, e salário não dá crédito.", m => m.Sobra);
+                "Esse custo tem salário no meio, e salário não dá crédito.", m => m.SobraComSaldo);
         }
         if (l.Compras(respostas) > 0 && l.Suspeitos.Count == 0)
         {
-            Por(DoSimples, 10, "Quanto das compras vem de fornecedor do Simples?", "O arquivo não diz o regime de quem vende. O crédito que o Simples passa é bem menor.", m => m.Sobra);
+            Por(DoSimples, 10, "Quanto das compras vem de fornecedor do Simples?", "O arquivo não diz o regime de quem vende. O crédito que o Simples passa é bem menor.", m => m.SobraComSaldo);
         }
         if (l.VendeAlgo)
         {
             Por(ParaEmpresas, Tudo, "Quanto você vende para empresas?", "Não muda o seu imposto. Mostra o crédito que o cliente ganha.", m => m.Valor("clientes.credito"));
-            Por(Crescimento, 10, $"Os números são de {l.Ano(respostas)}. Quanto as vendas cresceram de lá para cá?", "As compras andam junto. As despesas ficam como estavam.", m => m.Sobra);
+            Por(Crescimento, 10, $"Os números são de {l.Ano(respostas)}. Quanto as vendas cresceram de lá para cá?", "As compras andam junto. As despesas ficam como estavam.", m => m.SobraComSaldo);
         }
         // O crédito do cliente não é dinheiro da empresa: vem depois do que é.
         return [.. perguntas.OrderBy(p => p.Id == ParaEmpresas).ThenByDescending(p => p.EfeitoEmReais).Take(MaximoDePerguntas)];
@@ -130,7 +130,7 @@ public static class RascunhoDaEmpresa
             Por("ICMS a recolher", ARecolher(Imposto.Icms), l.IcmsDaVenda - l.IcmsRecuperado, Causas);
             Por("PIS e Cofins a recolher", ARecolher(Imposto.PisCofins), l.PisCofinsDaVenda - l.PisCofinsRecuperado, "Produto com alíquota zero ou de tributação concentrada muda este número.");
             Por("ISS a recolher", ARecolher(Imposto.Iss), l.IssDaVenda, "Serviço para outra cidade pode ter outra alíquota.");
-            Por("Resultado antes de IRPJ e CSLL", hoje.Valor("antesDoIrpj") is var r && r != 0 ? r : hoje.Sobra, l.AntesDoIrpj, "Receita ou custo que ficou fora da conta explica a diferença.");
+            Por("Resultado antes de IRPJ e CSLL", hoje.Valor("antesDoIrpj") is var r && r != 0 ? r : hoje.SobraComSaldo, l.AntesDoIrpj, "Receita ou custo que ficou fora da conta explica a diferença.");
         }
         // Só com o mesmo tamanho: o imposto de um mês maior não se compara com o de um menor.
         if (l.NoTamanhoDasEfd(respostas))

@@ -18,6 +18,12 @@ public sealed record TabelaDaPagina(string Titulo, IReadOnlyList<string> Colunas
 /// <summary>Uma área da empresa, pronta para mostrar: a resposta, a condição dela, os números e uma tabela.</summary>
 public sealed record PaginaDaEmpresa(string Resposta, string Complemento, string Limite, IReadOnlyList<Indicador> Numeros, TabelaDaPagina Tabela)
 {
+    /// <summary>
+    /// A tabela da planilha, quando ela não é a da tela: o que já saía, com o mesmo nome e número, e o novo no fim.
+    /// Nula quando a planilha é a tela.
+    /// </summary>
+    public TabelaDaPagina? DoArquivo { get; init; }
+
     /// <summary>O que a conta avisa e a página ainda não diz. Já estão na frente do limite; a planilha os leva à parte.</summary>
     public IReadOnlyList<string> Avisos { get; init; } = [];
 }
@@ -76,13 +82,22 @@ public static partial class PaginasDaEmpresa
         SoAgora("Caixa", "split.maximo", "Sai no recebimento, quando o split chegar");
         SoAgora("Estoque", "estoque.parcela", PorQueDoEstoque(c, m));
         Area("Resultado", "sobra", "Antes de folha, IRPJ e CSLL");
+        var comSaldo = hoje.SaldoCredor + m.SaldoCredor > 0;
+        if (comSaldo)
+        {
+            Area(SaldoNaTela, "saldoCredor", "Não entra na sobra: fica para abater depois");
+        }
 
         if (Parcial(c))
         {
             resposta = "Parcial: " + Minuscula(resposta);
         }
-        return Avisar(c, new(resposta, DeOndeVemASobra(c, m, CondicaoDoPreco(c, periodo)), Estimativa, IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
-            new("Área", [Textos.NaRegua(CalculoHoje.Id), Textos.NaRegua(periodo), "Diferença"], linhas, "O que mexe")));
+        TabelaDaPagina tabela = new("Área", [Textos.NaRegua(CalculoHoje.Id), Textos.NaRegua(periodo), "Diferença"], linhas, "O que mexe");
+        return Avisar(c, new(resposta, DeOndeVemASobra(c, m, CondicaoDoPreco(c, periodo)), Estimativa, IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo), tabela)
+        {
+            DoArquivo = comSaldo ? ComASobraDeSempre(tabela, "Resultado",
+                [new(Numero(hoje.SobraComSaldo)), new(Numero(m.SobraComSaldo)), new(Variacao(hoje.SobraComSaldo, m.SobraComSaldo))], SaldoNaTela) : null,
+        });
     }
 
     public static PaginaDaEmpresa Vendas(ContasDaEmpresa c, string periodo, int maximo = LinhasNaTela)
@@ -196,7 +211,7 @@ public static partial class PaginasDaEmpresa
         var mudou = m.ARecolher - hoje.ARecolher;
         var resposta = $"Você recolhe {Reais(m.ARecolher)} por mês em {Quando(m)}: {(Igual(mudou) ? "o mesmo de hoje" : AMais(mudou))}.";
         var oIcms = Recolhe(m, Imposto.Icms) - Recolhe(hoje, Imposto.Icms);
-        var doSaldo = $"Além disso, o crédito das compras passa do imposto em {Reais(m.SaldoCredor)}. É saldo credor, a devolver no prazo da lei.";
+        var doSaldo = $"Além disso, o crédito das compras passa do imposto em {Reais(m.SaldoCredor)}. É saldo credor, que não entra na sobra.";
         var complemento = p.EhTeste ? "Os impostos de hoje continuam valendo."
             : oIcms > 0.02m && c.Hipoteses.NovosNaBaseDoIcmsEIss ? $"O ICMS sobe {Reais(oIcms)}, porque CBS e IBS entram na base dele. Esse ponto ainda está em aberto."
             : m.SaldoCredor > 0 ? doSaldo
@@ -254,12 +269,13 @@ public static partial class PaginasDaEmpresa
             new(titulo, [Do(hoje, id), Do(m, id), new(ComSinal(m.Valor(id) - hoje.Valor(id)), m.Periodo, id)], Forte: forte);
         LinhaDaPagina SoAgora(string titulo, string id) => new(titulo, [new(Nada), Do(m, id), new("")]);
         List<LinhaDaPagina> linhas = [Linha("Entra das vendas", "vendas"), Linha("Sai para fornecedores e despesas", "compras"), Linha("Sai para impostos", "aRecolher")];
-        var voltaSaldo = hoje.SaldoCredor + m.SaldoCredor > 0;
-        if (voltaSaldo)
-        {
-            linhas.Add(Linha("Volta como saldo credor", "saldoCredor"));
-        }
+        var comSaldo = hoje.SaldoCredor + m.SaldoCredor > 0;
         linhas.Add(Linha("Fica", "sobra", forte: true));
+        var fica = linhas[^1];
+        if (comSaldo)
+        {
+            linhas.Add(Linha(SaldoNaTela, "saldoCredor"));
+        }
         List<Indicador> numeros = [IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.Fica, "Fica no mês", x => x.Sobra), IndicadoresDaEmpresa.ARecolher(c.Resultado, periodo)];
         if (split != 0)
         {
@@ -275,8 +291,17 @@ public static partial class PaginasDaEmpresa
         {
             numeros.Add(IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.SplitNoMaximo, "Split, no máximo", x => x.Valor("split.maximo")));
         }
-        return Avisar(c, new(resposta, complemento, "O giro é uma estimativa simples: o imposto do mês pelos dias que ele fica no caixa hoje, 45 em média.", numeros,
-            new("No mês", ["Hoje", Textos.NaRegua(periodo), "Diferença"], linhas)), dizOSaldo: voltaSaldo);
+        TabelaDaPagina tabela = new("No mês", ["Hoje", Textos.NaRegua(periodo), "Diferença"], linhas);
+        // No arquivo, o saldo continua onde estava, antes do que fica.
+        LinhaDaPagina[] deSempre =
+        [
+            .. linhas.Take(3), Linha("Volta como saldo credor", "saldoCredor"),
+            fica with { Celulas = [new(Numero(hoje.SobraComSaldo)), new(Numero(m.SobraComSaldo)), new(ComSinal(m.SobraComSaldo - hoje.SobraComSaldo))] },
+        ];
+        return Avisar(c, new(resposta, complemento, "O giro é uma estimativa simples: o imposto do mês pelos dias que ele fica no caixa hoje, 45 em média.", numeros, tabela)
+        {
+            DoArquivo = comSaldo ? tabela with { Linhas = [.. deSempre, .. linhas.Skip(5), fica with { Titulo = fica.Titulo + ComoNaTela }] } : null,
+        });
     }
 
     public static PaginaDaEmpresa Resultado(ContasDaEmpresa c, string periodo)
@@ -291,11 +316,17 @@ public static partial class PaginasDaEmpresa
         MesDaEmpresa[] meses = [.. new[] { hoje, m, fim }.DistinctBy(x => x.Periodo)];
         LinhaDaPagina Linha(string titulo, string id, bool tira = false, bool forte = false) =>
             new(titulo, [.. meses.Select(x => Do(x, id) with { Texto = Numero(tira ? -x.Valor(id) : x.Valor(id)) })], Forte: forte);
+        var comSaldo = meses.Any(x => x.SaldoCredor > 0);
         List<LinhaDaPagina> linhas =
         [
             Linha("Vendas", "vendas"), Linha("Impostos das vendas", "debitos", tira: true), Linha("Venda sem impostos", "vendaSemImpostos", forte: true),
-            Linha("Mercadorias, depois do crédito", "compras.custo", tira: true), Linha("Despesas, depois do crédito", "despesas.custo", tira: true), Linha("Sobra do mês", "sobra", forte: true),
+            Linha("Mercadorias, depois do crédito", "compras.custo", tira: true), Linha("Despesas, depois do crédito", "despesas.custo", tira: true),
         ];
+        if (comSaldo)
+        {
+            linhas.Add(Linha(SaldoNaConta, "saldoCredor", tira: true));
+        }
+        linhas.Add(Linha("Sobra do mês", "sobra", forte: true));
         List<Indicador> numeros = [IndicadoresDaEmpresa.Sobra(c.Resultado, periodo), IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.VendaSemImpostos, "Venda sem impostos", x => x.Vendas - x.Debitos)];
         if (e.OutrasDespesas > 0)
         {
@@ -303,7 +334,38 @@ public static partial class PaginasDaEmpresa
             linhas.Add(Linha("Antes de IRPJ e CSLL", "antesDoIrpj", forte: true));
             numeros.Add(IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.AntesDoIrpj, "Antes de IRPJ e CSLL", x => x.Valor("antesDoIrpj")));
         }
-        return Avisar(c, new(resposta, complemento, "O programa não calcula IRPJ nem CSLL.", numeros, new("No mês", [.. meses.Select(x => Textos.NaRegua(x.Periodo))], linhas)));
+        TabelaDaPagina tabela = new("No mês", [.. meses.Select(x => Textos.NaRegua(x.Periodo))], linhas);
+        TabelaDaPagina? arquivo = null;
+        if (comSaldo)
+        {
+            arquivo = ComASobraDeSempre(tabela, "Sobra do mês", [.. meses.Select(x => new Celula(Numero(x.SobraComSaldo)))], SaldoNaConta);
+            if (e.OutrasDespesas > 0)
+            {
+                arquivo = ComASobraDeSempre(arquivo, "Antes de IRPJ e CSLL", [.. meses.Select(x => new Celula(Numero(x.SobraComSaldo - e.OutrasDespesas)))]);
+            }
+        }
+        return Avisar(c, new(resposta, complemento, "O programa não calcula IRPJ nem CSLL.", numeros, tabela) { DoArquivo = arquivo });
+    }
+
+    private const string SaldoNaTela = "Saldo credor, para usar depois";
+    private const string SaldoNaConta = "Saldo credor, que não virou dinheiro";
+
+    // O nome diz que é o número da tela: no arquivo, a linha de sempre continua somando o saldo.
+    private const string ComoNaTela = ", sem o saldo credor (como na tela)";
+
+    /// <summary>A linha volta a ser a de sempre, com o saldo somado. A da tela, e a do saldo, vão para o fim.</summary>
+    private static TabelaDaPagina ComASobraDeSempre(TabelaDaPagina tela, string titulo, IReadOnlyList<Celula> deSempre, string? saldo = null)
+    {
+        var daTela = tela.Linhas.Single(l => l.Titulo == titulo);
+        return tela with
+        {
+            Linhas =
+            [
+                .. tela.Linhas.Where(l => l.Titulo != saldo).Select(l => l.Titulo == titulo ? l with { Celulas = deSempre } : l),
+                .. tela.Linhas.Where(l => l.Titulo == saldo),
+                daTela with { Titulo = titulo + ComoNaTela },
+            ],
+        };
     }
 
     private static string CondicaoDoPreco(ContasDaEmpresa c, string periodo)
@@ -345,16 +407,19 @@ public static partial class PaginasDaEmpresa
         {
             return condicao;
         }
+        var saldo = m.SaldoCredor - hoje.SaldoCredor;
+        var doSaldo = Igual(saldo) ? "" : $"O crédito que passa do débito, fora da sobra, fica {AMais(saldo)}.";
         var vendas = m.Valor("vendaSemImpostos") - hoje.Valor("vendaSemImpostos");
         var compras = m.CustoDepoisDoCredito - hoje.CustoDepoisDoCredito;
         var credito = m.Creditos > 0 ? "depois do crédito, " : "";
         var custam = $"compras e despesas{(m.Creditos > 0 ? ", depois do crédito," : "")} custam {AMais(compras)}";
-        var motivo = Igual(vendas)
+        var motivo = Igual(vendas) && Igual(compras) ? ""
+            : Igual(vendas)
             ? $"A sobra a {(sobra > 0 ? "mais" : "menos")} vem das compras: {credito}compras e despesas custam {AMais(compras)}."
             : Igual(compras) ? $"A diferença vem das vendas: sem os impostos, elas rendem {AMais(vendas)}."
             : $"Sem os impostos, as vendas rendem {AMais(vendas)}, e {custam}.";
         var noPreco = !c.Segura && m.ARecolher - hoje.ARecolher > Indicador.Tolerancia && sobra > 0 ? "O imposto a mais entra no preço. " : "";
-        return $"{noPreco}{motivo} {condicao}".TrimEnd();
+        return noPreco + string.Join(' ', new[] { motivo, doSaldo, condicao }.Where(x => x.Length > 0));
     }
 
     private static string PorQueDasCompras(ContasDaEmpresa c, MesDaEmpresa m)
@@ -442,9 +507,11 @@ public static partial class PaginasDaEmpresa
         }
         Levar("sublimite", AcimaDoSublimite);
         Levar("falta-responder");
-        if (!dizOSaldo)
+        // O prazo de uso sai sempre; quem já fala do saldo com as próprias palavras só não repete o que ele é.
+        string[] doSaldo = [.. c.Resultado.Avisos.Where(a => a.Codigo == "saldo-credor-prazo" || (a.Codigo == "saldo-credor" && !dizOSaldo)).Select(a => a.Texto)];
+        if (doSaldo.Length > 0)
         {
-            Levar("saldo-credor");
+            avisos.Add(string.Join(' ', doSaldo));
         }
         avisos.AddRange(c.Resultado.Avisos.Where(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Select(a => a.Texto));
         Levar("monofasico-revenda");
