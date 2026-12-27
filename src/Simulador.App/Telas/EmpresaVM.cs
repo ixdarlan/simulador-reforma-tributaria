@@ -182,7 +182,7 @@ public sealed class EmpresaVM : Observavel
     public IReadOnlyList<Opcao<int>> MesesDoPedido { get; } =
         [new(0, "Primeiro mês de cobrança"), .. MesesDoPrazo.Select((nome, i) => new Opcao<int>(i + 1, $"{nome} de 2027"))];
 
-    /// <summary>Só o Lucro Presumido pede o crédito do estoque.</summary>
+    /// <summary>No Simples não há este crédito. No Lucro Real, só o dos monofásicos.</summary>
     public bool PedeCreditoDoEstoque => Regime is RegimeVendedor.LucroPresumido or RegimeVendedor.LucroReal;
 
     /// <summary>O mês do pedido em 2027. Zero é o automático: acompanha o início da cobrança, e nada vai ao arquivo.</summary>
@@ -627,8 +627,6 @@ public sealed class EmpresaVM : Observavel
         PerguntarOsPapeis();
         _historico.Guardar(new(ParaGuardar(), _documento), campo, _relogio());
         Avisar();
-        // A lista de meses muda com o início da cobrança, e quem a troca esquece o escolhido: ele é dito de novo, depois dela.
-        Avisar(nameof(MesDoPedido));
         Calculou?.Invoke();
     }
 
