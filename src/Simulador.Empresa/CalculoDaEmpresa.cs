@@ -18,7 +18,7 @@ public static class CalculoDaEmpresa
         foreach (var original in e.Grupos.Where(g => g.Area is Area.Vendas or Area.Compras or Area.Despesas && g.Operacao.ValorDaOperacao != 0))
         {
             var g = ParaAConta(original, e, t);
-            if (Comparador.MotivoSemConta(g.Operacao, h, t) is { } motivo)
+            if (MotivoSemConta(g, h, t) is { } motivo)
             {
                 fora.Add(g);
                 avisos.Add(new("fora-da-conta", $"{g.Nome}: {FormatoBr.Reais(g.Operacao.ValorDaOperacao)} fora da conta. {motivo}"));
@@ -130,26 +130,84 @@ public static class CalculoDaEmpresa
     {
         g = DaEmpresa(g, e);
         var op = g.Operacao;
-        if (op.Tipo != TipoOperacao.Mercadoria || e.PapeisNosMonofasicos is not { } papeis
-            || t.RegraDoPisCofins(op.Produto)?.Tipo is not { } tipo || papeis.FirstOrDefault(p => p.Tipo == tipo) is not { } resposta)
+        if (op.Tipo != TipoOperacao.Mercadoria || t.RegraDoPisCofins(op.Produto)?.Tipo is not { } tipo)
         {
             return g;
         }
+        var daEmpresa = e.PapeisNosMonofasicos?.FirstOrDefault(p => p.Tipo == tipo);
         if (g.Area is Area.Vendas or Area.ContratosDeVenda)
         {
             // A resposta do próprio produto vale mais.
-            return op.Papel == PapelDoVendedor.Revende && op.Revenda is null
-                ? g with { Operacao = op with { Papel = resposta.Papel, Revenda = resposta.Revenda } }
+            return daEmpresa is not null && op.Papel == PapelDoVendedor.Revende && op.Revenda is null
+                ? g with { Operacao = op with { Papel = daEmpresa.Papel, Revenda = daEmpresa.Revenda } }
                 : g;
         }
-        // Na compra, Papel e Revenda são do fornecedor: a empresa só responde pelo que ela é como compradora.
-        var atividade = resposta switch
+        // Na compra, Papel e Revenda são do fornecedor. O que a compra diz vale mais que a resposta do tipo.
+        if (op.Papel == PapelDoVendedor.Revende && op.Revenda is null && e.PapeisDosFornecedores?.FirstOrDefault(p => p.Tipo == tipo) is { } fornecedor)
         {
+            // Fora das bebidas, quem revende é zero no atacado e no varejo.
+            var revenda = fornecedor.Revenda ?? (fornecedor.Papel == PapelDoVendedor.Revende && tipo != PapeisDaEmpresa.Bebidas ? TipoDeRevenda.Varejo : null);
+            op = op with { Papel = fornecedor.Papel, Revenda = revenda };
+        }
+        // Como compradora, a empresa responde pelo que ela mesma é.
+        AtividadeDoComprador? atividade = daEmpresa switch
+        {
+            null => null,
             { Papel: PapelDoVendedor.Fabrica } => AtividadeDoComprador.Fabricante,
             { Revenda: TipoDeRevenda.Varejo } => AtividadeDoComprador.Varejo,
             _ => AtividadeDoComprador.Atacado,
         };
         return g with { Operacao = op with { AtividadeDoComprador = op.AtividadeDoComprador ?? atividade } };
+    }
+
+    /// <summary>Por que o grupo fica fora da conta, com a página onde se responde o que falta. Nulo quando tem conta.</summary>
+    /// <param name="daConta">O grupo como a conta o vê: ver <see cref="ParaAConta"/>.</param>
+    public static string? MotivoSemConta(Grupo daConta, Hipoteses h, ITabelas t)
+    {
+        var op = daConta.Operacao;
+        if (Comparador.MotivoSemConta(op, h, t) is not { } motivo)
+        {
+            return null;
+        }
+        if (motivo != Comparador.FaltaDoPisCofins(op, h, t) || OQueFalta(daConta, h, t) is not var (_, onde, porque))
+        {
+            return motivo;
+        }
+        // Na compra, a pergunta da venda ("você fabrica…") é sobre o fornecedor.
+        return $"{(porque is null ? motivo : $"Falta dizer o que o fornecedor é: {porque}.")} {Textos.Maiusculo(onde)}.";
+    }
+
+    /// <summary>Para o aviso da página: cada resposta sobre monofásico que falta nos grupos fora da conta, uma vez.</summary>
+    public static IReadOnlyList<string> OQueResponder(IReadOnlyList<Grupo> fora, Hipoteses h, ITabelas t) =>
+        [.. fora.Select(g => OQueFalta(g, h, t) is var (falta, onde, _) ? $"Falta dizer {falta}: {onde}." : null).OfType<string>().Distinct()];
+
+    private static (string Falta, string Onde, string? Porque)? OQueFalta(Grupo daConta, Hipoteses h, ITabelas t)
+    {
+        const string Voce = "responda na Visão geral, em \"Nos monofásicos, você\"";
+        var op = daConta.Operacao;
+        if (op.Tipo != TipoOperacao.Mercadoria || t.RegraDoPisCofins(op.Produto) is not { Tipo: { } tipo } regra
+            || (regra.Confirmar && op.Hoje.RegraDoPisCofins is null) || Comparador.FaltaDoPisCofins(op, h, t) is null)
+        {
+            return null;
+        }
+        var venda = daConta.Area is Area.Vendas or Area.ContratosDeVenda;
+        if (op.Papel == PapelDoVendedor.Revende && op.Revenda is null)
+        {
+            return venda
+                ? ("o que a empresa é nos monofásicos que vende", Voce, null)
+                : ("o que o fornecedor dos monofásicos é", "responda na Visão geral, em \"Nos monofásicos, o fornecedor\"", tipo == PapeisDaEmpresa.Bebidas
+                    ? "em bebidas, fábrica, importador e atacado cobram PIS e Cofins, e o varejo não"
+                    : "o preço de compra muda se ele revende ou se fabrica ou importa");
+        }
+        if (op.AtividadeDoComprador is not null || !op.CompradorEhEmpresa || !op.CompradorRevende)
+        {
+            return null;
+        }
+        return venda
+            ? ("o que o cliente faz com o monofásico", daConta.Area == Area.Vendas
+                ? "abra a venda, na página Vendas, e responda em \"Cliente é\""
+                : "abra o contrato, na página Contratos, e responda em \"Cliente é\"", null)
+            : ("o que a empresa é nos monofásicos que compra", Voce, null);
     }
 
     /// <summary>A conta de um grupo em um período: a venda ou, na compra, o preço e o crédito.</summary>

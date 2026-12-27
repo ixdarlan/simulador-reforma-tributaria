@@ -31,6 +31,7 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 - Cesta básica e monofásicos (remédios, perfumaria, autopeças, pneus e bebidas frias) seguem a regra do produto. A metodologia traz a tabela.
 - O programa pergunta o que o código não responde: se a empresa fabrica ou importa, e se vende no atacado ou no varejo. Sem a resposta, não mostra número.
 - Na compra de monofásico, pergunta também o que o fornecedor é. Sem a resposta, a compra fica fora da conta, e a página diz onde responder.
+- Em bebidas, o fornecedor que importa não entra como fabricante: o Imposto Seletivo dele é pago na entrada no país, e não na venda da empresa. A Visão geral pergunta fabricante e importador em separado só em bebidas, e diz o que falta responder quando nada foi respondido.
 - O corte de 10% da LC 224 na revenda de monofásicos é uma hipótese: vem com zero marcado, e dá para escolher o outro em Hipóteses.
 - No Simples, o DAS de quem revende monofásico está a mais, e o programa avisa. O PDF do contrato só diz que a conta está incompleta.
 - Na EFD-Contribuições, o PIS e a Cofins de itens com CST 02 saíam errados: uma venda de R$ 1.000,00 dava R$ 69,93, e o certo é R$ 85,28. Um CST 05 com PIS ou Cofins no item deixa de ser tratado como zero. Quem importou a EFD antes precisa importar de novo.
@@ -41,7 +42,7 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 - O crédito de abertura do estoque de 31/12/2026 abate em 12 parcelas, a partir do mês seguinte ao do pedido. Cada parcela abate só a CBS das vendas, antes dos créditos das compras. O que não cabe no mês aparece como não abatido.
 - Na tela, dá para escolher o mês do pedido em 2027. O automático acompanha o início da cobrança.
 - Sem escolha, a nota do campo diz qual mês foi suposto.
-- O NCM diz o que dá crédito. O item comprado com alíquota zero, como o da cesta básica, sai da conta mesmo marcado. No Lucro Real, o monofásico de remédio, perfumaria, autopeça ou pneu dá crédito a quem revende. Quem fabrica ou importa não tem esse crédito, porque o imposto dele sai na venda.
+- O NCM diz o que dá crédito. O item comprado com alíquota zero, como o da cesta básica, sai da conta mesmo marcado. No Lucro Real, remédio, perfumaria, autopeça, pneu, veículo e cigarro dão crédito a quem revende, com a lista de itens. Quem fabrica ou importa remédio, perfumaria, autopeça ou pneu não tem esse crédito, porque o imposto dele sai na venda.
 - Bebida fria tem crédito próprio, que o programa ainda não calcula: fica fora das parcelas, e a página avisa.
 
 **Cadastros**
@@ -72,6 +73,7 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 - `simular` não quebra com um JSON que não é objeto.
 - Mensagens de período, de alíquota zero e do `simular` dizem o que corrigir.
 - A metodologia explica como as bebidas são tributadas no atacado.
+- A nota do estoque diz que o valor é pelo custo, sem o que foi comprado com alíquota zero ou isenção.
 
 **Limite desta versão**
 

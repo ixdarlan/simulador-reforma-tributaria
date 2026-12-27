@@ -377,6 +377,12 @@ public static partial class PaginasDaEmpresa
         return pagina with { Limite = string.Join(' ', [.. avisos, pagina.Limite]), Avisos = avisos };
     }
 
+    /// <summary>Quando nada entra na conta por falta de resposta sobre monofásico: o que falta e onde se responde. Nulo nos outros casos.</summary>
+    public static string? FaltaResponder(ContasDaEmpresa c) =>
+        c.Resultado.Grupos.Count == 0 && CalculoDaEmpresa.OQueResponder(c.Resultado.ForaDaConta, c.Hipoteses, c.Tabelas) is { Count: > 0 } falta
+            ? string.Join(' ', falta)
+            : null;
+
     /// <summary>O que a conta da empresa avisa, na ordem em que a página diz.</summary>
     public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false)
     {
@@ -385,6 +391,7 @@ public static partial class PaginasDaEmpresa
         if (fora.Count > 0)
         {
             avisos.Add($"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês{ParteFora(c.Empresa, fora)}.");
+            avisos.AddRange(CalculoDaEmpresa.OQueResponder(fora, c.Hipoteses, c.Tabelas));
         }
         ComSt(c.Empresa, avisos);
         void Levar(string codigo, string antes = "")

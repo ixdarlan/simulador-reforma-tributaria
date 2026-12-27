@@ -47,6 +47,19 @@
                     </ItemsControl>
                 </StackPanel>
 
+                <StackPanel Visibility="{Binding TemFornecedoresMonofasicos, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Trecho}" Text="Nos monofásicos, o fornecedor" />
+                    <ItemsControl ItemsSource="{Binding FornecedoresMonofasicos}" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <c:Campo Nome="{Binding Nome}">
+                                    <ComboBox ItemsSource="{Binding Opcoes}" SelectedValue="{Binding Resposta}" SelectedValuePath="Valor" AutomationProperties.Name="{Binding NomeNoLeitor}" />
+                                </c:Campo>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
                 <TextBlock Style="{StaticResource Trecho}" Text="Fornecedores" />
                 <c:Campo Nome="Repassam" Erro="{Binding Erros[Repasse]}" Nota="Do que muda no imposto deles, quanto chega ao preço de compra">
                     <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" c:Campo.Dica="0,00" Text="{Binding Repasse, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Quanto os fornecedores repassam da mudança de imposto, em porcentagem" />

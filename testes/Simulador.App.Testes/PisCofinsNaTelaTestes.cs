@@ -174,6 +174,25 @@ public sealed class PisCofinsNaTelaTestes
     }
 
     [Fact]
+    public void A_empresa_responde_o_que_o_fornecedor_e_e_a_compra_entra()
+    {
+        var vm = new EmpresaVM(T, () => DateTimeOffset.UnixEpoch);
+        vm.Nova();
+        vm.Compras.Colar("Nome;Valor;NCM\nPerfume;600,00;33030010");
+        vm.EmDia();
+        var caixa = Assert.Single(vm.FornecedoresMonofasicos);
+        var (antes, fora) = (caixa.Resposta, vm.Contas!.Resultado.ForaDaConta.Count);
+
+        caixa.Resposta = RespostaDoFornecedor.Revende;
+        vm.EmDia();
+
+        Assert.Equal(("Perfumaria", RespostaDoFornecedor.NaoSei, 1), (caixa.Nome, antes, fora));
+        Assert.Equal(new("perfumaria", PapelDoVendedor.Revende), Assert.Single(vm.Dados!.PapeisDosFornecedores!));
+        Assert.Empty(vm.Contas!.Resultado.ForaDaConta);
+        Assert.Same(caixa, Assert.Single(vm.FornecedoresMonofasicos));
+    }
+
+    [Fact]
     public void Produto_comum_nao_ganha_pergunta_nova()
     {
         var f = Com("39241000");
