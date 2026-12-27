@@ -9,6 +9,7 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 - Abrir planilha lê .xlsx e .csv sem programa de fora. Você escolhe as colunas e confere as linhas antes de trazer; nada muda antes do último botão.
 - Cada linha que não entra diz o motivo: total com devolução, linha oculta ou subtotal do Excel, sem código, alíquota zero, valor negativo ou fração duvidosa.
 - CST com substituição tributária ou de combustível é avisado, com o valor em reais, para conferir com a planilha.
+- O CST de um dígito, que o Excel grava no lugar de "02", vale como o de dois.
 - O erro mostra o modelo de planilha, dicas de NCM e de alíquota, e os formatos aceitos.
 - Copiar conta: um tab no nome não parte a célula ao colar no Excel.
 
@@ -22,19 +23,26 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 **ICMS-ST da EFD**
 
 - A EFD mostra, por mês, quanto de vendas e de compras tem ICMS-ST. Esse valor fica fora da conta e aparece como aviso, com o percentual sobre as vendas.
-- Os CSTs 12, 13, 52, 72 e 74 passam a contar como substituição tributária, junto com 10, 30, 60 e 70. O CST 02 (combustível) não entra como substituição.
-- Quem importou a EFD antes desta versão precisa importar de novo para ver esse valor.
+- Os CSTs de ICMS 12, 13, 52, 72 e 74 passam a contar como substituição tributária, junto com 10, 30, 60 e 70. O CST 02 de ICMS (combustível) não entra como substituição, e a planilha o avisa.
+- Quem importou a EFD antes desta versão precisa importar de novo para ver o valor de ICMS-ST, que a versão anterior não guardava.
 
 **Estoque em 12 parcelas**
 
 - O crédito de abertura do estoque de 31/12/2026 abate em 12 parcelas, a partir do mês seguinte ao do pedido. Cada parcela abate só a CBS das vendas, antes dos créditos das compras. O que não cabe no mês aparece como não abatido.
 - Na tela, dá para escolher o mês do pedido em 2027. O automático acompanha o início da cobrança.
+- Mudar a hipótese não deixa mais o mês do pedido em branco. Sem escolha, a nota do campo diz qual mês foi suposto.
 
 **Cadastros**
 
 - Mostra quantas regras tem cada NCM e por onde escolher. Colar na empresa avisa quando a primeira regra foi usada.
 - A redução aparece como "Redução de 60% da alíquota".
 - No CSV e na tabela copiada, um nome que começa com sinal de fórmula vira texto, e não é lido como fórmula no Excel.
+- A lista de produtos e as escolhas podem ser salvas em arquivo próprio, abertas depois e recuperadas se o programa cair. Versões anteriores não abrem esse arquivo e pedem para atualizar.
+
+**Comparar**
+
+- Entre regimes diferentes, a diferença usa só os tributos que os dois lados calculam. IRPJ, CSLL e CPP, que só o DAS calcula, aparecem em linha à parte.
+- A ressalva "antes dos créditos das compras" vai também no CSV e nas cópias.
 
 **Telas e busca**
 
