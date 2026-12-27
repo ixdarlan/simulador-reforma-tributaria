@@ -201,6 +201,21 @@ public class RelatorioTestes
     }
 
     [Fact]
+    public void Csv_da_venda_leva_os_avisos_no_fim_sem_mudar_as_linhas_de_antes()
+    {
+        // Arrange
+        var r = Comparar(Casos.Mercadoria());
+        var avisos = new Aviso[] { new("a", "Um aviso; com \"aspas\"."), new("b", "=1+1") };
+
+        // Act
+        var sem = Exportacao.Csv(r with { Avisos = [] });
+        var com = Exportacao.Csv(r with { Avisos = avisos });
+
+        // Assert
+        Assert.Equal(sem + "\r\n\"Um aviso; com \"\"aspas\"\".\"\r\n'=1+1\r\n", com);
+    }
+
+    [Fact]
     public void Caso_salvo_abre_igual()
     {
         foreach (var op in new[] { Casos.Mercadoria(), Casos.Servico(), Casos.DoSimples(AnexoSimples.II, 600_000, 50_000), Casos.ParaBahia() with { Produto = "22030000", CategoriaDoSeletivo = "cerveja" }, Casos.Frete(), Casos.Internet(), Casos.Aluguel() })
