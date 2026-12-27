@@ -284,8 +284,8 @@ public sealed class FerramentasTestes
         f.Formulario.Compras!.Valor = "1.100,00";
         f.EmDia();
 
-        // Assert
-        Assert.Contains("saldo credor de R$ 18,00 de ICMS", Limpo(f.Complemento));
+        // Assert: a frase é do período na tela, março de 2027, e não de hoje, quando o saldo de ICMS é de R$ 18,00.
+        Assert.Contains("saldo credor de R$ 17,50 de ICMS", Limpo(f.Complemento));
         Assert.NotEqual("0,00", Linha(f, "Saldo credor em A")[0]);
     }
 
