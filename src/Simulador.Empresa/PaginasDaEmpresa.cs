@@ -407,8 +407,7 @@ public static partial class PaginasDaEmpresa
         {
             Levar("saldo-credor");
         }
-        Levar("simples-monofasico");
-        Levar("simples-monofasico-bebidas");
+        avisos.AddRange(c.Resultado.Avisos.Where(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Select(a => a.Texto));
         Levar("monofasico-revenda");
         DaEfd(c.Resultado.Avisos, avisos);
         return avisos;
@@ -450,13 +449,19 @@ public static partial class PaginasDaEmpresa
             return ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."];
         }
         var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
-        // Sem saber se é atacado ou varejo, o DAS de hoje pode estar a mais. Contrato que começa depois do monofásico não leva o aviso.
+        // Sem a resposta, ou sem a conta de quem fabrica, o DAS de hoje pode estar errado. Contrato que começa depois do monofásico não leva o aviso.
         var alcanca = contrato.Vigencia is not { } v || v.Inicio < c.Hipoteses.InicioDaCobranca;
         // O motivo é assunto da empresa, e não de quem recebe o PDF.
-        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo == "simples-monofasico-bebidas")
+        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo is "simples-monofasico-bebidas" or "simples-monofasico-fabrica" or "simples-monofasico-confirmar")
             ? ["Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado."]
             : [];
     }
+
+    /// <summary>O que a tela diz antes de o PDF do contrato sair. Vazio quando não há o que dizer. Não vai no PDF.</summary>
+    public static string AvisoDoPdfDoContrato(ContasDaEmpresa c, Grupo contrato) =>
+        contrato.Area == Area.ContratosDeVenda && SimplesNacional.SemPisCofinsNoDas(CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao, c.Tabelas)
+            ? "Antes de gerar o PDF: o PIS e a Cofins do monofásico saem do DAS, e, pelo \"Para sobrar igual\", quem receber o PDF consegue calcular a receita desta empresa."
+            : "";
 
     // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
     private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";

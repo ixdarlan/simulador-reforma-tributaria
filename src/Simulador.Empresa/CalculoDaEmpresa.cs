@@ -32,7 +32,7 @@ public static class CalculoDaEmpresa
         Periodo?[] periodos = [null, .. t.Periodos(h.InicioDaCobranca)];
         var linhas = periodos.Select(_ => new List<Linha>(comConta.Count)).ToArray();
         var revendeMonofasico = false;
-        var dasAMais = new SortedDictionary<string, Aviso>(StringComparer.Ordinal);
+        var doMonofasico = new SortedDictionary<string, Aviso>(StringComparer.Ordinal);
         var contas = ContasGuardadas.De(comConta, e, h, t);
         for (var n = 0; n < contas.Length; n++)
         {
@@ -49,7 +49,8 @@ public static class CalculoDaEmpresa
                 }
                 else if (aviso.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))
                 {
-                    dasAMais[aviso.Codigo] = aviso;
+                    // Um por texto: dois produtos podem pedir avisos diferentes com o mesmo código.
+                    doMonofasico[$"{aviso.Codigo}\n{aviso.Texto}"] = aviso;
                 }
                 else
                 {
@@ -57,7 +58,7 @@ public static class CalculoDaEmpresa
                 }
             }
         }
-        avisos.AddRange(dasAMais.Values);
+        avisos.AddRange(doMonofasico.Values);
         if (revendeMonofasico)
         {
             avisos.Add(new("monofasico-revenda", "Nos monofásicos que a empresa revende, o PIS e a Cofins de hoje vêm no preço do fornecedor e saem em março de 2027. A comparação usa o custo de compra de hoje: falta o novo preço do fornecedor."));

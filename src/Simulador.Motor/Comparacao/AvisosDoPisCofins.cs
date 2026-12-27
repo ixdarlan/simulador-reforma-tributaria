@@ -15,16 +15,9 @@ internal static class AvisosDoPisCofins
         }
         if (op.Vendedor == RegimeVendedor.SimplesNacional)
         {
-            var mes = Comparador.UltimoMesDoMonofasico(h);
-            if (SimplesNacional.SemPisCofinsNoDas(op, t))
+            if (DoSimples(op, h, t) is { } doDas)
             {
-                yield return new("simples-monofasico", $"Até {mes}, o DAS sai sem o PIS e a Cofins: na revenda de monofásico, quem fabrica ou importa já os recolheu (LC 123, art. 18, § 4º-A, I). A comparação com a reforma usa o custo de compra de hoje: falta o novo preço do fornecedor.");
-            }
-            // Em bebidas o zero é só do varejista: o atacado paga dentro do DAS (Lei 13.097, arts. 25, § 2º, e 28).
-            else if (op.Papel == PapelDoVendedor.Revende && op.Revenda is null && t.RegraDoPisCofins(op.Produto) is { Tipo: PisCofinsDeHoje.Bebidas } bebida
-                && (!bebida.Confirmar || op.Hoje.RegraDoPisCofins == bebida.Id))
-            {
-                yield return new("simples-monofasico-bebidas", $"Se a venda de bebidas é no varejo, o PIS e a Cofins saem do DAS até {mes} (Lei 13.097, art. 28, § 2º), e o DAS de hoje é menor que o mostrado. Responda se a venda é no atacado ou no varejo para a conta separar.");
+                yield return doDas;
             }
             yield break;
         }
@@ -48,6 +41,36 @@ internal static class AvisosDoPisCofins
         {
             yield return new("pis-cofins-efd", texto);
         }
+    }
+
+    /// <summary>O que o monofásico faz com o DAS desta venda, ou o que a conta não consegue dizer dele.</summary>
+    private static Aviso? DoSimples(Operacao op, Hipoteses h, ITabelas t)
+    {
+        if (t.RegraDoPisCofins(op.Produto) is not { Tipo: { } tipo } regra)
+        {
+            return null;
+        }
+        var mes = Comparador.UltimoMesDoMonofasico(h);
+        if (regra.Confirmar && op.Hoje.RegraDoPisCofins != regra.Id)
+        {
+            return new("simples-monofasico-confirmar", $"Se o produto é mesmo de \"{regra.Nome}\" ({regra.Lei}), o PIS e a Cofins saem do DAS até {mes}, e o imposto mostrado pode estar errado. O programa ainda não pergunta isso no Simples.");
+        }
+        if (op.Papel != PapelDoVendedor.Revende)
+        {
+            // Fora das bebidas, o que se paga à parte é mais do que o que sai do DAS.
+            var falta = tipo == PisCofinsDeHoje.Bebidas
+                ? "que são pagos à parte, e a alíquota está em aberto. O programa ainda não faz essa conta."
+                : "mas os paga à parte, pelas alíquotas do produto. O programa ainda não faz essa conta: o imposto mostrado está a menos.";
+            return new("simples-monofasico-fabrica", $"Até {mes}, quem fabrica ou importa e é do Simples também tira o PIS e a Cofins do DAS, {falta}");
+        }
+        if (SimplesNacional.SemPisCofinsNoDas(op, t))
+        {
+            return new("simples-monofasico", $"Até {mes}, o DAS sai sem o PIS e a Cofins: na revenda de monofásico, quem fabrica ou importa já os recolheu (LC 123, art. 18, § 4º-A, I). A comparação com a reforma usa o custo de compra de hoje: falta o novo preço do fornecedor.");
+        }
+        // Em bebidas o zero é só do varejista: o atacado paga dentro do DAS (Lei 13.097, arts. 25, § 2º, e 28).
+        return tipo == PisCofinsDeHoje.Bebidas && op.Revenda is null
+            ? new("simples-monofasico-bebidas", $"Se a venda de bebidas é no varejo, o PIS e a Cofins saem do DAS até {mes} (Lei 13.097, art. 28, § 2º), e o DAS de hoje é menor que o mostrado. Responda se a venda é no atacado ou no varejo para a conta separar.")
+            : null;
     }
 
     private static string? DaEfd(Operacao op, Apuracao hoje, PisCofinsDeHoje usado, ITabelas t)
