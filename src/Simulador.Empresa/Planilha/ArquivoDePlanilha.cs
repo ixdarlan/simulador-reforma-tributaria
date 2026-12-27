@@ -5,7 +5,7 @@ using System.Text.Unicode;
 namespace Simulador.Empresa.Planilha;
 
 /// <summary>Por que a planilha não abre, dito a quem a escolheu.</summary>
-public sealed class ErroDaPlanilha(string texto, bool ehSped = false) : Exception(texto)
+public sealed class ErroDaPlanilha(string texto, bool ehSped = false, bool ehNota = false) : Exception(texto)
 {
     public const string Antiga = "Este é o formato antigo do Excel. Abra a planilha e salve como .xlsx.";
     public const string OutroFormato = "O programa lê .xlsx, .xlsm, .csv e .txt. Salve a planilha em um desses.";
@@ -17,7 +17,12 @@ public sealed class ErroDaPlanilha(string texto, bool ehSped = false) : Exceptio
     public const string NaoEhPlanilha = "Este arquivo não é uma planilha. O programa lê .xlsx, .xlsm, .csv e .txt.";
     public const string Sped = "Este arquivo é do SPED. Use Importar SPED, no menu da empresa.";
 
+    public const string Nota = "Este arquivo é uma nota fiscal em XML, e não uma planilha. Use Abrir nota fiscal, no menu.";
+    public const string OutroDocumentoFiscal = "Este arquivo é um documento fiscal em XML que o programa ainda não lê. Aqui entram só planilhas.";
+
     public bool EhSped => ehSped;
+
+    public bool EhNota => ehNota;
 }
 
 /// <param name="Cortada">Passou do limite, e o resto ficou de fora.</param>
@@ -63,7 +68,13 @@ public abstract class ArquivoDePlanilha
         }
         if (comeco.StartsWith("<"))
         {
-            throw new ErroDaPlanilha(ErroDaPlanilha.Pagina);
+            // O endereço do projeto da NF-e e dos outros documentos fiscais vem logo no começo.
+            var abertura = comeco[..Math.Min(comeco.Length, 2000)];
+            if (abertura.Contains("portalfiscal.inf.br/nfe", StringComparison.Ordinal))
+            {
+                throw new ErroDaPlanilha(ErroDaPlanilha.Nota, ehNota: true);
+            }
+            throw new ErroDaPlanilha(abertura.Contains("portalfiscal.inf.br", StringComparison.Ordinal) ? ErroDaPlanilha.OutroDocumentoFiscal : ErroDaPlanilha.Pagina);
         }
         return comeco.StartsWith("%PDF") ? throw new ErroDaPlanilha(ErroDaPlanilha.NaoEhPlanilha) : new LeitorDeCsv(texto);
     }
