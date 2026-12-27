@@ -73,6 +73,10 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 - Mensagens de período, de alíquota zero e do `simular` dizem o que corrigir.
 - A metodologia explica como as bebidas são tributadas no atacado.
 
+**Limite desta versão**
+
+- O CSV de uma venda avulsa não leva os avisos. Por exemplo, no Simples com monofásico, o DAS sai como oficial sem dizer que está a mais. A tela e o PDF avisam. A correção fica para a próxima versão.
+
 ## 2.5.1 (2026-12-26)
 
 Conserta o que uma revisão crítica do programa achou. Nenhuma conta mudou, e os arquivos salvos continuam abrindo.
