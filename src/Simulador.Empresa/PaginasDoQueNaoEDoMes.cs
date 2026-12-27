@@ -68,7 +68,7 @@ public static partial class PaginasDaEmpresa
             numeros.Add(IndicadoresDaEmpresa.Um(c.Resultado, periodo, Medida.CustoDosBens, "Máquinas: custo", x => bens.Sum(b => Bem(b, x.Periodo).Custo)));
         }
         var limite = fora.Count > 0 ? $"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} bens ficaram")} fora da conta. "
-            : e.Inventario.Count == 0 && credito > 0 ? "Conta sobre o estoque inteiro. Item com alíquota zero ou isento não entra. " : "";
+            : e.Inventario.Count == 0 && credito > 0 ? "Conta sobre o estoque inteiro. Item comprado com alíquota zero ou isento não entra. " : "";
         // A lei permite ainda a parte do estoque com crédito vedado por receita cumulativa (art. 381, III), que o programa não sabe medir.
         if (real && e.EstoqueComCredito > 0)
         {

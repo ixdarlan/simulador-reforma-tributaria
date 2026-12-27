@@ -744,6 +744,8 @@ public sealed class FornecedorNoMonofasicoVM(PerguntaDoFornecedor pergunta, Acti
     {
         RespostaDoFornecedor.Revende => "Revende",
         RespostaDoFornecedor.FabricaOuImporta => "Fabrica ou importa",
+        RespostaDoFornecedor.Fabrica => "Fabrica",
+        RespostaDoFornecedor.Importa => "Importa",
         RespostaDoFornecedor.Atacado => "Atacado",
         RespostaDoFornecedor.Varejo => "Varejo",
         _ => "Não sei",
