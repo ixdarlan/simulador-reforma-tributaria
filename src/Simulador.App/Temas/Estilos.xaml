@@ -292,7 +292,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ButtonBase">
-                    <Grid x:Name="raiz" Background="Transparent">
+                    <!-- A área que recebe o clique tem pelo menos 24 px de altura; o texto e a linha ficam no meio dela -->
+                    <Grid x:Name="raiz" Background="Transparent" MinHeight="{StaticResource AlturaDaOpcao}" MinWidth="{StaticResource AlturaDaOpcao}">
                         <VisualStateManager.CustomVisualStateManager>
                             <b:Movimento />
                         </VisualStateManager.CustomVisualStateManager>
@@ -307,10 +308,12 @@
                                 <VisualState x:Name="Disabled" Storyboard="{StaticResource Desligado}" />
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Border BorderBrush="{DynamicResource Borda}" BorderThickness="{StaticResource FioAbaixo}">
-                            <ContentPresenter />
-                        </Border>
-                        <Border x:Name="mouse" Opacity="0" BorderBrush="{DynamicResource Texto}" BorderThickness="{StaticResource FioAbaixo}" />
+                        <Grid VerticalAlignment="Center">
+                            <Border BorderBrush="{DynamicResource Borda}" BorderThickness="{StaticResource FioAbaixo}">
+                                <ContentPresenter />
+                            </Border>
+                            <Border x:Name="mouse" Opacity="0" BorderBrush="{DynamicResource Texto}" BorderThickness="{StaticResource FioAbaixo}" />
+                        </Grid>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.9.0 (em andamento)
+
+- Novas dicas: o que quer dizer "oficial", "informado", "interpretação" e "em disputa", o quadro do IBS no menu, "Tributação", "Anexo", "Sem crédito", "Sobra do mês" e outros. Textos mais claros em "Simples por fora", nas Hipóteses e no estoque.
+- Os botões com jeito de ligação passam a ter pelo menos 24 px de área de clique.
+
 ## 2.8.0 (2026-12-27)
 
 Compara a empresa nos quatro regimes, ano a ano, separa a sobra do mês do saldo credor e calcula o PIS e a Cofins à parte de quem fabrica ou importa monofásico no Simples.

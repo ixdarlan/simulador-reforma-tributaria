@@ -96,11 +96,11 @@ public sealed class HipotesesVM : Observavel
     public IReadOnlyList<Escolha> Escolhas =>
     [
         .. EscolheOInicio ? [Pergunta("Início da cobrança", ("Março de 2027, como no acordo do STF", EmMarco), ("Janeiro de 2027, como na lei", EmJaneiro))] : Array.Empty<Escolha>(),
-        Pergunta("CBS e IBS somados, de 2029 a 2033", ("26,5%, o teto que a lei persegue", Teto), ("27,91%, a estimativa do Comitê Gestor", Cgibs), ("29,2%, com a CBS de 2027 mantida", Mantida), ("Outra", Outra)),
+        Pergunta("CBS e IBS somados, de 2029 a 2033", ("26,5%, o teto que a lei quer respeitar", Teto), ("27,91%, a estimativa do Comitê Gestor", Cgibs), ("29,2%, com a CBS de 2027 mantida", Mantida), ("Outra", Outra)),
         Pergunta("CBS e IBS na base do ICMS e do ISS", ("Entram", NovosDentro), ("Ficam fora", NovosFora)),
         Pergunta("ISS na base do PIS e da Cofins", ("Dentro", IssDentro), ("Fora", IssFora)),
         .. PerguntaDoCorte ? [Pergunta("Revenda de monofásicos", ("Alíquota zero, sem o corte (interpretação)", SemCorte), ("10% da alíquota normal, com o corte da LC 224", ComCorte))] : Array.Empty<Escolha>(),
-        Pergunta("Metade de um centavo", ("Vai para o par, como na calculadora oficial", ParaPar), ("Vai para cima", ParaCima)),
+        Pergunta("Metade de um centavo", ("Vai ao centavo par, como na calculadora oficial", ParaPar), ("Vai para cima", ParaCima)),
     ];
 
     /// <summary>Quantas estão fora do padrão.</summary>
