@@ -152,6 +152,22 @@ public sealed class ArquivosTestes : IDisposable
         Assert.False(limpa.Arquivo.PodeDesfazer);
     }
 
+    /// <summary>O relatório de outra venda não pode sair com o cliente desta. Quem assina é o mesmo.</summary>
+    [Fact]
+    public void Outra_venda_sai_sem_o_cliente_do_relatorio()
+    {
+        var vm = Nova();
+        (vm.Venda.Relatorio.Cliente, vm.Venda.Relatorio.Responsavel) = ("Padaria Exemplo", "Ana Souza");
+
+        vm.Arquivo.Abrir(Exemplo("servico", "Loja.json"));
+        var aoAbrir = (vm.Venda.Relatorio.Cliente, vm.Venda.Relatorio.Responsavel);
+        vm.Venda.Relatorio.Cliente = "Padaria Exemplo";
+        vm.Arquivo.Nova();
+
+        Assert.Equal(("", "Ana Souza"), aoAbrir);
+        Assert.Equal(("", "Ana Souza"), (vm.Venda.Relatorio.Cliente, vm.Venda.Relatorio.Responsavel));
+    }
+
     [Fact]
     public void Onze_recentes_guardam_dez()
     {

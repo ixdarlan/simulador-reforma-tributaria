@@ -342,6 +342,8 @@ public sealed class ArquivoVM : Observavel
         {
             return false;
         }
+        // Outra venda pode ser de outro cliente. Quem assina continua o mesmo.
+        _venda.Relatorio.Cliente = "";
         // O arquivo é da comparação, e não da venda A: salvar a venda não pode escrever por cima dele.
         Usar(caso, new(comparacao is null ? caminho : null));
         _documento.Salvo = _venda.Caso;
@@ -361,6 +363,7 @@ public sealed class ArquivoVM : Observavel
         {
             return;
         }
+        _venda.Relatorio.Cliente = "";
         if (Caminho is not null || _venda.Caso != _inicial || _venda.Desatualizado)
         {
             Usar(_inicial, new() { Salvo = _inicial });

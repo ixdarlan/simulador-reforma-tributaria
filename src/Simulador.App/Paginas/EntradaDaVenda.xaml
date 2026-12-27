@@ -140,6 +140,16 @@
                             <Button Style="{StaticResource Ligacao}" FontSize="{StaticResource LetraPequena}" Content="Voltar ao padrão" Click="VoltarIcms" Visibility="{Binding IcmsInformado, Converter={StaticResource Ver}}" AutomationProperties.Name="Voltar ao ICMS padrão do estado" />
                         </WrapPanel>
                     </StackPanel>
+
+                    <StackPanel Visibility="{Binding PedeIdentificacao, Converter={StaticResource Ver}}">
+                        <TextBlock Style="{StaticResource Trecho}" Text="No relatório em PDF" />
+                        <c:Campo Nome="Cliente">
+                            <TextBox x:Name="CampoCliente" MaxLength="80" Text="{Binding Relatorio.Cliente, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cliente que o relatório identifica" />
+                        </c:Campo>
+                        <c:Campo Nome="Responsável">
+                            <TextBox x:Name="CampoResponsavel" MaxLength="80" Text="{Binding Relatorio.Responsavel, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Responsável que o relatório identifica" />
+                        </c:Campo>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </Border>

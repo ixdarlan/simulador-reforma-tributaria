@@ -35,7 +35,7 @@ public sealed class SimuladorVM : Observavel
     public SimuladorVM(TabelasEmbutidas tabelas)
     {
         _tabelas = tabelas;
-        Formulario = new FormularioVM(tabelas);
+        Formulario = new FormularioVM(tabelas) { Relatorio = Relatorio };
         Hipoteses = new HipotesesVM();
         Formulario.Mudou += Esperar;
         Hipoteses.Mudou += Esperar;
@@ -49,6 +49,9 @@ public sealed class SimuladorVM : Observavel
     public event Action<string>? Calculou;
 
     public FormularioVM Formulario { get; }
+
+    /// <summary>De quem o PDF fala e quem o assina. Não vai para o arquivo nem muda a conta.</summary>
+    public IdentificacaoVM Relatorio { get; } = new();
 
     public HipotesesVM Hipoteses { get; }
 
@@ -333,7 +336,19 @@ public sealed class SimuladorVM : Observavel
     public string ParaSalvar() => ArquivoDeCaso.Escrever(Caso);
 
     public byte[] Pdf(DateTime agora, byte[] normal, byte[] forte) =>
-        RelatorioPdf.Gerar(Operacao!, HipotesesDaConta, Resultado!, Periodo, h => Comparador.Comparar(Operacao!, h, _tabelas), new(VersaoDoPrograma, _tabelas.Versao, agora), normal, forte);
+        RelatorioPdf.Gerar(Operacao!, HipotesesDaConta, Resultado!, Periodo, h => Comparador.Comparar(Operacao!, h, _tabelas), Identificar(agora), normal, forte);
+
+    private Identificacao Identificar(DateTime agora)
+    {
+        var produto = Operacao!.Produto is { } codigo ? _tabelas.Busca.PorCodigo(codigo, Operacao.CategoriaDoSeletivo, Operacao.Classificacao) : null;
+        return new(VersaoDoPrograma, _tabelas.Versao, agora)
+        {
+            Cliente = Relatorio.Cliente,
+            Responsavel = Relatorio.Responsavel,
+            Produto = produto?.Nome,
+            Codigo = produto?.CodigoComSigla,
+        };
+    }
 
     public string TabelaParaColar() => Exportacao.TabelaParaColar(TodosOsPeriodos ? TabelaDoResultado.Montar(Resultado!) : TabelaDoResultado.Montar(Resultado!, Periodo));
 

@@ -218,7 +218,7 @@ public class MonofasicoTestes
         };
         var contas = new ContasDaEmpresa(new() { Nome = "Loja", Uf = "SP", Regime = RegimeVendedor.LucroReal, Grupos = [contrato] }, H, Casos.Tabelas);
 
-        var folha = RelatorioDoContrato.Folha(contas.Contrato("c")!, PaginasDaEmpresa.Contrato(contas, "c", "2027-03"), H, [], _ => null);
+        var folha = RelatorioDoContrato.Folha(contas.Contrato("c")!, PaginasDaEmpresa.Contrato(contas, "c", "2027-03"), "2027-03", H, [], _ => null);
 
         Assert.Equal(diz, folha.Notas.SelectMany(n => n.Textos).Any(t => t.Contains("monofásicos", StringComparison.Ordinal)));
     }

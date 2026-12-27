@@ -4,15 +4,32 @@ using static Simulador.Relatorio.FormatoBr;
 
 namespace Simulador.Relatorio;
 
-/// <summary>O que vai no rodapé: para saber, anos depois, de onde o número saiu.</summary>
-public sealed record Identificacao(string VersaoDoPrograma, string VersaoDasTabelas, DateTime GeradoEm);
+/// <summary>O que vai no rodapé, para saber anos depois de onde o número saiu, e de quem o relatório fala.</summary>
+public sealed record Identificacao(string VersaoDoPrograma, string VersaoDasTabelas, DateTime GeradoEm)
+{
+    public string? Cliente { get; init; }
+
+    public string? Responsavel { get; init; }
+
+    /// <summary>O nome do produto ou serviço escolhido. Nulo quando nenhum foi.</summary>
+    public string? Produto { get; init; }
+
+    /// <summary>"NCM 2202.10.00" ou "NBS 1.2201.11.00".</summary>
+    public string? Codigo { get; init; }
+}
+
+/// <summary>Uma conta aberta, linha a linha, para ir depois da tabela.</summary>
+public sealed record MemoriaDaFolha(string Titulo, IReadOnlyList<LinhaDeMemoria> Linhas);
 
 /// <summary>Uma tabela com o que dizer antes e depois dela, para caber em uma página.</summary>
 /// <param name="Linhas">O título e uma célula por coluna. As fortes são as dos totais.</param>
 public sealed record FolhaDeTabela(string Titulo, string Descricao, string Resposta, string Complemento, IReadOnlyList<string> Colunas,
-    IReadOnlyList<(string Titulo, IReadOnlyList<string> Celulas, bool Forte)> Linhas, IReadOnlyList<(string Titulo, IReadOnlyList<string> Textos)> Notas);
+    IReadOnlyList<(string Titulo, IReadOnlyList<string> Celulas, bool Forte)> Linhas, IReadOnlyList<(string Titulo, IReadOnlyList<string> Textos)> Notas)
+{
+    public IReadOnlyList<MemoriaDaFolha> Memorias { get; init; } = [];
+}
 
-/// <summary>Três páginas A4: a resposta, a conta do período e tudo o que a sustenta.</summary>
+/// <summary>Páginas A4: a resposta, a conta de hoje até o período e tudo o que a sustenta.</summary>
 public sealed class RelatorioPdf
 {
     private const double Largura = 595.28, Altura = 841.89, Margem = 48, Util = Largura - 2 * Margem;
@@ -43,16 +60,18 @@ public sealed class RelatorioPdf
         var pdf = new RelatorioPdf(normal, forte, id);
         var hipoteses = Textos.HipotesesUsadas(h, noPadrao => Textos.EfeitoNaVenda(r, calcular(noPadrao), periodo), r.Avisos.Any(a => a.Codigo == "monofasico-revenda"));
         pdf.Resposta(op, h, r, periodo, hipoteses);
-        pdf.Memoria(r, periodo);
+        var ate = r.Periodos.TakeWhile(a => a.Periodo != periodo).Select(a => a.Periodo).Prepend(r.Hoje.Periodo).Append(periodo).Distinct();
+        pdf.Memorias([.. ate.Select(p => new MemoriaDaFolha("Memória de cálculo: " + Textos.Longo(p), r.MemoriaDe(p)))]);
         pdf.Sustentacao(op, h, r, hipoteses);
         return pdf._doc.Gerar("Simulador da Reforma Tributária: " + Textos.DescreverVenda(op), "Simulador da Reforma Tributária " + id.VersaoDoPrograma, id.GeradoEm);
     }
 
-    /// <summary>Uma folha só, para anexar a um pedido ou levar a uma conversa.</summary>
+    /// <summary>A tabela em uma folha, para anexar a um pedido ou levar a uma conversa, e as contas dela, quando há.</summary>
     public static byte[] Gerar(FolhaDeTabela folha, Identificacao id, byte[] normal, byte[] forte)
     {
         var pdf = new RelatorioPdf(normal, forte, id);
         pdf.NovaPagina(folha.Titulo);
+        pdf.Quem();
         pdf.Paragrafo(folha.Descricao, pdf._normal, 10.5, Apoio);
         pdf._y += 6;
         pdf.Paragrafo(folha.Resposta, pdf._forte, 14, Tinta);
@@ -71,6 +90,7 @@ public sealed class RelatorioPdf
                 pdf.Paragrafo(texto, pdf._normal, 9.5, Tinta);
             }
         }
+        pdf.Memorias(folha.Memorias);
         return pdf._doc.Gerar("Simulador da Reforma Tributária: " + folha.Titulo, "Simulador da Reforma Tributária " + id.VersaoDoPrograma, id.GeradoEm);
     }
 
@@ -101,6 +121,8 @@ public sealed class RelatorioPdf
     private void Resposta(Operacao op, Hipoteses h, Resultado r, string periodo, IReadOnlyList<(string Texto, bool ForaDoPadrao)> hipoteses)
     {
         NovaPagina("Simulador da Reforma Tributária");
+        Quem();
+        Paragrafo(Textos.LinhaDoProduto(op, _id.Produto, _id.Codigo), _normal, 10.5, Tinta);
         Paragrafo(Textos.DescreverVenda(op) + ".", _normal, 10.5, Apoio);
         _y += 6;
         Paragrafo(Textos.Frase(r, h, periodo), _forte, 14, Tinta);
@@ -125,23 +147,40 @@ public sealed class RelatorioPdf
         }
     }
 
-    private void Memoria(Resultado r, string periodo)
+    private void Quem()
     {
-        var linhas = r.MemoriaDe(periodo);
-        NovaPagina("Memória de cálculo: " + Textos.Longo(periodo));
-        foreach (var l in linhas)
+        foreach (var (nome, valor) in new[] { ("Cliente", _id.Cliente), ("Responsável", _id.Responsavel) })
         {
-            Garantir(34);
-            _pagina.Texto(_forte, 10, Margem, _y, l.Titulo, Tinta);
-            Direita(_forte, 10, Margem + Util - 78, _y, Textos.Valor(l), Tinta);
-            Direita(_normal, 9, Margem + Util, _y, l.Situacao.Nome(), Apoio);
-            _y += 13;
-            Paragrafo(Textos.Conta(l), _normal, 9.5, Apoio, Util - 150);
-            _y += 5;
+            if (!string.IsNullOrWhiteSpace(valor))
+            {
+                Paragrafo($"{nome}: {valor.Trim()}", _forte, 10.5, Tinta);
+            }
         }
-        _y += 6;
-        Titulo("Fontes desta conta");
-        Fontes(linhas.SelectMany(l => l.Fontes));
+    }
+
+    private void Memorias(IReadOnlyList<MemoriaDaFolha> memorias)
+    {
+        foreach (var memoria in memorias)
+        {
+            NovaPagina(memoria.Titulo);
+            foreach (var l in memoria.Linhas)
+            {
+                Garantir(46);
+                _pagina.Texto(_forte, 10, Margem, _y, l.Titulo, Tinta);
+                Direita(_forte, 10, Margem + Util - 78, _y, Textos.Valor(l), Tinta);
+                Direita(_normal, 9, Margem + Util, _y, l.Situacao.Nome(), Apoio);
+                _y += 13;
+                Paragrafo(Textos.Conta(l), _normal, 9.5, Apoio, Util - 150);
+                Paragrafo("Norma: " + string.Join("; ", l.Fontes.Select(f => f.Norma).Distinct()), _normal, 7.5, Apoio);
+                _y += 5;
+            }
+        }
+        if (memorias.Count > 0)
+        {
+            _y += 6;
+            Titulo("Fontes destas contas");
+            Fontes(memorias.SelectMany(m => m.Linhas).SelectMany(l => l.Fontes));
+        }
     }
 
     private void Sustentacao(Operacao op, Hipoteses h, Resultado r, IReadOnlyList<(string Texto, bool ForaDoPadrao)> hipoteses)

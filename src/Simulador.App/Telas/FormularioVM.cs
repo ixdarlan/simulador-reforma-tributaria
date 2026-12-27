@@ -122,6 +122,11 @@ public sealed class FormularioVM : Observavel
     /// <summary>Alguma coisa mudou: hora de refazer a conta. Leva o nome do campo quando é texto digitado.</summary>
     public event Action<string>? Mudou;
 
+    /// <summary>Só o formulário de Uma venda e o de Preço para sobrar, que saem em PDF, pedem a identificação.</summary>
+    public IdentificacaoVM? Relatorio { get; init; }
+
+    public bool PedeIdentificacao => Relatorio is not null;
+
     public static IReadOnlyList<Opcao<RegimeVendedor>> Vendedores { get; } = [.. Enum.GetValues<RegimeVendedor>().Select(v => new Opcao<RegimeVendedor>(v, v.Nome()))];
 
     public static IReadOnlyList<Opcao<TipoComprador>> Compradores { get; } =
@@ -514,7 +519,7 @@ public sealed class FormularioVM : Observavel
     public string BuscaEmVoz => !ListaAberta ? "" : NadaEncontrado ? SemAchado : $"{Achados.Count} na lista. Seta para baixo para escolher";
 
     /// <summary>"NCM 1006.30", embaixo do campo.</summary>
-    public string CodigoDoProduto => Produto is null ? "" : $"{(Produto.Servico ? "NBS" : "NCM")} {Produto.CodigoFormatado}";
+    public string CodigoDoProduto => Produto?.CodigoComSigla ?? "";
 
     public string NomeDoItem => Servico ? "Serviço" : "Produto";
 

@@ -89,6 +89,9 @@ public static class CalculoDaEmpresa
     {
         public decimal CreditoDoCliente { get; init; }
 
+        /// <summary>A conta do crédito e do custo de quem compra. Vazia quando ele não toma crédito.</summary>
+        public IReadOnlyList<LinhaDeMemoria> MemoriaDoComprador { get; init; } = [];
+
         /// <summary>O da nota, dê ele crédito ou não.</summary>
         public decimal Icms { get; init; }
 
@@ -252,11 +255,15 @@ public static class CalculoDaEmpresa
         };
     }
 
-    private static Linha Vendida(Grupo g, Apuracao a, bool sistemaDeHoje, ITabelas t) =>
-        new(g, a.PrecoFinal, Parcelas(a.Tributos, a, g.Operacao.Vendedor == RegimeVendedor.SimplesNacional), a.Situacao, a.Memoria)
+    private static Linha Vendida(Grupo g, Apuracao a, bool sistemaDeHoje, ITabelas t)
+    {
+        var comprador = CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t);
+        return new(g, a.PrecoFinal, Parcelas(a.Tributos, a, g.Operacao.Vendedor == RegimeVendedor.SimplesNacional), a.Situacao, a.Memoria)
         {
-            CreditoDoCliente = CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t).Creditos,
+            CreditoDoCliente = comprador.Creditos,
+            MemoriaDoComprador = comprador.Memoria,
         };
+    }
 
     /// <summary>O preço de compra anda com o imposto do fornecedor, na medida do repasse, mesmo quando a empresa segura o dela.</summary>
     internal static List<Linha> DaCompra(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)

@@ -138,6 +138,7 @@ public sealed class JanelaVM : Observavel
             [Pagina.Contratos] = new ContratosVM(Venda, tabelas, Empresa),
         };
         IrPara = new(this, tabelas);
+        Empresa.Contratos.Relatorio = Venda.Relatorio;
         // Quem abre um arquivo quer ver a venda dele.
         Arquivo.Trocou += () =>
         {
