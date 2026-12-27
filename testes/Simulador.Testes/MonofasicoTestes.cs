@@ -233,6 +233,48 @@ public class MonofasicoTestes
         Assert.Equal("Revenda de monofásicos: alíquota zero em A, 10% da alíquota normal em B", Assert.Single(mudancas).ToString());
     }
 
+    // A lei zera os códigos antigos; a tabela NCM do programa só tem os que entraram no lugar.
+    [Theory]
+    [InlineData("30024910", "remedios")]
+    [InlineData("30024992", "remedios")]
+    [InlineData("85071010", "autopecas")]
+    [InlineData("85071090", "autopecas")]
+    [InlineData("90303321", "autopecas")]
+    public void Codigo_novo_da_tabela_NCM_segue_a_regra_do_antigo(string ncm, string tipo) =>
+        Assert.Equal((tipo, false), (Casos.Tabelas.RegraDoPisCofins(ncm)?.Tipo, Casos.Tabelas.RegraDoPisCofins(ncm)!.Confirmar));
+
+    [Theory]
+    [InlineData("30024999", "remédios", "inoculante")]
+    [InlineData("84139190", "autopeças", "Lei 10.485")]
+    public void Codigo_em_que_cabe_o_monofasico_e_outra_coisa_pergunta_pelos_dois(string ncm, string um, string outro)
+    {
+        var falta = Falta(Venda(ncm, PapelDoVendedor.Fabrica));
+
+        Assert.Contains(um, falta, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(outro, falta, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Quem compra para uso próprio é consumidor: não há o que perguntar sobre o que ele faz.
+    [Theory]
+    [InlineData(Refrigerante, "85.28")]
+    [InlineData(Autopeca, "107.42")]
+    public void Compra_para_uso_proprio_paga_como_a_do_consumidor(string ncm, string esperado)
+    {
+        var venda = Venda(ncm, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal) with { CompradorRevende = false };
+
+        Assert.Null(Falta(venda));
+        Assert.Equal(D(esperado), PisECofins(venda));
+    }
+
+    // O fabricante que usa a autopeça na produção compra para produzir; no uso próprio ele é consumidor.
+    [Fact]
+    public void Autopeca_para_uso_proprio_do_fabricante_paga_a_cheia() =>
+        Assert.Equal(D("107.42"), PisECofins(Venda(Autopeca, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal, atividade: AtividadeDoComprador.Fabricante) with { CompradorRevende = false }));
+
+    [Fact]
+    public void Bebida_para_uso_proprio_nao_segue_a_atividade_que_ficou_na_venda() =>
+        Assert.Equal(D("85.28"), PisECofins(Venda(Refrigerante, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal, atividade: AtividadeDoComprador.Atacado) with { CompradorRevende = false }));
+
     private static DadosDaEmpresa Loja(Area area, params PapelNoMonofasico[] papeis) => new()
     {
         Nome = "Loja",

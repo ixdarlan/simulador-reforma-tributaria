@@ -310,7 +310,7 @@ public sealed class FormularioVM : Observavel
 
     public bool VerRevenda => Papel == PapelDoVendedor.Revende && TipoDoMonofasico is not null;
 
-    public bool VerAtividade => VerUsoDaCompra && TipoDoMonofasico switch
+    public bool VerAtividade => VerUsoDaCompra && CompradorRevende && TipoDoMonofasico switch
     {
         "bebidasFrias" => Papel != PapelDoVendedor.Revende || _revenda == TipoDeRevenda.Atacado,
         "autopecas" => Papel != PapelDoVendedor.Revende,
