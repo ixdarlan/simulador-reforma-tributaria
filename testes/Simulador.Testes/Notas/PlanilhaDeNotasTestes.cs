@@ -285,4 +285,20 @@ public class PlanilhaDeNotasTestes
         Assert.Empty(r.Notas);
         Assert.Contains(r.Avisos, a => a.StartsWith("Linha 2:", StringComparison.Ordinal) && a.Length < 200);
     }
+
+    // Achado do QA: sem o CST, a gasolina era somada às vendas com a alíquota cheia.
+    [Fact]
+    public void Combustivel_sem_o_CST_fica_fora_pelo_NCM_com_valor_e_motivo()
+    {
+        // Arrange
+        var lidas = Ler(Cabecalho, "1;5656;Gasolina;27101259;100,00;18", "2;5656;Diesel;2710.19.21;200,00;18", "3;5656;Lubrificante;27101932;50,00;18").Notas;
+
+        // Act
+        var mes = SomaDasNotas.Montar(NotasDoMes.Separar(lidas, new HashSet<string>()), null, RegimeVendedor.LucroPresumido, new Hipoteses(), Casos.Tabelas);
+
+        // Assert
+        Assert.Equal(50m, mes.Empresa.Grupos.Sum(g => g.Operacao.ValorDaOperacao));
+        var fora = Assert.Single(mes.Fora);
+        Assert.Equal((300m, 2, "Combustível, com imposto cobrado uma vez só: o programa não calcula."), (fora.Valor, fora.Itens, fora.Motivo));
+    }
 }

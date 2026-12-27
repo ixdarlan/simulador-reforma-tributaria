@@ -376,11 +376,14 @@ public static class PlanilhaDeNotas
         ItemDaNota Item(Linha l, int ordem, string nome, decimal valor)
         {
             var cst = string.Concat(Na(l, Coluna.Cst).Trim().TakeWhile(char.IsAsciiDigit));
+            var ncm = temItens ? string.Concat(Na(l, Coluna.Ncm).Where(char.IsAsciiDigit)) : "";
             return new()
             {
                 Numero = ordem,
                 Nome = nome,
-                Ncm = temItens ? string.Concat(Na(l, Coluna.Ncm).Where(char.IsAsciiDigit)) : "",
+                Ncm = ncm,
+                // A planilha pode não trazer o CST: o NCM do regime monofásico dos combustíveis (classificação 620) já diz.
+                Combustivel = t.Busca.PorCodigo(ncm, null) is { } produto && produto.Classificacao.Codigo.StartsWith("620", StringComparison.Ordinal),
                 Cfop = l.Cfop,
                 Valor = valor,
                 // O Excel grava 02 como 2 numa coluna de número.
