@@ -201,6 +201,8 @@ Sem compras informadas, a comparação é só sobre a venda, e a tela diz "antes
 
 Cada tributo abate só o seu débito (ICMS, PIS e Cofins, CBS, IBS). O que passa é saldo credor, em linha separada. Venda sem ICMS não usa o ICMS da compra (LC 87, art. 20, § 3º). A conta supõe compra para revenda ou insumo, de fornecedor do regime normal, pagando CBS e IBS cheios. Ficam fora: energia, aluguel e máquinas; o fornecedor do Simples; o crédito de bebidas pelo valor da nota (Lei 13.097, art. 30); e a anulação do crédito em venda isenta ou imune (LC 214, art. 51). As compras não são gravadas no arquivo da comparação.
 
+Até fevereiro de 2027, quem é do Lucro Real e compra para revender também não toma os 9,25% de PIS e Cofins do monofásico comprado de fornecedor do Simples: fica só o ICMS (Leis 10.637 e 10.833, art. 3º, I, "b"). Vale também em Uma venda, Fornecedores, Empresa e no PDF do contrato. Quem usa o produto na produção perde o crédito só quando o PIS e a Cofins saem do DAS do fornecedor; mantém quando ele fabrica ou importa, ou é atacadista de bebidas (interpretação do art. 3º, § 2º, II). O crédito próprio de quem compra como atacadista de bebidas ainda não é calculado: a conta mostra zero e avisa.
+
 ## 6. Simples Nacional
 
 ### 6.1 Alíquota efetiva
