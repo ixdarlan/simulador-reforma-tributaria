@@ -16,22 +16,32 @@ public static class RelatorioDoContrato
         var (v, op) = (k.Contrato.Vigencia!, k.Contrato.Operacao);
         var nome = k.Contrato.Nome.Length > 0 ? k.Contrato.Nome : "Contrato";
         var preco = v.PrecoTravado ? "com o preço travado" : "com os impostos somados ao preço";
+        // No Simples, o que sobra para quem vende segue a alíquota do DAS, e dela se chega à receita. Este PDF pode ir a
+        // terceiros: saem as duas colunas, o total delas na resposta e no efeito das hipóteses.
+        var semSobra = op.Vendedor == RegimeVendedor.SimplesNacional;
+        IReadOnlyList<string> Colunas(IReadOnlyList<string> todas) => semSobra ? [.. todas.Take(2)] : todas;
+        // Sem preço travado, decide só pelo preço a cobrar: "nada muda" também dependeria da sobra escondida.
+        var ate = $"até {v.Fim.Month:00}/{v.Fim.Year}";
+        var resposta = !semSobra ? p.Resposta
+            : v.PrecoTravado ? $"O preço está travado {ate}."
+            : Math.Abs(k.ACobrar) <= Indicador.Tolerancia ? $"O preço combinado aguenta {ate}: nada muda."
+            : p.Resposta;
         return new(
             "Contrato e reforma tributária",
             $"{nome}: {Reais(k.PrecoDeHoje)} por mês, de {Data(v.Inicio)} a {Data(v.Fim)}, {preco}. {Textos.DescreverVenda(op)}.",
-            p.Resposta,
+            resposta,
             p.Complemento,
-            p.Tabela.Colunas,
-            [.. p.Tabela.Linhas.Select(l => (l.Titulo, (IReadOnlyList<string>)[.. l.Celulas.Select(c => c.Texto)], l.Forte))],
+            Colunas(p.Tabela.Colunas),
+            [.. p.Tabela.Linhas.Select(l => (l.Titulo, Colunas([.. l.Celulas.Select(c => c.Texto)]), l.Forte))],
             [
                 ("Partes", Partes(k, produto)),
                 ("Como a conta é feita",
                 [
                     "Para sobrar igual: o preço do mês que deixa a quem vende, depois dos impostos, o mesmo que hoje.",
-                    "Travado, sobra: o que fica para quem vende, depois dos impostos, se o preço continuar o de hoje.",
+                    .. semSobra ? Array.Empty<string>() : ["Travado, sobra: o que fica para quem vende, depois dos impostos, se o preço continuar o de hoje."],
                     "Cada mês do contrato vale pelo período em que ele cai. Depois de 2033, vale a regra de 2033.",
                 ]),
-                ("Hipóteses usadas", [.. Textos.HipotesesUsadas(h, noPadrao => Efeito(k, calcular(noPadrao)), k.RevendeMonofasico).Select(x => x.Texto)]),
+                ("Hipóteses usadas", [.. Textos.HipotesesUsadas(h, noPadrao => Efeito(k, calcular(noPadrao), semSobra), k.RevendeMonofasico).Select(x => x.Texto)]),
                 ("O que a lei diz", [p.Limite, PaginasDaEmpresa.Estimativa]),
                 .. avisos is { Count: > 0 } ? new (string, IReadOnlyList<string>)[] { ("Avisos da conta", avisos) } : [],
             ])
@@ -76,7 +86,7 @@ public static class RelatorioDoContrato
     }
 
     /// <summary>Quanto o contrato inteiro muda por causa de uma hipótese. <paramref name="padrao"/> é a conta sem ela.</summary>
-    private static string Efeito(ContaDoContrato agora, ContaDoContrato? padrao)
+    private static string Efeito(ContaDoContrato agora, ContaDoContrato? padrao, bool semSobra)
     {
         if (padrao is null)
         {
@@ -91,7 +101,10 @@ public static class RelatorioDoContrato
             }
         }
         Se("a cobrar para sobrar igual", agora.ACobrar - padrao.ACobrar);
-        Se("perda com o preço travado", agora.AMenos - padrao.AMenos);
-        return partes.Count == 0 ? "Não muda os totais do contrato." : $"Efeito no contrato inteiro, contra o padrão: {string.Join(", ", partes)}.";
+        if (!semSobra)
+        {
+            Se("perda com o preço travado", agora.AMenos - padrao.AMenos);
+        }
+        return partes.Count == 0 ? (semSobra ? "Não muda o preço a cobrar no contrato." : "Não muda os totais do contrato.") : $"Efeito no contrato inteiro, contra o padrão: {string.Join(", ", partes)}.";
     }
 }
