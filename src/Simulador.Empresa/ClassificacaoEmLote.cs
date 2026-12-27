@@ -62,14 +62,14 @@ public static class ClassificacaoEmLote
         return $"{total}: {string.Join(", ", partes.Where(p => p.Length > 0))}.";
     }
 
-    /// <summary>"Regra geral", "−60%", "Alíquota zero"; com o Seletivo, se houver.</summary>
+    /// <summary>"Regra geral", "Redução de 60% da alíquota", "Alíquota zero"; com o Seletivo, se houver.</summary>
     public static string Regra(ProdutoEncontrado p)
     {
         var c = p.Classificacao;
         var regra = !c.TemConta ? "Regra própria"
             : c.ReducaoCbs != c.ReducaoIbs ? $"CBS −{c.ReducaoCbs:0.##}%, IBS −{c.ReducaoIbs:0.##}%".Replace('.', ',')
             : c.ReducaoCbs == 100 ? "Alíquota zero"
-            : c.ReducaoCbs == 0 ? "Regra geral" : $"−{c.ReducaoCbs:0.##}%".Replace('.', ',');
+            : c.ReducaoCbs == 0 ? "Regra geral" : $"Redução de {c.ReducaoCbs:0.##}% da alíquota".Replace('.', ',');
         return p.Seletivo is null ? regra : regra + " e Seletivo";
     }
 

@@ -178,7 +178,7 @@ public sealed class EstoqueContratosECadastrosTestes
         var salva = vm.Empresa.ParaSalvar();
         k.Fim = "12/2020";
         EmDia(vm);
-        Assert.Equal(("O fim vem depois do começo.", true), (k.ErroDasDatas, vm.Desatualizado));
+        Assert.Equal(("O fim precisa ser igual ou posterior ao começo. Corrija o mês final.", true), (k.ErroDasDatas, vm.Desatualizado));
         Assert.Equal(["Datas de Manutenção"], vm.Empresa.CamposErrados);
         k.Fim = "13/2030";
         Assert.StartsWith("Escreva o mês e o ano", k.ErroDasDatas);
@@ -249,8 +249,13 @@ public sealed class EstoqueContratosECadastrosTestes
         var linha = Assert.Single(vm.Cadastros.Linhas);
         var escolha = Palco.Dentro<ComboBox>(pagina.Tabela).Single(c => c.IsVisible);
         Assert.Null(escolha.SelectedValue);
+        // O critério da escolha aparece na tela e conta as regras do NCM.
+        var criterio = $"Este NCM tem {linha.Opcoes.Count} regras.";
+        Assert.StartsWith(criterio, linha.Criterio);
+        Assert.Contains(Palco.Dentro<TextBlock>(pagina.Tabela), t => t.IsVisible && t.Text.StartsWith(criterio, StringComparison.Ordinal));
         escolha.SelectedIndex = 1;
         Palco.Assentar();
+        Assert.StartsWith(criterio, linha.Criterio);
         Assert.Equal(("200013", "Alíquota zero", "0"), (linha.Classificacao, linha.Regra, vm.Cadastros.QuantosPedem));
         // A linha escolhida só sai da lista quando a pessoa muda de lista.
         Assert.Single(vm.Cadastros.Linhas);
@@ -260,6 +265,19 @@ public sealed class EstoqueContratosECadastrosTestes
         Assert.Contains("Pacote de higiene;9619.00.00;200013;100;100;não;", vm.Cadastros.Csv());
         vm.Cadastros.SemNcm = true;
         Assert.Equal(["Caixa organizadora", "Feijão do fornecedor novo"], vm.Cadastros.Linhas.Select(l => l.Nome));
+    });
+
+    [Fact]
+    public void Cadastros_copiado_nao_leva_formula() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        vm.Cadastros.Colar("Produto\tNCM\n=1+1\t39241000");
+
+        // Act
+        var copiado = vm.Cadastros.TabelaParaColar();
+
+        // Assert
+        Assert.Contains("\r\n'=1+1\t3924.10.00\t", copiado);
     });
 
     [Fact]
