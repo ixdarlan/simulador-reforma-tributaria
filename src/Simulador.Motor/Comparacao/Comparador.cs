@@ -36,6 +36,9 @@ public static class Comparador
             ? [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo is "pis-cofins-efd" or "monofasico-revenda" || a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))]
             : [];
 
+    /// <summary>Só o que se avisa do crédito de quem compra: na compra de uma empresa, o DAS do fornecedor não é assunto.</summary>
+    public static IReadOnlyList<Aviso> AvisosDoCredito(Operacao op, Hipoteses h, ITabelas t) => [.. AvisosDoPisCofins.DoCredito(op, h, t)];
+
     /// <summary>O monofásico do PIS e da Cofins vale até o mês anterior ao começo da CBS.</summary>
     public static string UltimoMesDoMonofasico(Hipoteses h) => h.InicioDaCobranca == Hipoteses.Marco ? "fevereiro de 2027" : "dezembro de 2026";
 

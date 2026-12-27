@@ -23,6 +23,7 @@
 
 **Monofásicos no Simples**
 
+- **O crédito de quem compra para revender cai, até fevereiro de 2027:** o Lucro Real não toma mais os 9,25% de PIS e Cofins no monofásico comprado de fornecedor do Simples (Leis 10.637 e 10.833, art. 3º, I, "b"); fica o ICMS. Vale em Uma venda, Comparar, Fornecedores, Empresa e no PDF do contrato. Quem usa o produto na produção também perde os 9,25% quando o fornecedor do Simples revende e o PIS e a Cofins saem do DAS dele; mantém quando ele fabrica ou importa, ou é atacadista de bebidas. Mercadoria comum e cesta não mudam. O crédito próprio do atacadista de bebidas ainda não é calculado (a conta mostra zero), e produto cujo código pede confirmação segue com os 9,25%: nos dois casos a conta avisa.
 - **O DAS de hoje de quem revende produto monofásico fica menor:** o PIS e a Cofins saem dele (na bebida fria, só no varejo). Na bebida, a tela pergunta se a revenda é no atacado ou no varejo. A conta de quem fabrica ou importa ainda não é feita, e o programa avisa.
 
 **Comparar com o crédito das compras**
