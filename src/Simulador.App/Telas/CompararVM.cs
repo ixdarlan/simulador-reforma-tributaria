@@ -29,7 +29,7 @@ public sealed class CompararVM : FerramentaVM
     public override IReadOnlyList<Mudanca> Mudancas => _mudancas;
 
     public override string Limite => ComCompras
-        ? "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê. Crédito de energia, aluguel e máquinas, compra de quem está no Simples e venda isenta ou imune não entram nesta conta. "
+        ? "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê. Não entram nesta conta: o crédito de compra de quem está no Simples, o de bebidas no atacado (pelo valor da nota), o de energia, aluguel e máquinas, e a anulação em venda isenta ou imune. "
             + "A compra entra como se pagasse CBS e IBS cheios: deixe fora a que tem alíquota zero na reforma."
         : OutroRegime
             ? "O programa não recomenda um regime: isso depende da folha, do lucro e dos créditos das compras, que esta conta só vê se você informar as compras."
@@ -40,7 +40,7 @@ public sealed class CompararVM : FerramentaVM
 
     private bool ComCompras => _comprado.ValorNasNotas > 0;
 
-    protected override string Ressalva => ComCompras ? "Crédito só das compras informadas, com o preço do fornecedor mantido. Energia, aluguel e máquinas não entram."
+    protected override string Ressalva => ComCompras ? "Crédito só das compras informadas, com o preço do fornecedor mantido. Fornecedor do Simples, bebidas no atacado, energia, aluguel e máquinas não entram."
         : OutroRegime ? "A diferença é só sobre a venda, antes dos créditos das compras." : "";
 
     public override string Acao => TemMudancas ? "Igualar a A" : "";

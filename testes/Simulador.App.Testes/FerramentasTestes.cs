@@ -270,6 +270,7 @@ public sealed class FerramentasTestes
         Assert.Equal(("102,34", "35,23"), (Linha(f, "A pagar em A")[0], Linha(f, "A pagar em B")[0]));
         Assert.Equal(("153,51", "0,00"), (Linha(f, "Crédito das compras em A")[0], Linha(f, "Crédito das compras em B")[0]));
         Assert.Contains("Crédito só das compras informadas", f.Csv());
+        Assert.All(["quem está no Simples", "bebidas no atacado", "energia, aluguel e máquinas"], fica => Assert.Contains(fica, f.Limite));
     }
 
     [Fact]
