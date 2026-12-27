@@ -119,6 +119,20 @@ public class LeitorDaNfeTestes
         Assert.Equal("Fulana de Tal", aEmpresa.NomeDoDestinatario);
     }
 
+    // O MEI aberto antes de 12/12/2022 pode ter o CPF no nome, e o CPF não é lido (decisão 14).
+    [Theory]
+    [InlineData("MARIA DA SILVA 123.456.789-09", "MARIA DA SILVA")]
+    [InlineData("MARIA DA SILVA 12345678909", "MARIA DA SILVA")]
+    [InlineData("123.456.789-09 - MARIA DA SILVA", "MARIA DA SILVA")]
+    [InlineData("12345678909", "")]
+    [InlineData("12.345.678 MARIA DA SILVA", "12.345.678 MARIA DA SILVA")]
+    public void O_CPF_no_nome_da_empresa_sai(string escrito, string lido)
+    {
+        var xml = Nota(Item()).Replace("Loja Segredo Ltda", escrito, StringComparison.Ordinal);
+
+        Assert.Equal(lido, Ler(xml).NomeDoEmitente);
+    }
+
     [Fact]
     public void Nota_de_teste_sem_protocolo_devolucao_e_entrada_sao_ditas()
     {

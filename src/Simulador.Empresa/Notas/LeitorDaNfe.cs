@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -28,7 +29,7 @@ public sealed record ArquivoXml(NotaFiscal? Nota, string? Cancelada);
 /// Lê o XML de uma NF-e modelo 55, sozinho ou com o protocolo. Sem DTD, sem endereço externo, com limite de tamanho
 /// e de aninhamento. O arquivo é lido e esquecido: nada é copiado nem guardado.
 /// </summary>
-public static class LeitorDaNfe
+public static partial class LeitorDaNfe
 {
     /// <summary>A Sefaz limita a nota a 500 KB. Com o protocolo e folga, isto sobra.</summary>
     private const int MaiorArquivo = 2_000_000;
@@ -180,8 +181,12 @@ public static class LeitorDaNfe
     // O CPF não é lido.
     private static string? Empresa(XElement quem) => ResumoDaEmpresa(Texto(quem, "CNPJ"));
 
-    // O nome de pessoa, com CPF, também não é lido.
-    private static string? NomeDaEmpresa(XElement quem) => Empresa(quem) is null ? null : Nome(Texto(quem, "xNome"));
+    // O nome de pessoa, com CPF, também não é lido. O do MEI antigo pode terminar no CPF dele, que sai antes do corte.
+    private static string? NomeDaEmpresa(XElement quem) =>
+        Empresa(quem) is null ? null : Nome(Cpf().Replace(Texto(quem, "xNome"), " ")).Trim(' ', '-');
+
+    [GeneratedRegex(@"(?<!\d)\d{3}[.\s]?\d{3}[.\s]?\d{3}[-./\s]?\d{2}(?!\d)")]
+    private static partial Regex Cpf();
 
     private static string? Resumo(string texto) => texto.Length == 0 ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texto)));
 
