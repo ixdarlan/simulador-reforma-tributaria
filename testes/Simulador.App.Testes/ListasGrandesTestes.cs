@@ -72,7 +72,7 @@ public sealed class ListasGrandesTestes
     /// <summary>
     /// O alvo é 300 ms num computador comum, mas um limite em milissegundos falha pela lentidão da máquina do CI.
     /// Por isso a lista no máximo é comparada com uma pequena, na mesma máquina, uma e outra alternadas em duas voltas.
-    /// No CI, sozinha, a do máximo custa até 3 vezes a pequena; um atraso que cresce com a lista, de 1 ms a cada 8 linhas, passa de 7 vezes.
+    /// No CI, sozinha, a do máximo custa até 3 vezes a pequena; um atraso que cresce com a lista, de 1 ms a cada 8 linhas, passa de 5 vezes.
     /// </summary>
     [Fact]
     public void Com_o_maximo_de_linhas_mudar_um_valor_responde_logo()
