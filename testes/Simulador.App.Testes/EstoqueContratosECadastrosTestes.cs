@@ -17,7 +17,7 @@ namespace Simulador.App.Testes;
 /// <summary>As três páginas da 2.5.0 na janela de verdade.</summary>
 public sealed class EstoqueContratosECadastrosTestes
 {
-    private const string Estoque = "Item\tNCM\tCusto\tAlíquota\nPanela\t7323.93.00\t100.000,00\t9,25\nArroz\t1006.30.21\t20.000,00\t0";
+    private const string Estoque = "Item\tNCM\tCusto\tAlíquota\nPanela\t7323.93.00\t100.000,00\t9,25\nCopo\t3924.10.00\t20.000,00\t0";
 
     private static void Clicar(ButtonBase botao)
     {

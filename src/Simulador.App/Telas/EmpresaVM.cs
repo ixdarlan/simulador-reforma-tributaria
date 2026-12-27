@@ -631,6 +631,8 @@ public sealed class EmpresaVM : Observavel
         PerguntarOsPapeis();
         _historico.Guardar(new(ParaGuardar(), _documento), campo, _relogio());
         Avisar();
+        // A lista de meses muda com o início da cobrança, e quem a troca esquece o escolhido: ele é dito de novo, depois dela.
+        Avisar(nameof(MesDoPedido));
         Calculou?.Invoke();
     }
 
