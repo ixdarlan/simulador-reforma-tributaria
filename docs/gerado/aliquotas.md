@@ -89,10 +89,10 @@ Tabelas de 2026-12-26. São 140 valores, cada um com vigência, situação e fon
 | `cofins.cumulativo.2026` | 3% | 01/01/2026 | 28/02/2027 | oficial | Telefonia, internet e transporte de passageiros ficam no cumulativo mesmo no Lucro Real | [Lei 9.718/1998](https://www.planalto.gov.br/ccivil_03/leis/l9718compilada.htm); [Lei 10.833/2003, arts. 10 e 15](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm) |
 | `pis.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
 | `cofins.zero.2026` | 0% | 01/01/2026 | 28/02/2027 | informado | Produto de alíquota zero, indicado por você | [Informado por você](https://github.com/ixdarlan/simulador-reforma-tributaria/blob/main/docs/metodologia.md) |
-| `pis.realCorte.2026` | 0,165% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `cofins.realCorte.2026` | 0,76% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `pis.presumidoCorte.2026` | 0,065% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
-| `cofins.presumidoCorte.2026` | 0,3% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, lida em fonte secundária](https://www.mattosfilho.com.br/unico/receita-federal-reducao-beneficios/) |
+| `pis.realCorte.2026` | 0,165% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, texto do Planalto](https://www.planalto.gov.br/ccivil_03/leis/LCP/Lcp224.htm) |
+| `cofins.realCorte.2026` | 0,76% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, texto do Planalto](https://www.planalto.gov.br/ccivil_03/leis/LCP/Lcp224.htm) |
+| `pis.presumidoCorte.2026` | 0,065% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, texto do Planalto](https://www.planalto.gov.br/ccivil_03/leis/LCP/Lcp224.htm) |
+| `cofins.presumidoCorte.2026` | 0,3% | 01/01/2026 | 28/02/2027 | em disputa | Alíquota zero com o corte de 10% da LC 224 | [LC 224/2025, texto do Planalto](https://www.planalto.gov.br/ccivil_03/leis/LCP/Lcp224.htm) |
 
 ## Simples Nacional
 
