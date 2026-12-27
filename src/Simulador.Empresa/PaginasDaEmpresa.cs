@@ -576,8 +576,8 @@ public static partial class PaginasDaEmpresa
         }
         if (alcanca)
         {
-            // O crédito é do comprador, e vai com o motivo.
-            avisos.AddRange(Comparador.AvisosDoCredito(venda, c.Hipoteses, c.Tabelas).Select(a => a.Texto));
+            // O crédito é do comprador, e vai com o motivo. Só estes dois: um aviso novo não vai a terceiros sem revisão.
+            avisos.AddRange(Comparador.AvisosDoCredito(venda, c.Hipoteses, c.Tabelas).Where(a => a.Codigo is "simples-monofasico-credito" or "simples-monofasico-atacado").Select(a => a.Texto));
         }
         return avisos;
     }
