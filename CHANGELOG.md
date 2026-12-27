@@ -16,6 +16,11 @@
 - Buscar "potes" ou "potes de plástico" abre o produto, e não um serviço.
 - No contrato, quando a diferença é zero, a resposta diz que o cliente paga o mesmo.
 
+**Planilha de vendas**
+
+- **O total das vendas pode cair:** a planilha passa a ler a coluna CFOP. Devolução, transferência, brinde, remessa, exportação e nota de entrada não entram mais como venda, e cada linha diz o motivo. A devolução não é descontada das vendas: a tela mostra o valor dela.
+- O CFOP de substituição tributária deixa a linha de fora, como o CST já fazia. CFOP que não dá para ler entra como venda, com aviso.
+
 **Monofásicos no Simples**
 
 - **O DAS de hoje de quem revende produto monofásico fica menor:** o PIS e a Cofins saem dele (na bebida fria, só no varejo). Na bebida, a tela pergunta se a revenda é no atacado ou no varejo. A conta de quem fabrica ou importa ainda não é feita, e o programa avisa.

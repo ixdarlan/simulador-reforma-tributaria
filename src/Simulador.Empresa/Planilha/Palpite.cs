@@ -7,7 +7,7 @@ namespace Simulador.Empresa.Planilha;
 public enum OndeColar { Vendas, Compras, Estoque, Bens, Contratos, Cadastros }
 
 /// <summary>O que uma coluna pode ser.</summary>
-public enum Campo { Nome, Codigo, Valor, Aliquota, Tipo, Inicio, Fim, Cst }
+public enum Campo { Nome, Codigo, Valor, Aliquota, Tipo, Inicio, Fim, Cst, Cfop }
 
 /// <summary>Que coluna é o quê, pelos títulos ou, sem eles, pelo que está escrito embaixo.</summary>
 /// <param name="Titulo">Onde estão os títulos, entre as linhas lidas. −1 sem títulos.</param>
@@ -91,6 +91,11 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
         if (Tem("ncm", "nbs"))
         {
             return new(Campo.Codigo, 3);
+        }
+        // Só nas vendas: nas compras, a planilha costuma trazer o CFOP de quem vendeu. Antes do "Cód.", que é do produto.
+        if (onde == OndeColar.Vendas && Tem("cfop") && !Tem(Dinheiro))
+        {
+            return new(Campo.Cfop, 3);
         }
         // Só o CST do ICMS diz se há substituição: "CST PIS" e "CST IPI" não servem.
         if (onde is OndeColar.Vendas or OndeColar.Compras && Tem("cst", "csosn") && p.All(x => x is "cst" or "csosn" or "icms" or "cod" or "codigo" or "do" or "da" or "de"))

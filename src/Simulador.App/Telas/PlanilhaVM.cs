@@ -86,7 +86,8 @@ public sealed class LinhaPorConferir(LinhaConferida linha, Action mudou) : Obser
 
     public string Valor => linha.Linha is { Valor: > 0 } l ? FormatoBr.Numero(l.Valor) : linha.Valor;
 
-    public bool PodeEntrar => linha.Linha is not null;
+    /// <summary>A devolução não vira venda nem marcada.</summary>
+    public bool PodeEntrar => linha.Linha is not null && linha.Situacao != SituacaoDaLinha.DevolucaoDeVenda;
 
     public bool Entra
     {
@@ -159,6 +160,7 @@ public sealed class PlanilhaVM : Observavel
             Campo.Codigo => "NCM tem 8 números e NBS, 9. Vem na nota fiscal.",
             Campo.Aliquota when lista.Onde == OndeColar.Estoque => "Como 9,25. Com 0, o item não dá crédito.",
             Campo.Aliquota => "Como 18 ou 18%. Vazia, vale a padrão.",
+            Campo.Cfop => "Como 5102. Diz se a nota é venda.",
             _ => "",
         });
         var codigo = Novo(Campo.Codigo, lista.Onde is OndeColar.Contratos ? "NBS ou NCM" : "NCM ou NBS");
@@ -169,7 +171,7 @@ public sealed class PlanilhaVM : Observavel
             OndeColar.Contratos => [Novo(Campo.Nome, "Contrato", true), Novo(Campo.Valor, "Valor do mês", true), codigo, Novo(Campo.Aliquota, "Alíquota de ISS ou ICMS"), Novo(Campo.Inicio, "Começa em"), Novo(Campo.Fim, "Acaba em")],
             OndeColar.Compras => [Novo(Campo.Nome, "Produto", true), Novo(Campo.Valor, "Valor do mês", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS"), Novo(Campo.Cst, "CST ou CSOSN"), Novo(Campo.Tipo, "Mercadoria ou despesa")],
             OndeColar.Bens => [Novo(Campo.Nome, "Máquina", true), Novo(Campo.Valor, "Preço", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS")],
-            _ => [Novo(Campo.Nome, "Produto", true), Novo(Campo.Valor, "Valor do mês", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS ou ISS"), Novo(Campo.Cst, "CST ou CSOSN")],
+            _ => [Novo(Campo.Nome, "Produto", true), Novo(Campo.Valor, "Valor do mês", true), codigo, Novo(Campo.Aliquota, "Alíquota de ICMS ou ISS"), Novo(Campo.Cst, "CST ou CSOSN"), Novo(Campo.Cfop, "CFOP")],
         };
     }
 
@@ -529,7 +531,7 @@ public sealed class PlanilhaVM : Observavel
         foreach (var c in Campos)
         {
             // Entre duas possibilidades, quem escolhe é a pessoa.
-            var coluna = lembrou is not null ? lembrou.GetValueOrDefault(c.Campo, CampoDaPlanilha.Nenhuma)
+            var coluna = lembrou is not null ? lembrou.GetValueOrDefault(c.Campo, SemLembranca(c.Campo))
                 : c.Campo == Campo.Valor && palpite.Duvida.Length > 0 ? CampoDaPlanilha.Nenhuma : palpite.Colunas.GetValueOrDefault(c.Campo, CampoDaPlanilha.Nenhuma);
             c.Usar(c.Obrigatorio && coluna == CampoDaPlanilha.Nenhuma ? [new(CampoDaPlanilha.Nenhuma, "Escolha a coluna"), .. colunas] : [new(CampoDaPlanilha.Nenhuma, "Não tem"), .. colunas], coluna);
         }
@@ -537,6 +539,10 @@ public sealed class PlanilhaVM : Observavel
             : palpite.Duvida.Length > 0 ? [$"{palpite.Duvida} Escolha a coluna do valor total de cada linha.", .. palpite.Avisos] : palpite.Avisos);
         Avisar();
         Amostra();
+
+        // O que foi lembrado sem o CFOP, de antes de ele existir, não desliga a regra do que é venda.
+        int SemLembranca(Campo campo) => campo == Campo.Cfop && palpite.Colunas.TryGetValue(campo, out var achada) && !lembrou.Values.Contains(achada)
+            ? achada : CampoDaPlanilha.Nenhuma;
     }
 
     private void Escolheu(CampoDaPlanilha campo)

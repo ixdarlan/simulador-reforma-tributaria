@@ -1,10 +1,11 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Simulador.Relatorio;
 
 namespace Simulador.Empresa.Planilha;
 
 /// <summary>Aviso entra na conta. As outras ficam de fora, mas à vista.</summary>
-public enum SituacaoDaLinha { Certa, Aviso, Problema, Total, Fora, SubstituicaoTributaria, Oculta, Combustivel }
+public enum SituacaoDaLinha { Certa, Aviso, Problema, Total, Fora, SubstituicaoTributaria, Oculta, Combustivel, DevolucaoDeVenda, NaoEVenda }
 
 /// <param name="Codigo">Como está na planilha.</param>
 /// <param name="Valor">Como está na planilha.</param>
@@ -136,6 +137,22 @@ public static partial class Conferidor
                 conferidas.Add(Conferida(SituacaoDaLinha.Fora, lida with { Despesa = true }));
                 continue;
             }
+            var cfop = "";
+            if (onde == OndeColar.Vendas && Na(linha, Campo.Cfop) is { Length: > 0 } doCfop)
+            {
+                cfop = UmCfop().Match(doCfop) is { Success: true } achado ? achado.Groups[1].Value + achado.Groups[2].Value : "";
+                if (cfop.Length == 0)
+                {
+                    problemas.Add($"não entendi o CFOP \"{doCfop}\": entrou como venda. Confira.");
+                }
+                else if (PorQueNaoEVenda(cfop) is var (situacao, motivo))
+                {
+                    problemas.Clear();
+                    problemas.Add(motivo);
+                    conferidas.Add(Conferida(situacao, lida));
+                    continue;
+                }
+            }
             var cst = Digitos(Na(linha, Campo.Cst));
             // O Excel grava 02 como 2 numa coluna de número. O CST tem sempre dois dígitos; o CSOSN tem três e não muda.
             if (cst.Length == 1)
@@ -144,7 +161,7 @@ public static partial class Conferidor
             }
             var doSimples = codigosDoSimples && Csosn.Contains(cst);
             // 201, 202, 203 e 500 são CSOSN, o código de quem está no Simples (Ajuste SINIEF 3/2010).
-            if (doSimples ? cst is "201" or "202" or "203" or "500" : CstDoIcms.TemSt(cst))
+            if (Movimentos.TemSt(cfop) || (doSimples ? cst is "201" or "202" or "203" or "500" : CstDoIcms.TemSt(cst)))
             {
                 problemas.Clear();
                 problemas.Add("o programa ainda não faz a conta da substituição tributária.");
@@ -194,6 +211,16 @@ public static partial class Conferidor
         {
             yield return $"{FormatoBr.Reais(devolvido)} em linhas negativas, como devolução ou desconto, não foram descontados.";
         }
+        var devolvidoPeloCfop = linhas.Where(l => l.Situacao == SituacaoDaLinha.DevolucaoDeVenda).Sum(l => l.Linha!.Valor);
+        if (devolvidoPeloCfop > 0)
+        {
+            yield return $"{FormatoBr.Reais(devolvidoPeloCfop)} são devoluções de venda, pelo CFOP, e não foram descontados das vendas.";
+        }
+        var naoVenda = linhas.Where(l => l.Situacao == SituacaoDaLinha.NaoEVenda).Sum(l => l.Linha!.Valor);
+        if (naoVenda > 0)
+        {
+            yield return $"Ficou de fora o que, pelo CFOP, não é venda, {FormatoBr.Reais(naoVenda)}.";
+        }
         var substituicao = linhas.Where(l => l.Situacao == SituacaoDaLinha.SubstituicaoTributaria).Sum(l => l.Linha!.Valor);
         if (substituicao > 0)
         {
@@ -205,6 +232,37 @@ public static partial class Conferidor
             yield return $"Ficou de fora o combustível com ICMS cobrado uma vez só, {FormatoBr.Reais(combustivel)}. O programa ainda não faz essa conta.";
         }
     }
+
+    // Nulo quando é venda. A regra é a da leitura do SPED, mais a venda de serviço, energia, comunicação e transporte.
+    private static (SituacaoDaLinha, string)? PorQueNaoEVenda(string cfop)
+    {
+        var movimento = Movimentos.Ler(cfop);
+        if (movimento == Movimento.Venda || (movimento == Movimento.Outro && cfop[0] is '5' or '6' && EhServico(cfop)))
+        {
+            return null;
+        }
+        if (movimento == Movimento.DevolucaoDeVenda)
+        {
+            return (SituacaoDaLinha.DevolucaoDeVenda, $"é devolução de venda (CFOP {cfop}): não é venda, e o programa não a desconta. Tire o valor da venda do mesmo produto.");
+        }
+        var motivo = movimento switch
+        {
+            Movimento.Exportacao => $"pelo CFOP {cfop}, é exportação, e não venda no Brasil.",
+            Movimento.DevolucaoDeCompra => $"pelo CFOP {cfop}, é devolução de compra, e não venda.",
+            Movimento.Transferencia => $"pelo CFOP {cfop}, é transferência entre estabelecimentos, e não venda.",
+            Movimento.Compra or Movimento.UsoEConsumo or Movimento.Ativo => $"pelo CFOP {cfop}, é nota de entrada, e não venda.",
+            _ => $"o CFOP {cfop} não é de venda (remessa, brinde, retorno e outros). Marque se for venda.",
+        };
+        return (SituacaoDaLinha.NaoEVenda, motivo);
+    }
+
+    // 5251 a 5258 (energia), 5301 a 5307 (comunicação), 5351 a 5360 e 5932 (transporte), 5933 (serviço com ISS).
+    private static bool EhServico(string cfop) =>
+        int.Parse(cfop.AsSpan(1), CultureInfo.InvariantCulture) is (>= 251 and <= 258) or (>= 301 and <= 307) or (>= 351 and <= 360) or 932 or 933;
+
+    // "5102", "5.102" ou "5102 - Venda de mercadoria".
+    [GeneratedRegex(@"^\s*([123567])\.?([0-9]{3})(?!\d)")]
+    private static partial Regex UmCfop();
 
     private static readonly string[] Csosn = ["101", "102", "103", "201", "202", "203", "300", "400", "500", "900"];
 
