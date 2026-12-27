@@ -14,12 +14,24 @@ public sealed record LinhaNaTela(string Id, string Titulo, string Conta, string 
     public LinhaNaTela(LinhaDeMemoria l)
         : this(l.Id, l.Titulo, Textos.SemQuebra(Textos.Conta(l)), Textos.Valor(l), l.Situacao, l.Fontes)
     {
+        (EmPalavras, PorQue) = (Textos.EmPalavras(l), Textos.PorQue(l));
     }
+
+    /// <summary>Só a linha escolhida mostra: o nome de cada número e, em algumas, o motivo.</summary>
+    public string EmPalavras { get; init; } = "";
+
+    public string PorQue { get; init; } = "";
+
+    public bool TemPalavras => EmPalavras.Length > 0;
+
+    public bool TemPorQue => PorQue.Length > 0;
 
     public string NomeDaSituacao => Situacao.Nome();
 
     /// <summary>O que o leitor de tela diz.</summary>
     public string Leitura => $"{Titulo}: {Conta}, igual a {Valor}, {NomeDaSituacao}";
+
+    public string LeituraEscolhida => TemPalavras ? $"{Titulo}: {Conta} {EmPalavras}, igual a {Valor}, {NomeDaSituacao}. {PorQue}".TrimEnd() : Leitura;
 }
 
 /// <summary>A página Uma venda, sem saber desenhar.</summary>

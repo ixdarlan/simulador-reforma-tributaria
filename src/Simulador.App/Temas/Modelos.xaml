@@ -74,7 +74,15 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- Uma linha da conta. Escolhida, mostra de qual norma o número saiu -->
+    <!-- O nome de cada número da conta, na linha escolhida -->
+    <DataTemplate x:Key="PalavrasDaLinha">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding EmPalavras}" TextWrapping="Wrap" Visibility="{Binding TemPalavras, Converter={StaticResource Ver}}" />
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding PorQue}" TextWrapping="Wrap" Margin="{StaticResource Acima2}" Visibility="{Binding TemPorQue, Converter={StaticResource Ver}}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Uma linha da conta. Escolhida, mostra o nome de cada número e de qual norma ele saiu -->
     <DataTemplate x:Key="ItemDaMemoria">
         <Grid>
             <Grid.ColumnDefinitions>
@@ -91,7 +99,10 @@
             <TextBlock Grid.Column="1" Style="{StaticResource Corpo}" Text="{Binding Conta}" Margin="8,0" />
             <TextBlock Grid.Column="2" Style="{StaticResource Corpo}" Text="{Binding Valor}" HorizontalAlignment="Right" FontWeight="SemiBold" />
             <ContentPresenter Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource SituacaoComNome}" Margin="16,0,0,0" VerticalAlignment="Top" />
-            <ItemsControl x:Name="fontes" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,6,0,2" ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" Visibility="Collapsed" />
+            <StackPanel x:Name="fontes" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,6,0,2" Visibility="Collapsed">
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PalavrasDaLinha}" />
+                <ItemsControl ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" Margin="{StaticResource Acima6}" />
+            </StackPanel>
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
@@ -108,6 +119,7 @@
             </DockPanel>
             <TextBlock Style="{StaticResource Suave}" Text="{Binding Conta}" />
             <StackPanel x:Name="origem" Visibility="Collapsed" Margin="{StaticResource Acima6}">
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PalavrasDaLinha}" Margin="{StaticResource Depois6}" />
                 <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SituacaoComNome}" />
                 <ItemsControl ItemsSource="{Binding Fontes}" ItemTemplate="{StaticResource Normas}" Focusable="False" Margin="{StaticResource Acima2}" />
             </StackPanel>
@@ -454,6 +466,15 @@
     </Style>
     <Style x:Key="LinhaDaConta" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
         <Setter Property="AutomationProperties.Name" Value="{Binding Leitura}" />
+    </Style>
+
+    <!-- Na conta, o leitor de tela diz também os nomes da linha escolhida -->
+    <Style x:Key="LinhaDaMemoria" TargetType="ListBoxItem" BasedOn="{StaticResource LinhaDaConta}">
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="AutomationProperties.Name" Value="{Binding LeituraEscolhida}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="ColunaDaEntrada" TargetType="FrameworkElement">
