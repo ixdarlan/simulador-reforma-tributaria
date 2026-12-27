@@ -213,4 +213,19 @@ public sealed class ContaTestes
             return numero;
         }
     }
+
+    /// <summary>Colar no Excel não pode partir a célula: um tab no nome da dona vira espaço.</summary>
+    [Fact]
+    public void Conta_para_colar_nao_tem_tabulacao_vinda_do_nome()
+    {
+        // Arrange
+        var titulo = "Cliente\tcom tab, Março de 2027";
+
+        // Act
+        var texto = Exportacao.MemoriaEmTexto(titulo, Enumerable.Empty<LinhaDeMemoria>());
+
+        // Assert
+        Assert.DoesNotContain('\t', texto);
+        Assert.StartsWith("Cliente com tab, Março de 2027\r\n\r\n", texto);
+    }
 }
