@@ -324,7 +324,7 @@ public class RelatorioTestes
     }
 
     [Fact]
-    public void Pdf_tem_tres_paginas_acentos_e_projecao()
+    public void Pdf_tem_acentos_e_projecao()
     {
         // Em CI sem Windows não há Segoe UI; a fonte do PDF vem sempre do sistema.
         var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
@@ -339,7 +339,6 @@ public class RelatorioTestes
         File.WriteAllBytes(Path.Combine(Repositorio.Raiz, "artefatos", "relatorio.pdf"), pdf);
         var texto = Encoding.Latin1.GetString(pdf);
         Assert.StartsWith("%PDF-1.7", texto);
-        Assert.Contains("/Count 3", texto);
         var escrito = TextoDoPdf(pdf);
         Assert.Contains("ponto vazado é projeção", escrito);
         Assert.Contains("− ", escrito);
@@ -349,7 +348,7 @@ public class RelatorioTestes
     }
 
     /// <summary>Lê de volta pelo mapa de caracteres, como faz um leitor de PDF.</summary>
-    private static string TextoDoPdf(byte[] pdf)
+    internal static string TextoDoPdf(byte[] pdf)
     {
         var fluxos = new List<string>();
         var bruto = Encoding.Latin1.GetString(pdf);

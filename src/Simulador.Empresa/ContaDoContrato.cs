@@ -15,13 +15,16 @@ public sealed class ContaDoContrato
     private readonly List<CalculoDaEmpresa.Linha> _repassando, _travado;
     private readonly ITabelas _tabelas;
 
-    private ContaDoContrato(Grupo contrato, List<CalculoDaEmpresa.Linha> repassando, List<CalculoDaEmpresa.Linha> travado, IReadOnlyList<ContratoNoPeriodo> periodos, ITabelas t)
+    private ContaDoContrato(Grupo contrato, DadosDaEmpresa empresa, List<CalculoDaEmpresa.Linha> repassando, List<CalculoDaEmpresa.Linha> travado, IReadOnlyList<ContratoNoPeriodo> periodos, ITabelas t)
     {
+        Empresa = empresa;
         (Contrato, _repassando, _travado, Periodos, _tabelas) = (contrato, repassando, travado, periodos, t);
         (PrecoDeHoje, SobraDeHoje) = (repassando[0].Preco, repassando[0].Fica);
     }
 
     public Grupo Contrato { get; }
+
+    public DadosDaEmpresa Empresa { get; }
 
     /// <summary>A venda do contrato é revenda de um monofásico: o PDF precisa dizer a leitura do corte que valeu.</summary>
     public bool RevendeMonofasico { get; private init; }
@@ -52,7 +55,7 @@ public sealed class ContaDoContrato
         var travado = CalculoDaEmpresa.DaVenda(g, quemVende, h with { Preco = HipoteseDePreco.SegurarPreco }, t);
         var periodos = t.Periodos(h.InicioDaCobranca);
         var meses = Meses(g.Vigencia!, periodos);
-        return new(g, repassando, travado, [.. periodos.Select((p, i) =>
+        return new(g, e, repassando, travado, [.. periodos.Select((p, i) =>
             new ContratoNoPeriodo(p.Id, meses[i], repassando[i + 1].Preco, travado[i + 1].Fica, repassando[i + 1].Situacao > travado[i + 1].Situacao ? repassando[i + 1].Situacao : travado[i + 1].Situacao))], t)
         {
             RevendeMonofasico = Comparador.AvisosDaEmpresa(g.Operacao, h, t).Any(a => a.Codigo == "monofasico-revenda"),
@@ -78,6 +81,9 @@ public sealed class ContaDoContrato
 
     /// <summary>A conta do mês com o preço novo, ou com o travado.</summary>
     public IReadOnlyList<LinhaDeMemoria> MemoriaDoMes(string periodo, bool travado) => (travado ? _travado : _repassando)[Indice(periodo)].Memoria;
+
+    /// <summary>O crédito e o custo de quem compra. Vazia para quem não toma crédito: o custo é o preço.</summary>
+    public IReadOnlyList<LinhaDeMemoria> MemoriaDoComprador(string periodo, bool travado) => (travado ? _travado : _repassando)[Indice(periodo)].MemoriaDoComprador;
 
     /// <summary>Do mês ao total: quanto cada período pesa.</summary>
     public IReadOnlyList<LinhaDeMemoria> MemoriaDoTotal()

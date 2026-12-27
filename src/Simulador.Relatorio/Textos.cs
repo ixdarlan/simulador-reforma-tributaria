@@ -228,6 +228,14 @@ public static partial class Textos
         return $"{NomeDaVenda(op)}, {op.Vendedor.Nome()}, para {Minusculo(op.Comprador.Nome())}{onde}";
     }
 
+    /// <summary>"Produto: nome · NCM 2202.10.00 · cClassTrib 000001", para o relatório.</summary>
+    public static string LinhaDoProduto(Operacao op, string? nome, string? codigo)
+    {
+        var tipo = op.Tipo == TipoOperacao.Servico ? "Serviço" : "Produto";
+        string?[] partes = [$"{tipo}: {nome ?? "não informado"}", codigo, $"cClassTrib {op.Classificacao}"];
+        return string.Join(" · ", partes.OfType<string>());
+    }
+
     private static string Minusculo(string texto) => char.ToLowerInvariant(texto[0]) + texto[1..];
 
     /// <summary>Para começar uma frase ou um título.</summary>

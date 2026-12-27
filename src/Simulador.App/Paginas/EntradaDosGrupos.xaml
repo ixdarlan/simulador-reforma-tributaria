@@ -45,6 +45,9 @@
                         <c:Campo Nome="Preço">
                             <ComboBox ItemsSource="{x:Static t:GruposVM.Precos}" SelectedValue="{Binding Preco}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="O que o contrato diz do imposto" />
                         </c:Campo>
+                        <c:Campo Nome="Responsável" Visibility="{Binding PedeIdentificacao, Converter={StaticResource Ver}}">
+                            <TextBox MaxLength="80" c:Campo.Dica="Quem assina o PDF" Text="{Binding Relatorio.Responsavel, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Responsável que o PDF do contrato identifica" />
+                        </c:Campo>
                     </StackPanel>
                     <StackPanel Visibility="{Binding TemCredito, Converter={StaticResource Ver}}">
                         <c:Campo Nome="Crédito">

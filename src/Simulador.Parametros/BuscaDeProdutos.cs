@@ -12,6 +12,8 @@ public sealed record ProdutoEncontrado(string Codigo, string Nome, bool Servico,
     /// <summary>"1006.30" ou "1.2201.11.00".</summary>
     public string CodigoFormatado => Servico ? Pontuar(Codigo, 1, 5, 7) : Pontuar(Codigo, 4, 6);
 
+    public string CodigoComSigla => $"{(Servico ? "NBS" : "NCM")} {CodigoFormatado}";
+
     /// <summary>O nome e, na linha de baixo, o texto da tabela oficial.</summary>
     public string NomeInteiro => NomeOficial is null ? Nome : $"{Nome}\n{(Servico ? "NBS" : "NCM")} {CodigoFormatado}: {NomeOficial}";
 

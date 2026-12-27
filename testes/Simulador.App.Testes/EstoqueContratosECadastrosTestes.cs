@@ -360,17 +360,32 @@ public sealed class EstoqueContratosECadastrosTestes
     });
 
     [Fact]
-    public void PDF_do_contrato_cabe_em_uma_pagina() => Palco.Abrir(1280, (vm, janela) =>
+    public void PDF_do_contrato_tem_a_tabela_em_uma_pagina_e_a_conta_depois() => Palco.Abrir(1280, (vm, janela) =>
     {
         ComContrato(vm, janela);
         var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
-        var pdf = Encoding.Latin1.GetString(((ContratosVM)vm.Ferramenta!).Pdf(new(2026, 12, 26), File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf"))));
+        var (normal, forte) = (File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
+        var contratos = (ContratosVM)vm.Ferramenta!;
+        var soATabela = Encoding.Latin1.GetString(RelatorioPdf.Gerar(contratos.Folha() with { Memorias = [] }, new("1.0.0", "2026-12-23", new(2026, 12, 26)), normal, forte));
+        var pdf = Encoding.Latin1.GetString(contratos.Pdf(new(2026, 12, 26), normal, forte));
+        Assert.Contains("/Count 1 >>", soATabela);
         Assert.StartsWith("%PDF", pdf);
-        Assert.Contains("/Count 1", pdf);
+        Assert.DoesNotContain("/Count 1 >>", pdf);
         if (Environment.GetEnvironmentVariable("GRAVAR_PDF") is { Length: > 0 } onde)
         {
             File.WriteAllBytes(onde, Encoding.Latin1.GetBytes(pdf));
         }
+    });
+
+    [Fact]
+    public void O_responsavel_do_PDF_e_o_mesmo_na_venda_e_no_contrato() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Venda.Relatorio.Responsavel = "Ana Souza";
+
+        ComContrato(vm, janela);
+
+        var campo = Assert.Single(Palco.Dentro<TextBox>(janela.Conteudo), t => t.IsVisible && AutomationProperties.GetName(t) == "Responsável que o PDF do contrato identifica");
+        Assert.Equal("Ana Souza", campo.Text);
     });
 
     /// <summary>O PDF pode ir ao cliente ou ao fornecedor: não leva o que a empresa vende e compra. A tela continua dizendo.</summary>
