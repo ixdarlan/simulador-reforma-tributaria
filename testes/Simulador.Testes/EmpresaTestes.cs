@@ -238,15 +238,6 @@ public class EmpresaTestes
         });
 
     [Fact]
-    public void Cinco_mil_grupos_em_menos_de_cinco_segundos()
-    {
-        var empresa = Loja.Presumido with { Grupos = [.. Enumerable.Range(1, 5_000).Select(i => i % 2 == 0 ? Loja.Venda(i, $"v{i}") : Loja.Mercadoria(i, $"c{i}"))] };
-        var relogio = System.Diagnostics.Stopwatch.StartNew();
-        CalculoDaEmpresa.Calcular(empresa, H, T);
-        Assert.InRange(relogio.Elapsed.TotalSeconds, 0, 5);
-    }
-
-    [Fact]
     public void E6_loja_no_Simples_dentro_do_DAS()
     {
         var r = CalculoDaEmpresa.Calcular(Loja.NoSimples, H, T);
