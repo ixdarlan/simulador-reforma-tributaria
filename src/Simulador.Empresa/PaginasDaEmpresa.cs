@@ -552,8 +552,8 @@ public static partial class PaginasDaEmpresa
 
     /// <summary>
     /// O PDF do contrato pode ir ao cliente ou ao fornecedor. Só leva o que muda os números dele, em contrato de venda: o sublimite
-    /// e, se a vigência alcança o período, o DAS a mais do monofásico.
-    /// Só diz que a conta está incompleta, sem o motivo. O resto fala da empresa, e não do contrato.
+    /// e, se a vigência alcança o monofásico, o DAS que pode estar errado e o crédito do atacadista de bebidas que não entra.
+    /// Do que é da empresa, só diz que a conta está incompleta, sem o motivo.
     /// </summary>
     public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato)
     {
@@ -561,17 +561,25 @@ public static partial class PaginasDaEmpresa
         {
             return [];
         }
+        var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
+        // Contrato que começa depois do monofásico não leva os avisos dele.
+        var alcanca = contrato.Vigencia is not { } v || v.Inicio < c.Hipoteses.InicioDaCobranca;
+        var avisos = new List<string>();
         if (c.Resultado.Avisos.Any(a => a.Codigo == "sublimite"))
         {
-            return ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."];
+            avisos.Add("Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS.");
         }
-        var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
-        // Sem a resposta, ou sem a conta de quem fabrica, o DAS de hoje pode estar errado. Contrato que começa depois do monofásico não leva o aviso.
-        var alcanca = contrato.Vigencia is not { } v || v.Inicio < c.Hipoteses.InicioDaCobranca;
-        // O motivo é assunto da empresa, e não de quem recebe o PDF.
-        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo is "simples-monofasico-bebidas" or "simples-monofasico-fabrica" or "simples-monofasico-confirmar")
-            ? ["Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado."]
-            : [];
+        // Sem a resposta, sem a conta de quem fabrica ou no Anexo errado, o DAS de hoje pode estar errado.
+        else if (alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo is "simples-monofasico-bebidas" or "simples-monofasico-fabrica" or "simples-monofasico-confirmar" or "simples-monofasico-anexo"))
+        {
+            avisos.Add("Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.");
+        }
+        if (alcanca)
+        {
+            // Este é do comprador, e vai com o motivo.
+            avisos.AddRange(Comparador.AvisosDoCredito(venda, c.Hipoteses, c.Tabelas).Where(a => a.Codigo == "simples-monofasico-atacado").Select(a => a.Texto));
+        }
+        return avisos;
     }
 
     /// <summary>
