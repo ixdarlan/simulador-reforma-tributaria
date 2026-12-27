@@ -189,6 +189,18 @@ A tela sempre diz qual das duas está mostrando. Comparar "18% de ICMS" com "27,
 - Vendedor do Simples: o crédito segue a seção 6.4.
 - Operações sem direito a crédito (bares, hotéis, redução de 100%): crédito zero de CBS e IBS.
 
+### 5.4 Comparar duas vendas com o crédito das compras
+
+Sem compras informadas, a comparação é só sobre a venda, e a tela diz "antes dos créditos das compras". Com o valor das notas e o ICMS delas, o crédito entra nos dois lados, pelo mesmo valor, com o preço do fornecedor mantido em todos os períodos:
+
+| Quem vende | Até fevereiro de 2027 | De março de 2027 em diante |
+|---|---|---|
+| Lucro Real | ICMS da nota e PIS e Cofins de 9,25% sobre o valor sem o ICMS | ICMS da nota até 2032 e CBS e IBS destacados |
+| Lucro Presumido | ICMS da nota | ICMS da nota até 2032 e CBS e IBS destacados |
+| Simples, dentro do DAS | Nenhum | Nenhum |
+
+Cada tributo abate só o seu débito (ICMS, PIS e Cofins, CBS, IBS). O que passa é saldo credor, em linha separada. Venda sem ICMS não usa o ICMS da compra (LC 87, art. 20, § 3º). A conta supõe compra para revenda ou insumo, de fornecedor do regime normal, pagando CBS e IBS cheios. Ficam fora: energia, aluguel e máquinas; o fornecedor do Simples; o crédito de bebidas pelo valor da nota (Lei 13.097, art. 30); e a anulação do crédito em venda isenta ou imune (LC 214, art. 51). As compras não são gravadas no arquivo da comparação.
+
 ## 6. Simples Nacional
 
 ### 6.1 Alíquota efetiva

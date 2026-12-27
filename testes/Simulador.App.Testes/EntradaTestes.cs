@@ -74,6 +74,21 @@ public sealed class EntradaTestes
         Assert.True(tela.AvisoDaConta.IsVisible);
     });
 
+    [Fact]
+    public void As_compras_so_aparecem_em_Comparar() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        bool Aparecem() => Palco.Dentro<Campo>(Entrada(janela)).Any(c => c.Nome == "Compras" && c.IsVisible);
+        var naVenda = Aparecem();
+
+        // Act
+        vm.IrAPagina(Pagina.Comparar);
+        Palco.Assentar();
+
+        // Assert
+        Assert.Equal((false, true), (naVenda, Aparecem()));
+    });
+
     [Theory]
     [InlineData(1024)]
     [InlineData(1280)]
