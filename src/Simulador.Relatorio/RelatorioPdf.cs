@@ -39,6 +39,8 @@ public sealed class RelatorioPdf
     private readonly FonteTtf _normal;
     private readonly FonteTtf _forte;
     private readonly Identificacao _id;
+    /// <summary>Quem é do Simples não entrega a um cliente a conta que leva à sua receita.</summary>
+    private bool _semDas;
     private PaginaPdf _pagina = null!;
     private int _numero;
     private double _y;
@@ -57,7 +59,10 @@ public sealed class RelatorioPdf
         {
             throw new ArgumentException("Sem resultado não há relatório.", nameof(r));
         }
-        var pdf = new RelatorioPdf(normal, forte, id);
+        var pdf = new RelatorioPdf(normal, forte, id)
+        {
+            _semDas = op.Vendedor == RegimeVendedor.SimplesNacional && !string.IsNullOrWhiteSpace(id.Cliente),
+        };
         var hipoteses = Textos.HipotesesUsadas(h, noPadrao => Textos.EfeitoNaVenda(r, calcular(noPadrao), periodo), r.Avisos.Any(a => a.Codigo == "monofasico-revenda"));
         pdf.Resposta(op, h, r, periodo, hipoteses);
         var ate = r.Periodos.TakeWhile(a => a.Periodo != periodo).Select(a => a.Periodo).Prepend(r.Hoje.Periodo).Append(periodo).Distinct();
@@ -135,9 +140,17 @@ public sealed class RelatorioPdf
             Paragrafo(aviso.Texto, _normal, 9.5, Apoio);
         }
         _y += 22;
-        Regua(r);
-        _y += 10;
-        Tabela(TabelaDoResultado.Montar(r, periodo), 9.5, 230, comSituacao: true);
+        if (_semDas)
+        {
+            Paragrafo(DasOmitido, _forte, 9.5, Tinta);
+            _y += 10;
+        }
+        else
+        {
+            Regua(r);
+            _y += 10;
+        }
+        Tabela(Mostravel(TabelaDoResultado.Montar(r, periodo)), 9.5, 230, comSituacao: true);
 
         if (op.CompradorEhEmpresa)
         {
@@ -146,6 +159,12 @@ public sealed class RelatorioPdf
             Paragrafo(Textos.FraseDoComprador(r, op, periodo), _normal, 10, Tinta);
         }
     }
+
+    private const string DasOmitido = "O detalhe do DAS foi omitido neste relatório, que identifica o cliente.";
+
+    /// <summary>Sem as linhas por tributo nem a alíquota sobre o preço, que abrem o DAS.</summary>
+    private TabelaDoResultado Mostravel(TabelaDoResultado t) =>
+        _semDas ? t with { Linhas = [.. t.Linhas.Where(l => l.Tipo is TipoDeLinha.Total or TipoDeLinha.Preco)] } : t;
 
     private void Quem()
     {
@@ -163,14 +182,24 @@ public sealed class RelatorioPdf
         foreach (var memoria in memorias)
         {
             NovaPagina(memoria.Titulo);
-            foreach (var l in memoria.Linhas)
+            if (_semDas)
+            {
+                Paragrafo(DasOmitido, _normal, 9.5, Apoio);
+                _y += 5;
+            }
+            // Sem o DAS, ficam os resultados, sem a conta que leva a eles.
+            string[] resultados = ["valorDaOperacao", "total", "precoLiquido", "precoFinal", "creditos", "custo"];
+            foreach (var l in memoria.Linhas.Where(l => !_semDas || resultados.Contains(l.Id)))
             {
                 Garantir(46);
                 _pagina.Texto(_forte, 10, Margem, _y, l.Titulo, Tinta);
                 Direita(_forte, 10, Margem + Util - 78, _y, Textos.Valor(l), Tinta);
                 Direita(_normal, 9, Margem + Util, _y, l.Situacao.Nome(), Apoio);
                 _y += 13;
-                Paragrafo(Textos.Conta(l), _normal, 9.5, Apoio, Util - 150);
+                if (!_semDas)
+                {
+                    Paragrafo(Textos.Conta(l), _normal, 9.5, Apoio, Util - 150);
+                }
                 Paragrafo("Norma: " + string.Join("; ", l.Fontes.Select(f => f.Norma).Distinct()), _normal, 7.5, Apoio);
                 _y += 5;
             }
@@ -186,7 +215,7 @@ public sealed class RelatorioPdf
     private void Sustentacao(Operacao op, Hipoteses h, Resultado r, IReadOnlyList<(string Texto, bool ForaDoPadrao)> hipoteses)
     {
         NovaPagina("Todos os períodos");
-        Tabela(TabelaDoResultado.Montar(r), 6.9, 104, comSituacao: true);
+        Tabela(Mostravel(TabelaDoResultado.Montar(r)), 6.9, 104, comSituacao: true);
         _y += 10;
         Titulo("Hipóteses usadas");
         foreach (var (texto, fora) in hipoteses)

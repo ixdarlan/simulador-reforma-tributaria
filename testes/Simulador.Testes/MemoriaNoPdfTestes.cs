@@ -13,14 +13,15 @@ public class MemoriaNoPdfTestes
     private static Resultado Comparar(Operacao op) => Comparador.Comparar(op, H, Casos.Tabelas);
 
     /// <summary>O texto do PDF, uma escrita por linha. Nulo onde o sistema não tem a fonte.</summary>
-    private static string? Escrito(Identificacao id, string periodo)
+    private static string? Escrito(Identificacao id, string periodo, Operacao? venda = null)
     {
+        var op = venda ?? Refrigerante;
         var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
         if (!File.Exists(Path.Combine(fontes, "segoeui.ttf")))
         {
             return null;
         }
-        var pdf = RelatorioPdf.Gerar(Refrigerante, H, Comparar(Refrigerante), periodo, _ => Comparar(Refrigerante), id,
+        var pdf = RelatorioPdf.Gerar(op, H, Comparar(op), periodo, _ => Comparar(op), id,
             File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
         return RelatorioTestes.TextoDoPdf(pdf);
     }
@@ -80,6 +81,59 @@ public class MemoriaNoPdfTestes
         Assert.DoesNotContain("Cliente:", texto);
         Assert.DoesNotContain("Responsável:", texto);
         Assert.Contains("Produto: não informado · cClassTrib 000001", texto);
+    }
+
+    private static readonly Operacao NoSimples = Casos.Mercadoria() with
+    {
+        Vendedor = RegimeVendedor.SimplesNacional,
+        Simples = new(AnexoSimples.I, 600_000, 50_000),
+        Comprador = TipoComprador.LucroReal,
+        CompradorRevende = true,
+    };
+
+    // Com a receita, a alíquota efetiva ou a repartição do DAS, o cliente chega ao faturamento de quem vende.
+    [Fact]
+    public void Para_um_cliente_o_Simples_nao_abre_a_receita_nem_o_DAS()
+    {
+        if (Escrito(Sem with { Cliente = "Padaria Exemplo" }, "2029", NoSimples) is not { } texto)
+        {
+            return;
+        }
+
+        var linhas = texto.Split('\n');
+        Assert.All(["600.000", "Alíquota efetiva", "7,19%", "7,75%", "IRPJ", "CSLL", "24,09 ", "3,95", "36,67", "30,20"],
+            segredo => Assert.DoesNotContain(segredo, texto, StringComparison.Ordinal));
+        Assert.DoesNotContain("ICMS", linhas);
+        Assert.DoesNotContain("PIS e Cofins", linhas);
+        Assert.Contains("O detalhe do DAS foi omitido", texto, StringComparison.Ordinal);
+        Assert.Contains("Preço final", linhas);
+        Assert.Contains("Total de impostos", linhas);
+        Assert.Contains("Custo de quem compra", linhas);
+    }
+
+    [Fact]
+    public void Sem_cliente_o_Simples_leva_a_conta_inteira()
+    {
+        if (Escrito(Sem, "2029", NoSimples) is not { } texto)
+        {
+            return;
+        }
+
+        Assert.Contains("(600.000,00 × 9,5% − 13.860,00) ÷ 600.000,00", texto);
+        Assert.Contains("IRPJ", texto, StringComparison.Ordinal);
+        Assert.DoesNotContain("foi omitido", texto, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Para_um_cliente_quem_nao_e_do_Simples_leva_a_conta_inteira()
+    {
+        if (Escrito(Sem with { Cliente = "Padaria Exemplo" }, "2029") is not { } texto)
+        {
+            return;
+        }
+
+        Assert.Contains("Alíquota", texto, StringComparison.Ordinal);
+        Assert.DoesNotContain("foi omitido", texto, StringComparison.Ordinal);
     }
 
     private static Grupo Contrato(bool travado = true, TipoComprador comprador = TipoComprador.LucroReal) =>
