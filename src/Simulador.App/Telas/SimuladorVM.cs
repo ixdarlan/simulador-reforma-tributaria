@@ -332,7 +332,7 @@ public sealed class SimuladorVM : Observavel
     public string ParaSalvar() => ArquivoDeCaso.Escrever(Caso);
 
     public byte[] Pdf(DateTime agora, byte[] normal, byte[] forte) =>
-        RelatorioPdf.Gerar(Operacao!, HipotesesDaConta, Resultado!, Periodo, new(VersaoDoPrograma, _tabelas.Versao, agora), normal, forte);
+        RelatorioPdf.Gerar(Operacao!, HipotesesDaConta, Resultado!, Periodo, h => Comparador.Comparar(Operacao!, h, _tabelas), new(VersaoDoPrograma, _tabelas.Versao, agora), normal, forte);
 
     public string TabelaParaColar() => Exportacao.TabelaParaColar(TodosOsPeriodos ? TabelaDoResultado.Montar(Resultado!) : TabelaDoResultado.Montar(Resultado!, Periodo));
 

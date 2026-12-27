@@ -34,16 +34,17 @@ public sealed class RelatorioPdf
     }
 
     /// <summary>As fontes vêm de quem chama. No Windows, são segoeui.ttf e seguisb.ttf.</summary>
-    public static byte[] Gerar(Operacao op, Hipoteses h, Resultado r, string periodo, Identificacao id, byte[] normal, byte[] forte)
+    public static byte[] Gerar(Operacao op, Hipoteses h, Resultado r, string periodo, Func<Hipoteses, Resultado> calcular, Identificacao id, byte[] normal, byte[] forte)
     {
         if (r.Periodos.Count == 0)
         {
             throw new ArgumentException("Sem resultado não há relatório.", nameof(r));
         }
         var pdf = new RelatorioPdf(normal, forte, id);
-        pdf.Resposta(op, h, r, periodo);
+        var hipoteses = Textos.HipotesesUsadas(h, noPadrao => Textos.EfeitoNaVenda(r, calcular(noPadrao), periodo));
+        pdf.Resposta(op, h, r, periodo, hipoteses);
         pdf.Memoria(r, periodo);
-        pdf.Sustentacao(op, h, r);
+        pdf.Sustentacao(op, h, r, hipoteses);
         return pdf._doc.Gerar("Simulador da Reforma Tributária: " + Textos.DescreverVenda(op), "Simulador da Reforma Tributária " + id.VersaoDoPrograma, id.GeradoEm);
     }
 
@@ -97,15 +98,15 @@ public sealed class RelatorioPdf
         }
     }
 
-    private void Resposta(Operacao op, Hipoteses h, Resultado r, string periodo)
+    private void Resposta(Operacao op, Hipoteses h, Resultado r, string periodo, IReadOnlyList<(string Texto, bool ForaDoPadrao)> hipoteses)
     {
         NovaPagina("Simulador da Reforma Tributária");
         Paragrafo(Textos.DescreverVenda(op) + ".", _normal, 10.5, Apoio);
         _y += 6;
         Paragrafo(Textos.Frase(r, h, periodo), _forte, 14, Tinta);
-        if (Textos.ForaDoPadrao(h) is { Count: > 0 } fora)
+        foreach (var (texto, _) in hipoteses.Where(x => x.ForaDoPadrao))
         {
-            Paragrafo("Hipóteses trocadas: " + string.Join("; ", fora) + ".", _normal, 9.5, Apoio);
+            Paragrafo(texto, _forte, 9.5, Tinta);
         }
         foreach (var aviso in r.Avisos)
         {
@@ -143,22 +144,15 @@ public sealed class RelatorioPdf
         Fontes(linhas.SelectMany(l => l.Fontes));
     }
 
-    private void Sustentacao(Operacao op, Hipoteses h, Resultado r)
+    private void Sustentacao(Operacao op, Hipoteses h, Resultado r, IReadOnlyList<(string Texto, bool ForaDoPadrao)> hipoteses)
     {
         NovaPagina("Todos os períodos");
         Tabela(TabelaDoResultado.Montar(r), 6.9, 104, comSituacao: true);
         _y += 10;
         Titulo("Hipóteses usadas");
-        foreach (var texto in new[]
+        foreach (var (texto, fora) in hipoteses)
         {
-            $"Início da cobrança: {(h.InicioDaCobranca == Hipoteses.Marco ? "março" : "janeiro")} de 2027.",
-            $"Alíquota de 2029 a 2033: {Textos.NomeDoCenario(h)} (projeção).",
-            $"CBS e IBS na base do ICMS e do ISS: {(h.NovosNaBaseDoIcmsEIss ? "entram" : "ficam fora")}.",
-            $"ISS na base do PIS e da Cofins: {(h.IssForaDoPisCofins ? "fora" : "dentro")}.",
-            $"Preço: {(h.Preco == HipoteseDePreco.RepassarTudo ? "o imposto é todo repassado" : "o preço final é mantido")}.",
-        })
-        {
-            Paragrafo(texto, _normal, 9.5, Tinta);
+            Paragrafo(texto, fora ? _forte : _normal, 9.5, Tinta);
         }
         var abertos = Textos.Abertos(r, op, h);
         if (abertos.Count > 0)

@@ -236,6 +236,68 @@ public class RelatorioTestes
     }
 
     [Fact]
+    public void Hipotese_trocada_diz_o_efeito_em_reais_na_venda_de_servico()
+    {
+        // Arrange
+        var op = Casos.Servico();
+        var h = new Hipoteses { NovosNaBaseDoIcmsEIss = false };
+        var (agora, padrao) = (Comparar(op, h), Comparar(op, new()));
+
+        // Act
+        var usadas = Textos.HipotesesUsadas(h, x => Textos.EfeitoNaVenda(agora, Comparar(op, x), "2027-03"));
+
+        // Assert
+        var fora = Assert.Single(usadas, x => x.ForaDoPadrao).Texto;
+        var diferenca = agora.Periodos.Single(p => p.Periodo == "2027-03").TotalTributos - padrao.Periodos.Single(p => p.Periodo == "2027-03").TotalTributos;
+        Assert.NotEqual(0, diferenca);
+        Assert.Contains($"imposto {FormatoBr.Reais(Math.Abs(diferenca))} a menos", fora);
+        Assert.Equal(5, usadas.Count);
+    }
+
+    [Fact]
+    public void Cenario_que_nao_muda_o_periodo_escolhido_diz_onde_muda()
+    {
+        // Arrange
+        var op = Casos.Mercadoria();
+        var h = new Hipoteses { Cenario = "teto" };
+        var (agora, padrao) = (Comparar(op, h), Comparar(op, new()));
+
+        // Act
+        var texto = Textos.EfeitoNaVenda(agora, padrao, "2027-03");
+
+        // Assert
+        Assert.StartsWith("Não muda o valor em março a dezembro de 2027. Efeito em ", texto);
+        var diferenca = agora.Periodos.Single(p => p.Periodo == "2033").TotalTributos - padrao.Periodos.Single(p => p.Periodo == "2033").TotalTributos;
+        Assert.NotEqual(0, diferenca);
+        Assert.Contains($"Efeito em 2033, contra o padrão: imposto {FormatoBr.Reais(Math.Abs(diferenca))} a ", texto);
+    }
+
+    [Fact]
+    public void Cobranca_desde_janeiro_diz_o_efeito_em_janeiro_e_fevereiro()
+    {
+        // Arrange
+        var op = Casos.Mercadoria();
+        var (agora, padrao) = (Comparar(op, new() { InicioDaCobranca = Hipoteses.Janeiro }), Comparar(op, new()));
+
+        // Act
+        var texto = Textos.EfeitoNaVenda(agora, padrao, "2027");
+
+        // Assert
+        var diferenca = agora.Periodos.Single(p => p.Periodo == "2027").TotalTributos - padrao.Periodos.Single(p => p.Periodo == "2027-01").TotalTributos;
+        Assert.NotEqual(0, diferenca);
+        Assert.StartsWith($"Efeito em janeiro e fevereiro de 2027, contra o padrão: imposto {FormatoBr.Reais(Math.Abs(diferenca))} a ", texto);
+    }
+
+    [Fact]
+    public void No_padrao_as_cinco_hipoteses_aparecem_e_nenhuma_e_destacada()
+    {
+        var usadas = Textos.HipotesesUsadas(new(), _ => throw new InvalidOperationException("Não há o que comparar."));
+
+        Assert.Equal(5, usadas.Count);
+        Assert.DoesNotContain(usadas, x => x.ForaDoPadrao);
+    }
+
+    [Fact]
     public void Pdf_tem_tres_paginas_acentos_e_projecao()
     {
         // Em CI sem Windows não há Segoe UI; a fonte do PDF vem sempre do sistema.
@@ -245,7 +307,7 @@ public class RelatorioTestes
             return;
         }
         var op = Casos.Mercadoria() with { Comprador = TipoComprador.LucroReal, CompradorRevende = true };
-        var pdf = RelatorioPdf.Gerar(op, new(), Comparar(op), "2027-03", new("1.0.0", "2026-12-23", new(2026, 12, 23, 10, 0, 0)),
+        var pdf = RelatorioPdf.Gerar(op, new(), Comparar(op), "2027-03", _ => Comparar(op), new("1.0.0", "2026-12-23", new(2026, 12, 23, 10, 0, 0)),
             File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
         Directory.CreateDirectory(Path.Combine(Repositorio.Raiz, "artefatos"));
         File.WriteAllBytes(Path.Combine(Repositorio.Raiz, "artefatos", "relatorio.pdf"), pdf);

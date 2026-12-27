@@ -219,23 +219,108 @@ public static partial class Textos
     public static string Maiusculo(string texto) => char.ToUpperInvariant(texto[0]) + texto[1..];
 
     /// <summary>Cada escolha diferente do padrão, por extenso. Vazio quando nada foi mudado.</summary>
-    public static IReadOnlyList<string> ForaDoPadrao(Hipoteses h)
+    public static IReadOnlyList<string> ForaDoPadrao(Hipoteses h) => [.. Trocadas(h).Select(t => t.Texto)];
+
+    /// <summary>Cada hipótese fora do padrão, com as mesmas hipóteses voltando só ela ao padrão.</summary>
+    private static List<(string Texto, Hipoteses NoPadrao)> Trocadas(Hipoteses h)
     {
         var padrao = new Hipoteses();
-        var lista = new List<string>();
-        void Se(bool mudou, string texto)
+        var lista = new List<(string, Hipoteses)>();
+        void Se(bool mudou, string texto, Hipoteses noPadrao)
         {
             if (mudou)
             {
-                lista.Add(texto);
+                lista.Add((texto, noPadrao));
             }
         }
-        Se(h.InicioDaCobranca != padrao.InicioDaCobranca, "cobrança desde janeiro de 2027");
-        Se(h.Cenario != padrao.Cenario, $"alíquota de 2029 a 2033: {NomeDoCenario(h)}");
-        Se(!h.NovosNaBaseDoIcmsEIss, "CBS e IBS fora da base do ICMS e do ISS");
-        Se(h.IssForaDoPisCofins, "ISS fora da base do PIS e da Cofins");
-        Se(h.Arredondamento != padrao.Arredondamento, "metade do centavo para cima");
+        Se(h.InicioDaCobranca != padrao.InicioDaCobranca, "cobrança desde janeiro de 2027", h with { InicioDaCobranca = padrao.InicioDaCobranca });
+        Se(h.Cenario != padrao.Cenario, $"alíquota de 2029 a 2033: {NomeDoCenario(h)}", h with { Cenario = padrao.Cenario, CbsPersonalizada = null, IbsPersonalizado = null });
+        Se(!h.NovosNaBaseDoIcmsEIss, "CBS e IBS fora da base do ICMS e do ISS", h with { NovosNaBaseDoIcmsEIss = true });
+        Se(h.IssForaDoPisCofins, "ISS fora da base do PIS e da Cofins", h with { IssForaDoPisCofins = false });
+        Se(h.Arredondamento != padrao.Arredondamento, "metade do centavo para cima", h with { Arredondamento = padrao.Arredondamento });
         return lista;
+    }
+
+    /// <summary>
+    /// As hipóteses de um PDF, uma por linha. A que está fora do padrão diz isso e o que muda em reais:
+    /// <paramref name="efeito"/> compara a conta de agora com a que teria só aquela hipótese no padrão.
+    /// </summary>
+    public static IReadOnlyList<(string Texto, bool ForaDoPadrao)> HipotesesUsadas(Hipoteses h, Func<Hipoteses, string> efeito)
+    {
+        var trocadas = Trocadas(h);
+        if (h.Preco != HipoteseDePreco.RepassarTudo)
+        {
+            trocadas.Add(("o preço final é mantido", h with { Preco = HipoteseDePreco.RepassarTudo }));
+        }
+        List<string> noPadrao =
+        [
+            $"Início da cobrança: {(h.InicioDaCobranca == Hipoteses.Marco ? "março" : "janeiro")} de 2027",
+            $"Alíquota de 2029 a 2033: {NomeDoCenario(h)} (projeção)",
+            $"CBS e IBS na base do ICMS e do ISS: {(h.NovosNaBaseDoIcmsEIss ? "entram" : "ficam fora")}",
+            $"ISS na base do PIS e da Cofins: {(h.IssForaDoPisCofins ? "fora" : "dentro")}",
+            $"Preço: {(h.Preco == HipoteseDePreco.RepassarTudo ? "o imposto é todo repassado" : "o preço final é mantido")}",
+        ];
+        return [.. noPadrao.Select(t => (t + ".", false)).Where(t => !trocadas.Exists(x => MesmoAssunto(t.Item1, x.Texto))),
+            .. trocadas.Select(t => ($"Fora do padrão: {t.Texto}. {efeito(t.NoPadrao)}", true))];
+    }
+
+    /// <summary>A linha do padrão sai quando a mesma hipótese aparece entre as trocadas.</summary>
+    private static bool MesmoAssunto(string linha, string trocada) => trocada switch
+    {
+        _ when trocada.StartsWith("cobrança", StringComparison.Ordinal) => linha.StartsWith("Início", StringComparison.Ordinal),
+        _ when trocada.StartsWith("alíquota", StringComparison.Ordinal) => linha.StartsWith("Alíquota", StringComparison.Ordinal),
+        _ when trocada.StartsWith("CBS", StringComparison.Ordinal) => linha.StartsWith("CBS", StringComparison.Ordinal),
+        _ when trocada.StartsWith("ISS", StringComparison.Ordinal) => linha.StartsWith("ISS", StringComparison.Ordinal),
+        _ when trocada.StartsWith("o preço", StringComparison.Ordinal) => linha.StartsWith("Preço", StringComparison.Ordinal),
+        _ => false,
+    };
+
+    /// <summary>
+    /// Quanto a venda muda por causa de uma hipótese. <paramref name="padrao"/> é a conta sem ela. Quando o período
+    /// escolhido não muda, diz o primeiro e o último em que muda.
+    /// </summary>
+    public static string EfeitoNaVenda(Resultado agora, Resultado padrao, string periodo)
+    {
+        // Com a cobrança desde janeiro, 2027 é um período só; desde março, são dois. Cada parte se compara com o ano.
+        static bool Cobre(string de, string parte) => de == parte || (de == "2027" && parte is "2027-01" or "2027-03");
+        List<(Apuracao Agora, Apuracao Padrao, string Periodo)> pares =
+        [
+            .. from a in agora.Periodos.Prepend(agora.Hoje)
+               from p in padrao.Periodos.Prepend(padrao.Hoje)
+               where Cobre(a.Periodo, p.Periodo) || Cobre(p.Periodo, a.Periodo)
+               select (a, p, a.Periodo == "2027" ? p.Periodo : a.Periodo),
+        ];
+
+        static string Diferencas(Apuracao a, Apuracao p)
+        {
+            List<string> partes = [];
+            void Se(string nome, decimal diferenca)
+            {
+                if (diferenca != 0)
+                {
+                    partes.Add($"{nome} {FormatoBr.Reais(Math.Abs(diferenca))} {(diferenca > 0 ? "a mais" : "a menos")}");
+                }
+            }
+            Se("imposto", a.TotalTributos - p.TotalTributos);
+            Se("preço final", a.PrecoFinal - p.PrecoFinal);
+            Se("para quem vende", a.PrecoLiquido - p.PrecoLiquido);
+            return string.Join(", ", partes);
+        }
+        static string Efeito((Apuracao Agora, Apuracao Padrao, string Periodo) x) =>
+            $"Efeito em {Longo(x.Periodo)}, contra o padrão: {Diferencas(x.Agora, x.Padrao)}.";
+
+        var mudam = pares.Where(x => Diferencas(x.Agora, x.Padrao).Length > 0).ToList();
+        if (mudam.Count == 0)
+        {
+            return "Não muda o valor desta venda em nenhum período.";
+        }
+        var noEscolhido = mudam.Where(x => Cobre(periodo, x.Periodo) || Cobre(x.Periodo, periodo)).ToList();
+        if (noEscolhido.Count > 0)
+        {
+            return string.Join(' ', noEscolhido.Select(Efeito));
+        }
+        var emOutros = mudam.Count == 1 ? mudam : [mudam[0], mudam[^1]];
+        return $"Não muda o valor em {Longo(periodo)}. {string.Join(' ', emOutros.Select(Efeito))}";
     }
 
     public static string NomeDoCenario(Hipoteses h) => h.Cenario switch
