@@ -19,6 +19,10 @@ internal static class AvisosDoPisCofins
             {
                 yield return doDas;
             }
+            if (DoAtacadoDeBebidas(op, h, t) is { } doCredito)
+            {
+                yield return doCredito;
+            }
             yield break;
         }
         var usado = PisCofinsDeHoje.Da(op, t, h);
@@ -42,6 +46,16 @@ internal static class AvisosDoPisCofins
             yield return new("pis-cofins-efd", texto);
         }
     }
+
+    /// <summary>Quem compra para revender no atacado tem crédito próprio, que a conta mostra como zero.</summary>
+    private static Aviso? DoAtacadoDeBebidas(Operacao op, Hipoteses h, ITabelas t) =>
+        op is { Comprador: TipoComprador.LucroReal, CompradorRevende: true, AtividadeDoComprador: null or AtividadeDoComprador.Atacado }
+        && op.Creditos?.PisCofins is null && SimplesNacional.Monofasico(op, t) == PisCofinsDeHoje.Bebidas
+            ? new(Comparador.CodigoDoCreditoDoAtacado, $"{CreditoDoAtacadoDeBebidas} até {Comparador.UltimoMesDoMonofasico(h)}.")
+            : null;
+
+    private const string CreditoDoAtacadoDeBebidas =
+        "Se quem compra é atacadista de bebidas, ele tem um crédito de PIS e Cofins (Lei 13.097, art. 30) que o programa ainda não calcula na compra de quem é do Simples: o custo pode estar a mais";
 
     /// <summary>O que o monofásico faz com o DAS desta venda, ou o que a conta não consegue dizer dele.</summary>
     private static Aviso? DoSimples(Operacao op, Hipoteses h, ITabelas t)

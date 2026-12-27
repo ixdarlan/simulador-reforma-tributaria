@@ -20,6 +20,9 @@ public static class Comparador
             Avisos(op, h, t, hoje));
     }
 
+    /// <summary>O aviso de quem compra bebida no atacado de um fornecedor do Simples.</summary>
+    public const string CodigoDoCreditoDoAtacado = "simples-monofasico-atacado";
+
     /// <summary>Só a venda, sem o comprador nem os avisos. Quem chama confere antes se há conta.</summary>
     public static IReadOnlyList<Apuracao> Periodos(Operacao op, Hipoteses h, ITabelas t)
     {

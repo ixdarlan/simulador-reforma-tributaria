@@ -241,7 +241,7 @@ public sealed class CompararVM : FerramentaVM
                 : new(titulo, [.. _linhas.Select(_ => NaoCalculado)], Apoio: true);
         }
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
-        return new(resposta, complemento + BebidaNoSimples() + MonofasicoSemConta(),
+        return new(resposta, complemento + BebidaNoSimples() + CreditoDoAtacado() + MonofasicoSemConta(),
             UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], naTela) with { BlocosDaPlanilha = blocos },
             serie.Length == 0 ? null : new(Medida.Impostos, ComCompras ? "A pagar em B menos em A" : "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
@@ -278,6 +278,15 @@ public sealed class CompararVM : FerramentaVM
             .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo == "simples-monofasico-bebidas"))
             .Select(x => x.Item1));
         return quais.Length == 0 ? "" : $" Se a venda de bebidas de {quais} é no varejo, o DAS de hoje é menor que o mostrado: responda atacado ou varejo em Revenda.";
+    }
+
+    /// <summary>Na compra de quem é do Simples, o atacadista de bebidas fica sem o crédito dele.</summary>
+    private string CreditoDoAtacado()
+    {
+        var texto = new[] { _a, _b }
+            .SelectMany(x => Comparador.AvisosDaEmpresa(x.Operacao, x.Hipoteses, Tabelas))
+            .FirstOrDefault(a => a.Codigo == Comparador.CodigoDoCreditoDoAtacado)?.Texto;
+        return texto is null ? "" : $" {texto}";
     }
 
     /// <summary>Monofásico que o programa não calcula no Simples: o de quem fabrica ou importa e o que falta confirmar.</summary>

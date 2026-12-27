@@ -1,0 +1,148 @@
+using Simulador.Empresa;
+using Simulador.Motor;
+
+namespace Simulador.Testes;
+
+/// <summary>Quem compra monofásico para revender não toma crédito de PIS e Cofins, venha de quem vier (Leis 10.637 e 10.833, art. 3º, I, "b").</summary>
+public class CreditoNoMonofasicoDoSimplesTestes
+{
+    private const string Perfume = "33030010", Remedio = "30049099", Autopeca = "87083090", Pneu = "40111000", Refrigerante = "22021000";
+    private const string Arroz = "10063021", AvisoDoAtacado = "simples-monofasico-atacado";
+    private static readonly Hipoteses H = new();
+    private static readonly DadosDoSimples Pequena = new(AnexoSimples.I, 600_000, 50_000);
+
+    private static Operacao Compra(string ncm) => Casos.Mercadoria() with
+    {
+        Produto = ncm,
+        Vendedor = RegimeVendedor.SimplesNacional,
+        Simples = Pequena,
+        Comprador = TipoComprador.LucroReal,
+        CompradorRevende = true,
+    };
+
+    private static CustoDoComprador Custo(Operacao op, string periodo = "hoje")
+    {
+        var r = Comparador.Comparar(op, H, Casos.Tabelas);
+        return r.Custos.Single(c => c.Periodo == periodo);
+    }
+
+    private static IEnumerable<string> Avisos(Operacao op) => Comparador.Comparar(op, H, Casos.Tabelas).Avisos.Select(a => a.Codigo);
+
+    // Os números do Contador: dos 116,59 de antes, fica só o ICMS que o fornecedor do Simples informa na nota.
+    [Theory]
+    [InlineData(Perfume)]
+    [InlineData(Remedio)]
+    [InlineData(Autopeca)]
+    [InlineData(Pneu)]
+    [InlineData(Refrigerante)]
+    public void Na_revenda_de_monofasico_do_Simples_o_credito_e_so_o_do_ICMS(string ncm)
+    {
+        // Act
+        var custo = Custo(Compra(ncm));
+
+        // Assert
+        Assert.Equal((24.09m, 975.91m), (custo.Creditos, custo.Custo));
+    }
+
+    [Theory]
+    [InlineData(Arroz)]
+    [InlineData("39241000")]
+    public void Mercadoria_comum_e_cesta_compradas_do_Simples_continuam_com_o_credito(string ncm)
+    {
+        // Act
+        var custo = Custo(Compra(ncm));
+
+        // Assert
+        Assert.Equal(116.59m, custo.Creditos);
+    }
+
+    [Fact]
+    public void Quem_usa_o_monofasico_na_producao_continua_creditando()
+    {
+        // Act
+        var custo = Custo(Compra(Perfume) with { AtividadeDoComprador = AtividadeDoComprador.Fabricante });
+
+        // Assert
+        Assert.Equal(116.59m, custo.Creditos);
+    }
+
+    [Fact]
+    public void De_marco_de_2027_em_diante_nada_muda()
+    {
+        // Act
+        var custo = Custo(Compra(Perfume), "2027-03");
+
+        // Assert: o crédito de CBS e IBS do Simples, o mesmo de antes da correção.
+        Assert.Equal(35.65m, custo.Creditos);
+    }
+
+    [Theory]
+    [InlineData(AtividadeDoComprador.Atacado)]
+    [InlineData(null)]
+    public void Ao_atacadista_de_bebidas_o_credito_que_falta_e_avisado(AtividadeDoComprador? atividade)
+    {
+        // Arrange
+        var op = Compra(Refrigerante) with { AtividadeDoComprador = atividade };
+
+        // Act
+        var (custo, avisos) = (Custo(op), Avisos(op));
+
+        // Assert
+        Assert.Equal(24.09m, custo.Creditos);
+        Assert.Contains(AvisoDoAtacado, avisos);
+    }
+
+    [Theory]
+    [InlineData(Refrigerante, AtividadeDoComprador.Varejo)]
+    [InlineData(Perfume, AtividadeDoComprador.Atacado)]
+    public void Sem_credito_a_receber_nao_ha_aviso_do_atacado(string ncm, AtividadeDoComprador atividade) =>
+        Assert.DoesNotContain(AvisoDoAtacado, Avisos(Compra(ncm) with { AtividadeDoComprador = atividade }));
+
+    [Fact]
+    public void Em_Fornecedores_o_Simples_deixa_de_parecer_o_mais_barato()
+    {
+        // Arrange
+        var modelo = Compra(Perfume) with { Vendedor = RegimeVendedor.LucroReal, Simples = null };
+        Proposta[] propostas = [new("A", RegimeVendedor.LucroReal, 1000, 18), new("B", RegimeVendedor.SimplesNacional, 900, 0, Pequena)];
+
+        // Act
+        var hoje = CompararFornecedores.Calcular(modelo, propostas, H, Casos.Tabelas).Where(c => c.Periodo == "hoje").ToList();
+
+        // Assert
+        Assert.Equal([820.00m, 878.32m], hoje.Select(c => c.Custo));
+    }
+
+    [Theory]
+    [InlineData(Refrigerante, true, AtividadeDoComprador.Atacado, true)]
+    [InlineData(Refrigerante, true, AtividadeDoComprador.Varejo, false)]
+    [InlineData(Refrigerante, false, AtividadeDoComprador.Atacado, false)]
+    [InlineData(Perfume, true, AtividadeDoComprador.Atacado, false)]
+    public void Fornecedores_avisa_o_credito_que_falta_so_quando_ha_um(string ncm, bool doSimples, AtividadeDoComprador atividade, bool avisa)
+    {
+        // Arrange
+        var modelo = Compra(ncm) with { Vendedor = RegimeVendedor.LucroReal, Simples = null, AtividadeDoComprador = atividade };
+        var outro = doSimples ? new Proposta("B", RegimeVendedor.SimplesNacional, 900, 0, Pequena) : new("B", RegimeVendedor.LucroPresumido, 900, 18);
+
+        // Act
+        var texto = CompararFornecedores.CreditoQueFalta(modelo, [new("A", RegimeVendedor.LucroReal, 1000, 18), outro], H, Casos.Tabelas);
+
+        // Assert
+        Assert.Equal(avisa, texto.Contains("Lei 13.097", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Na_empresa_o_credito_das_compras_cai_o_mesmo()
+    {
+        // Arrange
+        var compra = new Grupo("c", "Perfume", Area.Compras, Compra(Perfume) with { Valor = 6_000 });
+        var comum = compra with { Operacao = compra.Operacao with { Produto = "39241000" } };
+        DadosDaEmpresa Loja(Grupo g) => new() { Nome = "Loja", Uf = "SP", Regime = RegimeVendedor.LucroReal, Grupos = [g] };
+
+        // Act
+        var (mono, normal) = (CalculoDaEmpresa.Calcular(Loja(compra), H, Casos.Tabelas).Hoje, CalculoDaEmpresa.Calcular(Loja(comum), H, Casos.Tabelas).Hoje);
+
+        // Assert
+        Assert.Equal(144.52m, mono.Creditos);
+        Assert.Equal(699.52m, normal.Creditos);
+    }
+}
