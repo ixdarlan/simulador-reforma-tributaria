@@ -74,6 +74,9 @@ public sealed record DadosDaEmpresa
     /// <summary>Uma resposta por tipo de produto. Nulo quando não há nenhuma.</summary>
     public IReadOnlyList<PapelNoMonofasico>? PapeisNosMonofasicos { get; init; }
 
+    /// <summary>O que o fornecedor é, uma resposta por tipo de produto. Nulo quando não há nenhuma.</summary>
+    public IReadOnlyList<PapelNoMonofasico>? PapeisDosFornecedores { get; init; }
+
     /// <summary>Com os mesmos grupos na mesma ordem: a igualdade que o record dá compararia as listas, e não o que há nelas.</summary>
     public bool Equals(DadosDaEmpresa? outra) =>
         outra is not null
@@ -82,6 +85,7 @@ public sealed record DadosDaEmpresa
         && ApropriacaoDoEstoque == outra.ApropriacaoDoEstoque
         && (VendasComStFora, ComprasComStFora) == (outra.VendasComStFora, outra.ComprasComStFora)
         && (PapeisNosMonofasicos ?? []).SequenceEqual(outra.PapeisNosMonofasicos ?? [])
+        && (PapeisDosFornecedores ?? []).SequenceEqual(outra.PapeisDosFornecedores ?? [])
         && Inventario.SequenceEqual(outra.Inventario)
         && Grupos.SequenceEqual(outra.Grupos);
 

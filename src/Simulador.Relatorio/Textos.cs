@@ -94,6 +94,21 @@ public static partial class Textos
         return apoio.Length > 0 ? $"{principal} {apoio}" : principal;
     }
 
+    // O ponto de "art. 1º", dentro dos parênteses da lei, não encerra a frase.
+    private static int FimDaPrimeiraFrase(string texto)
+    {
+        var aberto = 0;
+        for (var i = 0; i < texto.Length - 1; i++)
+        {
+            aberto += texto[i] switch { '(' => 1, ')' => -1, _ => 0 };
+            if (aberto <= 0 && texto[i] == '.' && texto[i + 1] == ' ')
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     /// <summary>A resposta no período e, separado, aonde ela chega no último ano.</summary>
     public static (string Principal, string Apoio) FraseEmDuas(Resultado r, Hipoteses h, string? periodo = null)
     {
@@ -101,7 +116,7 @@ public static partial class Textos
         {
             // Primeiro o motivo; o resto do texto vai embaixo.
             var motivo = r.Avisos[0].Texto;
-            var fimDoMotivo = motivo.IndexOf(". ", StringComparison.Ordinal);
+            var fimDoMotivo = FimDaPrimeiraFrase(motivo);
             return fimDoMotivo < 0 ? (motivo, "") : (motivo[..(fimDoMotivo + 1)], motivo[(fimDoMotivo + 2)..]);
         }
         periodo ??= InicioDaCobranca(r);

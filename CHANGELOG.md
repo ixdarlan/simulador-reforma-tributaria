@@ -30,6 +30,7 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 
 - Cesta básica e monofásicos (remédios, perfumaria, autopeças, pneus e bebidas frias) seguem a regra do produto. A metodologia traz a tabela.
 - O programa pergunta o que o código não responde: se a empresa fabrica ou importa, e se vende no atacado ou no varejo. Sem a resposta, não mostra número.
+- Na compra de monofásico, pergunta também o que o fornecedor é. Sem a resposta, a compra fica fora da conta, e a página diz onde responder.
 - O corte de 10% da LC 224 na revenda de monofásicos é uma hipótese: vem com zero marcado, e dá para escolher o outro em Hipóteses.
 - No Simples, o DAS de quem revende monofásico está a mais, e o programa avisa. O PDF do contrato só diz que a conta está incompleta.
 - Na EFD-Contribuições, o PIS e a Cofins de itens com CST 02 saíam errados: uma venda de R$ 1.000,00 dava R$ 69,93, e o certo é R$ 85,28. Um CST 05 com PIS ou Cofins no item deixa de ser tratado como zero. Quem importou a EFD antes precisa importar de novo.

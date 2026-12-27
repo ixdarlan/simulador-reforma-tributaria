@@ -385,6 +385,7 @@ public static partial class PaginasDaEmpresa
         if (fora.Count > 0)
         {
             avisos.Add($"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês{ParteFora(c.Empresa, fora)}.");
+            avisos.AddRange(CalculoDaEmpresa.OQueResponder(fora, c.Hipoteses, c.Tabelas));
         }
         ComSt(c.Empresa, avisos);
         void Levar(string codigo, string antes = "")

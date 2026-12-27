@@ -70,7 +70,7 @@ public sealed class EmpresaVM : Observavel
     private AnexoSimples _anexo;
     private string _uf = "SP", _campo = "";
     private bool _porFora, _mexeu, _certa = true, _usando;
-    private IReadOnlyList<PapelNoMonofasico>? _papeis;
+    private IReadOnlyList<PapelNoMonofasico>? _papeis, _fornecedores;
 
     public EmpresaVM(TabelasEmbutidas tabelas, Func<DateTimeOffset> relogio)
     {
@@ -238,6 +238,11 @@ public sealed class EmpresaVM : Observavel
 
     public bool TemMonofasicos => Monofasicos.Count > 0;
 
+    /// <summary>O que o fornecedor é em cada tipo de monofásico que a empresa compra.</summary>
+    public IReadOnlyList<FornecedorNoMonofasicoVM> FornecedoresMonofasicos { get; private set; } = [];
+
+    public bool TemFornecedoresMonofasicos => FornecedoresMonofasicos.Count > 0;
+
     public ErrosDoFormulario Erros => new(_erros);
 
     /// <summary>Os nomes que estão na tela.</summary>
@@ -328,6 +333,7 @@ public sealed class EmpresaVM : Observavel
                 PorForaDoDas = antes.PorForaDoDas,
                 RepasseDosFornecedores = antes.RepasseDosFornecedores,
                 PapeisNosMonofasicos = antes.PapeisNosMonofasicos,
+                PapeisDosFornecedores = antes.PapeisDosFornecedores,
                 ApropriacaoDoEstoque = antes.ApropriacaoDoEstoque,
                 Inventario = nova.Inventario.Count > 0 ? nova.Inventario : antes.Inventario,
                 Grupos = [.. nova.Grupos.Where(g => !ficam.Exists(f => EhOMesmoDado(f, g))), .. ficam],
@@ -563,10 +569,12 @@ public sealed class EmpresaVM : Observavel
             OutrasDespesas = outras,
             Inventario = [.. Inventario.Select(i => i.Item)],
             PapeisNosMonofasicos = _papeis,
+            PapeisDosFornecedores = _fornecedores,
             Grupos = [.. Listas.SelectMany(l => l.Itens).Select(i => i.Grupo)],
         }).ComEstado(Uf, _tabelas);
         if ((nova.Uf, nova.Regime, nova.Simples, nova.PorForaDoDas) != (antes.Uf, antes.Regime, antes.Simples, antes.PorForaDoDas)
-            || !ReferenceEquals(nova.PapeisNosMonofasicos, antes.PapeisNosMonofasicos))
+            || !ReferenceEquals(nova.PapeisNosMonofasicos, antes.PapeisNosMonofasicos)
+            || !ReferenceEquals(nova.PapeisDosFornecedores, antes.PapeisDosFornecedores))
         {
             Dados = nova;
             var daEmpresa = nova.Grupos.ToDictionary(g => g.Id);
@@ -586,7 +594,7 @@ public sealed class EmpresaVM : Observavel
     {
         _usando = true;
         (_documento, _mexeu, _certa, _erros, Dados, Contas) = (documento, false, true, [], salva?.Empresa, null);
-        _papeis = salva?.Empresa.PapeisNosMonofasicos;
+        (_papeis, _fornecedores) = (salva?.Empresa.PapeisNosMonofasicos, salva?.Empresa.PapeisDosFornecedores);
         if (salva is not null)
         {
             var e = salva.Empresa;
@@ -625,6 +633,7 @@ public sealed class EmpresaVM : Observavel
         _adiantadas = null;
         Hipoteses.RevendeMonofasicos = Contas?.Resultado.Avisos.Any(a => a.Codigo == "monofasico-revenda") == true;
         PerguntarOsPapeis();
+        PerguntarOsFornecedores();
         _historico.Guardar(new(ParaGuardar(), _documento), campo, _relogio());
         Avisar();
         Calculou?.Invoke();
@@ -643,6 +652,26 @@ public sealed class EmpresaVM : Observavel
         {
             caixa.Mostrar(pergunta.Resposta);
         }
+    }
+
+    private void PerguntarOsFornecedores()
+    {
+        var perguntas = Dados is null ? [] : PapeisDaEmpresa.PerguntasDosFornecedores(Dados, _tabelas);
+        if (!perguntas.Select(p => p.Tipo).SequenceEqual(FornecedoresMonofasicos.Select(m => m.Tipo)))
+        {
+            FornecedoresMonofasicos = [.. perguntas.Select(p => new FornecedorNoMonofasicoVM(p, ResponderFornecedor))];
+            return;
+        }
+        foreach (var (caixa, pergunta) in FornecedoresMonofasicos.Zip(perguntas))
+        {
+            caixa.Mostrar(pergunta.Resposta);
+        }
+    }
+
+    private void ResponderFornecedor(string tipo, RespostaDoFornecedor resposta)
+    {
+        _fornecedores = PapeisDaEmpresa.ResponderFornecedor(_fornecedores, tipo, resposta);
+        Mexer("");
     }
 
     private void ResponderPapel(string tipo, RespostaDoPapel resposta)
@@ -698,4 +727,39 @@ public sealed class PapelNoMonofasicoVM(PerguntaDoPapel pergunta, Action<string,
     }
 
     internal void Mostrar(RespostaDoPapel resposta) => Mudar(ref _resposta, resposta, nameof(Resposta));
+}
+
+/// <summary>Uma caixa da empresa: o que o fornecedor é num tipo de monofásico.</summary>
+public sealed class FornecedorNoMonofasicoVM(PerguntaDoFornecedor pergunta, Action<string, RespostaDoFornecedor> responder) : Observavel
+{
+    private RespostaDoFornecedor _resposta = pergunta.Resposta;
+
+    public string Tipo => pergunta.Tipo;
+
+    public string Nome => pergunta.Nome;
+
+    public string NomeNoLeitor => $"O que o fornecedor é em {pergunta.Nome}";
+
+    public IReadOnlyList<Opcao<RespostaDoFornecedor>> Opcoes { get; } = [.. pergunta.Opcoes.Select(o => new Opcao<RespostaDoFornecedor>(o, o switch
+    {
+        RespostaDoFornecedor.Revende => "Revende",
+        RespostaDoFornecedor.FabricaOuImporta => "Fabrica ou importa",
+        RespostaDoFornecedor.Atacado => "Atacado",
+        RespostaDoFornecedor.Varejo => "Varejo",
+        _ => "Não sei",
+    }))];
+
+    public RespostaDoFornecedor Resposta
+    {
+        get => _resposta;
+        set
+        {
+            if (Mudar(ref _resposta, value))
+            {
+                responder(Tipo, value);
+            }
+        }
+    }
+
+    internal void Mostrar(RespostaDoFornecedor resposta) => Mudar(ref _resposta, resposta, nameof(Resposta));
 }
