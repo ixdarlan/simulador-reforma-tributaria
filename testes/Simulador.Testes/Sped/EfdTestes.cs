@@ -143,6 +143,24 @@ public class EfdTestes
         Assert.Contains(e.Avisos, a => a.Codigo == "efd-aliquota-por-unidade");
     }
 
+    // Alíquota acima de 20% a empresa salva não aceita ao reabrir, e com base mínima a divisão estoura.
+    [Theory]
+    [InlineData("1000,00", "500,00", "76,00")]
+    [InlineData("1000,00", "16,50", "500,00")]
+    [InlineData("0,0000000001", "9999999999999999999", "76,00")]
+    public void Imposto_que_nao_bate_com_a_base_nao_vira_aliquota(string baseEmReais, string pis, string cofins)
+    {
+        var e = Contribuicoes(G with
+        {
+            Mais = $"|C180|55|01112026|30112026|X2|33049910||1000,00|\r\n|C181|02|5102|1000,00|0,00|{baseEmReais}|1,6500|||{pis}||\r\n|C185|02|5102|1000,00|0,00|{baseEmReais}|7,6000|||{cofins}||",
+        });
+
+        var venda = e.Vendas.Single(v => v.Ncm == "33049910");
+
+        Assert.Equal((PisCofinsDoProduto.Normal, 0m, 0m), (venda.PisCofins, venda.Pis, venda.Cofins));
+        Assert.Contains(e.Avisos, a => a.Codigo == "efd-aliquota-por-unidade" && a.Texto.Contains("não bate com a base", StringComparison.Ordinal));
+    }
+
     private static string Vendido(string item, string ncm, string cst, string cfop, string bases = "||||||", string cofins = "||||||") =>
         $"|C180|55|01112026|30112026|{item}|{ncm}||1000,00|\r\n|C181|{cst}|{cfop}|1000,00|0,00|{bases}\r\n|C185|{cst}|{cfop}|1000,00|0,00|{cofins}\r\n";
 

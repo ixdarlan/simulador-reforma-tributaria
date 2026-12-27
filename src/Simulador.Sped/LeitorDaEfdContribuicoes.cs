@@ -6,6 +6,8 @@ namespace Simulador.Sped;
 public static class LeitorDaEfdContribuicoes
 {
     private const string Consolidado = "1", PorNota = "2", ServicoTomado = "0";
+    // A maior alíquota de PIS ou de Cofins que a venda aceita (Validador): 20%.
+    private const decimal TetoDaAliquota = 0.2m;
 
     // Venda por cupom, bilhete ou conta: tem registro próprio, e o programa ainda não lê.
     private static readonly HashSet<string> NaoLidos = ["C380", "C400", "C490", "C600", "C860", "D200", "D300", "D350", "D600", "I100"];
@@ -28,6 +30,19 @@ public static class LeitorDaEfdContribuicoes
         public decimal BaseDoPis { get; set; }
         public decimal BaseDaCofins { get; set; }
         public Dictionary<string, decimal> PorItem { get; } = [];
+
+        public void Somar(Soma outra)
+        {
+            Valor += outra.Valor;
+            Pis += outra.Pis;
+            Cofins += outra.Cofins;
+            BaseDoPis += outra.BaseDoPis;
+            BaseDaCofins += outra.BaseDaCofins;
+            foreach (var (item, valor) in outra.PorItem)
+            {
+                PorItem[item] = PorItem.GetValueOrDefault(item) + valor;
+            }
+        }
     }
 
     public static EfdContribuicoes Ler(Stream arquivo, IProgress<decimal>? progresso = null, CancellationToken cancelar = default)
@@ -41,7 +56,9 @@ public static class LeitorDaEfdContribuicoes
         decimal semProduto = 0, exportacao = 0, servicos = 0, iss = 0, outras = 0, aRecolher = 0;
         var (escrita, notaVale, notaSai, servicoVale, servicoTomado, ncm, item) = ("", false, false, false, false, "", "");
 
-        var porUnidade = false;
+        // PIS e Cofins podem vir em linhas separadas: só no fim se sabe se o item tem percentual nos dois.
+        Dictionary<(Chave Chave, string Item), Soma> informadas = [];
+        HashSet<(Chave Chave, string Item)> semPercentual = [];
 
         void Vendeu(string cfop, string cstDoIcms, string cst, decimal valor, decimal pis, decimal cofins, decimal baseDoPis, decimal baseDaCofins)
         {
@@ -70,12 +87,14 @@ public static class LeitorDaEfdContribuicoes
                 "08" or "09" => "08",
                 _ => "",
             };
-            // Alíquota em reais por unidade não tem base em reais: não dá para virar porcentagem.
-            if (tipo == PisCofinsDoProduto.Informado && ((pis > 0 && baseDoPis == 0) || (cofins > 0 && baseDaCofins == 0)))
+            var chave = new Chave(ncm, Movimentos.TemSt(cfop, cstDoIcms), tipo, motivo);
+            // Alíquota por unidade não tem base em reais, e imposto acima de 20% da base é erro do arquivo: nenhum dos dois
+            // vira porcentagem. Acima desse teto a empresa salva não reabre.
+            if (tipo == PisCofinsDoProduto.Informado && (pis > baseDoPis * TetoDaAliquota || cofins > baseDaCofins * TetoDaAliquota))
             {
-                (tipo, porUnidade) = (PisCofinsDoProduto.Normal, true);
+                semPercentual.Add((chave, item));
             }
-            var soma = Em(vendas, new(ncm, Movimentos.TemSt(cfop, cstDoIcms), tipo, motivo));
+            var soma = tipo == PisCofinsDoProduto.Informado ? Em(informadas, (chave, item)) : Em(vendas, chave);
             soma.Valor += valor;
             soma.Pis += pis;
             soma.Cofins += cofins;
@@ -194,6 +213,10 @@ public static class LeitorDaEfdContribuicoes
         {
             throw new ErroDoSped(ErroDoSped.NaoEhSped);
         }
+        foreach (var (de, soma) in informadas)
+        {
+            Em(vendas, semPercentual.Contains(de) ? de.Chave with { PisCofins = PisCofinsDoProduto.Normal } : de.Chave).Somar(soma);
+        }
         var lidas = SemDevolucoes(vendas, devolucoes, itens);
         List<Aviso> avisos = [];
         if (pulados.Count > 0)
@@ -201,9 +224,9 @@ public static class LeitorDaEfdContribuicoes
             avisos.Add(new("efd-pulados", $"A EFD-Contribuições tem vendas em registros que o programa ainda não lê ({string.Join(", ", pulados.Order())}). O total pode estar menor."));
         }
         var daNotaSemItem = lidas.Where(v => v.Ncm.Length == 0).Sum(v => v.Valor);
-        if (porUnidade)
+        if (semPercentual.Count > 0)
         {
-            avisos.Add(new("efd-aliquota-por-unidade", "Há venda com PIS e Cofins cobrados por unidade. O programa não faz essa conta e usou a alíquota comum. Confira em Vendas."));
+            avisos.Add(new("efd-aliquota-por-unidade", "Há venda com PIS e Cofins cobrados por unidade, ou com um imposto que não bate com a base. O programa não faz essa conta e usou a alíquota comum. Confira em Vendas."));
         }
         if (semProduto > 0 && lidas.Count == 0)
         {
@@ -244,7 +267,8 @@ public static class LeitorDaEfdContribuicoes
 
     internal static string Numeros(string texto) => new([.. texto.Where(char.IsAsciiDigit)]);
 
-    private static Soma Em(Dictionary<Chave, Soma> onde, Chave chave)
+    private static Soma Em<TChave>(Dictionary<TChave, Soma> onde, TChave chave)
+        where TChave : notnull
     {
         if (!onde.TryGetValue(chave, out var soma))
         {
