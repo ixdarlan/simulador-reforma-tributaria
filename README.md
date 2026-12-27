@@ -148,7 +148,7 @@ São 17 vendas prontas e uma empresa de exemplo no menu do alto. **Ctrl+K** acha
 - Não calcula substituição tributária, combustíveis, bancos e seguros, apostas, ônibus e metrô na cidade, cigarros, veículos de fábrica, livros nem cashback. Quando não calcula, diz o motivo.
 - O cClassTrib sugerido vem do NCM. A lei dá a regra ao produto, e não só ao código: a classificação final é da empresa.
 - O ICMS sugerido é o padrão do estado. Confira o do seu produto.
-- Retrato da lei em **26/12/2026**. São [40 pontos em aberto](docs/pontos-em-aberto.md).
+- Retrato da lei em **26/12/2026**. São [41 pontos em aberto](docs/pontos-em-aberto.md).
 
 ## Para desenvolver
 
