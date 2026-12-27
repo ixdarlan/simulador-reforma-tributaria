@@ -1,6 +1,6 @@
 # Pontos em aberto
 
-São **39 pontos** que as normas não resolviam em 26/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
+São **40 pontos** que as normas não resolviam em 26/12/2026. Para cada um: o que se sabe, o que falta e o que o programa faz enquanto isso. Na tela, a aba "Em aberto" mostra só os que mexem na venda simulada, com o efeito em reais. A partir da 2.0, a lista inteira também está no programa, no menu "Em aberto".
 
 ## 1. O que já dá para afirmar
 
@@ -81,11 +81,12 @@ Em 2033, cada 0,1 ponto a mais de CBS ou IBS custa R$ 1,00 a cada R$ 1.000,00 de
 | **A28** | Alíquota de ICMS e FCP de cada estado e produto | Tabela por estado de fonte secundária. Cada produto pode ter a sua | Sugere a do estado e deixa trocar. O que for digitado sai como "informado por você" | Estados |
 | **A29** | Se o texto da lei no site está atualizado | Há trechos atrasados | Cada alíquota guarda a data em que foi lida | — |
 | **A30** | Se a empresa vai repassar o imposto ao preço | Nenhuma norma diz. Depende do mercado | Mostra as duas pontas: repassar tudo ou segurar o preço | Quem vende |
-| **A35** | Se o estoque que dá crédito de abertura continua a ser o de 31/12/2026 | O decreto e a nota técnica falam em inventário dessa data. Nada os alterou depois que a cobrança foi para março | Usa o estoque que a pessoa informa e divide o crédito em 12 meses | Receita |
-| **A36** | Se PIS e Cofins continuam em janeiro e fevereiro de 2027 | O acordo do STF leva a CBS para março. A Nota Técnica 013 da EFD-Contribuições e o ato dos vencimentos tratam a CBS como devida desde janeiro | Segue o acordo: a regra antiga vale até fevereiro | STF, Receita |
+| **A35** | Se o estoque que dá crédito de abertura continua a ser o de 31/12/2026 | O decreto e a nota técnica falam em inventário dessa data. Nada os alterou depois que a cobrança foi para março | Usa o estoque informado, em 12 parcelas iguais a partir do mês seguinte ao do pedido, abatidas só da CBS das vendas | Receita |
+| **A36** | Se PIS e Cofins continuam em janeiro e fevereiro de 2027 | O acordo do STF leva a CBS para março. O [comunicado conjunto da Receita e do CGIBS de 23/12/2026](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs) diz que PIS e Cofins continuam até 28/02/2027 e que a primeira apuração assistida é a de março de 2027, sujeito ao referendo do STF. A Nota Técnica 013 da EFD-Contribuições e o ato dos vencimentos tratam a CBS como devida desde janeiro | Segue o acordo e o comunicado: a regra antiga vale até 28/02/2027 | STF, Receita |
 | **A37** | Como CBS e IBS entram na contabilidade de 2027 | Não foi achado leiaute novo da ECD nem contas próprias. A orientação do CFC, lida em fonte secundária, é que não fazem parte da receita | Mostra os dois fora da venda sem impostos | CFC, Receita |
 | **A38** | Se CBS e IBS entram na base do IRPJ e da CSLL no Lucro Presumido | Não foi achada posição oficial. Há [quem diga que não](https://www.conjur.com.br/2026-jul-18/ibs-e-cbs-nao-compoem-a-base-do-irpj-e-da-csll-no-lucro-presumido/), e o STJ manteve o ICMS nessa base (Tema 1.008) | Não calcula IRPJ nem CSLL, e explica | Receita, Justiça |
 | **A39** | Se um contrato entre particulares pode ser revisto por causa da reforma | A LC 214 (arts. 373 a 377) só dá reequilíbrio aos contratos com o governo. Para os outros resta o Código Civil, caso a caso | Mostra o tamanho da diferença, sem dizer que há direito | Justiça |
+| **A40** | O que acontece com a parte da parcela do estoque que não cabe no débito de CBS do mês | A LC 214 (arts. 381 a 383) manda usar a parcela antes dos créditos das compras, só contra a CBS, e não traz regra expressa para o que passa do débito do mês | Mostra como não abatida neste mês, e não soma ao mês seguinte | Receita |
 
 ## 7. Como o programa mostra a incerteza
 

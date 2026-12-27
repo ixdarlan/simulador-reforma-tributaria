@@ -35,7 +35,8 @@ public class EstoqueEContratosTestes
     public void Item_com_aliquota_zero_fica_fora_do_credito()
     {
         ItemDoInventario[] itens = [new("Panela", null, 10_000), new("Arroz", null, 5_000, ForaDoCredito: true)];
-        Assert.Equal(925m, EstoqueDeAbertura.Calcular(itens, RegimeVendedor.LucroPresumido));
+        // Pela Nota Técnica 13, o total é doze vezes a parcela arredondada: 12 × 77,08.
+        Assert.Equal(924.96m, EstoqueDeAbertura.Calcular(itens, RegimeVendedor.LucroPresumido));
         // Com a lista, o total digitado antes não vale mais.
         var e = Loja.Presumido with { Inventario = itens };
         Assert.Equal(10_000m, e.EstoqueComCredito);
@@ -155,7 +156,7 @@ public class EstoqueEContratosTestes
         Assert.Equal("O estoque de 31/12/2026 dá R$ 11.100,00 de crédito, em 12 parcelas de R$ 925,00.", p.Resposta);
         Assert.StartsWith("Conta sobre o estoque inteiro. Item com alíquota zero ou isento não entra.", p.Limite);
         var comMaquina = Pagina(Loja.Presumido with { Grupos = [Maquina()] });
-        Assert.Equal("É preciso pedir até o fim de junho de 2027. Ele só abate a CBS. Máquina custa R$ 9.246,52 em março de 2027, depois do crédito: R$ 753,48 a menos que hoje.", comMaquina.Complemento);
+        Assert.Equal("São 9 parcelas em 2027 (R$ 8.325,00) e 3 em 2028 (R$ 2.775,00). É preciso pedir até o fim de junho de 2027. Ele só abate a CBS, e o que passar da CBS do mês não volta em dinheiro. Máquina custa R$ 9.246,52 em março de 2027, depois do crédito: R$ 753,48 a menos que hoje.", comMaquina.Complemento);
         Assert.Equal([925m, 781.36m, 9_246.52m], comMaquina.Numeros.Where(n => n.Titulo != "CBS a recolher, sem ele").Select(n => n.Valor));
         Assert.Equal("No Lucro Real, o estoque não dá crédito novo.", Pagina(Loja.Presumido with { Regime = RegimeVendedor.LucroReal }).Resposta);
         Assert.Equal("No Simples, o estoque não dá esse crédito.", Pagina(Loja.NoSimples with { Estoque = 1_000 }).Resposta);

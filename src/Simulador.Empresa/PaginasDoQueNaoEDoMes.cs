@@ -21,7 +21,7 @@ public static partial class PaginasDaEmpresa
             : e.Regime == RegimeVendedor.LucroReal ? "No Lucro Real, o estoque não dá crédito novo."
             : e.Regime == RegimeVendedor.SimplesNacional ? "No Simples, o estoque não dá esse crédito."
             : "Nenhum item do estoque dá crédito.";
-        var complemento = credito > 0 ? "É preciso pedir até o fim de junho de 2027. Ele só abate a CBS." + (bens.Count > 0 ? " " + OsBens() : "")
+        var complemento = credito > 0 ? $"{PorAno()} É preciso pedir até o fim de junho de 2027. Ele só abate a CBS, e o que passar da CBS do mês não volta em dinheiro." + (bens.Count > 0 ? " " + OsBens() : "")
             : e.EstoqueComCredito > 0 && e.Regime == RegimeVendedor.LucroReal ? "O PIS e a Cofins já viraram crédito na compra. Mercadoria com substituição tributária tem regra própria, fora desta conta."
             : "";
 
@@ -30,6 +30,10 @@ public static partial class PaginasDaEmpresa
         if (credito > 0)
         {
             linhas.Add(new("Crédito do estoque, por mês", [.. meses.Select(x => x.Valor("estoque.parcela") is 0 ? new Celula(Nada) : Do(x, "estoque.parcela"))], Forte: true));
+            if (meses.Any(x => x.Valor("estoque.naoAbatido") > 0))
+            {
+                linhas.Add(new("Não abatido neste mês", [.. meses.Select(x => x.Valor("estoque.naoAbatido") is 0 ? new Celula(Nada) : Do(x, "estoque.naoAbatido"))], Apoio: true));
+            }
             linhas.Add(new("CBS a recolher, sem ele", [.. meses.Select(x => x.Impostos.ContainsKey(Imposto.Cbs) ? Do(x, "cbs.aRecolher") : new(Nada))], Apoio: true));
         }
         foreach (var b in bens.Take(maximo))
@@ -61,7 +65,17 @@ public static partial class PaginasDaEmpresa
         }
         var limite = fora.Count > 0 ? $"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} bens ficaram")} fora da conta. "
             : e.Inventario.Count == 0 && credito > 0 ? "Conta sobre o estoque inteiro. Item com alíquota zero ou isento não entra. " : "";
-        return new(resposta, complemento, limite + "Nada disto está na sobra do mês, porque acaba.", numeros, new("Estoque e máquinas", [.. meses.Select(x => Textos.NaRegua(x.Periodo))], linhas));
+        var naoAbatido = m.Valor("estoque.naoAbatido");
+        var aviso = naoAbatido == 0 ? ""
+            : $"{Reais(naoAbatido)} não abatido neste mês: {(c.Periodo(periodo)!.EhTeste ? "ainda não há CBS cobrada" : "a CBS das vendas é menor que a parcela")}. ";
+        return new(resposta, complemento, aviso + limite + "Nada disto está na sobra do mês, porque acaba.", numeros, new("Estoque e máquinas", [.. meses.Select(x => Textos.NaRegua(x.Periodo))], linhas));
+
+        string PorAno()
+        {
+            var anos = EstoqueDeAbertura.PorAno(EstoqueDeAbertura.Pedido(e, c.Hipoteses));
+            var uma = EstoqueDeAbertura.Parcela(credito);
+            return $"São {anos[0].Parcelas} parcelas em {anos[0].Ano} ({Reais(anos[0].Parcelas * uma)}) e {anos[1].Parcelas} em {anos[1].Ano} ({Reais(anos[1].Parcelas * uma)}).";
+        }
 
         string OsBens()
         {
