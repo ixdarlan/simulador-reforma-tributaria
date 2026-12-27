@@ -39,6 +39,15 @@ public sealed class SimuladorVM : Observavel
         Hipoteses = new HipotesesVM();
         Formulario.Mudou += Esperar;
         Hipoteses.Mudou += Esperar;
+        // O nome do cliente não muda a conta, mas muda o que a tela avisa sobre o PDF.
+        Relatorio.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IdentificacaoVM.Cliente))
+            {
+                Avisar(nameof(AvisoDoPdf));
+                Avisar(nameof(TemAvisoDoPdf));
+            }
+        };
         Calcular();
     }
 
@@ -54,6 +63,11 @@ public sealed class SimuladorVM : Observavel
     public IdentificacaoVM Relatorio { get; } = new();
 
     public HipotesesVM Hipoteses { get; }
+
+    /// <summary>O que a pessoa precisa ler antes de mandar o PDF a alguém. Fica só na tela. Vazio quando não há.</summary>
+    public string AvisoDoPdf => TemConta ? RelatorioPdf.AvisoAntesDoPdf(Operacao!, Relatorio.Cliente) : "";
+
+    public bool TemAvisoDoPdf => AvisoDoPdf.Length > 0;
 
     public Operacao? Operacao { get; private set; }
 

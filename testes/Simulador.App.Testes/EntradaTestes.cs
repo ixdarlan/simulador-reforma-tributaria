@@ -42,6 +42,22 @@ public sealed class EntradaTestes
         Assert.Equal("Padaria Exemplo", vm.Venda.Relatorio.Cliente);
     });
 
+    [Fact]
+    public void No_Simples_a_tela_avisa_quando_o_PDF_vai_identificar_o_cliente() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Venda.Formulario.Vendedor = RegimeVendedor.SimplesNacional;
+        vm.Venda.EmDia();
+        Palco.Assentar();
+        var tela = Palco.Dentro<ResultadoDaVenda>(janela.Conteudo).Single();
+        var semCliente = tela.AvisoDaConta.IsVisible;
+
+        vm.Venda.Relatorio.Cliente = "Padaria Exemplo";
+        Palco.Assentar();
+
+        Assert.False(semCliente);
+        Assert.True(tela.AvisoDaConta.IsVisible);
+    });
+
     [Theory]
     [InlineData(1024)]
     [InlineData(1280)]

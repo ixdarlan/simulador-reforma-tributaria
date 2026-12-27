@@ -136,6 +136,19 @@ public class MemoriaNoPdfTestes
         Assert.DoesNotContain("foi omitido", texto, StringComparison.Ordinal);
     }
 
+    // O total sobre o preço ainda dá a alíquota: quem envia o relatório precisa saber antes.
+    [Fact]
+    public void No_Simples_com_cliente_ha_aviso_antes_do_PDF() =>
+        Assert.Equal("Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar.", RelatorioPdf.AvisoAntesDoPdf(NoSimples, "Padaria Exemplo"));
+
+    [Theory]
+    [InlineData(true, "")]
+    [InlineData(true, "  ")]
+    [InlineData(true, null)]
+    [InlineData(false, "Padaria Exemplo")]
+    public void Sem_cliente_ou_fora_do_Simples_nao_ha_aviso(bool noSimples, string? cliente) =>
+        Assert.Equal("", RelatorioPdf.AvisoAntesDoPdf(noSimples ? NoSimples : Refrigerante, cliente));
+
     private static Grupo Contrato(bool travado = true, TipoComprador comprador = TipoComprador.LucroReal) =>
         new("contrato", "Manutenção", Area.ContratosDeVenda, Casos.Servico() with { Valor = 10_000, Comprador = comprador }) { Vigencia = new(new(2027, 1, 1), new(2033, 12, 31), travado) };
 

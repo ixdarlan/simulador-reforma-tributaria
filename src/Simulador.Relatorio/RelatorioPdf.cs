@@ -64,7 +64,7 @@ public sealed class RelatorioPdf
         }
         var pdf = new RelatorioPdf(normal, forte, id)
         {
-            _semDas = op.Vendedor == RegimeVendedor.SimplesNacional && !string.IsNullOrWhiteSpace(id.Cliente),
+            _semDas = VaiParaUmCliente(op, id.Cliente),
         };
         var hipoteses = Textos.HipotesesUsadas(h, noPadrao => Textos.EfeitoNaVenda(r, calcular(noPadrao), periodo), r.Avisos.Any(a => a.Codigo == "monofasico-revenda"));
         pdf.Resposta(op, h, r, periodo, hipoteses);
@@ -73,6 +73,13 @@ public sealed class RelatorioPdf
         pdf.Sustentacao(op, h, r, hipoteses);
         return pdf._doc.Gerar("Simulador da Reforma Tributária: " + Textos.DescreverVenda(op), "Simulador da Reforma Tributária " + id.VersaoDoPrograma, id.GeradoEm);
     }
+
+    /// <summary>O que a tela diz antes de o PDF de uma venda sair. Vazio quando não há o que dizer.</summary>
+    public static string AvisoAntesDoPdf(Operacao op, string? cliente) =>
+        VaiParaUmCliente(op, cliente) ? "Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar." : "";
+
+    private static bool VaiParaUmCliente(Operacao op, string? cliente) =>
+        op.Vendedor == RegimeVendedor.SimplesNacional && !string.IsNullOrWhiteSpace(cliente);
 
     /// <summary>A tabela em uma folha, para anexar a um pedido ou levar a uma conversa, e as contas dela, quando há.</summary>
     public static byte[] Gerar(FolhaDeTabela folha, Identificacao id, byte[] normal, byte[] forte)

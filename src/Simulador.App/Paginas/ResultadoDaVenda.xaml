@@ -54,6 +54,9 @@
             <TextBlock x:Name="Resposta" Style="{StaticResource RespostaDaConta}" />
         </DockPanel>
         <TextBlock x:Name="Complemento" Style="{StaticResource ComplementoDaConta}" />
+        <Border x:Name="AvisoDaConta" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="{StaticResource RespiroDaCaixa}" Visibility="{Binding TemAvisoDoPdf, Converter={StaticResource Ver}}">
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding AvisoDoPdf, Mode=OneWay}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" />
+        </Border>
         </StackPanel>
 
         <!-- Venda sem conta: o motivo está em cima, e aqui, o que dá para fazer -->
