@@ -28,9 +28,9 @@ public static class ArquivoDaEmpresa
             ? new EmpresaSalva(e, c.Hipoteses ?? new())
             : null);
 
-    /// <summary>Para mandar a alguém: os números ficam, quem é a empresa e de quem ela compra, não.</summary>
+    /// <summary>Para mandar a alguém: os números ficam, quem é a empresa e de quem ela compra, não. Lucro e folha também saem.</summary>
     private static DadosDaEmpresa SemNomes(DadosDaEmpresa e) =>
-        e with { Nome = "Empresa", Cnpj = null, Grupos = [.. e.Grupos.Select(g => g with { Nome = g.Vigencia is null ? g.Nome : "Contrato", Fornecedor = null, DeOnde = null })] };
+        e with { Nome = "Empresa", Cnpj = null, Encargos = null, Grupos = [.. e.Grupos.Select(g => g with { Nome = g.Vigencia is null ? g.Nome : "Contrato", Fornecedor = null, DeOnde = null })] };
 
     private static bool Serve(DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
@@ -41,6 +41,7 @@ public static class ArquivoDaEmpresa
             || e.Inventario is null || e.Inventario.Any(i => i?.Nome is null || i.Valor is < 0 or > MaiorValor)
             || (e.Regime == RegimeVendedor.SimplesNacional) != (e.Simples is not null)
             || (e.SimplesParaComparar is { } s && (s.Receita12Meses is < 0 or > MaiorValor || s.ReceitaDoMes is < 0 or > MaiorValor || !Enum.IsDefined(s.Anexo)))
+            || (e.Encargos is { } x && !EncargosServem(x))
             || e.RepasseDosFornecedores is < 0 or > 100 || e.OutrasDespesas is < 0 or > MaiorValor || e.Estoque is < 0 or > MaiorValor
             || e.VendasComStFora is < 0 or > MaiorValor || e.ComprasComStFora is < 0 or > MaiorValor
             || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650
@@ -67,6 +68,14 @@ public static class ArquivoDaEmpresa
         }
         return true;
     }
+
+    // Só o lucro pode ser negativo: é prejuízo.
+    private static bool EncargosServem(EncargosParaComparar x) =>
+        x.LucroAnual is not (< -MaiorValor or > MaiorValor)
+        && x.FolhaAnual is not (< 0 or > MaiorValor) && x.ProLaboreAnual is not (< 0 or > MaiorValor)
+        && x.RatFap is not (< 0 or > 100) && x.Terceiros is not (< 0 or > 100)
+        && (x.RegimeDoLucro is not { } r || Enum.IsDefined(r))
+        && (x.AtividadeDoServico is not { } a || Enum.IsDefined(a));
 
     // Do fornecedor que revende, o atacado ou varejo só é guardado em bebidas.
     private static bool FornecedoresServem(IReadOnlyList<PapelNoMonofasico>? papeis) => papeis is null

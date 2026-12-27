@@ -71,6 +71,9 @@ public sealed record DadosDaEmpresa
 
     /// <summary>Só em quem não é do Simples: o Anexo e a receita para a página que compara os regimes. Nulo: ninguém respondeu.</summary>
     public DadosDoSimples? SimplesParaComparar { get; init; }
+
+    /// <summary>Lucro, folha e o mais que a página dos regimes pede. Nulo: ninguém respondeu nada.</summary>
+    public EncargosParaComparar? Encargos { get; init; }
     public int? AnoDosDados { get; init; }
     public IReadOnlyList<Grupo> Grupos { get; init; } = [];
 
@@ -112,6 +115,7 @@ public sealed record DadosDaEmpresa
         outra is not null
         && (Nome, Cnpj, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Cnpj, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
         && SimplesParaComparar == outra.SimplesParaComparar
+        && Encargos == outra.Encargos
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
         && ApropriacaoDoEstoque == outra.ApropriacaoDoEstoque
         && (VendasComStFora, ComprasComStFora) == (outra.VendasComStFora, outra.ComprasComStFora)
