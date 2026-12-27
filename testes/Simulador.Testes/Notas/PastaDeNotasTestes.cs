@@ -86,6 +86,30 @@ public class PastaDeNotasTestes
     }
 
     [Fact]
+    public void Olhar_a_pasta_solta_para_cedo_e_so_diz_que_nao_quando_viu_tudo()
+    {
+        var pasta = Directory.CreateTempSubdirectory("olhar");
+        try
+        {
+            // Arrange
+            File.WriteAllText(Path.Combine(pasta.FullName, "foto.png"), "");
+            Assert.False(PastaDeNotas.PodeTerNotas(pasta.FullName));
+            for (var i = 0; i < PastaDeNotas.Olhadas; i++)
+            {
+                File.WriteAllText(Path.Combine(pasta.FullName, $"{i}.txt"), "");
+            }
+
+            // Act e Assert: grande demais para olhar na tela, quem decide é a leitura, fora dela.
+            Assert.True(PastaDeNotas.PodeTerNotas(pasta.FullName));
+            Assert.False(PastaDeNotas.PodeTerNotas(Path.Combine(pasta.FullName, "nao")));
+        }
+        finally
+        {
+            pasta.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void Pasta_sem_XML_ou_que_nao_existe_diz_o_porque()
     {
         var vazia = Directory.CreateTempSubdirectory("vazia");
