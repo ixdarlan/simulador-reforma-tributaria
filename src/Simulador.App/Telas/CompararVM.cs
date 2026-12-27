@@ -25,7 +25,14 @@ public sealed class CompararVM : FerramentaVM
 
     public override IReadOnlyList<Mudanca> Mudancas => _mudancas;
 
-    public override string Limite => "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê.";
+    public override string Limite => OutroRegime
+        ? "O programa não recomenda um regime: isso depende da folha, do lucro e dos créditos das compras, que esta conta não vê."
+        : "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê.";
+
+    /// <summary>Com regimes diferentes, o crédito das compras muda de um para o outro, e esta conta só vê a venda.</summary>
+    private bool OutroRegime => _b is not null && _a.Operacao.Vendedor != _b.Operacao.Vendedor;
+
+    protected override string Ressalva => OutroRegime ? "A diferença é só sobre a venda, antes dos créditos das compras." : "";
 
     public override string Acao => TemMudancas ? "Igualar a A" : "";
 
@@ -105,13 +112,24 @@ public sealed class CompararVM : FerramentaVM
         var (resposta, complemento) = ("B ainda é igual a A.", "A é a venda aberta. Mude em B o regime, o produto, o estado, o preço ou uma hipótese.");
         if (TemMudancas)
         {
-            resposta = $"Hoje B paga {Contra(hoje.Impostos)} que A.";
+            resposta = OutroRegime
+                ? $"Sobre esta venda, hoje B tem {(hoje.Impostos == 0 ? "os mesmos tributos" : $"{FormatoBr.Reais(Math.Abs(hoje.Impostos))} {(hoje.Impostos > 0 ? "a mais" : "a menos")} de tributos")} que A, antes dos créditos das compras."
+                : $"Hoje B paga {Contra(hoje.Impostos)} que A.";
             if (agora != hoje)
             {
-                var verbo = Math.Sign(agora.Impostos) == Math.Sign(hoje.Impostos) ? "paga" : "passa a pagar";
+                var (um, outro) = OutroRegime ? ("tem", "passa a ter") : ("paga", "passa a pagar");
+                var verbo = Math.Sign(agora.Impostos) == Math.Sign(hoje.Impostos) ? um : outro;
                 resposta += $" Em {Quando(agora.Periodo, DasDuas(agora))} {(agora.Impostos == hoje.Impostos ? "continua assim" : $"{verbo} {Contra(agora.Impostos)}")}.";
             }
             complemento = agora.Preco == 0 ? "O preço final é o mesmo nas duas." : $"O preço final de B fica {FormatoBr.Reais(Math.Abs(agora.Preco))} {(agora.Preco > 0 ? "maior" : "menor")}.";
+            if (agora.SoDeUmLado.Count > 0)
+            {
+                complemento += $" Fica fora da diferença o que só um lado calcula: {Nomes(agora.SoDeUmLado)}. No outro, depende do lucro e da folha.";
+            }
+            if (AcimaDoSublimite(_a.Operacao) != AcimaDoSublimite(_b.Operacao))
+            {
+                complemento += $" Acima de R$ 3.600.000,00 em 12 meses, o ICMS e o ISS saem do DAS e não estão na conta de {(AcimaDoSublimite(_a.Operacao) ? "A" : "B")}.";
+            }
         }
         if (Periodos.Count == 0)
         {
@@ -120,22 +138,48 @@ public sealed class CompararVM : FerramentaVM
 
         LinhaDoQuadro Linha(string titulo, Func<DiferencaDoPeriodo, string> texto, string dona, string id, bool forte = false) =>
             new(titulo, [.. _linhas.Select(texto)], Forte: forte) { IdsDaMemoria = [id], Dona = dona };
-        LinhaDoQuadro[] linhas =
+        var fora = _linhas[0].SoDeUmLado;
+        var (total, liquido) = fora.Count == 0 ? ("total", "precoLiquido") : ("sobreAVenda", "sobraComparavel");
+        var (impostos, sobra) = fora.Count == 0 ? ("Impostos", "") : ("Impostos sobre a venda", $", antes de {Nomes(fora)}");
+        List<LinhaDoQuadro> linhas =
         [
-            Linha("Impostos em A", l => FormatoBr.Numero(l.A.TotalTributos), "A", "total"),
-            Linha("Impostos em B", l => FormatoBr.Numero(l.B.TotalTributos), "B", "total"),
-            Linha("B menos A", l => FormatoBr.ComSinal(l.Impostos), "B", "total", true),
+            Linha($"{impostos} em A", l => FormatoBr.Numero(l.ImpostosDeA), "A", total),
+            Linha($"{impostos} em B", l => FormatoBr.Numero(l.ImpostosDeB), "B", total),
+            Linha("B menos A", l => FormatoBr.ComSinal(l.Impostos), "B", total, true),
             Linha("Preço final em A", l => FormatoBr.Numero(l.A.PrecoFinal), "A", "precoFinal"),
             Linha("Preço final em B", l => FormatoBr.Numero(l.B.PrecoFinal), "B", "precoFinal"),
             Linha("Preço, B menos A", l => FormatoBr.ComSinal(l.Preco), "B", "precoFinal", true),
-            Linha("Sobra em A", l => FormatoBr.Numero(l.A.PrecoLiquido), "A", "precoLiquido"),
-            Linha("Sobra em B", l => FormatoBr.Numero(l.B.PrecoLiquido), "B", "precoLiquido"),
+            Linha($"Sobra em A{sobra}", l => FormatoBr.Numero(l.SobraDeA), "A", liquido),
+            Linha($"Sobra em B{sobra}", l => FormatoBr.Numero(l.SobraDeB), "B", liquido),
         ];
+        if (fora.Count > 0)
+        {
+            // Logo abaixo dos impostos: o que ficou de fora, lado a lado.
+            linhas.InsertRange(3, [SoDeUmLado("A", l => l.A), SoDeUmLado("B", l => l.B)]);
+        }
+
+        LinhaDoQuadro SoDeUmLado(string dona, Func<DiferencaDoPeriodo, Apuracao> lado)
+        {
+            var titulo = $"Só no DAS: {Nomes(fora)} em {dona}";
+            return fora.Any(lado(_linhas[0]).Tributos.ContainsKey)
+                ? Linha(titulo, l => FormatoBr.Numero(l.ForaDaDiferenca(lado(l))), dona, "soDeUmLado")
+                : new(titulo, [.. _linhas.Select(_ => NaoCalculado)], Apoio: true);
+        }
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
         return new(resposta, complemento,
             UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], linhas),
             serie.Length == 0 ? null : new(Medida.Impostos, "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
+    }
+
+    private static bool AcimaDoSublimite(Operacao op) =>
+        op.Vendedor == RegimeVendedor.SimplesNacional && op.Simples!.Receita12Meses > SimplesNacional.Sublimite;
+
+    /// <summary>"IRPJ, CSLL e CPP".</summary>
+    private static string Nomes(IReadOnlyList<Tributo> tributos)
+    {
+        string[] nomes = [.. tributos.Select(t => t.ToString().ToUpperInvariant())];
+        return nomes.Length == 1 ? nomes[0] : $"{string.Join(", ", nomes[..^1])} e {nomes[^1]}";
     }
 
     /// <summary>"R$ 45,92 a menos", ou "o mesmo".</summary>
