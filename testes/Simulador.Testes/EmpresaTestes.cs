@@ -205,7 +205,8 @@ public class EmpresaTestes
         Assert.All(AoAcaso(200), x =>
         {
             var r = CalculoDaEmpresa.Calcular(x.Empresa, x.H, T);
-            Assert.All(r.Periodos.Prepend(r.Hoje), m => Assert.Equal(m.Sobra, m.Vendas - m.Compras - m.ARecolher + m.SaldoCredor));
+            // A sobra é o dinheiro do mês; com o saldo credor, fecha a soma de sempre, que o arquivo ainda leva.
+            Assert.All(r.Periodos.Prepend(r.Hoje), m => Assert.Equal((m.Vendas - m.Compras - m.ARecolher, m.Vendas - m.Compras - m.ARecolher + m.SaldoCredor), (m.Sobra, m.SobraComSaldo)));
         });
 
     [Fact]

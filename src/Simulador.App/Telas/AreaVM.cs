@@ -75,7 +75,7 @@ public abstract class AreaVM : FerramentaVM
     public override string Csv()
     {
         var pagina = _pagina(Empresa.Contas!, Periodo, int.MaxValue);
-        var t = pagina.Tabela;
+        var t = pagina.DoArquivo ?? pagina.Tabela;
         var comTexto = t.TituloDoTexto.Length > 0;
         static string Numero(string texto) => texto is "—" ? "" : texto.Replace(".", "", StringComparison.Ordinal).Replace("+", "", StringComparison.Ordinal).Replace('−', '-');
         var texto = new StringBuilder(ParaCelula(t.Titulo));

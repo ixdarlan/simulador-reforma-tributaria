@@ -24,14 +24,34 @@ public static class Reajuste
         {
             return [];
         }
-        // O imposto é proporcional ao preço: multiplicar todas as vendas pelo mesmo tanto multiplica o que fica delas.
+        // O imposto é proporcional ao preço: multiplicar todas as vendas pelo mesmo tanto multiplica o débito delas.
         return [.. r.Periodos.Select(m =>
         {
-            var fica = m.Sobra + m.CustoDepoisDoCredito;
-            var fator = (r.Hoje.Sobra + m.CustoDepoisDoCredito) / fica;
-            var total = Arredondamento.Dinheiro(m.Vendas * fator, h.Arredondamento);
+            var total = Arredondamento.Dinheiro(m.Vendas * Fator(m.Vendas, m.Compras, m.Impostos.Values, r.Hoje.Sobra), h.Arredondamento);
             return new ReajusteDeEmpate(m.Periodo, total, decimal.Round((total / r.Hoje.Vendas - 1) * 100, 2));
         })];
+    }
+
+    /// <summary>
+    /// Por quanto multiplicar as vendas para o dinheiro do mês ser o alvo: fator × vendas − compras − o que se recolhe.
+    /// Cada tributo abate só o seu, e o que ainda tem crédito sobrando não se recolhe: o saldo credor não é dinheiro.
+    /// É método do programa, não regra da lei.
+    /// </summary>
+    public static decimal Fator(decimal vendas, decimal compras, IEnumerable<ImpostoDoMes> impostos, decimal alvo)
+    {
+        var (entra, sai) = (vendas, alvo + compras);
+        var fator = sai / entra;
+        // Na ordem em que o débito passa do crédito: daí em diante, o tributo é recolhido e o fator sobe.
+        foreach (var i in impostos.Where(x => x.Debito > 0).OrderBy(x => x.Credito / x.Debito))
+        {
+            if (fator * i.Debito <= i.Credito)
+            {
+                break;
+            }
+            (entra, sai) = (entra - i.Debito, sai - i.Credito);
+            fator = sai / entra;
+        }
+        return fator;
     }
 
     /// <summary>

@@ -107,7 +107,7 @@ public sealed record ImpostoDoMes(decimal Debito, decimal Credito, Situacao Situ
 
 /// <param name="Vendas">O que os clientes pagam, com os impostos.</param>
 /// <param name="Compras">Compras e despesas, pelo valor das notas.</param>
-/// <param name="Sobra">Antes de folha, juros, IRPJ, CSLL e do mais que não dá crédito.</param>
+/// <param name="Sobra">O dinheiro do mês, sem o saldo credor. Antes de folha, juros, IRPJ, CSLL e do mais que não dá crédito.</param>
 public sealed record MesDaEmpresa(
     string Periodo,
     decimal Vendas,
@@ -121,6 +121,12 @@ public sealed record MesDaEmpresa(
     public decimal ARecolher => Impostos.Values.Sum(i => i.ARecolher);
 
     public decimal SaldoCredor => Impostos.Values.Sum(i => i.SaldoCredor);
+
+    /// <summary>
+    /// A sobra contando o crédito que ainda não virou dinheiro: o resultado do mês, o número que o arquivo já levava
+    /// e o que o ponto de empate usa.
+    /// </summary>
+    public decimal SobraComSaldo => Sobra + SaldoCredor;
 
     public decimal Debitos => Impostos.Values.Sum(i => i.Debito);
 

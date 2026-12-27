@@ -7,6 +7,12 @@
 - **O imposto de hoje de quem fabrica ou importa monofásico no Simples muda, até fevereiro de 2027:** em remédios, perfumaria, autopeças e pneus, o PIS e a Cofins saem do DAS e são pagos à parte, pelas alíquotas do produto, sobre o preço inteiro (não tirar o ICMS dessa base é interpretação). Na empresa, vão em linha própria, além do DAS. Bebidas continuam com o DAS inteiro e um aviso, e quem está no Anexo I é avisado de que a Receita manda usar o II.
 - No Simples, a venda pergunta "É da lista?" quando o código do produto não decide, e "Cliente é" ao fabricante de autopeça. A empresa do Simples passa a perguntar o que ela é em todos os monofásicos.
 
+**Sobra e caixa**
+
+- **A "Sobra" da empresa muda quando há saldo credor:** o saldo não é dinheiro no mês e deixa de ser somado. Ele aparece em linha própria, com o prazo de uso de cada tributo (CBS e IBS, ICMS, PIS e Cofins). Os outros números de um período sem saldo credor não mudam, salvo os dois cenários abaixo.
+- "Vendas que empatam" passa a se chamar "Vendas que empatam no caixa" e a não contar o saldo credor: o número muda quando há saldo no período ou no preço de empate, mesmo que a tela não mostre saldo em mês nenhum. O mesmo vale para "Mantendo o de hoje, sobram", quando o saldo só existe com o preço mantido. "Para sobrar igual" é por produto e não muda.
+- Nos arquivos (CSV), "Sobra", "Fica" e as outras linhas continuam com o mesmo nome, número e ordem, com o saldo somado; a sobra da tela vai em linhas novas no fim, "sem o saldo credor (como na tela)".
+
 ## 2.7.0 (2026-12-27)
 
 Mostra todos os períodos lado a lado, leva a memória de cálculo ao PDF, compara vendas com o crédito das compras e corrige a conta dos monofásicos e do Simples por fora do DAS.

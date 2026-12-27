@@ -18,7 +18,13 @@ public static partial class PaginasDaEmpresa
     {
         var meses = Meses(c);
         List<LinhaDaPagina> linhas = [.. LinhasDaTransicao(c).Select(l => new LinhaDaPagina(l.Titulo, [.. meses.Select(m => Do(m, l.Id))], Forte: l.Id == "sobra"))];
+        var comSaldo = meses.Any(m => m.SaldoCredor > 0);
+        if (comSaldo)
+        {
+            linhas.Add(new("Saldo credor", [.. meses.Select(m => Do(m, "saldoCredor"))]));
+        }
         linhas.Add(new("Situação", [.. meses.Select(m => new Celula(m.Situacao.Nome()))], Apoio: true));
+        TabelaDaPagina tabela = new("Por mês", [.. meses.Select(m => Textos.NaRegua(m.Periodo))], linhas);
         var resposta = $"De hoje a {meses[^1].Periodo}, um mês da empresa em cada período.";
         // A tabela vai de hoje ao fim, e a condição do preço é a de um período só: ela diz qual.
         var condicao = CondicaoDoPreco(c, periodo);
@@ -27,8 +33,10 @@ public static partial class PaginasDaEmpresa
             condicao = $"Em {Quando(c.Mes(periodo))}: {Minuscula(condicao)}";
         }
         return Avisar(c, new(Parcial(c) ? "Parcial: " + Minuscula(resposta) : resposta, condicao, Estimativa,
-            IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
-            new("Por mês", [.. meses.Select(m => Textos.NaRegua(m.Periodo))], linhas)));
+            IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo), tabela)
+        {
+            DoArquivo = comSaldo ? ComASobraDeSempre(tabela, "Sobra", [.. meses.Select(m => new Celula(FormatoBr.Numero(m.SobraComSaldo)))], "Saldo credor") : null,
+        });
     }
 
     /// <summary>
@@ -73,9 +81,15 @@ public static partial class PaginasDaEmpresa
         Linha(["R$ por mês", .. meses.Select(m => Textos.Curto(m.Periodo))]);
         foreach (var (titulo, id) in LinhasDaTransicao(c))
         {
-            Linha([titulo, .. meses.Select(m => N(m.Valor(id)))]);
+            // A sobra do arquivo continua somando o saldo credor, como sempre somou.
+            Linha([titulo, .. meses.Select(m => N(id == "sobra" ? m.SobraComSaldo : m.Valor(id)))]);
         }
         Linha(["situação", .. meses.Select(m => m.Situacao.Nome())]);
+        if (meses.Any(m => m.SaldoCredor > 0))
+        {
+            Linha(["Saldo credor", .. meses.Select(m => N(m.SaldoCredor))]);
+            Linha(["Sobra" + ComoNaTela, .. meses.Select(m => N(m.Sobra))]);
+        }
 
         var fora = c.Resultado.ForaDaConta;
         if (fora.Count > 0 || e.VendasComStFora > 0 || e.ComprasComStFora > 0)
