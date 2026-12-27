@@ -38,7 +38,7 @@ public partial class App : Application
         }
         else if (e.Args is [var arquivo])
         {
-            vm.Arquivo.Abrir(arquivo);
+            _ = vm.Arquivo.AbrirSemTravar(arquivo);
         }
         janela.Show();
         _ = Task.Run(tabelas.Busca.Preparar);
