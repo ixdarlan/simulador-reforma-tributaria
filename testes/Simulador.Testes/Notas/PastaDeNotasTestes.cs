@@ -61,6 +61,31 @@ public class PastaDeNotasTestes
     }
 
     [Fact]
+    public void Atalho_para_outra_pasta_nao_e_seguido()
+    {
+        // Arrange
+        var pasta = Directory.CreateTempSubdirectory("notas");
+        var outra = Directory.CreateTempSubdirectory("outra");
+        try
+        {
+            File.WriteAllText(Path.Combine(pasta.FullName, "a.xml"), "");
+            File.WriteAllText(Path.Combine(outra.FullName, "de-fora.xml"), "");
+            Directory.CreateSymbolicLink(Path.Combine(pasta.FullName, "atalho"), outra.FullName);
+
+            // Act
+            var achados = PastaDeNotas.Arquivos(pasta.FullName);
+
+            // Assert
+            Assert.Equal(["a.xml"], achados.Select(Path.GetFileName));
+        }
+        finally
+        {
+            pasta.Delete(recursive: true);
+            outra.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void Pasta_sem_XML_ou_que_nao_existe_diz_o_porque()
     {
         var vazia = Directory.CreateTempSubdirectory("vazia");

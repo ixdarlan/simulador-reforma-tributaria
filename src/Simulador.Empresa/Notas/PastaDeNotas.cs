@@ -1,3 +1,5 @@
+using System.IO.Enumeration;
+
 namespace Simulador.Empresa.Notas;
 
 /// <summary>Um arquivo por ler. O caminho não fica guardado.</summary>
@@ -26,17 +28,16 @@ public static class PastaDeNotas
     /// <exception cref="ErroDaNota">Pasta com arquivos demais, sem nenhum ou que não abre.</exception>
     public static IReadOnlyList<string> Arquivos(string pasta)
     {
-        var opcoes = new EnumerationOptions
-        {
-            RecurseSubdirectories = true,
-            MaxRecursionDepth = Fundo,
-            IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint,
-            MatchCasing = MatchCasing.CaseInsensitive,
-        };
+        // Sem pular por atributo de atalho: o arquivo guardado na nuvem também tem um, e a nota sumiria da soma sem aviso.
+        var opcoes = new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = Fundo, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System };
         try
         {
-            var achados = Directory.EnumerateFiles(pasta, "*.xml", opcoes).Take(Maximo + 1).ToList();
+            var xml = new FileSystemEnumerable<string>(pasta, (ref FileSystemEntry e) => e.ToFullPath(), opcoes)
+            {
+                ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory && e.FileName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase),
+                ShouldRecursePredicate = (ref FileSystemEntry e) => e.ToFileSystemInfo().LinkTarget is null,
+            };
+            var achados = xml.Take(Maximo + 1).ToList();
             return achados.Count > Maximo ? throw new ErroDaNota(Demais)
                 : achados.Count == 0 ? throw new ErroDaNota("Esta pasta não tem nenhum arquivo .xml.")
                 : [.. achados.Order(StringComparer.OrdinalIgnoreCase)];
