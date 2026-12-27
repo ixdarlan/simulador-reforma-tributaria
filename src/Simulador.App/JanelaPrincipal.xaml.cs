@@ -423,6 +423,10 @@ public partial class JanelaPrincipal : Window
         if (_vm.TemOQueSair)
         {
             yield return Destino.Acao("Planilha em CSV", null, () => Saidas.Csv(this, _vm), "exportar excel");
+            if (_vm.TemTodosOsPeriodos)
+            {
+                yield return Destino.Acao("Todos os períodos (CSV)", null, () => Saidas.TodosOsPeriodos(this, _vm), "exportar excel transição empresa");
+            }
             if (_vm.TemGrafico)
             {
                 yield return Destino.Acao("Imagem do gráfico", null, () => Saidas.Imagem(this, _vm), "exportar png figura");
@@ -560,6 +564,8 @@ public partial class JanelaPrincipal : Window
     private void ExportarPdf(object quem, RoutedEventArgs e) => Saidas.Pdf(this, _vm);
 
     private void ExportarCsv(object quem, RoutedEventArgs e) => Saidas.Csv(this, _vm);
+
+    private void ExportarTodosOsPeriodos(object quem, RoutedEventArgs e) => Saidas.TodosOsPeriodos(this, _vm);
 
     private void ExportarImagem(object quem, RoutedEventArgs e) => Saidas.Imagem(this, _vm);
 

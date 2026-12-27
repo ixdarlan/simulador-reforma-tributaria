@@ -101,6 +101,13 @@ public abstract class AreaVM : FerramentaVM
         return texto.ToString();
     }
 
+    /// <summary>O que a tela mostra. A planilha da página continua sendo a do período.</summary>
+    protected virtual PaginaDaEmpresa NaTela(ContasDaEmpresa c) => _pagina(c, Periodo, PaginasDaEmpresa.LinhasNaTela);
+
+    /// <summary>O arquivo com todos os períodos, o mesmo de qualquer página da empresa.</summary>
+    public string CsvDeTodos() => PaginasDaEmpresa.TransicaoEmCsv(Empresa.Contas!, SimuladorVM.VersaoDoPrograma,
+        FormatoBr.Data(DateOnly.ParseExact(Tabelas.Versao, "yyyy-MM-dd")));
+
     protected override void Partir(Caso venda, Caso? antes)
     {
     }
@@ -126,7 +133,7 @@ public abstract class AreaVM : FerramentaVM
         {
             return Falta;
         }
-        var p = _pagina(Empresa.Contas!, Periodo, PaginasDaEmpresa.LinhasNaTela);
+        var p = NaTela(Empresa.Contas!);
         _limite = p.Limite;
         return new(p.Resposta, p.Complemento, p.Tabela.Linhas.Count == 0 ? null : ParaQuadro(p.Tabela), Numeros: p.Numeros);
     }
@@ -145,7 +152,22 @@ public abstract class AreaVM : FerramentaVM
 }
 
 public sealed class VisaoGeralVM(SimuladorVM venda, TabelasEmbutidas tabelas, EmpresaVM empresa)
-    : AreaVM(venda, tabelas, empresa, (c, p, _) => PaginasDaEmpresa.VisaoGeral(c, p));
+    : AreaVM(venda, tabelas, empresa, (c, p, _) => PaginasDaEmpresa.VisaoGeral(c, p))
+{
+    private bool _todos;
+
+    public override string Acao => !TemConta ? "" : _todos ? "Ver só o período escolhido" : "Ver todos os períodos";
+
+    public override string DicaDaAcao => "De hoje a 2033, lado a lado";
+
+    public override void Agir()
+    {
+        _todos = !_todos;
+        Calcular();
+    }
+
+    protected override PaginaDaEmpresa NaTela(ContasDaEmpresa c) => _todos ? PaginasDaEmpresa.Transicao(c, Periodo) : base.NaTela(c);
+}
 
 public sealed class VendasVM(SimuladorVM venda, TabelasEmbutidas tabelas, EmpresaVM empresa)
     : AreaVM(venda, tabelas, empresa, PaginasDaEmpresa.Vendas)
