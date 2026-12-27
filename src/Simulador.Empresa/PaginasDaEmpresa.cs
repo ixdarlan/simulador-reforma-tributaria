@@ -325,7 +325,8 @@ public static partial class PaginasDaEmpresa
         var preco = $"{UmaCasa(Math.Abs(mudou))} {(mudou > 0 ? "maior" : "menor")}";
         if (c.Segura)
         {
-            return $"Preço de hoje. Repassando tudo, o preço fica {preco} e sobram {Reais(repassando.Sobra)}.";
+            var premissa = PorFora(c) && mudou > 0 ? " " + PremissaDoPrecoMaior : "";
+            return $"Preço de hoje. Repassando tudo, o preço fica {preco} e sobram {Reais(repassando.Sobra)}.{premissa}";
         }
         var diferenca = segurando.Sobra - hoje.Sobra;
         var perto = Math.Abs(diferenca) <= Math.Abs(hoje.Sobra) / 100 ? "quase o mesmo" : AMais(diferenca) + " que hoje";
@@ -448,8 +449,18 @@ public static partial class PaginasDaEmpresa
         avisos.AddRange(c.Resultado.Avisos.Where(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Select(a => a.Texto));
         Levar("monofasico-revenda");
         DaEfd(c.Resultado.Avisos, avisos);
+        // Segurando o preço, a frase vai junto da única sobra repassando, na condição do preço.
+        if (PorFora(c) && !c.Segura)
+        {
+            avisos.Add(PremissaDoPrecoMaior);
+        }
         return avisos;
     }
+
+    private static bool PorFora(ContasDaEmpresa c) => c.Empresa is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true };
+
+    // Por fora, repassar tudo sobe o preço, e a sobra maior não vale como comparação com ficar no DAS.
+    private const string PremissaDoPrecoMaior = "Supõe que os clientes aceitam o preço maior, com a mesma quantidade vendida. Para comparar com ficar no DAS, use o mesmo preço.";
 
     // Um por texto, com os nomes juntos: com a lista da EFD inteira, um por produto não caberia na página.
     private static void DaEfd(IReadOnlyList<Aviso> daConta, List<string> avisos)

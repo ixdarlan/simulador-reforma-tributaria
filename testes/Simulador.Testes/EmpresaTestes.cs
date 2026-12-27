@@ -281,6 +281,59 @@ public class EmpresaTestes
         Iguais(Enumerable.Repeat(14405.02m, 6), Cobrados.Select(p => Mes(r, p).Sobra));
     }
 
+    private const string PremissaDoPrecoMaior = "Supõe que os clientes aceitam o preço maior, com a mesma quantidade vendida. Para comparar com ficar no DAS, use o mesmo preço.";
+
+    [Theory]
+    [InlineData("visao")]
+    [InlineData("caixa")]
+    [InlineData("resultado")]
+    [InlineData("todos")]
+    public void Por_fora_repassando_a_sobra_vem_com_a_premissa_do_preco_maior(string qual)
+    {
+        // Arrange
+        var contas = new ContasDaEmpresa(Loja.NoSimples with { PorForaDoDas = true }, H, T);
+
+        // Act
+        var pagina = qual switch
+        {
+            "visao" => PaginasDaEmpresa.VisaoGeral(contas, "2033"),
+            "caixa" => PaginasDaEmpresa.Caixa(contas, "2033"),
+            "resultado" => PaginasDaEmpresa.Resultado(contas, "2033"),
+            _ => PaginasDaEmpresa.Transicao(contas, "2033"),
+        };
+
+        // Assert
+        Assert.Contains(PremissaDoPrecoMaior, pagina.Limite);
+        Assert.Contains(PremissaDoPrecoMaior, pagina.Avisos);
+    }
+
+    [Fact]
+    public void Por_fora_segurando_a_premissa_acompanha_a_sobra_repassando()
+    {
+        // Act
+        var pagina = PaginasDaEmpresa.VisaoGeral(new(Loja.NoSimples with { PorForaDoDas = true }, Segurando, T), "2033");
+
+        // Assert
+        Assert.Contains("Repassando tudo", pagina.Complemento);
+        Assert.EndsWith(PremissaDoPrecoMaior, pagina.Complemento);
+        Assert.DoesNotContain(PremissaDoPrecoMaior, pagina.Limite);
+    }
+
+    [Theory]
+    [InlineData(RegimeVendedor.SimplesNacional)]
+    [InlineData(RegimeVendedor.LucroPresumido)]
+    public void Sem_Simples_por_fora_nao_ha_premissa_do_preco_maior(RegimeVendedor regime)
+    {
+        foreach (var hipoteses in new[] { H, Segurando })
+        {
+            // Act
+            var pagina = PaginasDaEmpresa.VisaoGeral(new(Loja.NoSimples with { Regime = regime, PorForaDoDas = false }, hipoteses, T), "2033");
+
+            // Assert
+            Assert.DoesNotContain(PremissaDoPrecoMaior, pagina.Limite + pagina.Complemento);
+        }
+    }
+
     /// <summary>
     /// Repassando, o preço sobe até a venda deixar o mesmo de hoje (R$ 54.819,13 em março de 2027), e o crédito das compras
     /// fica com a empresa, como nos outros regimes. Com o preço de dentro do DAS, o número saía sem repasse nenhum.

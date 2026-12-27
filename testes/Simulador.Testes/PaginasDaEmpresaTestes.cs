@@ -381,11 +381,12 @@ public class PaginasDaEmpresaTestes
 
         var p = PaginasDaEmpresa.VisaoGeral(c, Marco);
 
-        string[] trechos = ["fora da conta", "sublimite", "pergunta em aberto", "saldo credor", PaginasDaEmpresa.Estimativa];
+        string[] trechos = ["fora da conta", "sublimite", "pergunta em aberto", "saldo credor", "aceitam o preço maior", PaginasDaEmpresa.Estimativa];
         var lugares = trechos.Select(t => p.Limite.IndexOf(t, StringComparison.Ordinal)).ToList();
         Assert.DoesNotContain(-1, lugares);
         Assert.Equal(lugares.Order(), lugares);
-        Assert.Equal(4, p.Avisos.Count);
+        // O quinto é a premissa de quem está por fora, repassando: vem depois do que muda o total.
+        Assert.Equal(5, p.Avisos.Count);
         Assert.Equal(string.Join(' ', p.Avisos.Append(PaginasDaEmpresa.Estimativa)), p.Limite);
     }
 
