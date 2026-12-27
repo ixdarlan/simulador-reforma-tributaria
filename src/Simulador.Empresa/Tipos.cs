@@ -48,6 +48,10 @@ public sealed record DadosDaEmpresa
 
     /// <summary>Pessoal, juros e o mais que não muda com a reforma.</summary>
     public decimal OutrasDespesas { get; init; }
+
+    /// <summary>Por mês, o que a EFD trouxe com ICMS-ST e ficou fora da conta. Nulo: não se sabe. Zero: a EFD foi lida e não havia.</summary>
+    public decimal? VendasComStFora { get; init; }
+    public decimal? ComprasComStFora { get; init; }
     public decimal Estoque { get; init; }
 
     /// <summary>O estoque item por item. Com ele, só conta o que dá direito ao crédito.</summary>
@@ -65,6 +69,7 @@ public sealed record DadosDaEmpresa
         outra is not null
         && (Nome, Cnpj, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Cnpj, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
+        && (VendasComStFora, ComprasComStFora) == (outra.VendasComStFora, outra.ComprasComStFora)
         && Inventario.SequenceEqual(outra.Inventario)
         && Grupos.SequenceEqual(outra.Grupos);
 
