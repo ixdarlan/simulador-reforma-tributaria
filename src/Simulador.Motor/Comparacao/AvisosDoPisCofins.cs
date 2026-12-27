@@ -18,10 +18,19 @@ internal static class AvisosDoPisCofins
         if (op.Vendedor == RegimeVendedor.SimplesNacional)
         {
             // A regra por produto não muda o DAS desta conta, mas a lei tira o PIS e a Cofins do monofásico revendido.
-            if (op.Papel == PapelDoVendedor.Revende && t.RegraDoPisCofins(op.Produto) is { Tipo: not null } doProduto
+            if (op.Papel == PapelDoVendedor.Revende && t.RegraDoPisCofins(op.Produto) is { Tipo: { } tipo } doProduto
                 && (!doProduto.Confirmar || op.Hoje.RegraDoPisCofins == doProduto.Id))
             {
-                yield return new("simples-monofasico", $"{Comparador.AteQuandoValeOMonofasico(h)}, {DasAMais}");
+                var mes = Comparador.UltimoMesDoMonofasico(h);
+                // Em bebidas o zero é só do varejista: o atacado paga dentro do DAS (Lei 13.097, arts. 25, § 2º, e 28).
+                if (tipo != PisCofinsDeHoje.Bebidas || op.Revenda == TipoDeRevenda.Varejo)
+                {
+                    yield return new("simples-monofasico", $"Até {mes}, {DasAMais}");
+                }
+                else if (op.Revenda is null)
+                {
+                    yield return new("simples-monofasico-bebidas", $"Se a venda de bebidas é no varejo, o DAS mostrado está a mais até {mes}. O PIS e a Cofins saem do DAS (Lei 13.097, art. 28, § 2º), e o programa ainda não faz essa separação.");
+                }
             }
             yield break;
         }

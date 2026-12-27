@@ -401,6 +401,7 @@ public static partial class PaginasDaEmpresa
             Levar("saldo-credor");
         }
         Levar("simples-monofasico");
+        Levar("simples-monofasico-bebidas");
         Levar("monofasico-revenda");
         DaEfd(c.Resultado.Avisos, avisos);
         return avisos;
@@ -443,7 +444,7 @@ public static partial class PaginasDaEmpresa
         return
         [
             .. c.Resultado.Avisos.Any(a => a.Codigo == "sublimite") ? ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."] : Array.Empty<string>(),
-            .. Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Where(a => alcanca && a.Codigo == "simples-monofasico").Select(a => a.Texto),
+            .. Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Where(a => alcanca && a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Select(a => a.Texto),
         ];
     }
 

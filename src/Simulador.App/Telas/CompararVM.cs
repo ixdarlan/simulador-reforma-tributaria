@@ -195,10 +195,13 @@ public sealed class CompararVM : FerramentaVM
 
     private string DasAMais()
     {
-        string[] lados = [.. new[] { ("A", _a), ("B", _b) }
-            .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo == "simples-monofasico"))
-            .Select(x => x.Item1)];
-        return lados.Length == 0 ? "" : $" {Comparador.AteQuandoValeOMonofasico(_a.Hipoteses)}, o DAS de {string.Join(" e de ", lados)} está a mais: o PIS e a Cofins do monofásico saem dele, e o programa ainda não separa.";
+        var mes = Comparador.UltimoMesDoMonofasico(_a.Hipoteses);
+        string Lados(string codigo) => string.Join(" e de ", new[] { ("A", _a), ("B", _b) }
+            .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo == codigo))
+            .Select(x => x.Item1));
+        var (certos, seVarejo) = (Lados("simples-monofasico"), Lados("simples-monofasico-bebidas"));
+        return (certos.Length == 0 ? "" : $" Até {mes}, o DAS de {certos} está a mais: o PIS e a Cofins do monofásico saem dele, e o programa ainda não separa.")
+            + (seVarejo.Length == 0 ? "" : $" Se a venda de bebidas de {seVarejo} é no varejo, o DAS está a mais até {mes}.");
     }
 
     private void Carregar(Caso caso)
