@@ -8,6 +8,79 @@ public class ColagemTestes
 {
     private static readonly LinhaColada Potes = new("Potes", "39241000", 18_000m, 18m);
 
+    // As 7 linhas do relato: R$ 3.200,00 de vendas, um devolvido, uma transferência e um brinde.
+    private const string Notas = "Produto;NCM;CFOP;Valor\nPote;3924.10.00;5102;1.000,00\nCopo;3924.10.00;5101;1.200,00\nBalde;3924.10.00;6102;600,00\n"
+        + "Jarra;3924.10.00;5405;400,00\nPote;3924.10.00;1202;200,00\nCopo;3924.10.00;5152;300,00\nBrinde;3924.10.00;5910;50,00";
+
+    [Fact]
+    public void Pelo_CFOP_o_que_nao_e_venda_fica_de_fora_com_o_motivo()
+    {
+        var (linhas, problemas) = Colagem.Ler(Notas.Replace("5405", "5.102"));
+
+        Assert.Equal([1_000m, 1_200m, 600m, 400m], linhas.Select(l => l.Valor));
+        Assert.Equal(
+        [
+            "R$ 200,00 são devoluções de venda, pelo CFOP, e não foram descontados das vendas.",
+            "Ficou de fora o que, pelo CFOP, não é venda, R$ 350,00.",
+        ], problemas);
+    }
+
+    [Theory]
+    [InlineData("CFOP")]
+    [InlineData("Cód. CFOP")]
+    [InlineData("CFOP da nota")]
+    public void Acha_a_coluna_do_CFOP_pelo_titulo(string titulo) =>
+        Assert.Equal(500m, Assert.Single(Colagem.Ler($"Produto;{titulo};Valor\nPote;5102;500\nCaixa;5152;300").Linhas).Valor);
+
+    // Serviço, energia, comunicação e transporte são venda, mesmo fora da lista da leitura do SPED.
+    [Theory]
+    [InlineData("5933")]
+    [InlineData("6933")]
+    [InlineData("5253")]
+    [InlineData("5303")]
+    [InlineData("6353")]
+    [InlineData("5932")]
+    [InlineData("5102.0")]
+    [InlineData("5102 - Venda de mercadoria")]
+    [InlineData("")]
+    public void Entra_como_venda(string cfop) => Assert.Single(Colagem.Ler($"Produto;CFOP;Valor\nPote;{cfop};500").Linhas);
+
+    [Theory]
+    [InlineData("7102", "Pelo CFOP 7102, é exportação, e não venda no Brasil.")]
+    [InlineData("5202", "Pelo CFOP 5202, é devolução de compra, e não venda.")]
+    [InlineData("2102", "Pelo CFOP 2102, é nota de entrada, e não venda.")]
+    [InlineData("5152", "Pelo CFOP 5152, é transferência entre estabelecimentos, e não venda.")]
+    [InlineData("5.910", "O CFOP 5910 não é de venda (remessa, brinde, retorno e outros). Marque se for venda.")]
+    [InlineData("1411", "É devolução de venda (CFOP 1411): não é venda, e o programa não a desconta. Tire o valor da venda do mesmo produto.")]
+    public void Diz_por_que_o_CFOP_nao_e_venda(string cfop, string motivo)
+    {
+        var lidas = TextoEmLinhas.Ler($"Produto;CFOP;Valor\nPote;{cfop};500");
+        var linha = Assert.Single(Conferidor.Conferir(lidas, Palpite.De(lidas, OndeColar.Vendas), OndeColar.Vendas));
+
+        Assert.False(linha.Entra);
+        Assert.Equal([motivo], [linha.Problemas.Single().Length > 0 ? char.ToUpperInvariant(linha.Problemas[0][0]) + linha.Problemas[0][1..] : ""]);
+    }
+
+    [Fact]
+    public void Venda_com_CFOP_de_substituicao_fica_como_a_do_CST() =>
+        Assert.Equal(
+            ["Ficou de fora o que tem substituição tributária, R$ 400,00. O programa ainda não faz essa conta."],
+            Colagem.Ler("Produto;NCM;CFOP;Valor\nPote;3924.10.00;5102;1.000,00\nJarra;3924.10.00;5405;400,00").Problemas);
+
+    [Fact]
+    public void CFOP_que_nao_da_para_ler_entra_com_aviso()
+    {
+        var (linhas, problemas) = Colagem.Ler("Produto;NCM;CFOP;Valor\nPote;3924.10.00;venda;500");
+
+        Assert.Single(linhas);
+        Assert.Equal(["Linha 2: não entendi o CFOP \"venda\": entrou como venda. Confira."], problemas);
+    }
+
+    // Nas compras, a planilha costuma trazer o CFOP de quem vendeu (5102), e a regra é só das vendas.
+    [Fact]
+    public void Nas_compras_o_CFOP_nao_muda_nada() =>
+        Assert.Single(Colagem.Ler("Produto;NCM;CFOP;Valor\nPote;3924.10.00;5102;500", OndeColar.Compras).Linhas);
+
     [Theory]
     [InlineData("Produto\tNCM\tValor\tICMS\nPotes\t39241000\t18.000,00\t18%")]
     [InlineData("Valor da venda;Código;Alíquota;Descrição\r\nR$ 18.000,00;3924.10.00;18;Potes\r\n")]

@@ -97,6 +97,29 @@ public sealed class PlanilhaTestes : IDisposable
     });
 
     [Fact]
+    public void Pelo_CFOP_o_que_nao_e_venda_fica_de_fora_e_a_devolucao_nao_se_marca() => ComEmpresa((vm, _) =>
+    {
+        const string texto = "Produto;NCM;CFOP;Valor\nCopo;3924.10.00;5102;1.000,00\nCopo;3924.10.00;1202;200,00\nBrinde;3924.10.00;5910;50,00\n";
+        var p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha(), texto);
+        var cfop = p.Campos.First(c => c.Campo == Campo.Cfop);
+        Assert.Equal((2, false, "CFOP"), (cfop.Coluna, cfop.Obrigatorio, cfop.Nome));
+        Esperar(p.Seguir());
+        Assert.Equal([(true, true), (false, false), (false, true)], p.Linhas.Select(l => (l.Entra, l.PodeEntrar)));
+        p.Linhas[1].Entra = true;
+        Assert.False(p.Linhas[1].Entra);
+        Assert.Equal("1 produto, R$ 1.000,00.", Limpo(p.Resposta));
+        Esperar(p.Seguir());
+
+        // As colunas lembradas sem o CFOP, como as de antes, não desligam a regra.
+        p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha(), texto);
+        p.Campos.First(c => c.Campo == Campo.Cfop).Coluna = CampoDaPlanilha.Nenhuma;
+        Esperar(p.Seguir());
+        p.VaiTrocar = true;
+        Esperar(p.Seguir());
+        Assert.Equal(2, Aberta(vm, vm.Empresa.Vendas.DaPlanilha(), texto).Campos.First(c => c.Campo == Campo.Cfop).Coluna);
+    });
+
+    [Fact]
     public void Sem_saber_qual_e_o_valor_pergunta() => ComEmpresa((vm, _) =>
     {
         var p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha(), "Produto;Qtde;Preço;Soma\nCopo;2;10,00;20,00\n");
