@@ -22,31 +22,52 @@ public static class CompararFornecedores
     public const int Minimo = 2;
     public const int Maximo = 4;
 
+    /// <summary>A resposta que falta sobre o PIS e a Cofins numa das propostas. Sem ela não há número, nem o de hoje.</summary>
+    public static string? Falta(Operacao modelo, IReadOnlyList<Proposta> propostas, Hipoteses h, ITabelas t)
+    {
+        var revendido = Revendido(modelo, t);
+        return propostas.Select(p => Comparador.FaltaDoPisCofins(VendaDe(revendido, p), h, t)).FirstOrDefault(f => f is not null);
+    }
+
+    // Quem fornece revende. Fora das bebidas, a revenda do monofásico é zero no atacado e no varejo: não há o que perguntar.
+    private static Operacao Revendido(Operacao modelo, ITabelas t) => modelo with
+    {
+        Papel = PapelDoVendedor.Revende,
+        Revenda = modelo.Revenda ?? (t.RegraDoPisCofins(modelo.Produto)?.Tipo is { } tipo && tipo != PisCofinsDeHoje.Bebidas ? TipoDeRevenda.Varejo : null),
+    };
+
+    private static Operacao VendaDe(Operacao revendido, Proposta p) => revendido with
+    {
+        Valor = p.PrecoNaNota,
+        Frete = 0,
+        Seguro = 0,
+        Outras = 0,
+        Desconto = 0,
+        Vendedor = p.Regime,
+        Hoje = revendido.Hoje with { Icms = p.Icms },
+        Simples = p.Simples,
+    };
+
     /// <summary>
     /// O modelo diz quem compra, o quê e para quê. Cada proposta é uma revenda por aquele preço: o IPI, o Seletivo e o frete
     /// que o fornecedor tenha pago já estão nele.
     /// </summary>
+    /// <remarks>Vazio quando falta a resposta sobre o PIS e a Cofins: ver <see cref="Falta"/>.</remarks>
     public static IReadOnlyList<CustoDaProposta> Calcular(Operacao modelo, IReadOnlyList<Proposta> propostas, Hipoteses h, ITabelas t)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(propostas.Count, Minimo);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(propostas.Count, Maximo);
 
-        Operacao Venda(Proposta p) => modelo with
+        if (Falta(modelo, propostas, h, t) is not null)
         {
-            Valor = p.PrecoNaNota,
-            Frete = 0,
-            Seguro = 0,
-            Outras = 0,
-            Desconto = 0,
-            Vendedor = p.Regime,
-            Papel = PapelDoVendedor.Revende,
-            Hoje = modelo.Hoje with { Icms = p.Icms },
-            Simples = p.Simples,
-        };
+            return [];
+        }
+        var revendido = Revendido(modelo, t);
+        Operacao Venda(Proposta p) => VendaDe(revendido, p);
 
         var hoje = propostas.Select(p => (p, Conta: CalculoHoje.Calcular(Venda(p), h, t)));
         List<CustoDaProposta> custos = [.. DoPeriodo(hoje, true)];
-        if (Comparador.MotivoSemConta(modelo with { Papel = PapelDoVendedor.Revende }, h, t) is null)
+        if (Comparador.MotivoSemConta(revendido, h, t) is null)
         {
             foreach (var periodo in t.Periodos(h.InicioDaCobranca))
             {

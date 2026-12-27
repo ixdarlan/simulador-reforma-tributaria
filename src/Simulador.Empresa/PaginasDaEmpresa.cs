@@ -428,7 +428,7 @@ public static partial class PaginasDaEmpresa
 
     /// <summary>
     /// O PDF do contrato pode ir ao cliente ou ao fornecedor. Só leva o que muda os números dele, em contrato de venda: o sublimite
-    /// e o DAS a mais do monofásico.
+    /// e, se a vigência alcança o período, o DAS a mais do monofásico.
     /// O resto fala da empresa, e não do contrato.
     /// </summary>
     public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato)
@@ -438,10 +438,12 @@ public static partial class PaginasDaEmpresa
             return [];
         }
         var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
+        // O DAS só sai a mais enquanto há monofásico: contrato que começa depois não leva o aviso.
+        var alcanca = contrato.Vigencia is not { } v || v.Inicio < c.Hipoteses.InicioDaCobranca;
         return
         [
             .. c.Resultado.Avisos.Any(a => a.Codigo == "sublimite") ? ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."] : Array.Empty<string>(),
-            .. Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Where(a => a.Codigo == "simples-monofasico").Select(a => a.Texto),
+            .. Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Where(a => alcanca && a.Codigo == "simples-monofasico").Select(a => a.Texto),
         ];
     }
 

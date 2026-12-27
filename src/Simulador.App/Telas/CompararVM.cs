@@ -198,7 +198,7 @@ public sealed class CompararVM : FerramentaVM
         string[] lados = [.. new[] { ("A", _a), ("B", _b) }
             .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo == "simples-monofasico"))
             .Select(x => x.Item1)];
-        return lados.Length == 0 ? "" : $" O DAS de {string.Join(" e de ", lados)} está a mais: o PIS e a Cofins do monofásico saem dele, e o programa ainda não separa.";
+        return lados.Length == 0 ? "" : $" {Comparador.AteQuandoValeOMonofasico(_a.Hipoteses)}, o DAS de {string.Join(" e de ", lados)} está a mais: o PIS e a Cofins do monofásico saem dele, e o programa ainda não separa.";
     }
 
     private void Carregar(Caso caso)

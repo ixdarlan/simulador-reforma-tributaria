@@ -292,6 +292,35 @@ public class MonofasicoTestes
     public void Preco_para_sobrar_sem_a_resposta_nao_calcula() =>
         Assert.Empty(PrecoParaSobrar.Calcular(500, Venda(Perfume), H, Casos.Tabelas));
 
+    private static IReadOnlyList<CustoDaProposta> Fornecedores(Operacao modelo) =>
+        CompararFornecedores.Calcular(modelo, [new("A", RegimeVendedor.LucroReal, 1000, 18), new("B", RegimeVendedor.LucroReal, 1100, 18)], H, Casos.Tabelas);
+
+    // O inoculante e o remédio dividem o 3002.49.99: sem a resposta, o "hoje" do fornecedor não existe.
+    [Theory]
+    [InlineData("30024999")]
+    [InlineData(Refrigerante)]
+    public void Comparar_fornecedores_sem_a_resposta_do_monofasico_nao_calcula_nem_o_hoje(string ncm)
+    {
+        var modelo = Venda(ncm, comprador: TipoComprador.LucroReal);
+
+        Assert.Empty(Fornecedores(modelo));
+        Assert.NotNull(CompararFornecedores.Falta(modelo, [new("A", RegimeVendedor.LucroReal, 1000, 18), new("B", RegimeVendedor.LucroReal, 1100, 18)], H, Casos.Tabelas));
+    }
+
+    // Fora das bebidas, o fornecedor que revende é zero no atacado e no varejo: não há o que perguntar.
+    [Theory]
+    [InlineData(Perfume)]
+    [InlineData(Autopeca)]
+    public void Comparar_fornecedores_de_monofasico_que_nao_e_bebida_nao_depende_do_atacado_ou_varejo(string ncm)
+    {
+        var modelo = Venda(ncm, PapelDoVendedor.Fabrica, comprador: TipoComprador.LucroReal);
+
+        var semResposta = Fornecedores(modelo);
+
+        Assert.NotEmpty(semResposta);
+        Assert.Equal(Fornecedores(modelo with { Revenda = TipoDeRevenda.Varejo }).Select(c => c.Custo), semResposta.Select(c => c.Custo));
+    }
+
     private static Operacao NoSimples(PapelDoVendedor papel = PapelDoVendedor.Revende, string ncm = Perfume) =>
         Venda(ncm, papel, regime: RegimeVendedor.SimplesNacional) with { Simples = new(AnexoSimples.I, 600_000, 50_000) };
 
@@ -303,6 +332,16 @@ public class MonofasicoTestes
     [InlineData(PapelDoVendedor.Revende, "39241000", false)]
     public void Simples_que_revende_monofasico_avisa_que_o_DAS_esta_a_mais(PapelDoVendedor papel, string ncm, bool avisa) =>
         Assert.Equal(avisa, AvisaDoDas(Comparador.Comparar(NoSimples(papel, ncm), H, Casos.Tabelas).Avisos));
+
+    // O monofásico do PIS e da Cofins acaba quando a CBS começa: o aviso diz até quando.
+    [Fact]
+    public void O_aviso_do_DAS_diz_ate_quando_vale()
+    {
+        string Aviso(Hipoteses h) => Assert.Single(Comparador.Comparar(NoSimples(), h, Casos.Tabelas).Avisos, a => a.Codigo == "simples-monofasico").Texto;
+
+        Assert.StartsWith("Até fevereiro de 2027, o DAS", Aviso(H), StringComparison.Ordinal);
+        Assert.StartsWith("Até dezembro de 2026, o DAS", Aviso(H with { InicioDaCobranca = Hipoteses.Janeiro }), StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Na_empresa_do_Simples_o_aviso_do_DAS_vem_uma_vez_e_vai_no_PDF_do_contrato_de_venda()
@@ -323,7 +362,9 @@ public class MonofasicoTestes
 
         // Assert
         Assert.Single(PaginasDaEmpresa.Avisos(contas), t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
-        Assert.Contains(PaginasDaEmpresa.AvisosDoContrato(contas, contrato), t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
+        Assert.Contains(PaginasDaEmpresa.AvisosDoContrato(contas, contrato), t => t.StartsWith("Até fevereiro de 2027, o DAS mostrado está a mais", StringComparison.Ordinal));
+        var depois = contrato with { Vigencia = new(new(2027, 3, 1), new(2028, 12, 31)) };
+        Assert.Empty(PaginasDaEmpresa.AvisosDoContrato(new ContasDaEmpresa(e with { Grupos = [depois] }, H, Casos.Tabelas), depois));
     }
 
     private static DadosDaEmpresa Loja(Area area, params PapelNoMonofasico[] papeis) => new()
