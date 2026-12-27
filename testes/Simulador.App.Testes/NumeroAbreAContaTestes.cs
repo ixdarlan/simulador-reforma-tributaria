@@ -165,7 +165,7 @@ public sealed class NumeroAbreAContaTestes
         // A linha aberta mostra de onde o número saiu, e o leitor de tela a lê inteira.
         var linha = Assert.IsType<ListBoxItem>(FocusManager.GetFocusedElement(janela));
         Assert.Contains(Palco.Dentro<TextBlock>(linha), t => t.IsVisible && ResultadoTestes.Escrito(t).Contains(", lido em "));
-        Assert.Equal("ICMS: 1.002,78 × 18%, igual a 180,50, em disputa", UIElementAutomationPeer.CreatePeerForElement(linha).GetName());
+        Assert.Equal("ICMS: 1.002,78 × 18% = base × alíquota, igual a 180,50, em disputa.", UIElementAutomationPeer.CreatePeerForElement(linha).GetName());
 
         vm.Venda.Aba = Aba.Impostos;
         Palco.Assentar();
@@ -230,7 +230,7 @@ public sealed class NumeroAbreAContaTestes
 
     /// <summary>Com a conta ao lado, o foco não sai do número: a linha que abriu precisa ser dita. Na janela menor o foco vai até ela, e dizer de novo seria repetir.</summary>
     [Theory]
-    [InlineData(1600, "CBS: 744,15 × 10,4%, igual a 77,39")]
+    [InlineData(1600, "CBS: 744,15 × 10,4% = base × alíquota, igual a 77,39")]
     [InlineData(1280, null)]
     public void A_linha_aberta_ao_lado_e_dita_ao_leitor_de_tela(double largura, string? comeco) => Palco.Abrir(largura, (vm, janela) =>
     {
@@ -367,6 +367,8 @@ public sealed class NumeroAbreAContaTestes
         // A mesma linha continua aberta: dá para comparar o ICMS de hoje com o do período.
         Assert.Equal((true, "icms"), (vm.Venda.ContaDeHoje, ((LinhaNaTela)Resultado(janela).ListaDaMemoria.SelectedItem).Id));
         Assert.Contains("1.000,00 × 18%", Palco.Dentro<TextBlock>(Resultado(janela).ListaDaMemoria).Select(t => t.Text));
+        // Só a linha escolhida diz o nome de cada número.
+        Assert.Equal(["= base × alíquota"], Palco.Dentro<TextBlock>(Resultado(janela).ListaDaMemoria).Where(t => t.IsVisible && t.Text.StartsWith("= ", StringComparison.Ordinal)).Select(t => t.Text));
         vm.Venda.Periodo = "2033";
         Palco.Assentar();
         Assert.Equal((false, true, "2033"), (opcoes[0].IsChecked, opcoes[1].IsChecked, opcoes[1].Content));

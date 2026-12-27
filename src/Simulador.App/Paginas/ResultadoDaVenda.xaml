@@ -48,8 +48,8 @@
                         </Style.Triggers>
                     </Style>
                 </c:Segmento.Style>
-                <RadioButton Content="Repassar tudo" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que você recebe fica igual. O preço muda." />
-                <RadioButton Content="Segurar o preço" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe muda." />
+                <RadioButton Content="Repassar tudo" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="Cada venda rende, sem os impostos, o mesmo de hoje. O preço muda. Esta conta não olha o crédito das suas compras." />
+                <RadioButton Content="Segurar o preço" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que você recebe sem os impostos muda." />
             </c:Segmento>
             <TextBlock x:Name="Resposta" Style="{StaticResource RespostaDaConta}" />
         </DockPanel>
@@ -130,7 +130,10 @@
                                 </Style.Triggers>
                             </Style>
                         </TabItem.Style>
-                        <ListBox x:Name="ListaDaMemoria" PreviewKeyDown="TeclaNaConta" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" Style="{StaticResource ListaDaConta}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha" />
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Suave}" Text="Clique numa linha para ver o nome de cada número." Margin="{StaticResource Depois6}" />
+                            <ListBox x:Name="ListaDaMemoria" PreviewKeyDown="TeclaNaConta" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" Style="{StaticResource ListaDaConta}" ItemContainerStyle="{StaticResource LinhaDaMemoria}" AutomationProperties.Name="A conta, linha por linha" />
+                        </DockPanel>
                     </TabItem>
                     <TabItem Header="Em aberto" Tag="{x:Static t:Aba.EmAberto}" c:Segmento.Contagem="{Binding ContagemDeAbertos}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" AutomationProperties.Name="Pontos em aberto desta venda">
@@ -168,7 +171,8 @@
                         <RadioButton Content="{Binding NomeDoPeriodo}" IsChecked="{Binding ContaDoPeriodo}" />
                     </c:Segmento>
                 </DockPanel>
-                <ListBox x:Name="ListaAoLado" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemTemplate="{StaticResource ItemDaMemoriaAoLado}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha" />
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Suave}" Text="Clique numa linha para ver o nome de cada número." Margin="{StaticResource Depois6}" />
+                <ListBox x:Name="ListaAoLado" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" ItemTemplate="{StaticResource ItemDaMemoriaAoLado}" ItemContainerStyle="{StaticResource LinhaDaMemoria}" AutomationProperties.Name="A conta, linha por linha" />
             </DockPanel>
         </Border>
     </Grid>
