@@ -1,5 +1,77 @@
 # Mudanças
 
+## 2.6.0 (não publicada)
+
+Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, mostra os avisos nas telas e nos PDFs, e pede o crédito do estoque em 12 parcelas. Os arquivos salvos na 2.5.1 continuam abrindo.
+
+**Planilha**
+
+- Abrir planilha lê .xlsx e .csv sem programa de fora. Você escolhe as colunas e confere as linhas antes de trazer; nada muda antes do último botão.
+- Cada linha que não entra diz o motivo: total com devolução, linha oculta ou subtotal do Excel, sem código, alíquota zero, valor negativo ou fração duvidosa.
+- CST com substituição tributária ou de combustível é avisado, com o valor em reais, para conferir com a planilha.
+- O CST de um dígito, que o Excel grava no lugar de "02", vale como o de dois.
+- O erro mostra o modelo de planilha, dicas de NCM e de alíquota, e os formatos aceitos.
+- Copiar conta: um tab no nome não parte a célula ao colar no Excel.
+
+**Avisos e siglas**
+
+- As seis páginas da empresa, o CSV e o PDF mostram o que ficou fora da conta, com valor e percentual: sublimite, compra sem resposta, saldo credor, item fora da conta e ICMS-ST da EFD.
+- O PDF de Contratos, que pode ir a terceiros, não mostra itens, ICMS-ST, saldo credor nem compra sem resposta. Acima do sublimite, avisa que a conta está incompleta, sem citar a receita.
+- O PDF de venda lista as hipóteses usadas, destaca as que estão fora do padrão e mostra o efeito de cada uma em reais.
+- CBS, IBS, ICMS, ISS, PIS e Cofins ganham explicação no dicionário e nas dicas.
+
+**ICMS-ST da EFD**
+
+- A EFD mostra, por mês, quanto de vendas e de compras tem ICMS-ST. Esse valor fica fora da conta e aparece como aviso, com o percentual sobre as vendas.
+- Os CSTs de ICMS 12, 13, 52, 72 e 74 passam a contar como substituição tributária, junto com 10, 30, 60 e 70. O CST 02 de ICMS (combustível) não entra como substituição, e a planilha o avisa.
+- Quem importou a EFD antes desta versão precisa importar de novo para ver o valor de ICMS-ST, que a versão anterior não guardava.
+
+**PIS e Cofins de hoje**
+
+- Cesta básica e monofásicos (remédios, perfumaria, autopeças, pneus e bebidas frias) seguem a regra do produto. A metodologia traz a tabela.
+- O programa pergunta o que o código não responde: se a empresa fabrica ou importa, e se vende no atacado ou no varejo. Sem a resposta, não mostra número.
+- O corte de 10% da LC 224 na revenda de monofásicos é uma hipótese: vem com zero marcado, e dá para escolher o outro em Hipóteses.
+- No Simples, o DAS de quem revende monofásico está a mais, e o programa avisa. O PDF do contrato só diz que a conta está incompleta.
+- Na EFD-Contribuições, o PIS e a Cofins de itens com CST 02 saíam errados: uma venda de R$ 1.000,00 dava R$ 69,93, e o certo é R$ 85,28. Um CST 05 com PIS ou Cofins no item deixa de ser tratado como zero. Quem importou a EFD antes precisa importar de novo.
+- Imposto que não bate com a base no arquivo (acima de 20%) não vira alíquota: a conta usa a comum, com aviso.
+
+**Estoque em 12 parcelas**
+
+- O crédito de abertura do estoque de 31/12/2026 abate em 12 parcelas, a partir do mês seguinte ao do pedido. Cada parcela abate só a CBS das vendas, antes dos créditos das compras. O que não cabe no mês aparece como não abatido.
+- Na tela, dá para escolher o mês do pedido em 2027. O automático acompanha o início da cobrança.
+- Sem escolha, a nota do campo diz qual mês foi suposto.
+- O NCM diz o que dá crédito. O item comprado com alíquota zero, como o da cesta básica, sai da conta mesmo marcado. Remédio, perfume, autopeça, pneu, veículo e cigarro dão crédito também no Lucro Real, com a lista de itens.
+- Bebida fria tem crédito próprio, que o programa ainda não calcula: fica fora das parcelas, e a página avisa.
+
+**Cadastros**
+
+- Mostra quantas regras tem cada NCM e por onde escolher. Colar na empresa avisa quando a primeira regra foi usada.
+- A redução aparece como "Redução de 60% da alíquota".
+- No CSV e na tabela copiada, um nome que começa com sinal de fórmula vira texto, e não é lido como fórmula no Excel.
+- A lista de produtos e as escolhas podem ser salvas em arquivo próprio, abertas depois e recuperadas se o programa cair. Versões anteriores não abrem esse arquivo e pedem para atualizar.
+
+**Comparar**
+
+- Entre regimes diferentes, a diferença usa só os tributos que os dois lados calculam. IRPJ, CSLL e CPP, que só o DAS calcula, aparecem em linha à parte.
+- A ressalva "antes dos créditos das compras" vai também no CSV e nas cópias.
+
+**Telas e busca**
+
+- Lista grande responde sem travar a janela: a conta de cada produto fica guardada, e só a do que mudou é refeita.
+- O menu aparece por cima quando a janela está estreita.
+- A busca distingue itens quase iguais, como 1006.30 e 1006.30.1, e aceita uma letra errada.
+- "das" em Ir para leva à página Simples.
+
+**Arquivos**
+
+- **Salvar na 2.5.1 uma empresa feita na 2.6.0 apaga o mês do pedido do estoque e o aviso de ICMS-ST.** Essas duas perdas não mudam venda, compra, imposto nem sobra. Também apaga as respostas dos monofásicos, como fabricante ou importador, e atacado ou varejo.
+
+**Linha de comando e textos**
+
+- `simular` não quebra com um JSON que não é objeto.
+- Mensagens de período, de alíquota zero e do `simular` dizem o que corrigir.
+- A metodologia explica como as bebidas são tributadas no atacado.
+
 ## 2.5.1 (2026-12-26)
 
 Conserta o que uma revisão crítica do programa achou. Nenhuma conta mudou, e os arquivos salvos continuam abrindo.
