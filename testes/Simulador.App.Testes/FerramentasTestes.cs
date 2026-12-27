@@ -253,6 +253,56 @@ public sealed class FerramentasTestes
         Assert.Equal(["0,00", "+61,90"], [Linha(f, "Preço, B menos A")[0], Linha(f, "Preço, B menos A")[3]]);
     }
 
+    [Fact]
+    public void Comparar_com_as_compras_abate_o_credito_de_quem_tem_direito()
+    {
+        // Arrange
+        var f = Aberta(new CompararVM(Venda(), Tabelas));
+        f.Formulario!.Vendedor = RegimeVendedor.SimplesNacional;
+
+        // Act
+        f.Formulario.Compras!.Valor = "600,00";
+        f.EmDia();
+
+        // Assert
+        Assert.StartsWith("Sobre esta venda, com R$ 600,00 em compras e o preço do fornecedor mantido, hoje B tem R$ 67,11 a menos de tributos a pagar que A.", Limpo(f.Resposta));
+        Assert.DoesNotContain("antes dos créditos", f.Resposta);
+        Assert.Equal(("102,34", "35,23"), (Linha(f, "A pagar em A")[0], Linha(f, "A pagar em B")[0]));
+        Assert.Equal(("153,51", "0,00"), (Linha(f, "Crédito das compras em A")[0], Linha(f, "Crédito das compras em B")[0]));
+        Assert.Contains("Crédito só das compras informadas", f.Csv());
+    }
+
+    [Fact]
+    public void Comparar_mostra_o_saldo_credor_em_linha_separada()
+    {
+        // Arrange
+        var f = Aberta(new CompararVM(Venda(), Tabelas));
+        f.Formulario!.Vendedor = RegimeVendedor.SimplesNacional;
+
+        // Act
+        f.Formulario.Compras!.Valor = "1.100,00";
+        f.EmDia();
+
+        // Assert
+        Assert.StartsWith("18,00", Limpo(f.Complemento.Split("saldo credor de R$ ")[1]));
+        Assert.NotEqual("0,00", Linha(f, "Saldo credor em A")[0]);
+    }
+
+    [Fact]
+    public void Compra_que_nao_da_para_ler_fica_fora_da_conta_com_o_nome_do_campo()
+    {
+        // Arrange
+        var f = Aberta(new CompararVM(Venda(), Tabelas));
+
+        // Act
+        f.Formulario!.Compras!.Valor = "mil";
+        f.EmDia();
+
+        // Assert
+        Assert.True(f.Desatualizado);
+        Assert.EndsWith("Corrija o campo Compras.", f.Complemento);
+    }
+
     /// <summary>O relato: a tela dizia R$ 183,95, somando IRPJ, CSLL e CPP só do lado do Simples.</summary>
     [Fact]
     public void Comparar_com_o_Simples_separa_o_que_so_o_DAS_traz()

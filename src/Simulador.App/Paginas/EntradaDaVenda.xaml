@@ -51,6 +51,19 @@
                         </c:Campo>
                     </StackPanel>
 
+                    <StackPanel Visibility="{Binding PedeCompras, Converter={StaticResource Ver}}" DataContext="{Binding Compras}">
+                        <TextBlock Style="{StaticResource Trecho}" Text="O que você compra para vender" />
+                        <c:Campo Nome="Compras" Erro="{Binding Erros[Valor]}">
+                            <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Valor, UpdateSourceTrigger=PropertyChanged}" ToolTip="Só para revenda ou insumo, de fornecedor do regime normal, pelo total da nota" AutomationProperties.Name="Compras desta venda em reais, pelo valor da nota" />
+                        </c:Campo>
+                        <c:Campo Nome="ICMS delas" Erro="{Binding Erros[Icms]}">
+                            <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" c:Campo.Dica="0,00" Text="{Binding Icms, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ICMS das compras da comparação em porcentagem" />
+                        </c:Campo>
+                        <c:Campo>
+                            <CheckBox Content="Sem PIS e Cofins" IsChecked="{Binding SemPisCofins}" Margin="0" ToolTip="Alíquota zero, isento ou monofásico" AutomationProperties.Name="Compras sem PIS e Cofins" />
+                        </c:Campo>
+                    </StackPanel>
+
                     <TextBlock Style="{StaticResource Trecho}" Text="{Binding TituloDosLados}" />
                     <c:Campo Nome="Vende" Visibility="{Binding PedeQuemVende, Converter={StaticResource Ver}}">
                         <ComboBox ItemsSource="{x:Static t:FormularioVM.Vendedores}" SelectedValue="{Binding Vendedor}" SelectedValuePath="Valor" AutomationProperties.Name="Regime de quem vende" />

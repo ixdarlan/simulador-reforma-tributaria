@@ -14,14 +14,23 @@ public sealed record DiferencaDoPeriodo(string Periodo, Apuracao A, Apuracao B)
 
     public decimal ImpostosDeB => B.TotalTributos - ForaDaDiferenca(B);
 
-    public decimal Impostos => ImpostosDeB - ImpostosDeA;
+    /// <summary>O crédito das compras de cada lado. Nulo quando não se informaram compras.</summary>
+    public CreditoDeEntrada? CreditoDeA { get; init; }
+
+    public CreditoDeEntrada? CreditoDeB { get; init; }
+
+    public decimal APagarDeA => ImpostosDeA - (CreditoDeA?.Usado ?? 0);
+
+    public decimal APagarDeB => ImpostosDeB - (CreditoDeB?.Usado ?? 0);
+
+    public decimal Impostos => APagarDeB - APagarDeA;
 
     public decimal Preco => B.PrecoFinal - A.PrecoFinal;
 
-    /// <summary>A sobra na mesma base dos impostos: antes do que ficou fora da diferença.</summary>
-    public decimal SobraDeA => A.PrecoLiquido + ForaDaDiferenca(A);
+    /// <summary>A sobra na mesma base dos impostos: antes do que ficou fora da diferença, e sem descontar o que se pagou nas compras.</summary>
+    public decimal SobraDeA => A.PrecoLiquido + ForaDaDiferenca(A) + (CreditoDeA?.Usado ?? 0);
 
-    public decimal SobraDeB => B.PrecoLiquido + ForaDaDiferenca(B);
+    public decimal SobraDeB => B.PrecoLiquido + ForaDaDiferenca(B) + (CreditoDeB?.Usado ?? 0);
 
     public decimal Sobra => SobraDeB - SobraDeA;
 
@@ -32,7 +41,8 @@ public sealed record DiferencaDoPeriodo(string Periodo, Apuracao A, Apuracao B)
 public static class CompararVendas
 {
     /// <summary>Vazio quando falta a resposta sobre o PIS e a Cofins de uma das duas. Só hoje quando uma das duas não tem conta na reforma. O início da cobrança é o de A: sem isso os períodos não casam.</summary>
-    public static IReadOnlyList<DiferencaDoPeriodo> Calcular(Operacao a, Operacao b, Hipoteses ha, Hipoteses hb, ITabelas t)
+    /// <param name="compras">As mesmas nos dois lados. Sem elas, a comparação é só sobre a venda.</param>
+    public static IReadOnlyList<DiferencaDoPeriodo> Calcular(Operacao a, Operacao b, Hipoteses ha, Hipoteses hb, ITabelas t, ComprasDaVenda? compras = null)
     {
         hb = hb with { InicioDaCobranca = ha.InicioDaCobranca };
         if (Comparador.FaltaDoPisCofins(a, ha, t) is not null || Comparador.FaltaDoPisCofins(b, hb, t) is not null)
@@ -44,7 +54,25 @@ public static class CompararVendas
         {
             linhas.AddRange(Comparador.Periodos(a, ha, t).Zip(Comparador.Periodos(b, hb, t), (x, y) => new DiferencaDoPeriodo(x.Periodo, x, y)));
         }
-        return [.. linhas.Select(l => l.SoDeUmLado.Count == 0 ? l : l with { A = ComASeparacao(l, l.A, t), B = ComASeparacao(l, l.B, t) })];
+        var separadas = linhas.Select(l => l.SoDeUmLado.Count == 0 ? l : l with { A = ComASeparacao(l, l.A, t), B = ComASeparacao(l, l.B, t) });
+        if (compras is not { ValorNasNotas: > 0 })
+        {
+            return [.. separadas];
+        }
+        var periodos = t.Periodos(ha.InicioDaCobranca);
+        return [.. separadas.Select(l =>
+        {
+            var periodo = periodos.FirstOrDefault(p => p.Id == l.Periodo);
+            var (deA, memoriaDeA) = CreditoDeEntrada.Calcular(l.A, l.ImpostosDeA, a, compras, periodo, ha, t);
+            var (deB, memoriaDeB) = CreditoDeEntrada.Calcular(l.B, l.ImpostosDeB, b, compras, periodo, hb, t);
+            return l with
+            {
+                A = l.A with { Memoria = [.. l.A.Memoria, .. memoriaDeA] },
+                B = l.B with { Memoria = [.. l.B.Memoria, .. memoriaDeB] },
+                CreditoDeA = deA,
+                CreditoDeB = deB,
+            };
+        })];
     }
 
     /// <summary>Junta à conta as linhas que separam o que não se compara, para cada número da tela ter a sua.</summary>
