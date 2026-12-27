@@ -36,6 +36,29 @@ public static class Comparador
             ? [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo is "pis-cofins-efd" or "monofasico-revenda" || a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))]
             : [];
 
+    /// <summary>O que o DAS desta venda não mostra: o Seletivo de quem fabrica e o ISS que o serviço não paga.</summary>
+    public static IReadOnlyList<Aviso> AvisosDoDas(Operacao op, Hipoteses h, ITabelas t) =>
+        [.. AvisosDaEmpresa(op, h, t).Where(a => a.Codigo is "simples-monofasico-bebidas" or "simples-monofasico-fabrica" or "simples-monofasico-confirmar"),
+            .. ForaDoDas(op, h, t)];
+
+    private static List<Aviso> ForaDoDas(Operacao op, Hipoteses h, ITabelas t)
+    {
+        var avisos = new List<Aviso>();
+        if (op.Vendedor != RegimeVendedor.SimplesNacional)
+        {
+            return avisos;
+        }
+        if (op.Papel == PapelDoVendedor.Fabrica && SeletivoDoProduto(op, h, t) is not null)
+        {
+            avisos.Add(new("seletivo-simples", "O Seletivo é pago fora do DAS. Esta conta mostra só o DAS."));
+        }
+        if (op.Tipo == TipoOperacao.Servico && t.RegraDoServico(op.Produto) is not null)
+        {
+            avisos.Add(new("simples-sem-iss", "O DAS desta conta traz a parte do ISS, que este serviço não paga. Confira o anexo e as regras do Simples para ele."));
+        }
+        return avisos;
+    }
+
     /// <summary>O monofásico do PIS e da Cofins vale até o mês anterior ao começo da CBS.</summary>
     public static string UltimoMesDoMonofasico(Hipoteses h) => h.InicioDaCobranca == Hipoteses.Marco ? "fevereiro de 2027" : "dezembro de 2026";
 
@@ -85,12 +108,11 @@ public static class Comparador
         Avisar(classe.Ressalva is not null && !simples, "ressalva", classe.Ressalva ?? "");
         Avisar(seletivo && op.Papel == PapelDoVendedor.Revende, "seletivo-revenda", "O Seletivo já foi pago pelo fabricante. Aqui ele faz parte do custo.");
         Avisar(seletivo && op.Papel == PapelDoVendedor.Importa, "seletivo-importacao", "O Seletivo foi pago na entrada no país. Aqui ele faz parte do custo.");
-        Avisar(seletivo && op.Papel == PapelDoVendedor.Fabrica && simples, "seletivo-simples", "O Seletivo é pago fora do DAS. Esta conta mostra só o DAS.");
         Avisar(op.TemDifal && op.CompradorEhEmpresa && !simples, "difal-comprador", "Se a empresa que compra for contribuinte do ICMS, é ela quem paga o DIFAL.");
         Avisar(servico && op.PagaIcms && op.Origem != op.Destino && !simples, "servico-entre-estados", "De um estado para outro, vale a alíquota do campo ICMS. Se houver DIFAL, ele fica de fora desta conta.");
-        Avisar(servico && simples && t.RegraDoServico(op.Produto) is not null, "simples-sem-iss", "O DAS desta conta traz a parte do ISS, que este serviço não paga. Confira o anexo e as regras do Simples para ele.");
         Avisar(simples && op.Simples!.Receita12Meses > SimplesNacional.Sublimite, "sublimite", "Nessa faixa, ICMS, ISS e IBS não entram no DAS. Esta conta mostra só a parte de dentro.");
         Avisar(!simples && CalculoHoje.AliquotaDoIpi(op) != 0, "ipi", "O IPI vai a zero quando a CBS começa, menos para produtos da Zona Franca. A lista ainda não saiu.");
+        avisos.AddRange(ForaDoDas(op, h, t));
         avisos.AddRange(AvisosDoPisCofins.Da(op, hoje, h, t));
         return avisos;
     }
