@@ -210,9 +210,10 @@ public class EstoqueEContratosTestes
         // Assert
         var textos = folha.Notas.SelectMany(n => n.Textos).ToList();
         Assert.DoesNotContain(textos, t => t.Contains("Gás de cozinha", StringComparison.Ordinal) || t.Contains("ICMS-ST", StringComparison.Ordinal));
-        Assert.Contains(textos, t => t.Contains("pergunta em aberto", StringComparison.Ordinal));
+        Assert.DoesNotContain(avisos, a => a.Contains("entrou sem crédito", StringComparison.Ordinal));
         // Na tela e no CSV continua tudo.
         Assert.Contains(PaginasDaEmpresa.Avisos(contas), t => t.Contains("Gás de cozinha", StringComparison.Ordinal));
+        Assert.Contains(PaginasDaEmpresa.Avisos(contas), t => t.Contains("entrou sem crédito", StringComparison.Ordinal));
     }
 
     [Fact]

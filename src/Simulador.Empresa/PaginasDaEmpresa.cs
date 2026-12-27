@@ -389,11 +389,15 @@ public static partial class PaginasDaEmpresa
             }
         }
         // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
-        Levar("sublimite", "Receita em 12 meses acima do sublimite do Simples. ");
-        Levar("falta-responder");
-        if (!dizOSaldo)
+        // No PDF do contrato o cliente lê só o que muda a conta: sem a receita e sem o saldo credor nem a compra sem resposta.
+        Levar("sublimite", vaiParaFora ? "" : "Receita em 12 meses acima do sublimite do Simples. ");
+        if (!vaiParaFora)
         {
-            Levar("saldo-credor");
+            Levar("falta-responder");
+            if (!dizOSaldo)
+            {
+                Levar("saldo-credor");
+            }
         }
         return avisos;
     }
