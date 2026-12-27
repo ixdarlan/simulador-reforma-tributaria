@@ -43,15 +43,18 @@ public static class RelatorioDoContrato
     private static List<string> Partes(ContaDoContrato k, ProdutoEncontrado? produto)
     {
         var (e, op) = (k.Empresa, k.Contrato.Operacao);
+        var empresa = e.Nome.Length > 0 ? e.Nome : "a empresa";
+        // Na compra, quem vende é o fornecedor, e a empresa é quem compra.
+        var compra = k.Contrato.Area == Area.ContratosDeCompra;
         List<string> partes =
         [
-            $"Quem vende: {(e.Nome.Length > 0 ? e.Nome : "a empresa")}, {op.Vendedor.Nome()}, de {op.Origem}.",
-            $"Quem compra: {op.Comprador.Nome()}, em {op.Destino}.",
+            $"Quem vende: {(compra ? "o fornecedor" : empresa)}, {op.Vendedor.Nome()}, de {op.Origem}.",
+            $"Quem compra: {(compra ? $"{empresa}, {e.Regime.Nome()}" : op.Comprador.Nome())}, em {op.Destino}.",
             Textos.LinhaDoProduto(op, produto?.Nome, produto?.CodigoComSigla),
         ];
         if (op.Vendedor == RegimeVendedor.SimplesNacional)
         {
-            partes.Add("O imposto de quem vende é o do Simples: a alíquota dele não vai neste PDF.");
+            partes.Add("O imposto de quem vende é o do Simples e não é detalhado aqui.");
         }
         if (k.MemoriaDoComprador(CalculoHoje.Id, k.Contrato.Vigencia!.PrecoTravado).Count == 0)
         {

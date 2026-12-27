@@ -144,7 +144,24 @@ public class MemoriaNoPdfTestes
         var folha = Folha(empresa, Contrato(travado: false), "2029");
 
         Assert.All(folha.Memorias, m => Assert.Equal(["creditos", "custo"], m.Linhas.Select(l => l.Id)));
-        Assert.Contains("O imposto de quem vende é o do Simples: a alíquota dele não vai neste PDF.", Assert.Single(folha.Notas, n => n.Titulo == "Partes").Textos);
+        Assert.Contains("O imposto de quem vende é o do Simples e não é detalhado aqui.", Assert.Single(folha.Notas, n => n.Titulo == "Partes").Textos);
+    }
+
+    // Na compra, quem vende é o fornecedor, e a empresa é quem compra.
+    [Fact]
+    public void No_contrato_de_compra_as_partes_vao_nos_lugares_certos()
+    {
+        var compra = new Grupo("contrato", "Aluguel", Area.ContratosDeCompra,
+            Casos.Servico() with { Valor = 10_000, Vendedor = RegimeVendedor.SimplesNacional, Comprador = TipoComprador.LucroPresumido, Simples = new(AnexoSimples.III, 600_000, 50_000) })
+        { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31), true) };
+
+        var folha = Folha(Loja.Presumido, compra, "2028");
+
+        var partes = Assert.Single(folha.Notas, n => n.Titulo == "Partes").Textos;
+        Assert.Contains("Quem vende: o fornecedor, Simples Nacional, de SP.", partes);
+        Assert.Contains("Quem compra: Loja, Lucro Presumido, em SP.", partes);
+        Assert.Contains("O imposto de quem vende é o do Simples e não é detalhado aqui.", partes);
+        Assert.All(folha.Memorias, m => Assert.Equal(["creditos", "custo"], m.Linhas.Select(l => l.Id)));
     }
 
     [Fact]
