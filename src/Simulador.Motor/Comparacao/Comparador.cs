@@ -33,11 +33,11 @@ public static class Comparador
     public static IReadOnlyList<Aviso> AvisosDaEmpresa(Operacao op, Hipoteses h, ITabelas t) =>
         // Só a venda que veio da EFD ou é monofásica tem o que dizer: nas outras, a conta não é refeita.
         PisCofinsDeHoje.Marca(op) is PisCofinsDeHoje.Declarado or PisCofinsDeHoje.DaOperacao || t.RegraDoPisCofins(op.Produto)?.Tipo is not null
-            ? [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo is "pis-cofins-efd" or "monofasico-revenda" or "simples-monofasico")]
+            ? [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo is "pis-cofins-efd" or "monofasico-revenda" || a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))]
             : [];
 
     /// <summary>O monofásico do PIS e da Cofins vale até o mês anterior ao começo da CBS.</summary>
-    public static string AteQuandoValeOMonofasico(Hipoteses h) => h.InicioDaCobranca == Hipoteses.Marco ? "Até fevereiro de 2027" : "Até dezembro de 2026";
+    public static string UltimoMesDoMonofasico(Hipoteses h) => h.InicioDaCobranca == Hipoteses.Marco ? "fevereiro de 2027" : "dezembro de 2026";
 
     /// <summary>A resposta sobre o PIS e a Cofins que falta. Sem ela, nem a conta de hoje existe.</summary>
     public static string? FaltaDoPisCofins(Operacao op, Hipoteses h, ITabelas t) => PisCofinsDeHoje.Da(op, t, h).Pendencia;

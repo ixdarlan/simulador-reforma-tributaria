@@ -333,6 +333,48 @@ public class MonofasicoTestes
     public void Simples_que_revende_monofasico_avisa_que_o_DAS_esta_a_mais(PapelDoVendedor papel, string ncm, bool avisa) =>
         Assert.Equal(avisa, AvisaDoDas(Comparador.Comparar(NoSimples(papel, ncm), H, Casos.Tabelas).Avisos));
 
+    // Em bebidas, o zero é só do varejista: o atacadista do Simples paga dentro do DAS, e o valor está certo (Lei 13.097, arts. 25, § 2º, e 28).
+    [Theory]
+    [InlineData(Refrigerante, TipoDeRevenda.Varejo, "Até fevereiro de 2027, o DAS mostrado está a mais")]
+    [InlineData(Refrigerante, TipoDeRevenda.Atacado, "")]
+    [InlineData(Refrigerante, null, "Se a venda de bebidas é no varejo, o DAS mostrado está a mais até fevereiro de 2027.")]
+    [InlineData(Perfume, TipoDeRevenda.Atacado, "Até fevereiro de 2027, o DAS mostrado está a mais")]
+    public void No_Simples_o_aviso_do_DAS_em_bebidas_depende_do_varejo(string ncm, TipoDeRevenda? revenda, string comeco)
+    {
+        var avisos = Comparador.Comparar(NoSimples(ncm: ncm) with { Revenda = revenda }, H, Casos.Tabelas).Avisos
+            .Where(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).ToList();
+
+        if (comeco.Length == 0)
+        {
+            Assert.Empty(avisos);
+            return;
+        }
+        Assert.StartsWith(comeco, Assert.Single(avisos).Texto, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Na_empresa_o_aviso_de_bebidas_vai_junto_do_aviso_dos_outros_monofasicos()
+    {
+        // Arrange
+        var bebida = new Grupo("b", "Refrigerante por contrato", Area.ContratosDeVenda, NoSimples(ncm: Refrigerante)) { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)) };
+        var e = new DadosDaEmpresa
+        {
+            Nome = "Loja",
+            Uf = "SP",
+            Regime = RegimeVendedor.SimplesNacional,
+            Simples = new(AnexoSimples.I, 600_000, 0),
+            Grupos = [new("a", "Perfume", Area.Vendas, NoSimples()), new("r", "Refrigerante", Area.Vendas, NoSimples(ncm: Refrigerante)), bebida],
+        };
+
+        // Act
+        var contas = new ContasDaEmpresa(e, H, Casos.Tabelas);
+
+        // Assert
+        var naEmpresa = PaginasDaEmpresa.Avisos(contas).Where(t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, naEmpresa.Count);
+        Assert.StartsWith("Se a venda de bebidas é no varejo", Assert.Single(PaginasDaEmpresa.AvisosDoContrato(contas, bebida)), StringComparison.Ordinal);
+    }
+
     // O monofásico do PIS e da Cofins acaba quando a CBS começa: o aviso diz até quando.
     [Fact]
     public void O_aviso_do_DAS_diz_ate_quando_vale()
