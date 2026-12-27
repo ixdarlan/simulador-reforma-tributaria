@@ -136,7 +136,7 @@ Para conferir se o arquivo é o que o GitHub gerou, compare com o SHA-256 da pá
 Get-FileHash SimuladorReforma.exe
 ```
 
-O programa não acessa a internet. O que você digita fica no seu computador: as preferências, os últimos arquivos e a venda não salva ficam em `%LOCALAPPDATA%\SimuladorReforma`, e um botão em Preferências apaga tudo.
+O programa não acessa a internet. O que você digita fica no seu computador: as preferências, os últimos arquivos e o que ainda não foi salvo ficam em `%LOCALAPPDATA%\SimuladorReforma`, e um botão em Preferências apaga tudo.
 
 São 17 vendas prontas e uma empresa de exemplo no menu do alto. **Ctrl+K** acha qualquer coisa pelo nome, e **F1** mostra as teclas. Dá para usar só com o teclado e com zoom de até 200%: veja [o que foi testado](docs/acessibilidade.md).
 

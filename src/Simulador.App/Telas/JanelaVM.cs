@@ -92,7 +92,9 @@ public sealed class JanelaVM : Observavel
         Venda = new(tabelas);
         relogio ??= () => DateTimeOffset.Now;
         Empresa = new(tabelas, relogio);
-        Arquivo = new(Venda, Empresa, tabelas, pasta, Preferencias, relogio);
+        Cadastros = new(tabelas, Empresa);
+        Arquivo = new(Venda, Empresa, Cadastros, tabelas, pasta, Preferencias, relogio);
+        Cadastros.PodeTrocar = () => Arquivo.PodeTrocar(Trabalho.Cadastros);
         Pontos = new(Venda);
         Tabelas = new(tabelas);
         Menu =
@@ -117,7 +119,6 @@ public sealed class JanelaVM : Observavel
         ];
         Importar = new(tabelas, Empresa);
         Importar.PodeTrocar = () => Arquivo.PodeTrocar(Trabalho.Empresa);
-        Cadastros = new(tabelas, Empresa);
         Comparar = new(Venda, tabelas);
         _ferramentas = new Dictionary<Pagina, FerramentaVM>
         {
@@ -163,7 +164,12 @@ public sealed class JanelaVM : Observavel
         };
         Importar.Usou += () => IrAPagina(Pagina.VisaoGeral);
         Importar.Contou += recado => Arquivo.Recado = recado;
-        Cadastros.PropertyChanged += (_, _) => Avisar(nameof(TemOQueExportar));
+        Cadastros.PropertyChanged += (_, _) =>
+        {
+            Avisar(nameof(TemOQueExportar));
+            AcompanharOArquivo();
+        };
+        Arquivo.AbriuCadastro += () => IrAPagina(Pagina.Cadastros);
         Arquivo.PropertyChanged += (_, _) => AcompanharOArquivo();
         Empresa.PropertyChanged += (_, _) => AcompanharOArquivo();
         Empresa.Calculou += () => (Ferramenta as AreaVM)?.Atualizar();
@@ -212,15 +218,23 @@ public sealed class JanelaVM : Observavel
     /// <summary>Uma área, com empresa aberta: Desfazer e o título da página são os dela.</summary>
     public bool NaEmpresa => Ferramenta is AreaVM && Empresa.Aberta;
 
-    /// <summary>O que Salvar grava. Com uma empresa no alto do menu, é ela, menos nas duas páginas que têm arquivo próprio.</summary>
-    public Trabalho Salva => Pagina == Pagina.Comparar ? Trabalho.Comparacao : Empresa.Aberta && Pagina != Pagina.UmaVenda ? Trabalho.Empresa : Trabalho.Venda;
+    /// <summary>O que Salvar grava. Com uma empresa no alto do menu, é ela, menos nas páginas que têm arquivo próprio.</summary>
+    public Trabalho Salva => Pagina == Pagina.Comparar ? Trabalho.Comparacao
+        : Pagina == Pagina.Cadastros && Cadastros.TemLista ? Trabalho.Cadastros
+        : Empresa.Aberta && Pagina != Pagina.UmaVenda ? Trabalho.Empresa : Trabalho.Venda;
 
     /// <summary>O que está escrito no alto do menu.</summary>
     public string Aberto => Empresa.Dados?.Nome ?? "Venda avulsa";
 
     public string TituloDaJanela => (NomeDoArquivo.Length > 0 ? $"{NomeDoArquivo} - " : "") + "Simulador da Reforma Tributária";
 
-    private string NomeDoArquivo => Salva switch { Trabalho.Empresa => Empresa.NomeDoArquivo, Trabalho.Comparacao => Path.GetFileName(Comparar.Caminho) ?? "", _ => Arquivo.Nome };
+    private string NomeDoArquivo => Salva switch
+    {
+        Trabalho.Empresa => Empresa.NomeDoArquivo,
+        Trabalho.Comparacao => Path.GetFileName(Comparar.Caminho) ?? "",
+        Trabalho.Cadastros => Cadastros.NomeDoArquivo,
+        _ => Arquivo.Nome,
+    };
 
     public IEnumerable<FerramentaVM> Ferramentas => _ferramentas.Values;
 
@@ -249,6 +263,7 @@ public sealed class JanelaVM : Observavel
     {
         Trabalho.Empresa => Empresa.TemMudancas ? "Alterações não salvas na empresa" : "",
         Trabalho.Comparacao => Comparar.FaltaSalvar ? "Alterações não salvas" : "",
+        Trabalho.Cadastros => Cadastros.TemMudancas ? "Alterações não salvas na lista" : "",
         _ => !Arquivo.TemMudancas ? "" : Empresa.Aberta ? "Alterações não salvas na venda" : "Alterações não salvas",
     };
 
@@ -258,6 +273,7 @@ public sealed class JanelaVM : Observavel
         (Trabalho.Empresa, _) => "Salvar esta empresa (Ctrl+S)",
         (Trabalho.Comparacao, { Length: 0 }) => "Salvar as duas vendas (Ctrl+S)",
         (Trabalho.Venda, { Length: 0 }) => "Salvar esta venda (Ctrl+S)",
+        (Trabalho.Cadastros, { Length: 0 }) => "Salvar esta lista (Ctrl+S)",
         (_, var nome) => $"Salvar em {nome} (Ctrl+S)",
     };
 
