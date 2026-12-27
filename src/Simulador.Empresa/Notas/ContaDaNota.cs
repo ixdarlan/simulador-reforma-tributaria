@@ -203,6 +203,11 @@ public static class ContaDaNota
                 _ => $"O CFOP {i.Cfop} não é de venda.",
             };
         }
+        // A UF de fora na compra gravaria uma empresa que depois não abre.
+        if (compra && (n.UfDoEmitente == "EX" || n.UfDoDestino is "EX" or ""))
+        {
+            return "Compra sem a UF, ou de fora do país, não entra nesta conta.";
+        }
         if (!compra && n.UfDoDestino.Length == 0)
         {
             return "Sem a UF do cliente, não dá para saber o ICMS desta venda.";

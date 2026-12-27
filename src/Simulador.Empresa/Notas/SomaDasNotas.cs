@@ -249,7 +249,8 @@ public static class SomaDasNotas
                     Desconto = NoMes(l.Desconto),
                     Hoje = l.Modelo.Hoje with { Ipi = basico > 0 ? decimal.Round(l.Ipi / basico * 100, 6) : 0 },
                 };
-                if (op.ValorDaOperacao <= 0)
+                // Sem o valor do produto, o arquivo da empresa não reabre, mesmo com frete.
+                if (op.Valor <= 0 || op.ValorDaOperacao <= 0)
                 {
                     continue;
                 }

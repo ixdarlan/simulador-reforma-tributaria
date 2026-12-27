@@ -91,6 +91,43 @@ public class SomaDasNotasTestes
         Assert.All(m.Empresa.Grupos, g => Assert.EndsWith(":e", g.Id, StringComparison.Ordinal));
     }
 
+    private static bool Reabre(MesDasNotas m) =>
+        ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(m.Empresa, new Hipoteses())), Casos.Tabelas) is not null;
+
+    /// <summary>Achado do AppSec: um XML estranho não pode gravar uma empresa que depois não abre.</summary>
+    [Theory]
+    [InlineData("SP", "EX")]
+    [InlineData("EX", "SP")]
+    public void Compra_com_UF_de_fora_do_pais_fica_fora_e_a_empresa_reabre(string origem, string destino)
+    {
+        // Arrange
+        var compra = Ler(Nota(Item(valor: 300), total: 300, chave: Numerada(7), emitente: Fornecedor, destinatario: Matriz, consumidorFinal: 0,
+            indicadorDoDestinatario: 1)) with
+        { UfDoEmitente = origem, UfDoDestino = destino };
+
+        // Act
+        var m = Somar(Venda(1), Venda(2), compra);
+
+        // Assert
+        Assert.DoesNotContain(m.Empresa.Grupos, g => g.Area == Area.Compras);
+        Assert.Equal(Area.Compras, Assert.Single(m.Fora).Area);
+        Assert.True(Reabre(m));
+    }
+
+    [Fact]
+    public void Grupo_so_com_frete_depois_da_media_nao_entra_e_a_empresa_reabre()
+    {
+        // Arrange: um centavo de produto em dois meses vira 0,00, e o frete sobraria sozinho.
+        var centavo = Venda(1, Item(nome: "Copo", ncm: "70133700", valor: 0.01m, frete: 10), total: 10.01m);
+
+        // Act
+        var m = Somar(centavo, Venda(2, data: "2026-11-30"));
+
+        // Assert
+        Assert.DoesNotContain(m.Empresa.Grupos, g => g.Nome == "Copo");
+        Assert.True(Reabre(m));
+    }
+
     [Fact]
     public void Item_com_ST_fica_fora_com_o_valor_e_o_motivo()
     {

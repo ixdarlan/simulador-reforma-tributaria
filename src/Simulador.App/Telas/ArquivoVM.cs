@@ -296,7 +296,8 @@ public sealed class ArquivoVM : Observavel
     {
         var arquivos = caminhos.Where(File.Exists).ToList();
         // Uma pasta, ou várias notas: o mês é somado em Importar. Uma nota só abre na página dela.
-        if (caminhos.Any(PastaComNotas) || (arquivos.Count(EhXml) > 1 && !arquivos.Exists(a => a.EndsWith(".json", StringComparison.OrdinalIgnoreCase))))
+        // A pasta é só espiada aqui: quem a lê por inteiro é Importar, fora da linha da tela.
+        if (caminhos.Any(PastaDeNotas.PodeTerNotas) || (arquivos.Count(EhXml) > 1 && !arquivos.Exists(a => a.EndsWith(".json", StringComparison.OrdinalIgnoreCase))))
         {
             AchouSped?.Invoke(caminhos);
             return;
@@ -562,23 +563,6 @@ public sealed class ArquivoVM : Observavel
     private static bool EhXml(string caminho) => Path.GetExtension(caminho).Equals(".xml", StringComparison.OrdinalIgnoreCase);
 
     // Todo SPED começa assim. Pode ter gigabytes: basta ler o começo.
-    private static bool PastaComNotas(string caminho)
-    {
-        if (!Directory.Exists(caminho))
-        {
-            return false;
-        }
-        try
-        {
-            return PastaDeNotas.Arquivos(caminho).Count > 0;
-        }
-        catch (ErroDaNota e)
-        {
-            // Com arquivos demais, Importar é quem diz o que fazer.
-            return e.Message == PastaDeNotas.Demais;
-        }
-    }
-
     private static bool PareceSped(string caminho)
     {
         try

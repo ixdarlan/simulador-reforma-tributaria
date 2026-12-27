@@ -28,25 +28,66 @@ public static class PastaDeNotas
     /// <exception cref="ErroDaNota">Pasta com arquivos demais, sem nenhum ou que não abre.</exception>
     public static IReadOnlyList<string> Arquivos(string pasta)
     {
-        // Sem pular por atributo de atalho: o arquivo guardado na nuvem também tem um, e a nota sumiria da soma sem aviso.
-        var opcoes = new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = Fundo, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System };
         try
         {
-            var xml = new FileSystemEnumerable<string>(pasta, (ref FileSystemEntry e) => e.ToFullPath(), opcoes)
+            var xml = new FileSystemEnumerable<string>(pasta, (ref FileSystemEntry e) => e.ToFullPath(), Opcoes)
             {
-                ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory && e.FileName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase),
-                ShouldRecursePredicate = (ref FileSystemEntry e) => e.ToFileSystemInfo().LinkTarget is null,
+                ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory && EhXml(ref e),
+                ShouldRecursePredicate = SemAtalho,
             };
             var achados = xml.Take(Maximo + 1).ToList();
             return achados.Count > Maximo ? throw new ErroDaNota(Demais)
                 : achados.Count == 0 ? throw new ErroDaNota("Esta pasta não tem nenhum arquivo .xml.")
                 : [.. achados.Order(StringComparer.OrdinalIgnoreCase)];
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        catch (Exception e) when (NaoAbre(e))
         {
             throw new ErroDaNota("Não consegui abrir esta pasta.");
         }
     }
+
+    /// <summary>Quantas entradas se olham na linha da tela, ao soltar uma pasta.</summary>
+    public const int Olhadas = 500;
+
+    /// <summary>Se vale mandar a pasta para a leitura. Para no primeiro XML, e numa pasta grande não olha até o fim.</summary>
+    public static bool PodeTerNotas(string pasta)
+    {
+        try
+        {
+            var vistos = 0;
+            var entradas = new FileSystemEnumerable<bool>(pasta, (ref FileSystemEntry e) => !e.IsDirectory && EhXml(ref e), Opcoes)
+            {
+                ShouldRecursePredicate = SemAtalho,
+            };
+            foreach (var xml in entradas)
+            {
+                if (xml || ++vistos >= Olhadas)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        catch (Exception e) when (NaoAbre(e))
+        {
+            return false;
+        }
+    }
+
+    // Sem pular por atributo de atalho: o arquivo guardado na nuvem também tem um, e a nota sumiria da soma sem aviso.
+    private static EnumerationOptions Opcoes => new()
+    {
+        RecurseSubdirectories = true,
+        MaxRecursionDepth = Fundo,
+        IgnoreInaccessible = true,
+        AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
+    };
+
+    private static bool EhXml(ref FileSystemEntry e) => e.FileName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase);
+
+    private static bool SemAtalho(ref FileSystemEntry e) => e.ToFileSystemInfo().LinkTarget is null;
+
+    private static bool NaoAbre(Exception e) => e is IOException or UnauthorizedAccessException or System.Security.SecurityException;
 
     public static string Demais => $"São mais de {Maximo} arquivos. Separe as notas de um mês numa pasta.";
 
