@@ -26,6 +26,8 @@
 - As compras não são gravadas no arquivo da comparação.
 - No CSV de Comparar, o que já saía fica com os mesmos nomes, números e ordem. O que vem das compras vai para o fim do arquivo, com a diferença do que se paga em "B menos A, a pagar".
 - Quando quem compra é do Lucro Real ou Presumido, em A ou em B, a tela mostra o crédito e o custo líquido dele nos dois lados; na planilha, essas linhas vão para o fim.
+- Trocar só "Atacado ou varejo", o que o comprador faz ou a resposta sobre o PIS e a Cofins em B agora conta como mudança: a frase compara, B não se perde quando A muda, e dá para salvar.
+- Em "Ver todos os períodos", a frase sobre o preço diz de que período fala.
 
 **Fornecedores**
 
