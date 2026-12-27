@@ -389,15 +389,20 @@ public static partial class PaginasDaEmpresa
             }
         }
         // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
-        // No PDF do contrato o cliente lê só o que muda a conta: sem a receita e sem o saldo credor nem a compra sem resposta.
-        Levar("sublimite", vaiParaFora ? "" : "Receita em 12 meses acima do sublimite do Simples. ");
-        if (!vaiParaFora)
+        // No PDF do contrato o cliente lê só o que muda a conta: o sublimite em uma frase, sem a receita, e sem o saldo credor nem a compra sem resposta.
+        if (vaiParaFora)
         {
-            Levar("falta-responder");
-            if (!dizOSaldo)
+            if (c.Resultado.Avisos.Any(a => a.Codigo == "sublimite"))
             {
-                Levar("saldo-credor");
+                avisos.Add("Esta conta mostra só a parte do imposto que está no DAS.");
             }
+            return avisos;
+        }
+        Levar("sublimite", "Receita em 12 meses acima do sublimite do Simples. ");
+        Levar("falta-responder");
+        if (!dizOSaldo)
+        {
+            Levar("saldo-credor");
         }
         return avisos;
     }
