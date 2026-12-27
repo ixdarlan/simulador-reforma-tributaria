@@ -4,8 +4,8 @@
 
 **Sobra e caixa**
 
-- **A "Sobra" da empresa muda quando há saldo credor:** o saldo não é dinheiro no mês e deixa de ser somado. Ele aparece em linha própria, com o prazo de uso de cada tributo (CBS e IBS, ICMS, PIS e Cofins). Sem saldo credor, nenhum número muda.
-- "Vendas que empatam" passa a se chamar "Vendas que empatam no caixa" e a não contar o saldo credor: com saldo, o número muda; sem saldo, não. "Para sobrar igual" é por produto e não muda.
+- **A "Sobra" da empresa muda quando há saldo credor:** o saldo não é dinheiro no mês e deixa de ser somado. Ele aparece em linha própria, com o prazo de uso de cada tributo (CBS e IBS, ICMS, PIS e Cofins). Os outros números de um período sem saldo credor não mudam, salvo os dois cenários abaixo.
+- "Vendas que empatam" passa a se chamar "Vendas que empatam no caixa" e a não contar o saldo credor: o número muda quando há saldo no período ou no preço de empate, mesmo que a tela não mostre saldo em mês nenhum. O mesmo vale para "Mantendo o de hoje, sobram", quando o saldo só existe com o preço mantido. "Para sobrar igual" é por produto e não muda.
 - Nos arquivos (CSV), "Sobra", "Fica" e as outras linhas continuam com o mesmo nome, número e ordem, com o saldo somado; a sobra da tela vai em linhas novas no fim, "sem o saldo credor (como na tela)".
 
 ## 2.7.0 (em andamento)
