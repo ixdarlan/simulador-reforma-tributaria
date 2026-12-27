@@ -116,6 +116,12 @@
                         <CheckBox Content="Produto importado" IsChecked="{Binding ProdutoImportado}" Margin="0" AutomationProperties.Name="Produto importado" />
                     </c:Campo>
 
+                    <c:Campo Nome="É da lista?" Visibility="{Binding VerNaListaNoSimples, Converter={StaticResource Ver}}">
+                        <ComboBox ItemsSource="{x:Static t:FormularioVM.RespostasDaLista}" SelectedValue="{Binding NaListaEscolhida}" SelectedValuePath="Valor" AutomationProperties.Name="O produto está na lista da lei do PIS e da Cofins" />
+                    </c:Campo>
+                    <c:Campo Nome="Cliente é" Visibility="{Binding VerAtividadeNoSimples, Converter={StaticResource Ver}}">
+                        <ComboBox ItemsSource="{x:Static t:FormularioVM.Atividades}" SelectedValue="{Binding AtividadeEscolhida}" SelectedValuePath="Valor" AutomationProperties.Name="No Simples, o que o comprador faz" />
+                    </c:Campo>
                     <c:Campo Nome="Revenda" Erro="{Binding Erros[Revenda]}" Visibility="{Binding VerRevendaNoSimples, Converter={StaticResource Ver}}">
                         <ComboBox ItemsSource="{x:Static t:FormularioVM.Revendas}" SelectedValue="{Binding RevendaEscolhida}" SelectedValuePath="Valor" AutomationProperties.Name="No Simples, quem revende vende no atacado ou no varejo" />
                     </c:Campo>

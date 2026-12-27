@@ -13,6 +13,8 @@ public enum EscolhaDaAtividade { NaoSei, Fabricante, Atacado, Varejo }
 
 public enum EscolhaDaZonaFranca { NaoSei, Sim, Nao }
 
+public enum EscolhaDaLista { NaoSei, Sim, Nao }
+
 public enum EscolhaDoPisCofins { PelaRegra, DaLei, ComoNaEfd, Normal, Zero, ZeroComCorte, Informado, Cumulativo }
 
 /// <summary>O erro de cada campo. Campo certo devolve texto vazio.</summary>
@@ -320,6 +322,9 @@ public sealed class FormularioVM : Observavel
     public static IReadOnlyList<Opcao<EscolhaDaAtividade>> Atividades { get; } =
         [new(EscolhaDaAtividade.NaoSei, "Não sei"), new(EscolhaDaAtividade.Fabricante, "Fabricante"), new(EscolhaDaAtividade.Atacado, "Atacadista"), new(EscolhaDaAtividade.Varejo, "Varejista")];
 
+    public static IReadOnlyList<Opcao<EscolhaDaLista>> RespostasDaLista { get; } =
+        [new(EscolhaDaLista.NaoSei, "Não sei"), new(EscolhaDaLista.Sim, "Sim"), new(EscolhaDaLista.Nao, "Não")];
+
     public static IReadOnlyList<Opcao<EscolhaDaZonaFranca>> RespostasDaZonaFranca { get; } =
         [new(EscolhaDaZonaFranca.NaoSei, "Não sei"), new(EscolhaDaZonaFranca.Sim, "Sim"), new(EscolhaDaZonaFranca.Nao, "Não")];
 
@@ -336,7 +341,40 @@ public sealed class FormularioVM : Observavel
     public bool VerRevenda => Papel == PapelDoVendedor.Revende && TipoDoMonofasico is not null;
 
     /// <summary>No Simples, os impostos de hoje não aparecem, mas em bebidas o atacado ou varejo muda o DAS.</summary>
-    public bool VerRevendaNoSimples => NoSimples && Papel == PapelDoVendedor.Revende && RegraDoProduto is { Tipo: "bebidasFrias", Confirmar: false };
+    public bool VerRevendaNoSimples => NoSimples && Papel == PapelDoVendedor.Revende && ValeNoSimples("bebidasFrias");
+
+    /// <summary>No Simples, quem fabrica ou importa autopeça paga à parte uma alíquota que muda com o que o comprador faz.</summary>
+    public bool VerAtividadeNoSimples => NoSimples && VerUsoDaCompra && CompradorRevende && Papel != PapelDoVendedor.Revende && ValeNoSimples("autopecas");
+
+    /// <summary>No Simples, só o monofásico muda a conta: a regra dele que o código não decide precisa ser perguntada.</summary>
+    public bool VerNaListaNoSimples => NoSimples && RegraDoProduto is { Tipo: not null, Confirmar: true };
+
+    /// <summary>As mesmas respostas de fora do Simples: "Sim" é "É o da lei", e "Não", a alíquota comum.</summary>
+    public EscolhaDaLista NaListaEscolhida
+    {
+        get => PisCofinsEscolhido switch
+        {
+            EscolhaDoPisCofins.DaLei => EscolhaDaLista.Sim,
+            EscolhaDoPisCofins.PelaRegra or EscolhaDoPisCofins.ComoNaEfd => EscolhaDaLista.NaoSei,
+            _ => EscolhaDaLista.Nao,
+        };
+        set
+        {
+            if (value != NaListaEscolhida)
+            {
+                PisCofinsEscolhido = value switch
+                {
+                    EscolhaDaLista.Sim => EscolhaDoPisCofins.DaLei,
+                    EscolhaDaLista.Nao => EscolhaDoPisCofins.Normal,
+                    _ => EscolhaDoPisCofins.PelaRegra,
+                };
+            }
+        }
+    }
+
+    // A regra do monofásico do tipo dado vale nesta venda: a que pede confirmação, só confirmada.
+    private bool ValeNoSimples(string tipo) =>
+        RegraDoProduto is { } regra && regra.Tipo == tipo && (!regra.Confirmar || PisCofinsEscolhido == EscolhaDoPisCofins.DaLei);
 
     public bool VerAtividade => VerUsoDaCompra && CompradorRevende && TipoDoMonofasico switch
     {
@@ -700,7 +738,7 @@ public sealed class FormularioVM : Observavel
                 Iss = Ler("Iss", Servico && Completo && PagaIss),
                 PisCofins = Completo ? PisCofins : PisCofinsHoje.Normal,
                 // A marca da empresa salva antes é deduzida na hora: nunca vai para o arquivo.
-                RegraDoPisCofins = Completo && _marcaDoPisCofins != "declarado.antigo" ? _marcaDoPisCofins : null,
+                RegraDoPisCofins = (Completo || VerNaListaNoSimples) && _marcaDoPisCofins != "declarado.antigo" ? _marcaDoPisCofins : null,
                 PisInformado = Ler("Pis", Completo && PisCofins == PisCofinsHoje.Informado),
                 CofinsInformado = Ler("Cofins", Completo && PisCofins == PisCofinsHoje.Informado),
             },
@@ -907,7 +945,8 @@ public sealed class FormularioVM : Observavel
     private void EsquecerDoProdutoAnterior()
     {
         _daEfd = null;
-        if (_marcaDoPisCofins is not (null or PisCofinsDaPessoa))
+        // No Simples, a escolha da pessoa é o "Não" de "É da lista?", e era sobre o produto anterior.
+        if (_marcaDoPisCofins is not null && (NoSimples || _marcaDoPisCofins != PisCofinsDaPessoa))
         {
             (_marcaDoPisCofins, _pisCofins) = (null, PisCofinsHoje.Normal);
         }

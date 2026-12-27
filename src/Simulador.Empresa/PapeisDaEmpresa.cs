@@ -26,15 +26,13 @@ public static class PapeisDaEmpresa
         ("remedios", "Remédios"), ("perfumaria", "Perfumaria"), ("autopecas", "Autopeças"), ("pneus", "Pneus"), ("bebidasFrias", "Bebidas frias"),
     ];
 
-    /// <summary>Os tipos que a empresa vende ou compra, e os que já têm resposta. No Simples, só as bebidas: atacado ou varejo muda o DAS.</summary>
+    /// <summary>Os tipos que a empresa vende ou compra, e os que já têm resposta. No Simples também: o que a empresa é muda o DAS e o que vai à parte.</summary>
     public static IReadOnlyList<PerguntaDoPapel> Perguntas(DadosDaEmpresa e, ITabelas t)
     {
-        var simples = e.Regime == RegimeVendedor.SimplesNacional;
         var daLista = e.Grupos.Where(g => g.Operacao.Tipo == TipoOperacao.Mercadoria).Select(g => t.RegraDoPisCofins(g.Operacao.Produto)?.Tipo).ToHashSet();
         return
         [
             .. from tipo in Tipos
-               where !simples || tipo.Tipo == Bebidas
                let papel = e.PapeisNosMonofasicos?.FirstOrDefault(p => p.Tipo == tipo.Tipo)
                where papel is not null || daLista.Contains(tipo.Tipo)
                select new PerguntaDoPapel(tipo.Tipo, tipo.Nome, Resposta(papel)),

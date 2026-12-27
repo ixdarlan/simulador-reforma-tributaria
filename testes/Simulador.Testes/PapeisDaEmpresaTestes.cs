@@ -25,9 +25,11 @@ public sealed class PapeisDaEmpresaTestes
         Assert.Equal([("Perfumaria", RespostaDoPapel.NaoSei), ("Bebidas frias", RespostaDoPapel.NaoSei)],
             Perguntas(Loja((Area.Compras, "22021000"), (Area.Vendas, "33030010"), (Area.ContratosDeVenda, "33030010"))));
 
+    // Quem fabrica ou importa paga o PIS e a Cofins à parte: o Simples também precisa dizer o que é.
     [Fact]
-    public void No_Simples_nao_se_pergunta() =>
-        Assert.Empty(Perguntas(Loja((Area.Vendas, "33030010")) with { Regime = RegimeVendedor.SimplesNacional, Simples = new(AnexoSimples.I, 600_000, 0) }));
+    public void No_Simples_tambem_se_pergunta() =>
+        Assert.Equal([("Perfumaria", RespostaDoPapel.NaoSei)],
+            Perguntas(Loja((Area.Vendas, "33030010")) with { Regime = RegimeVendedor.SimplesNacional, Simples = new(AnexoSimples.I, 600_000, 0) }));
 
     [Fact]
     public void O_que_ja_foi_respondido_continua_na_lista_sem_produto_para_dar_para_desfazer() =>

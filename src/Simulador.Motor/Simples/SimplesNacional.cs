@@ -26,13 +26,17 @@ public static class SimplesNacional
     }
 
     /// <summary>
-    /// Na revenda de monofásico, o PIS e a Cofins já foram recolhidos por quem fabrica ou importa, e saem do DAS
-    /// (LC 123, art. 18, § 4º-A, I). Em bebidas, só no varejo (Lei 13.097, art. 28). Vale enquanto o monofásico existe.
+    /// No monofásico, o PIS e a Cofins saem do DAS (LC 123, art. 18, § 4º-A, I). Na revenda, porque quem fabrica ou importa já os
+    /// recolheu; em bebidas, só no varejo (Lei 13.097, art. 28). Quem fabrica ou importa os paga à parte, quando há conta a fazer.
+    /// Vale enquanto o monofásico existe.
     /// </summary>
-    public static bool SemPisCofinsNoDas(Operacao op, ITabelas t) =>
-        op is { Vendedor: RegimeVendedor.SimplesNacional, Papel: PapelDoVendedor.Revende }
-        && Monofasico(op, t) is { } tipo
-        && (tipo != PisCofinsDeHoje.Bebidas || op.Revenda == TipoDeRevenda.Varejo);
+    public static bool SemPisCofinsNoDas(Operacao op, ITabelas t) => op.Papel == PapelDoVendedor.Revende
+        ? op.Vendedor == RegimeVendedor.SimplesNacional && Monofasico(op, t) is { } tipo
+            && (tipo != PisCofinsDeHoje.Bebidas || op.Revenda == TipoDeRevenda.Varejo)
+        : PagaPisCofinsAParte(op, t);
+
+    /// <summary>Quem fabrica ou importa monofásico paga o PIS e a Cofins fora do DAS, pelas alíquotas do produto.</summary>
+    public static bool PagaPisCofinsAParte(Operacao op, ITabelas t) => AParte(op, t) is not null;
 
     /// <summary>O tipo de monofásico do produto. Nulo fora deles, ou quando o código pede confirmação e ela não veio.</summary>
     internal static string? Monofasico(Operacao op, ITabelas t) =>
@@ -41,12 +45,19 @@ public static class SimplesNacional
             ? tipo
             : null;
 
-    /// <summary>Quanto do preço esta venda paga no DAS do período, em porcentagem: a soma da repartição.</summary>
+    // Nulo quando não há conta: na revenda, em bebidas, que estão em aberto, e enquanto falta uma resposta.
+    private static PisCofinsDeHoje? AParte(Operacao op, ITabelas t) =>
+        op.Vendedor == RegimeVendedor.SimplesNacional && op.Papel != PapelDoVendedor.Revende
+        && Monofasico(op, t) is { } tipo && tipo != PisCofinsDeHoje.Bebidas
+        && PisCofinsDeHoje.Monofasico(op, t.RegraDoPisCofins(op.Produto)!, t, null) is { Pendencia: null } usado ? usado : null;
+
+    /// <summary>Quanto do preço esta venda paga no período, em porcentagem: a repartição do DAS e o que vai à parte.</summary>
     internal static decimal NoDas(Operacao op, Periodo p, ITabelas t)
     {
         // Nos períodos de teste as leis monofásicas ainda valem.
         var sai = p.EhTeste && SemPisCofinsNoDas(op, t);
-        return Calcular(Dados(op), p, t).Percentuais.Where(x => !(sai && x.Key is Tributo.Pis or Tributo.Cofins)).Sum(x => x.Value);
+        var aParte = p.EhTeste && AParte(op, t) is { } pago ? pago.Pis.Valor + pago.Cofins.Valor : 0;
+        return aParte + Calcular(Dados(op), p, t).Percentuais.Where(x => !(sai && x.Key is Tributo.Pis or Tributo.Cofins)).Sum(x => x.Value);
     }
 
     public static Das Calcular(DadosDoSimples dados, Periodo p, ITabelas t, MidpointRounding modo = MidpointRounding.ToEven) =>
@@ -133,14 +144,18 @@ public static class SimplesNacional
             [Reais("receita de 12 meses", dados.Receita12Meses), Porcento("nominal", faixa.Nominal), Reais("parcela a deduzir", faixa.Deduzir)],
             Aliquota(das.Efetiva, h.Arredondamento), Situacao.Oficial, tabela.Fontes, Porcentagem);
         var semPisCofins = p.EhTeste && SemPisCofinsNoDas(op, t);
+        var aParte = p.EhTeste ? AParte(op, t) : null;
         var total = 0m;
         foreach (var (tributo, percentual) in das.Percentuais)
         {
-            total += semPisCofins && tributo is Tributo.Pis or Tributo.Cofins
+            var monofasico = tributo == Tributo.Pis ? aParte?.Pis : tributo == Tributo.Cofins ? aParte?.Cofins : null;
+            total += monofasico is not null
+                ? conta.Cobrar(tributo, Nome(tributo), "{0} × {1}: à parte, fora do DAS", preco, monofasico.Valor, Situacao.Interpretacao, monofasico.Fontes)
+                : semPisCofins && tributo is Tributo.Pis or Tributo.Cofins
                 ? conta.Cobrar(tributo, Nome(tributo), "{0} × {1}: fora do DAS na revenda de monofásico", preco, 0, Situacao.Oficial, [t.Norma("lc123")])
                 : conta.Cobrar(tributo, Nome(tributo), "{0} × {1}", preco, percentual, Situacao.Oficial, tabela.Fontes);
         }
-        conta.Memoria.Registrar("precoLiquido", "Preço líquido", "{0} − {1}", [Reais("preço", preco), Reais("DAS desta venda", total)],
+        conta.Memoria.Registrar("precoLiquido", "Preço líquido", "{0} − {1}", [Reais("preço", preco), Reais(aParte is null ? "DAS desta venda" : "DAS e PIS e Cofins à parte", total)],
             preco - total, Situacao.Oficial, [t.Norma("metodo")]);
         conta.Memoria.Registrar("precoFinal", "Preço final", "{0}", [Reais("preço", preco)], preco, Situacao.Oficial, [t.Norma("metodo")]);
         return conta.Fechar(id, preco - total, preco, t.Norma("metodo"));

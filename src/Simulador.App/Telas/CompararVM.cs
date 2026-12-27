@@ -285,13 +285,13 @@ public sealed class CompararVM : FerramentaVM
         .SelectMany(x => Comparador.AvisosDoCredito(x.Operacao, x.Hipoteses, Tabelas))
         .Select(a => a.Texto).Distinct().Select(texto => $" {texto}"));
 
-    /// <summary>Monofásico que o programa não calcula no Simples: o de quem fabrica ou importa e o que falta confirmar.</summary>
+    /// <summary>Monofásico que ficou fora da conta no Simples: a bebida de quem fabrica ou importa e o que falta responder.</summary>
     private string MonofasicoSemConta()
     {
         var quais = string.Join(" e de ", new[] { ("A", _a), ("B", _b) }
             .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo is "simples-monofasico-fabrica" or "simples-monofasico-confirmar"))
             .Select(x => x.Item1));
-        return quais.Length == 0 ? "" : $" O DAS de {quais} pode estar errado: há PIS e Cofins de monofásico que o programa não calcula no Simples.";
+        return quais.Length == 0 ? "" : $" O DAS de {quais} pode estar errado: há PIS e Cofins de monofásico que ficaram fora da conta.";
     }
 
     private void Carregar(Caso caso)

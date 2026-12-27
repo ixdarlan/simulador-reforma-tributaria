@@ -4,6 +4,8 @@
 
 - **Simples por fora, em serviço:** o reajuste máximo que o cliente aceita fica menor. O ISS não dá crédito ao cliente e deixou de ser descontado (Anexo III, março de 2027, com 1,2 milhão em 12 meses: 7,63%, e não 8,00%). Na mercadoria, nada muda.
 - As páginas da empresa avisam, sem bloquear a conta, quando as vendas do mês não combinam com a receita em 12 meses ou passam do limite do Simples ou do Lucro Presumido.
+- **O imposto de hoje de quem fabrica ou importa monofásico no Simples muda, até fevereiro de 2027:** em remédios, perfumaria, autopeças e pneus, o PIS e a Cofins saem do DAS e são pagos à parte, pelas alíquotas do produto, sobre o preço inteiro (não tirar o ICMS dessa base é interpretação). Na empresa, vão em linha própria, além do DAS. Bebidas continuam com o DAS inteiro e um aviso, e quem está no Anexo I é avisado de que a Receita manda usar o II.
+- No Simples, a venda pergunta "É da lista?" quando o código do produto não decide, e "Cliente é" ao fabricante de autopeça. A empresa do Simples passa a perguntar o que ela é em todos os monofásicos.
 
 ## 2.7.0 (2026-12-27)
 

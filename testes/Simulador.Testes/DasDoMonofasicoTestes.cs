@@ -19,7 +19,7 @@ public class DasDoMonofasicoTestes
             Papel = papel,
             Revenda = revenda,
             // Quem fabrica está no Anexo II; quem revende, no I.
-            Simples = new(papel == PapelDoVendedor.Fabrica ? AnexoSimples.II : AnexoSimples.I, 600_000, 50_000),
+            Simples = new(papel == PapelDoVendedor.Revende ? AnexoSimples.I : AnexoSimples.II, 600_000, 50_000),
         };
 
     private static Resultado Comparar(Operacao op, Hipoteses? h = null) => Comparador.Comparar(op, h ?? H, Casos.Tabelas);
@@ -48,7 +48,6 @@ public class DasDoMonofasicoTestes
 
     [Theory]
     [InlineData(Arroz, PapelDoVendedor.Revende, null, 71.90)]
-    [InlineData(Perfume, PapelDoVendedor.Fabrica, null, 76.90)]
     [InlineData(Refrigerante, PapelDoVendedor.Revende, TipoDeRevenda.Atacado, 71.90)]
     [InlineData(Refrigerante, PapelDoVendedor.Revende, null, 71.90)]
     [InlineData(Refrigerante, PapelDoVendedor.Revende, TipoDeRevenda.Varejo, 60.76)]
@@ -65,42 +64,124 @@ public class DasDoMonofasicoTestes
         Assert.DoesNotContain("a mais", aviso, StringComparison.Ordinal);
     }
 
-    // Fabricante e importador também tiram o PIS e a Cofins do DAS, mas os pagam à parte: a conta ainda não é feita.
+    // Seção 3-A da regra: DAS sem PIS e Cofins (66,14) mais a alíquota do produto sobre o preço inteiro.
     [Theory]
-    [InlineData(PapelDoVendedor.Fabrica)]
-    [InlineData(PapelDoVendedor.Importa)]
-    public void Quem_fabrica_ou_importa_e_avisado_de_que_o_imposto_esta_a_menos(PapelDoVendedor papel)
+    [InlineData(Perfume, PapelDoVendedor.Fabrica, 125.00, 191.14)]
+    [InlineData(Perfume, PapelDoVendedor.Importa, 125.00, 191.14)]
+    [InlineData("30049099", PapelDoVendedor.Fabrica, 120.00, 186.14)]
+    [InlineData("40111000", PapelDoVendedor.Fabrica, 115.00, 181.14)]
+    [InlineData("70071100", PapelDoVendedor.Fabrica, 131.00, 197.14)]
+    public void Fabricante_e_importador_pagam_o_PIS_e_a_Cofins_a_parte(string ncm, PapelDoVendedor papel, double aParte, double total)
     {
-        var aviso = Assert.Single(Comparar(NoSimples(papel: papel)).Avisos, a => a.Codigo == "simples-monofasico-fabrica").Texto;
+        var hoje = Comparar(NoSimples(ncm, papel)).Hoje;
 
-        Assert.Equal("Até fevereiro de 2027, quem fabrica ou importa e é do Simples também tira o PIS e a Cofins do DAS, mas os paga à parte, "
-            + "pelas alíquotas do produto. O programa ainda não faz essa conta: o imposto mostrado está a menos.", aviso);
+        Assert.Equal((decimal)aParte, hoje.Valor(Tributo.Pis) + hoje.Valor(Tributo.Cofins));
+        Assert.Equal((decimal)total, hoje.TotalTributos);
+        Assert.Equal(Situacao.Interpretacao, hoje.Situacao);
     }
 
     [Fact]
-    public void Na_bebida_o_aviso_do_fabricante_nao_afirma_que_esta_a_menos()
+    public void A_memoria_diz_que_o_PIS_e_a_Cofins_vao_a_parte()
     {
-        var aviso = Assert.Single(Comparar(NoSimples(Refrigerante, PapelDoVendedor.Fabrica)).Avisos, a => a.Codigo == "simples-monofasico-fabrica").Texto;
+        var memoria = Comparar(NoSimples(papel: PapelDoVendedor.Fabrica)).MemoriaDe("hoje");
 
+        Assert.Contains("à parte, fora do DAS", Textos.Conta(memoria.Single(l => l.Id == "cofins")), StringComparison.Ordinal);
+    }
+
+    private static Operacao Autopeca(AtividadeDoComprador? atividade) => NoSimples("70071100", PapelDoVendedor.Fabrica) with
+    {
+        Comprador = TipoComprador.LucroReal,
+        CompradorRevende = true,
+        AtividadeDoComprador = atividade,
+    };
+
+    [Fact]
+    public void Na_autopeca_vendida_a_fabricante_a_aliquota_a_parte_e_a_menor() =>
+        Assert.Equal(158.64m, Comparar(Autopeca(AtividadeDoComprador.Fabricante)).Hoje.TotalTributos);
+
+    [Fact]
+    public void Sem_saber_o_que_o_comprador_faz_o_DAS_vai_inteiro_com_aviso()
+    {
+        var r = Comparar(Autopeca(null));
+
+        Assert.Equal(76.90m, r.Hoje.TotalTributos);
+        var aviso = Assert.Single(r.Avisos, a => a.Codigo == "simples-monofasico-fabrica").Texto;
+        Assert.Contains("o que o comprador faz", aviso, StringComparison.Ordinal);
+        Assert.Contains("a menos", aviso, StringComparison.Ordinal);
+    }
+
+    // Em março de 2027 o monofásico acaba: o DAS volta inteiro e o preço que deixa sobrar o mesmo cai.
+    [Fact]
+    public void Em_marco_o_fabricante_pode_cobrar_menos_para_sobrar_o_mesmo()
+    {
+        var r = Comparar(NoSimples(papel: PapelDoVendedor.Fabrica));
+        var depois = Em(r, "2027-03");
+
+        Assert.Equal(808.86m, r.Hoje.PrecoLiquido);
+        // A regra fiscal dá 876,24, com tolerância de 2 centavos: cada imposto arredonda sozinho.
+        Assert.InRange(depois.PrecoFinal, 876.22m, 876.26m);
+        Assert.InRange(depois.PrecoLiquido, 808.84m, 808.88m);
+    }
+
+    [Fact]
+    public void O_preco_para_sobrar_do_fabricante_conta_o_que_vai_a_parte() =>
+        Assert.Equal(1_000m, PrecoParaSobrar.Calcular(808.86m, NoSimples(papel: PapelDoVendedor.Fabrica), H, Casos.Tabelas)[0].Valor);
+
+    [Fact]
+    public void O_aviso_do_fabricante_diz_que_vai_a_parte_e_que_o_ICMS_na_base_e_interpretacao()
+    {
+        var aviso = Assert.Single(Comparar(NoSimples(papel: PapelDoVendedor.Fabrica)).Avisos, a => a.Codigo == "simples-monofasico").Texto;
+
+        Assert.StartsWith("Até fevereiro de 2027, o PIS e a Cofins saem do DAS e são pagos à parte", aviso, StringComparison.Ordinal);
+        Assert.Contains("interpretação", aviso, StringComparison.Ordinal);
+    }
+
+    // Na bebida a alíquota do fabricante do Simples está em aberto: sem número.
+    [Fact]
+    public void Na_bebida_o_fabricante_segue_com_o_DAS_inteiro_e_um_aviso()
+    {
+        var r = Comparar(NoSimples(Refrigerante, PapelDoVendedor.Fabrica));
+
+        Assert.Equal(76.90m, r.Hoje.TotalTributos);
+        var aviso = Assert.Single(r.Avisos, a => a.Codigo == "simples-monofasico-fabrica").Texto;
         Assert.Contains("a alíquota está em aberto", aviso, StringComparison.Ordinal);
         Assert.DoesNotContain("a menos", aviso, StringComparison.Ordinal);
     }
 
-    // A regra que depende de confirmação não tem onde ser confirmada no Simples.
-    [Theory]
-    [InlineData(PapelDoVendedor.Revende)]
-    [InlineData(PapelDoVendedor.Fabrica)]
-    public void Regra_que_depende_de_confirmacao_e_avisada_e_nao_muda_o_DAS(PapelDoVendedor papel)
+    private static Operacao Confirmada(Operacao op) => op with { Hoje = op.Hoje with { RegraDoPisCofins = "autopecasOutras" } };
+
+    private static Operacao Negada(Operacao op) => op with { Hoje = op.Hoje with { RegraDoPisCofins = "manual" } };
+
+    [Fact]
+    public void A_regra_que_pede_confirmacao_pergunta_e_nao_muda_o_DAS_sem_resposta()
     {
-        var r = Comparar(NoSimples("40169990", papel));
+        var r = Comparar(NoSimples("40169990"));
 
         var aviso = Assert.Single(r.Avisos, a => a.Codigo == "simples-monofasico-confirmar").Texto;
         Assert.Contains("Lei 10.485", aviso, StringComparison.Ordinal);
-        Assert.True(r.Hoje.Valor(Tributo.Pis) > 0);
+        Assert.Contains("É da lista?", aviso, StringComparison.Ordinal);
+        Assert.Equal(71.90m, r.Hoje.TotalTributos);
     }
 
     [Theory]
-    [InlineData(Perfume, PapelDoVendedor.Fabrica)]
+    [InlineData(PapelDoVendedor.Revende, 60.76)]
+    [InlineData(PapelDoVendedor.Fabrica, 197.14)]
+    public void Confirmada_a_regra_a_conta_e_feita(PapelDoVendedor papel, double total) =>
+        Assert.Equal((decimal)total, Comparar(Confirmada(NoSimples("40169990", papel))).Hoje.TotalTributos);
+
+    [Theory]
+    [InlineData(PapelDoVendedor.Revende, 71.90)]
+    [InlineData(PapelDoVendedor.Fabrica, 76.90)]
+    public void Negada_a_regra_o_DAS_vai_inteiro_sem_aviso(PapelDoVendedor papel, double total)
+    {
+        var r = Comparar(Negada(NoSimples("40169990", papel)));
+
+        Assert.Equal((decimal)total, r.Hoje.TotalTributos);
+        Assert.DoesNotContain(r.Avisos, a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(Refrigerante, PapelDoVendedor.Fabrica)]
     [InlineData("40169990", PapelDoVendedor.Revende)]
     public void Na_empresa_o_aviso_aparece_e_o_PDF_do_contrato_sai_como_conta_incompleta(string ncm, PapelDoVendedor papel)
     {
@@ -111,6 +192,30 @@ public class DasDoMonofasicoTestes
         var doMotor = Comparar(NoSimples(ncm, papel)).Avisos.Single(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Texto;
         Assert.Single(PaginasDaEmpresa.Avisos(contas), a => a == doMotor);
         Assert.Equal("Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.", Assert.Single(PaginasDaEmpresa.AvisosDoContrato(contas, contrato)));
+    }
+
+    // Na empresa, o PIS e a Cofins à parte são um imposto a recolher, além do DAS.
+    [Fact]
+    public void Na_empresa_fabricante_o_que_vai_a_parte_soma_ao_DAS()
+    {
+        var e = Loja(new Grupo("p", "Perfume", Area.Vendas, NoSimples(papel: PapelDoVendedor.Fabrica))) with { Simples = new(AnexoSimples.II, 600_000, 0) };
+
+        var periodos = new ContasDaEmpresa(e, H, Casos.Tabelas).Resultado.Periodos;
+        var (antes, depois) = (periodos.Single(p => p.Periodo == "2026"), periodos.Single(p => p.Periodo == "2027-03"));
+
+        Assert.Equal(125m, antes.Impostos[Imposto.PisCofins].ARecolher);
+        Assert.Equal(66.14m, antes.Impostos[Imposto.Das].Debito);
+        Assert.False(depois.Impostos.TryGetValue(Imposto.PisCofins, out var sobra) && sobra.ARecolher != 0);
+    }
+
+    [Fact]
+    public void Na_empresa_do_Simples_o_papel_e_perguntado_para_todo_monofasico()
+    {
+        var e = Loja(Venda("p", Perfume));
+        var fabrica = e with { PapeisNosMonofasicos = [new("perfumaria", PapelDoVendedor.Fabrica)] };
+
+        Assert.Equal(["Perfumaria"], PapeisDaEmpresa.Perguntas(e, Casos.Tabelas).Select(p => p.Nome));
+        Assert.Equal(125m, new ContasDaEmpresa(fabrica, H, Casos.Tabelas).Resultado.Periodos.Single(p => p.Periodo == "2026").Impostos[Imposto.PisCofins].ARecolher);
     }
 
     // Na bebida, o atacado paga dentro do DAS: o aviso não afirma que o PIS e a Cofins saem.

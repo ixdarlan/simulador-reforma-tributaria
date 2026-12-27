@@ -43,6 +43,43 @@ public sealed class EntradaTestes
     });
 
     [Fact]
+    public void No_Simples_o_produto_que_pede_confirmacao_pergunta_se_e_da_lista() => Palco.Abrir(1280, (vm, _) =>
+    {
+        var f = vm.Venda.Formulario;
+        f.TextoDaBusca = "40169990";
+        f.Produto = f.Achados[0];
+        f.Vendedor = RegimeVendedor.SimplesNacional;
+        vm.Venda.EmDia();
+        Assert.Equal((true, EscolhaDaLista.NaoSei), (f.VerNaListaNoSimples, f.NaListaEscolhida));
+
+        f.NaListaEscolhida = EscolhaDaLista.Sim;
+        vm.Venda.EmDia();
+        Assert.Equal("autopecasOutras", vm.Venda.Operacao!.Hoje.RegraDoPisCofins);
+
+        f.NaListaEscolhida = EscolhaDaLista.Nao;
+        vm.Venda.EmDia();
+        Assert.Equal("manual", vm.Venda.Operacao!.Hoje.RegraDoPisCofins);
+    });
+
+    [Fact]
+    public void No_Simples_o_fabricante_de_autopeca_diz_o_que_o_comprador_faz() => Palco.Abrir(1280, (vm, _) =>
+    {
+        var f = vm.Venda.Formulario;
+        f.TextoDaBusca = "70071100";
+        f.Produto = f.Achados[0];
+        f.Vendedor = RegimeVendedor.SimplesNacional;
+        f.Papel = PapelDoVendedor.Fabrica;
+        f.Comprador = TipoComprador.LucroReal;
+        f.CompradorRevende = true;
+        Assert.True(f.VerAtividadeNoSimples);
+
+        f.AtividadeEscolhida = EscolhaDaAtividade.Fabricante;
+        vm.Venda.EmDia();
+
+        Assert.Equal(AtividadeDoComprador.Fabricante, vm.Venda.Operacao!.AtividadeDoComprador);
+    });
+
+    [Fact]
     public void Os_nomes_do_relatorio_ficam_recolhidos_ate_serem_pedidos() => Palco.Abrir(1280, (vm, janela) =>
     {
         var entrada = Entrada(janela);
