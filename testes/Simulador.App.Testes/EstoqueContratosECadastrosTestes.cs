@@ -298,6 +298,22 @@ public sealed class EstoqueContratosECadastrosTestes
     });
 
     [Fact]
+    public void Contrato_de_venda_de_quem_e_do_Simples_avisa_na_tela_antes_do_PDF() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        ComContrato(vm, janela);
+        bool Avisa() => Palco.Dentro<TextBlock>(Resultado(janela)).Any(t => t.IsVisible && t.Text == "Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar.");
+        var noRegimeNormal = Avisa();
+
+        // Act
+        vm.Empresa.Regime = RegimeVendedor.SimplesNacional;
+        EmDia(vm);
+
+        // Assert
+        Assert.Equal((false, true, true), (noRegimeNormal, Avisa(), vm.TemPdf));
+    });
+
+    [Fact]
     public void Data_que_nao_da_para_entender_e_dita_ao_lado_do_campo() => Palco.Abrir(1280, (vm, janela) =>
     {
         var k = ComContrato(vm, janela);

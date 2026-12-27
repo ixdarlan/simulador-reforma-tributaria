@@ -98,4 +98,18 @@ public class ContratoPorForaTestes
         // Assert
         Assert.All(k.Periodos.Where(p => p.Meses > 0), p => Assert.Equal(10_000m, p.PrecoIgual));
     }
+
+    [Theory]
+    [InlineData(RegimeVendedor.SimplesNacional, true, Area.ContratosDeVenda, true)]
+    [InlineData(RegimeVendedor.SimplesNacional, false, Area.ContratosDeVenda, true)]
+    [InlineData(RegimeVendedor.SimplesNacional, false, Area.ContratosDeCompra, false)]
+    [InlineData(RegimeVendedor.LucroReal, false, Area.ContratosDeVenda, false)]
+    public void O_contrato_de_venda_de_quem_e_do_Simples_avisa_antes_do_PDF(RegimeVendedor regime, bool porFora, Area area, bool avisa)
+    {
+        // Act
+        var aviso = PaginasDaEmpresa.AvisoAntesDoPdf(PorFora with { Regime = regime, PorForaDoDas = porFora }, Contrato with { Area = area });
+
+        // Assert
+        Assert.Equal(avisa ? "Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar." : "", aviso);
+    }
 }

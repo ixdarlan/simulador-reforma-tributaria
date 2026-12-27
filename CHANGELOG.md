@@ -4,6 +4,7 @@
 
 - No contrato de quem é do Simples e paga CBS e IBS por fora do DAS, "Para sobrar igual" e "A cobrar a mais" passam a mostrar o reajuste que deixa sobrar o mesmo que hoje. Antes ficavam no preço de hoje e em zero.
 - Pela mesma causa, na conta da empresa "Repassar tudo" passa a subir o preço das vendas de quem está por fora, na página Vendas e nas que somam as vendas.
+- Na página Contratos, em contrato de venda de quem é do Simples, a tela avisa que os valores do PDF permitem estimar a receita da empresa. O PDF não muda.
 
 ## 2.6.0 (2026-12-27)
 
