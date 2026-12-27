@@ -66,6 +66,7 @@ public sealed class EmpresaVM : Observavel
     private AnexoSimples _anexo;
     private string _uf = "SP", _campo = "";
     private bool _porFora, _mexeu, _certa = true, _usando;
+    private IReadOnlyList<PapelNoMonofasico>? _papeis;
 
     public EmpresaVM(TabelasEmbutidas tabelas, Func<DateTimeOffset> relogio)
     {
@@ -193,6 +194,17 @@ public sealed class EmpresaVM : Observavel
     public bool PorForaDoDas { get => _porFora; set => Escolher(ref _porFora, value); }
 
     public bool NoSimples => Regime == RegimeVendedor.SimplesNacional;
+
+    public static IReadOnlyList<Opcao<RespostaDoPapel>> Respostas { get; } =
+    [
+        new(RespostaDoPapel.NaoSei, "Não sei"), new(RespostaDoPapel.Fabrico, "Fabrico"), new(RespostaDoPapel.Importo, "Importo"),
+        new(RespostaDoPapel.VendoNoAtacado, "Atacado"), new(RespostaDoPapel.VendoNoVarejo, "Varejo"),
+    ];
+
+    /// <summary>O que a empresa é em cada tipo de monofásico que ela vende ou compra.</summary>
+    public IReadOnlyList<PapelNoMonofasicoVM> Monofasicos { get; private set; } = [];
+
+    public bool TemMonofasicos => Monofasicos.Count > 0;
 
     public ErrosDoFormulario Erros => new(_erros);
 
@@ -501,9 +513,11 @@ public sealed class EmpresaVM : Observavel
             DiasParaReceber = (int)dias,
             OutrasDespesas = outras,
             Inventario = [.. Inventario.Select(i => i.Item)],
+            PapeisNosMonofasicos = _papeis,
             Grupos = [.. Listas.SelectMany(l => l.Itens).Select(i => i.Grupo)],
         }).ComEstado(Uf, _tabelas);
-        if ((nova.Uf, nova.Regime, nova.Simples, nova.PorForaDoDas) != (antes.Uf, antes.Regime, antes.Simples, antes.PorForaDoDas))
+        if ((nova.Uf, nova.Regime, nova.Simples, nova.PorForaDoDas) != (antes.Uf, antes.Regime, antes.Simples, antes.PorForaDoDas)
+            || !ReferenceEquals(nova.PapeisNosMonofasicos, antes.PapeisNosMonofasicos))
         {
             Dados = nova;
             var daEmpresa = nova.Grupos.ToDictionary(g => g.Id);
@@ -523,6 +537,7 @@ public sealed class EmpresaVM : Observavel
     {
         _usando = true;
         (_documento, _mexeu, _certa, _erros, Dados, Contas) = (documento, false, true, [], salva?.Empresa, null);
+        _papeis = salva?.Empresa.PapeisNosMonofasicos;
         if (salva is not null)
         {
             var e = salva.Empresa;
@@ -559,9 +574,31 @@ public sealed class EmpresaVM : Observavel
             : new(Dados, Hipoteses.Atual, _tabelas);
         _adiantadas = null;
         Hipoteses.RevendeMonofasicos = Contas?.Resultado.Avisos.Any(a => a.Codigo == "monofasico-revenda") == true;
+        PerguntarOsPapeis();
         _historico.Guardar(new(ParaGuardar(), _documento), campo, _relogio());
         Avisar();
         Calculou?.Invoke();
+    }
+
+    // Com os mesmos tipos, as caixas continuam as mesmas: trocá-las no meio da escolha tiraria o foco.
+    private void PerguntarOsPapeis()
+    {
+        var perguntas = Dados is null ? [] : PapeisDaEmpresa.Perguntas(Dados, _tabelas);
+        if (!perguntas.Select(p => p.Tipo).SequenceEqual(Monofasicos.Select(m => m.Tipo)))
+        {
+            Monofasicos = [.. perguntas.Select(p => new PapelNoMonofasicoVM(p, ResponderPapel))];
+            return;
+        }
+        foreach (var (caixa, pergunta) in Monofasicos.Zip(perguntas))
+        {
+            caixa.Mostrar(pergunta.Resposta);
+        }
+    }
+
+    private void ResponderPapel(string tipo, RespostaDoPapel resposta)
+    {
+        _papeis = PapeisDaEmpresa.Responder(_papeis, tipo, resposta);
+        Mexer("");
     }
 
     private string Texto([CallerMemberName] string campo = "") => _textos.GetValueOrDefault(campo, "");
@@ -585,4 +622,30 @@ public sealed class EmpresaVM : Observavel
             Avisar();
         }
     }
+}
+
+/// <summary>Uma caixa da empresa: o que ela é num tipo de monofásico.</summary>
+public sealed class PapelNoMonofasicoVM(PerguntaDoPapel pergunta, Action<string, RespostaDoPapel> responder) : Observavel
+{
+    private RespostaDoPapel _resposta = pergunta.Resposta;
+
+    public string Tipo => pergunta.Tipo;
+
+    public string Nome => pergunta.Nome;
+
+    public string NomeNoLeitor => $"O que a empresa é em {pergunta.Nome}";
+
+    public RespostaDoPapel Resposta
+    {
+        get => _resposta;
+        set
+        {
+            if (Mudar(ref _resposta, value))
+            {
+                responder(Tipo, value);
+            }
+        }
+    }
+
+    internal void Mostrar(RespostaDoPapel resposta) => Mudar(ref _resposta, resposta, nameof(Resposta));
 }

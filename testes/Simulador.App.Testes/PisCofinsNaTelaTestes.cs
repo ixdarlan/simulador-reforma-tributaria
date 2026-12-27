@@ -1,4 +1,5 @@
 using Simulador.App.Telas;
+using Simulador.Empresa;
 using Simulador.Motor;
 using Simulador.Parametros;
 
@@ -148,6 +149,25 @@ public sealed class PisCofinsNaTelaTestes
         vm.Hipoteses.Trocar("A41");
         vm.EmDia();
         Assert.Equal(0, vm.Resultado!.Hoje.Valor(Tributo.Pis));
+    }
+
+    [Fact]
+    public void A_empresa_responde_uma_vez_por_tipo_de_monofasico()
+    {
+        var vm = new EmpresaVM(T, () => DateTimeOffset.UnixEpoch);
+        vm.Nova();
+        vm.Vendas.Colar("Nome;Valor;NCM\nPerfume;1.000,00;33030010");
+        vm.EmDia();
+        var caixa = Assert.Single(vm.Monofasicos);
+        var (antes, fora) = (caixa.Resposta, vm.Contas!.Resultado.ForaDaConta.Count);
+
+        caixa.Resposta = RespostaDoPapel.VendoNoVarejo;
+        vm.EmDia();
+
+        Assert.Equal(("Perfumaria", RespostaDoPapel.NaoSei, 1), (caixa.Nome, antes, fora));
+        Assert.Equal(new("perfumaria", PapelDoVendedor.Revende, TipoDeRevenda.Varejo), Assert.Single(vm.Dados!.PapeisNosMonofasicos!));
+        Assert.Empty(vm.Contas!.Resultado.ForaDaConta);
+        Assert.Same(caixa, Assert.Single(vm.Monofasicos));
     }
 
     [Fact]
