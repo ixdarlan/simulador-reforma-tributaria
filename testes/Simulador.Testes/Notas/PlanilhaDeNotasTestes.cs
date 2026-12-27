@@ -242,4 +242,47 @@ public class PlanilhaDeNotasTestes
         Assert.DoesNotContain(aviso, Avisos(daPlanilha));
         Assert.Contains(aviso, Avisos(daPlanilha, LeitorDaNfe.Ler(XmlDeTeste.Arquivo(XmlDeTeste.Nota(XmlDeTeste.Item(), total: 600)))));
     }
+
+    // Achados do AppSec: valor que arredonda para zero, UF que não existe e aviso sem teto.
+    [Fact]
+    public void Valor_que_arredonda_para_zero_fica_de_fora_e_nao_derruba_a_leitura()
+    {
+        var r = Ler("Número;CFOP;Produto;Valor;Valor do ICMS", "1;5102;A;0,001;1,00", "2;5102;B;10;1,00");
+
+        Assert.Equal(["2"], r.Notas.Select(n => n.Numero));
+        Assert.Contains("Linha 2: não entendi o valor \"0,001\" e ficou de fora.", r.Avisos);
+    }
+
+    [Theory]
+    [InlineData("ZZ")]
+    [InlineData("XX")]
+    public void UF_que_nao_existe_vale_como_sem_UF(string uf)
+    {
+        var venda = Ler("Número;CFOP;Produto;Valor;UF", $"1;6102;A;10;{uf}");
+        var compra = Ler("Número;CFOP;Produto;Valor;UF", $"1;2102;A;10;{uf}");
+
+        Assert.Equal("", Assert.Single(venda.Notas).UfDoDestino);
+        Assert.Empty(compra.Notas);
+    }
+
+    [Fact]
+    public void Os_avisos_por_linha_tem_teto_e_o_texto_citado_e_cortado()
+    {
+        string[] linhas = ["Número;CFOP;Produto;Valor", $"1;{new string('x', 20_000)};A;10", .. Enumerable.Repeat(";5102;A;10", 500)];
+
+        var avisos = Ler(linhas).Avisos;
+
+        Assert.InRange(avisos.Count, 1, 55);
+        Assert.Contains("E mais 451 avisos sobre linhas e notas.", avisos);
+        Assert.All(avisos, a => Assert.InRange(a.Length, 1, 200));
+    }
+
+    [Fact]
+    public void Texto_comprido_demais_nao_e_numero_de_nota()
+    {
+        var r = Ler("Número;CFOP;Produto;Valor", $"{new string('9', 200)};5102;A;10");
+
+        Assert.Empty(r.Notas);
+        Assert.Contains(r.Avisos, a => a.StartsWith("Linha 2:", StringComparison.Ordinal) && a.Length < 200);
+    }
 }

@@ -22,6 +22,9 @@ public static class PlanilhaDeNotas
     private const int LinhasDeTitulo = 20;
     private const decimal MaiorValor = 999_999_999.99m, MaiorAliquota = 40;
 
+    // Um arquivo ruim não pode encher a tela: os avisos por linha têm teto, e o que se cita dele é cortado.
+    private const int MaiorAvisoPorLinha = 50, MaiorTrecho = 40, MaiorNumero = 60;
+
     private static readonly string[] FormatosDeData = ["d/M/yyyy", "d-M-yyyy", "yyyy-M-d"];
 
     private enum Coluna { Numero, Serie, Data, Cfop, Item, Ncm, Valor, ValorDaNota, Uf, Cst, Aliquota, ValorDoIcms, Icms, Situacao, Cnpj }
@@ -33,7 +36,7 @@ public static class PlanilhaDeNotas
     }
 
     /// <summary>O arquivo exportado: vale a primeira aba que é um relatório de notas. O que não abre vira o motivo.</summary>
-    public static LeituraDeNotas Abrir(Stream arquivo, EmpresaDaPlanilha empresa, ITabelas t, CancellationToken cancelar = default)
+    public static LeituraDeNotas Abrir(Stream arquivo, EmpresaDaPlanilha empresa, TabelasEmbutidas t, CancellationToken cancelar = default)
     {
         try
         {
@@ -48,7 +51,7 @@ public static class PlanilhaDeNotas
                     List<string> avisos = [.. lida.Avisos];
                     if (planilha.Abas.Count > 1)
                     {
-                        avisos.Add($"Li só a aba \"{planilha.Abas[i]}\".");
+                        avisos.Add($"Li só a aba \"{Trecho(planilha.Abas[i])}\".");
                     }
                     if (aba.Cortada)
                     {
@@ -66,14 +69,14 @@ public static class PlanilhaDeNotas
         }
     }
 
-    public static LeituraDeNotas Ler(IReadOnlyList<LinhaDaPlanilha> linhas, EmpresaDaPlanilha empresa, ITabelas t)
+    public static LeituraDeNotas Ler(IReadOnlyList<LinhaDaPlanilha> linhas, EmpresaDaPlanilha empresa, TabelasEmbutidas t)
     {
         var (titulo, colunas) = Titulos(linhas);
         if (Falta(colunas) is { Length: > 0 } erro)
         {
             return new([], [], erro);
         }
-        List<string> avisos = [];
+        List<string> avisos = [], porLinha = [];
         var temItens = colunas.ContainsKey(Coluna.Valor) && (colunas.ContainsKey(Coluna.Item) || colunas.ContainsKey(Coluna.Ncm));
         if (!temItens)
         {
@@ -81,26 +84,33 @@ public static class PlanilhaDeNotas
         }
         foreach (var naoUsada in linhas[titulo].Celulas.Where(c => Palpite.Palavras(c).Any(p => p is "desconto" or "descontos" or "frete" or "ipi")))
         {
-            avisos.Add($"Não usei a coluna \"{naoUsada}\".");
+            avisos.Add($"Não usei a coluna \"{Trecho(naoUsada)}\".");
         }
         if (!colunas.ContainsKey(Coluna.Data))
         {
             avisos.Add("Sem a coluna da data: tratei tudo como um mês só.");
         }
         var icms = DoIcms(linhas, titulo, colunas, avisos);
-        var lidas = Separar(linhas.Skip(titulo + 1), colunas, avisos);
+        var lidas = Separar(linhas.Skip(titulo + 1), colunas, avisos, porLinha);
         List<NotaFiscal> notas = [];
         // Só com o total, repetido em cada linha, outro valor no mesmo número é outra nota.
         string Total(Linha l) => !colunas.ContainsKey(Coluna.Valor) && colunas.TryGetValue(Coluna.ValorDaNota, out var i) && i < l.Celulas.Count ? l.Celulas[i] : "";
         foreach (var grupo in lidas.GroupBy(l => (l.Nota, l.Serie, l.Entrada, l.DeQuem, Total(l))))
         {
-            if (Montar([.. grupo], colunas, icms, empresa, t, avisos) is { } nota)
+            if (Montar([.. grupo], colunas, icms, empresa, t, porLinha) is { } nota)
             {
                 notas.Add(nota);
             }
         }
+        avisos.AddRange(porLinha.Take(MaiorAvisoPorLinha));
+        if (porLinha.Count > MaiorAvisoPorLinha)
+        {
+            avisos.Add($"E mais {porLinha.Count - MaiorAvisoPorLinha} avisos sobre linhas e notas.");
+        }
         return new(notas, avisos);
     }
+
+    private static string Trecho(string texto) => texto.Length > MaiorTrecho ? $"{texto[..MaiorTrecho]}…" : texto;
 
     private static string Falta(Dictionary<Coluna, int> colunas) =>
         !colunas.ContainsKey(Coluna.Numero) ? "Não achei a coluna do número da nota."
@@ -230,7 +240,7 @@ public static class PlanilhaDeNotas
             {
                 return (icms, false, false);
             }
-            avisos.Add($"Não sei se a coluna \"{linhas[titulo].Na(icms)}\" é valor ou alíquota: usei a alíquota do estado.");
+            avisos.Add($"Não sei se a coluna \"{Trecho(linhas[titulo].Na(icms))}\" é valor ou alíquota: usei a alíquota do estado.");
         }
         return null;
 
@@ -239,7 +249,7 @@ public static class PlanilhaDeNotas
             .Select(FormatoBr.Ler).Where(a => a is not null and not 0).ToList() is { Count: > 0 } numeros && numeros.TrueForAll(a => a is > 0 and <= MaiorAliquota / 100);
     }
 
-    private static List<Linha> Separar(IEnumerable<LinhaDaPlanilha> dados, Dictionary<Coluna, int> colunas, List<string> avisos)
+    private static List<Linha> Separar(IEnumerable<LinhaDaPlanilha> dados, Dictionary<Coluna, int> colunas, List<string> avisos, List<string> porLinha)
     {
         List<Linha> lidas = [];
         var (canceladas, ocultas) = (0, 0);
@@ -264,13 +274,18 @@ public static class PlanilhaDeNotas
             }
             if (numero.Length == 0)
             {
-                avisos.Add($"Linha {linha.Numero}: está sem o número da nota e ficou de fora.");
+                porLinha.Add($"Linha {linha.Numero}: está sem o número da nota e ficou de fora.");
+                continue;
+            }
+            if (numero.Length > MaiorNumero)
+            {
+                porLinha.Add($"Linha {linha.Numero}: \"{Trecho(numero)}\" não é um número de nota, e a linha ficou de fora.");
                 continue;
             }
             var cfop = Conferidor.LerCfop(Na(Coluna.Cfop));
             if (cfop.Length == 0)
             {
-                avisos.Add($"Linha {linha.Numero}: não entendi o CFOP \"{Na(Coluna.Cfop)}\" e ficou de fora.");
+                porLinha.Add($"Linha {linha.Numero}: não entendi o CFOP \"{Trecho(Na(Coluna.Cfop))}\" e ficou de fora.");
                 continue;
             }
             lidas.Add(new(linha.Numero, SemZeros(numero), SemZeros(Na(Coluna.Serie).Trim()), cfop, LeitorDaNfe.ResumoDaEmpresa(Na(Coluna.Cnpj)) ?? "", linha.Celulas));
@@ -287,7 +302,7 @@ public static class PlanilhaDeNotas
     }
 
     private static NotaFiscal? Montar(
-        IReadOnlyList<Linha> linhas, Dictionary<Coluna, int> colunas, (int Coluna, bool EmReais, bool EmFracao)? icms, EmpresaDaPlanilha empresa, ITabelas t, List<string> avisos)
+        IReadOnlyList<Linha> linhas, Dictionary<Coluna, int> colunas, (int Coluna, bool EmReais, bool EmFracao)? icms, EmpresaDaPlanilha empresa, TabelasEmbutidas t, List<string> avisos)
     {
         string Na(Linha l, Coluna c) => colunas.TryGetValue(c, out var i) && i < l.Celulas.Count ? l.Celulas[i] : "";
         var numero = linhas[0].Nota;
@@ -298,7 +313,7 @@ public static class PlanilhaDeNotas
         // A UF da planilha é a do outro lado: do cliente na saída, do fornecedor na entrada.
         var doOutro = primeiro is '5' or '1' ? empresa.Uf
             : primeiro is '7' or '3' ? "EX"
-            : linhas.Select(l => Na(l, Coluna.Uf).Trim().ToUpperInvariant()).FirstOrDefault(uf => uf.Length == 2) ?? "";
+            : linhas.Select(l => Na(l, Coluna.Uf).Trim().ToUpperInvariant()).FirstOrDefault(t.Estados.Contains) ?? "";
         var (origem, destino) = entrada ? (doOutro, empresa.Uf) : (empresa.Uf, doOutro);
         if (origem.Length == 0)
         {
@@ -317,7 +332,7 @@ public static class PlanilhaDeNotas
         {
             if (Valor(Na(l, Coluna.Valor), devolucao) is not { } valor)
             {
-                avisos.Add($"Linha {l.Numero}: não entendi o valor \"{Na(l, Coluna.Valor)}\" e ficou de fora.");
+                avisos.Add($"Linha {l.Numero}: não entendi o valor \"{Trecho(Na(l, Coluna.Valor))}\" e ficou de fora.");
                 continue;
             }
             var nome = Na(l, Coluna.Item).Trim();
@@ -391,8 +406,9 @@ public static class PlanilhaDeNotas
     }
 
     // A devolução vem negativa em alguns relatórios: o CFOP já diz que é devolução.
+    // Arredonda antes de conferir: 0,001 é zero.
     private static decimal? Valor(string escrito, bool devolucao) =>
-        FormatoBr.Ler(escrito) is { } v && (devolucao ? Math.Abs(v) : v) is > 0 and <= MaiorValor and var certo ? decimal.Round(certo, 2, MidpointRounding.ToEven) : null;
+        FormatoBr.Ler(escrito) is { } v && decimal.Round(devolucao ? Math.Abs(v) : v, 2, MidpointRounding.ToEven) is > 0 and <= MaiorValor and var certo ? certo : null;
 
     private static bool EhTotal(string texto) => Palpite.Palavras(texto) is [var primeira, ..] && primeira is "total" or "totais" or "subtotal" or "soma";
 
