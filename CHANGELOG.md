@@ -1,5 +1,9 @@
 # Mudanças
 
+## Em avaliação
+
+- No PDF de contrato, quando quem vende é do Simples, saem as colunas "Travado, sobra" e "A menos", que deixavam deduzir a receita.
+
 ## 2.6.0 (2026-12-27)
 
 Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, mostra os avisos nas telas e nos PDFs, e pede o crédito do estoque em 12 parcelas. Os arquivos salvos na 2.5.1 continuam abrindo.
