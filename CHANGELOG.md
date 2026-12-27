@@ -3,13 +3,13 @@
 ## 2.7.0 (em andamento)
 
 - O CSV de uma venda leva os avisos da tela e do PDF, em linhas novas no fim. As colunas não mudam.
-- A Visão geral mostra todos os períodos lado a lado, e as páginas da empresa exportam um arquivo novo, "Todos os períodos", com a empresa, as premissas e o que ficou fora da conta.
+- A Visão geral mostra todos os períodos lado a lado, pelo botão "Ver todos os períodos", e as páginas da empresa exportam um arquivo novo, "Todos os períodos", com a empresa, as premissas e o que ficou fora da conta.
 - Quando a conta deixa algo de fora, a Visão geral diz "Parcial" no começo.
 
 **Telas, busca e PDF**
 
 - O PDF da venda leva a memória de cálculo de hoje até o período, com a norma de cada linha, e pode trazer o nome do cliente e de quem fez a conta. Com o cliente identificado, o Simples não abre o detalhe do DAS, e a tela avisa que os valores ainda permitem estimar a receita.
-- O PDF do contrato diz quem vende, quem compra e o produto, e traz a memória de um mês até o período. No Simples, o imposto de quem vende não é detalhado.
+- O PDF do contrato diz quem vende, quem compra e o produto, e traz a memória de um mês até o período. No Simples, a memória não abre o imposto de quem vende, mas a sobra que o PDF mostra ainda permite calculá-lo.
 - A Visão geral diz de onde vem a sobra a mais ou a menos, Vendas diz por que "Para sobrar igual" difere de "Repassando", e Fiscal e Fornecedores explicam o saldo credor e o crédito menor do fornecedor no Simples. Na linha escolhida de "A conta", cada número mostra o nome.
 - O título do gráfico diz quando os pontos mostram a diferença, e um ano igual a hoje não fica vazio.
 - No PDF, "R$" não se separa do valor, e a data das tabelas sai como dia/mês/ano.
@@ -18,7 +18,7 @@
 
 **Monofásicos no Simples**
 
-- **O DAS de quem revende produto monofásico fica menor:** o PIS e a Cofins saem dele. Na bebida, a tela pergunta se a revenda é no atacado ou no varejo. A conta de quem fabrica ou importa ainda não é feita, e o programa avisa.
+- **O DAS de hoje de quem revende produto monofásico fica menor:** o PIS e a Cofins saem dele (na bebida fria, só no varejo). Na bebida, a tela pergunta se a revenda é no atacado ou no varejo. A conta de quem fabrica ou importa ainda não é feita, e o programa avisa.
 
 **Comparar com o crédito das compras**
 
