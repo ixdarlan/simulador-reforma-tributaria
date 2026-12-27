@@ -26,14 +26,22 @@ internal static class XmlDeTeste
     public static string Nota(
         string itens, decimal total = 600, int crt = 3, string origem = "SP", string destino = "SP", int modelo = 55,
         int tipo = 1, int finalidade = 1, int consumidorFinal = 1, int indicadorDoDestinatario = 9, int ambiente = 1,
-        string? situacao = "100", string ide = "") =>
-        $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><nfeProc xmlns=\"{Espaco}\" versao=\"4.00\"><NFe><infNFe Id=\"NFe35261212345678000199550010000001231000001234\" versao=\"4.00\">"
-        + $"<ide><mod>{modelo}</mod><serie>1</serie><nNF>123</nNF><dhEmi>2026-12-26T10:15:00-03:00</dhEmi><tpNF>{tipo}</tpNF>{ide}<tpAmb>{ambiente}</tpAmb><finNFe>{finalidade}</finNFe><indFinal>{consumidorFinal}</indFinal></ide>"
-        + $"<emit><CNPJ>12345678000199</CNPJ><xNome>Loja Segredo Ltda</xNome><enderEmit><xLgr>Rua Escondida</xLgr><UF>{origem}</UF></enderEmit><IE>111111111111</IE><CRT>{crt}</CRT></emit>"
-        + $"<dest><CPF>11122233344</CPF><xNome>Fulana de Tal</xNome><enderDest><xLgr>Avenida Particular</xLgr><UF>{destino}</UF></enderDest><indIEDest>{indicadorDoDestinatario}</indIEDest><email>fulana@example.com</email></dest>"
+        string? situacao = "100", string ide = "", string chave = Chave, string emitente = Matriz, string? destinatario = null, string data = "2026-12-26") =>
+        $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><nfeProc xmlns=\"{Espaco}\" versao=\"4.00\"><NFe><infNFe Id=\"NFe{chave}\" versao=\"4.00\">"
+        + $"<ide><mod>{modelo}</mod><serie>1</serie><nNF>123</nNF><dhEmi>{data}T10:15:00-03:00</dhEmi><tpNF>{tipo}</tpNF>{ide}<tpAmb>{ambiente}</tpAmb><finNFe>{finalidade}</finNFe><indFinal>{consumidorFinal}</indFinal></ide>"
+        + $"<emit><CNPJ>{emitente}</CNPJ><xNome>Loja Segredo Ltda</xNome><enderEmit><xLgr>Rua Escondida</xLgr><UF>{origem}</UF></enderEmit><IE>111111111111</IE><CRT>{crt}</CRT></emit>"
+        + $"<dest>{(destinatario is null ? "<CPF>11122233344</CPF>" : $"<CNPJ>{destinatario}</CNPJ>")}<xNome>Fulana de Tal</xNome><enderDest><xLgr>Avenida Particular</xLgr><UF>{destino}</UF></enderDest><indIEDest>{indicadorDoDestinatario}</indIEDest><email>fulana@example.com</email></dest>"
         + $"{itens}<total><ICMSTot><vNF>{N(total)}</vNF></ICMSTot></total><infAdic><infCpl>Entregar na casa azul</infCpl></infAdic></infNFe></NFe>"
         + (situacao is null ? "" : $"<protNFe versao=\"4.00\"><infProt><cStat>{situacao}</cStat></infProt></protNFe>")
         + "</nfeProc>";
+
+    public const string Chave = "35261212345678000199550010000001231000001234";
+    public const string Matriz = "12345678000199", Filial = "12345678000270", Fornecedor = "98765432000110", Cliente = "55555555000155";
+
+    /// <summary>O evento de cancelamento, como o emissor grava ao lado da nota.</summary>
+    public static string Cancelamento(string chave = Chave, string tipo = "110111", string situacao = "135") =>
+        $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><procEventoNFe xmlns=\"{Espaco}\" versao=\"1.00\"><evento><infEvento><chNFe>{chave}</chNFe><tpEvento>{tipo}</tpEvento></infEvento></evento>"
+        + $"<retEvento><infEvento><cStat>{situacao}</cStat></infEvento></retEvento></procEventoNFe>";
 
     public static Stream Arquivo(string xml) => new MemoryStream(Encoding.UTF8.GetBytes(xml));
 }
