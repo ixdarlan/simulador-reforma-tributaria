@@ -51,6 +51,22 @@ public class TodosOsPeriodosTestes
     }
 
     [Fact]
+    public void Nome_com_tab_antes_do_sinal_nao_vira_formula_no_arquivo()
+    {
+        // Arrange
+        var semConta = Loja.Venda(1_000, "avulso") with { Nome = "\t=1+1", Operacao = Casos.Mercadoria() with { Valor = 1_000, Classificacao = "410008", Produto = "49019900" } };
+        var c = Contas(Loja.Presumido with { Nome = "\t=1+1", Grupos = [.. Loja.Presumido.Grupos, semConta] });
+
+        // Act
+        var csv = PaginasDaEmpresa.TransicaoEmCsv(c, "2.7.0", "26/12/2026");
+
+        // Assert
+        Assert.DoesNotContain('\t', csv);
+        Assert.Contains("\r\nempresa;'=1+1\r\n", csv);
+        Assert.Contains("\r\n'=1+1;vendas;1000,00;", csv);
+    }
+
+    [Fact]
     public void Com_item_fora_o_titulo_diz_parcial_e_o_arquivo_diz_qual_e_por_que()
     {
         // Arrange
