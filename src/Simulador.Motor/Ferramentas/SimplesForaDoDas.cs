@@ -87,7 +87,8 @@ public static class SimplesForaDoDas
             var simples = SimplesNacional.Calcular(dados, p, t, h.Arredondamento).Percentuais;
             var e = simples.Values.Sum();
             var d = simples.GetValueOrDefault(Tributo.Cbs) + simples.GetValueOrDefault(Tributo.IbsDoDas);
-            var i = simples.GetValueOrDefault(Tributo.Icms) + simples.GetValueOrDefault(Tributo.Iss);
+            // Do DAS, só o ICMS vira crédito do cliente: o ISS não sai do custo dele.
+            var i = simples.GetValueOrDefault(Tributo.Icms);
             var x = debito / dados.ReceitaDoMes * 100;
             if (diferenca > 0)
             {
@@ -96,8 +97,10 @@ public static class SimplesForaDoDas
                         Porcento("CBS e IBS no DAS", decimal.Round(d, 4)), Porcento("CBS e IBS por fora, no preço", decimal.Round(x, 4))],
                     decimal.Round(diferenca / (paraElas * (1 - Fracao(e - d) - Fracao(x))) * 100, 2), situacao, metodo, Porcentagem);
             }
-            maximo = m.Registrar("reajusteMaximo", "Reajuste máximo que o cliente aceita sem perder (estimativa)", "(100% − {0} − {1}) ÷ (100% − {0} − {2}) − 100%",
-                [Porcento("ICMS e ISS no DAS", decimal.Round(i, 4)), Porcento("CBS e IBS no DAS", decimal.Round(d, 4)), Porcento("CBS e IBS por fora, no preço", decimal.Round(x, 4))],
+            maximo = m.Registrar("reajusteMaximo", "Reajuste máximo que o cliente aceita sem perder (estimativa)",
+                i == 0 ? "(100% − {0}) ÷ (100% − {1}) − 100%" : "(100% − {0} − {1}) ÷ (100% − {0} − {2}) − 100%",
+                [.. i == 0 ? [] : new[] { Porcento("ICMS no DAS", decimal.Round(i, 4)) },
+                    Porcento("CBS e IBS no DAS", decimal.Round(d, 4)), Porcento("CBS e IBS por fora, no preço", decimal.Round(x, 4))],
                 decimal.Round(((1 - Fracao(i) - Fracao(d)) / (1 - Fracao(i) - Fracao(x)) - 1) * 100, 2), situacao, metodo, Porcentagem);
         }
         return new(p.Id, noDas, debito, credito, fora, diferenca, empate, clientes, reajuste, maximo, m.Situacao, m.Linhas);
