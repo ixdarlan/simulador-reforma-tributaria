@@ -246,7 +246,7 @@ Para quem vende a empresa, a tela "Simples por fora" conclui com dois reajustes 
 
 - Crédito a mais dos clientes: `(CBS e IBS por fora − d × R) × s`.
 - Reajuste que empata para quem vende: `D ÷ (s × R × (1 − (e − d) − x))`.
-- Reajuste máximo que o cliente aceita sem perder: `(1 − i − d) ÷ (1 − i − x) − 1`, para o cliente que também credita o ICMS.
+- Reajuste máximo que o cliente aceita sem perder: `(1 − i − d) ÷ (1 − i − x) − 1`, para o cliente que também credita o ICMS. Em serviço, `i` sai desta fórmula (vale zero): o ISS não dá crédito ao cliente.
 
 Com `s` igual a zero não há reajuste: o cliente não tem crédito.
 
