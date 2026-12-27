@@ -166,6 +166,23 @@ public class PaginasDaEmpresaTestes
         }
     }
 
+    [Theory]
+    [InlineData(false, "Dentro do DAS não há crédito, e o preço do fornecedor é o de hoje")]
+    [InlineData(true, "Com o preço do fornecedor de hoje, o crédito de CBS e IBS abate")]
+    public void No_Simples_a_tela_escreve_que_o_preco_de_compra_e_o_de_hoje(bool porFora, string porQue)
+    {
+        // Arrange
+        var contas = Contas(Loja.NoSimples with { PorForaDoDas = porFora, RepasseDosFornecedores = 50 });
+
+        // Act
+        var (visao, compras) = (PaginasDaEmpresa.VisaoGeral(contas, Marco), PaginasDaEmpresa.Compras(contas, Marco));
+
+        // Assert
+        Assert.Contains(porQue, Linhas(visao).Single(l => l[0] == "Compras"));
+        Assert.EndsWith(" A conta mantém o preço de compra de hoje.", compras.Complemento);
+        Assert.DoesNotContain("repassarem", compras.Complemento);
+    }
+
     [Fact]
     public void Compras_mostra_nota_credito_e_custo()
     {
@@ -364,11 +381,12 @@ public class PaginasDaEmpresaTestes
 
         var p = PaginasDaEmpresa.VisaoGeral(c, Marco);
 
-        string[] trechos = ["fora da conta", "sublimite", "pergunta em aberto", "saldo credor", PaginasDaEmpresa.Estimativa];
+        string[] trechos = ["fora da conta", "sublimite", "pergunta em aberto", "saldo credor", "aceitam o preço maior", PaginasDaEmpresa.Estimativa];
         var lugares = trechos.Select(t => p.Limite.IndexOf(t, StringComparison.Ordinal)).ToList();
         Assert.DoesNotContain(-1, lugares);
         Assert.Equal(lugares.Order(), lugares);
-        Assert.Equal(4, p.Avisos.Count);
+        // O quinto é a premissa de quem está por fora, repassando: vem depois do que muda o total.
+        Assert.Equal(5, p.Avisos.Count);
         Assert.Equal(string.Join(' ', p.Avisos.Append(PaginasDaEmpresa.Estimativa)), p.Limite);
     }
 

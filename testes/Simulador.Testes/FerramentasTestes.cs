@@ -173,6 +173,51 @@ public class FerramentasTestes
         Assert.Equal(d.Debito - d.Credito, d.PorFora);
     }
 
+    /// <summary>Casos do parecer do ciclo 2: compras de R$ 30.000,00 nas notas. Tolerância de um centavo e de um centésimo.</summary>
+    [Theory]
+    [InlineData("2027-03", 1741.91, 4079.47, 2039.73, 4.12, 8.23, 9.24)]
+    [InlineData("2029", 1693.96, 4201.62, 2100.81, 4.01, 8.03, 9.54)]
+    [InlineData("2031", 2041.99, 5426.25, 2713.12, 4.98, 9.97, 12.67)]
+    [InlineData("2033", 2602.46, 9148.46, 4574.23, 6.99, 13.97, 23.40)]
+    public void Credito_dos_clientes_e_reajustes_seguem_a_parte_vendida_para_empresas(
+        string periodo, decimal aMais, decimal credito100, decimal credito50, decimal empate100, decimal empate50, decimal maximo)
+    {
+        // Arrange
+        DentroEFora Com(decimal parte) => SimplesForaDoDas.Calcular(Pequena, [new(30_000, 18)], H, T, parte).Single(d => d.Periodo == periodo);
+
+        // Act
+        var (toda, metade, nenhuma) = (Com(100), Com(50), Com(0));
+
+        // Assert
+        Perto(aMais, toda.Diferenca);
+        Perto(credito100, toda.CreditoDosClientes);
+        Perto(credito50, metade.CreditoDosClientes);
+        Assert.Equal(0, nenhuma.CreditoDosClientes);
+        Perto(empate100, toda.ReajusteDeEmpate!.Value);
+        Perto(empate50, metade.ReajusteDeEmpate!.Value);
+        Perto(maximo, toda.ReajusteMaximoDoCliente!.Value);
+        Perto(maximo, metade.ReajusteMaximoDoCliente!.Value);
+        Assert.Null(nenhuma.ReajusteDeEmpate);
+        Assert.Null(nenhuma.ReajusteMaximoDoCliente);
+    }
+
+    private static void Perto(decimal esperado, decimal obtido) => Assert.InRange(obtido, esperado - 0.01m, esperado + 0.01m);
+
+    [Fact]
+    public void Sem_diferenca_a_cobrir_nao_ha_reajuste_que_empata()
+    {
+        // Arrange
+        var compras = new ComprasDoMes(45_000, 18);
+
+        // Act
+        var d = SimplesForaDoDas.Calcular(Pequena, [compras], H, T).Single(x => x.Periodo == "2033");
+
+        // Assert
+        Assert.True(d.Diferenca < 0);
+        Assert.Null(d.ReajusteDeEmpate);
+        Assert.NotNull(d.ReajusteMaximoDoCliente);
+    }
+
     /// <summary>A16: pagar por fora depende de interpretação, mesmo quando as alíquotas já são oficiais.</summary>
     [Fact]
     public void Por_fora_nunca_e_dado_como_oficial() =>

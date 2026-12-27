@@ -237,13 +237,101 @@ public class EmpresaTestes
             Assert.Equal(certo, Numeros(x.Empresa.Grupos.Append(Loja.Mercadoria(0, "vazio")).Append(Loja.Venda(0, "nada"))));
         });
 
+    /// <summary>Decisão do ciclo 2: no Simples, dentro ou fora do DAS, o preço do fornecedor não muda.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void No_Simples_o_preco_de_compra_e_o_de_hoje(bool porFora)
+    {
+        // Arrange
+        var loja = Loja.NoSimples with { PorForaDoDas = porFora };
+
+        // Act
+        var repassando = CalculoDaEmpresa.Calcular(loja, H, T);
+        var semRepasse = CalculoDaEmpresa.Calcular(loja with { RepasseDosFornecedores = 0 }, H, T);
+
+        // Assert
+        Assert.All(repassando.Periodos, m => Assert.Equal(repassando.Hoje.Compras, m.Compras));
+        Assert.Equal(semRepasse.Periodos.Select(m => m.Sobra), repassando.Periodos.Select(m => m.Sobra));
+    }
+
+    /// <summary>O relato A6: a ferramenta dava R$ 2.602,46 a mais em 2033, e a empresa, R$ 2.917,70.</summary>
+    [Fact]
+    public void Sair_do_DAS_custa_o_mesmo_na_empresa_e_na_ferramenta()
+    {
+        // Arrange
+        var loja = Loja.NoSimples with { Grupos = [Loja.Venda(50_000), Loja.Mercadoria(30_000)] };
+
+        // Act: com o preço de venda de hoje, que é a conta da ferramenta.
+        var dentro = CalculoDaEmpresa.Calcular(loja, Segurando, T);
+        var fora = CalculoDaEmpresa.Calcular(loja with { PorForaDoDas = true }, Segurando, T);
+        var ferramenta = SimplesForaDoDas.Calcular(loja.Simples!, [new(30_000, 18)], H, T);
+
+        // Assert
+        Assert.All(ferramenta, f => Assert.InRange(Mes(dentro, f.Periodo).Sobra - Mes(fora, f.Periodo).Sobra, f.Diferenca - 0.02m, f.Diferenca + 0.02m));
+        Assert.InRange(Mes(dentro, "2033").Sobra - Mes(fora, "2033").Sobra, 2602.44m, 2602.48m);
+    }
+
     [Fact]
     public void E6_loja_no_Simples_dentro_do_DAS()
     {
         var r = CalculoDaEmpresa.Calcular(Loja.NoSimples, H, T);
         Assert.Equal(14405.02m, r.Hoje.Sobra);
         Iguais(Enumerable.Repeat(3594.98m, 9), r.Periodos.Select(m => m.Impostos[Imposto.Das].ARecolher));
-        Iguais([14256.07m, 14764.15m, 14890.92m, 15012.12m, 15128.04m, 15729.45m], Cobrados.Select(p => Mes(r, p).Sobra));
+        Iguais(Enumerable.Repeat(14405.02m, 6), Cobrados.Select(p => Mes(r, p).Sobra));
+    }
+
+    private const string PremissaDoPrecoMaior = "Supõe que os clientes aceitam o preço maior, com a mesma quantidade vendida. Para comparar com ficar no DAS, use o mesmo preço.";
+
+    [Theory]
+    [InlineData("visao")]
+    [InlineData("caixa")]
+    [InlineData("resultado")]
+    [InlineData("todos")]
+    public void Por_fora_repassando_a_sobra_vem_com_a_premissa_do_preco_maior(string qual)
+    {
+        // Arrange
+        var contas = new ContasDaEmpresa(Loja.NoSimples with { PorForaDoDas = true }, H, T);
+
+        // Act
+        var pagina = qual switch
+        {
+            "visao" => PaginasDaEmpresa.VisaoGeral(contas, "2033"),
+            "caixa" => PaginasDaEmpresa.Caixa(contas, "2033"),
+            "resultado" => PaginasDaEmpresa.Resultado(contas, "2033"),
+            _ => PaginasDaEmpresa.Transicao(contas, "2033"),
+        };
+
+        // Assert
+        Assert.Contains(PremissaDoPrecoMaior, pagina.Limite);
+        Assert.Contains(PremissaDoPrecoMaior, pagina.Avisos);
+    }
+
+    [Fact]
+    public void Por_fora_segurando_a_premissa_acompanha_a_sobra_repassando()
+    {
+        // Act
+        var pagina = PaginasDaEmpresa.VisaoGeral(new(Loja.NoSimples with { PorForaDoDas = true }, Segurando, T), "2033");
+
+        // Assert
+        Assert.Contains("Repassando tudo", pagina.Complemento);
+        Assert.EndsWith(PremissaDoPrecoMaior, pagina.Complemento);
+        Assert.DoesNotContain(PremissaDoPrecoMaior, pagina.Limite);
+    }
+
+    [Theory]
+    [InlineData(RegimeVendedor.SimplesNacional)]
+    [InlineData(RegimeVendedor.LucroPresumido)]
+    public void Sem_Simples_por_fora_nao_ha_premissa_do_preco_maior(RegimeVendedor regime)
+    {
+        foreach (var hipoteses in new[] { H, Segurando })
+        {
+            // Act
+            var pagina = PaginasDaEmpresa.VisaoGeral(new(Loja.NoSimples with { Regime = regime, PorForaDoDas = false }, hipoteses, T), "2033");
+
+            // Assert
+            Assert.DoesNotContain(PremissaDoPrecoMaior, pagina.Limite + pagina.Complemento);
+        }
     }
 
     /// <summary>
@@ -254,8 +342,8 @@ public class EmpresaTestes
     public void E7_loja_no_Simples_por_fora()
     {
         var r = CalculoDaEmpresa.Calcular(Loja.NoSimples with { PorForaDoDas = true }, H, T);
-        Iguais([5896.04m, 5915.62m, 6290.11m, 6661.66m, 7030.18m, 9179.26m], Cobrados.Select(p => Mes(r, p).ARecolher));
-        Iguais([16774.19m, 17421.36m, 17996.64m, 18566.28m, 19130.66m, 22422.86m], Cobrados.Select(p => Mes(r, p).Sobra));
+        Iguais([5908.42m, 5886.32m, 6243.34m, 6594.18m, 6939.05m, 8890.27m], Cobrados.Select(p => Mes(r, p).ARecolher));
+        Iguais([16910.76m, 17091.53m, 17557.51m, 18026.65m, 18498.76m, 21387.42m], Cobrados.Select(p => Mes(r, p).Sobra));
         Assert.Equal(14405.02m, Mes(r, "2027-01").Sobra);
     }
 
@@ -329,7 +417,11 @@ public class RepasseEEmpateTestes
     }
 
     [Fact]
-    public void O_empate_da_loja_no_Simples() => Assert.Equal(0.32m, Reajuste.Empate(Loja.NoSimples, H, T).Single(x => x.Periodo == "2027-03").Porcentagem);
+    public void O_empate_da_loja_no_Simples()
+    {
+        Assert.All(Reajuste.Empate(Loja.NoSimples, H, T), x => Assert.Equal(0, x.Porcentagem));
+        Assert.Equal(3.72m, Reajuste.Empate(Loja.NoSimples with { PorForaDoDas = true }, H, T).Single(x => x.Periodo == "2027-03").Porcentagem);
+    }
 
     [Fact]
     public void Segurar_ou_repassar_nao_muda_o_empate() =>

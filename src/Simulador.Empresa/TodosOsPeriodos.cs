@@ -56,7 +56,8 @@ public static partial class PaginasDaEmpresa
         Linha();
         Linha("Premissas");
         Linha(T("Um mês médio, com a mesma quantidade vendida e comprada em todos os períodos."));
-        Linha(T($"Da mudança de imposto dos fornecedores, {N(e.RepasseDosFornecedores)}% chega ao preço de compra."));
+        Linha(T(e.Regime == RegimeVendedor.SimplesNacional ? "A conta mantém o preço de compra de hoje."
+            : $"Da mudança de imposto dos fornecedores, {N(e.RepasseDosFornecedores)}% chega ao preço de compra."));
         foreach (var (premissa, _) in Textos.HipotesesUsadas(c.Hipoteses, _ => ""))
         {
             Linha(T(premissa.Trim()));
