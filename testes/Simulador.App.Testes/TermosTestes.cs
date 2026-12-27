@@ -35,6 +35,8 @@ public partial class TermosTestes
     [InlineData("NCM 1006.30.21", "O código da mercadoria")]
     [InlineData("NBS 1.1401.11.00", "O código do serviço")]
     [InlineData("projeção", "Estimativa")]
+    [InlineData("Saldo credor", "Quando o crédito")]
+    [InlineData("Parcial", "Algum valor ficou de fora")]
     [InlineData("Preço", null)]
     [InlineData("", null)]
     public void Termo_e_achado_pelo_que_esta_na_tela(string texto, string? comeco)
@@ -49,11 +51,11 @@ public partial class TermosTestes
         }
     }
 
-    /// <summary>Os quinze da lista do plano e seis dos impostos. As outras chaves são o jeito como eles aparecem na tela.</summary>
+    /// <summary>Os quinze da lista do plano, seis dos impostos e dois do resultado. As outras chaves são o jeito como eles aparecem na tela.</summary>
     [Fact]
-    public void Sao_vinte_e_um_termos_de_uma_ou_duas_frases()
+    public void Sao_vinte_e_tres_termos_de_uma_ou_duas_frases()
     {
-        Assert.Equal(21, Termos.Todos.Values.Distinct().Count());
+        Assert.Equal(23, Termos.Todos.Values.Distinct().Count());
         Assert.All(Termos.Todos.Values, v => Assert.True(v.Length <= 100 && !v.EndsWith('.')));
     }
 

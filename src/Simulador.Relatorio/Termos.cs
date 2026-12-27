@@ -41,6 +41,8 @@ public static class Termos
         ["PIS"] = PisCofins,
         ["Cofins"] = PisCofins,
         ["PIS e Cofins"] = PisCofins,
+        ["Parcial"] = "Algum valor ficou de fora da conta, então o total não é o da empresa inteira",
+        ["Saldo credor"] = "Quando o crédito das compras passa do imposto a pagar, a diferença fica para devolver no prazo da lei",
     };
 
     /// <summary>A explicação do que está escrito na tela. "NCM 1006.30.21" é explicado como NCM.</summary>
