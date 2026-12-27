@@ -137,6 +137,11 @@ public static partial class Conferidor
                 continue;
             }
             var cst = Digitos(Na(linha, Campo.Cst));
+            // O Excel grava 02 como 2 numa coluna de número. O CST tem sempre dois dígitos; o CSOSN tem três e não muda.
+            if (cst.Length == 1)
+            {
+                cst = "0" + cst;
+            }
             var doSimples = codigosDoSimples && Csosn.Contains(cst);
             // 201, 202, 203 e 500 são CSOSN, o código de quem está no Simples (Ajuste SINIEF 3/2010).
             if (doSimples ? cst is "201" or "202" or "203" or "500" : CstDoIcms.TemSt(cst))

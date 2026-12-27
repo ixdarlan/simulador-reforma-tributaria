@@ -347,6 +347,113 @@ public sealed class ArquivosTestes : IDisposable
     }
 
     [Fact]
+    public void Lista_de_produtos_salva_fecha_reabre_e_continua()
+    {
+        // Arrange
+        var vm = Nova();
+        vm.Cadastros.Colar("Produto\tNCM\nTigela\t39241000\nPacote\t96190000");
+        var linha = vm.Cadastros.Linhas[1];
+        linha.Escolhida = linha.Opcoes[1].Valor;
+        var caminho = Path.Combine(_raiz, "cadastro.json");
+
+        // Act
+        Assert.True(vm.Cadastros.TemMudancas);
+        Assert.True(vm.Arquivo.Salvar(vm.Cadastros, caminho));
+        var outra = Nova();
+        var abriu = outra.Arquivo.Abrir(caminho);
+
+        // Assert
+        Assert.True(abriu);
+        Assert.Equal((false, false), (vm.Cadastros.TemMudancas, outra.Cadastros.TemMudancas));
+        Assert.Equal((Pagina.Cadastros, "cadastro.json"), (outra.Pagina, outra.Cadastros.NomeDoArquivo));
+        Assert.Equal(vm.Cadastros.Linhas.Select(l => (l.Nome, l.Classificacao)), outra.Cadastros.Linhas.Select(l => (l.Nome, l.Classificacao)));
+        Assert.Contains(caminho, outra.Arquivo.Recentes.Caminhos);
+    }
+
+    [Fact]
+    public void Trocar_a_lista_solta_o_arquivo_e_desistir_mantem_a_que_estava()
+    {
+        // Arrange
+        var vm = Nova();
+        vm.Cadastros.Colar("Produto\tNCM\nTigela\t39241000");
+        vm.Arquivo.Salvar(vm.Cadastros, Path.Combine(_raiz, "cadastro.json"));
+
+        // Act
+        vm.Cadastros.Colar("Produto\tNCM\nCaneca\t39241000");
+        var trocada = (vm.Cadastros.Caminho, vm.Cadastros.TemMudancas);
+        vm.Arquivo.PodeTrocar = oQue => oQue != Trabalho.Cadastros;
+        vm.Cadastros.Colar("Produto\tNCM\nCopo\t39241000");
+
+        // Assert
+        Assert.Equal((null, true), trocada);
+        Assert.Equal("Caneca", Assert.Single(vm.Cadastros.Linhas).Nome);
+    }
+
+    [Fact]
+    public void Lista_nao_salva_volta_depois_de_uma_queda_em_arquivo_separado()
+    {
+        // Arrange
+        var caiu = Nova();
+        caiu.Cadastros.Colar("Produto\tNCM\nTigela\t39241000\nCaneca\t39241000");
+        caiu.Arquivo.Proteger();
+        Assert.Equal(["cadastro-1.json", "recuperacao-1.trava"], NaPasta());
+        caiu.Arquivo.Cair();
+
+        // Act
+        var nova = Nova();
+        var oferta = nova.Arquivo.Queda;
+        nova.Arquivo.Recuperar();
+
+        // Assert
+        Assert.Equal("O programa fechou antes de salvar a lista de 2 produtos, às 14h32.", oferta);
+        Assert.Equal((2, true, Pagina.Cadastros), (nova.Cadastros.Linhas.Count, nova.Cadastros.TemMudancas, nova.Pagina));
+        Assert.Equal("", Nova().Arquivo.Queda);
+    }
+
+    [Fact]
+    public void Lista_salva_ou_com_a_recuperacao_desligada_nao_fica_guardada()
+    {
+        // Arrange
+        var vm = Nova();
+        vm.Cadastros.Colar("Produto\tNCM\nTigela\t39241000");
+        vm.Arquivo.Proteger();
+
+        // Act
+        vm.Arquivo.Salvar(vm.Cadastros, Path.Combine(_raiz, "cadastro.json"));
+        var salva = NaPasta();
+        vm.Cadastros.Colar("Produto\tNCM\nCaneca\t39241000");
+        vm.Arquivo.Proteger();
+        vm.Preferencias.GuardarRecuperacao = false;
+
+        // Assert
+        Assert.DoesNotContain("cadastro-1.json", salva);
+        Assert.DoesNotContain("cadastro-1.json", NaPasta());
+    }
+
+    [Fact]
+    public void Fechar_com_a_lista_por_salvar_pergunta_por_ela() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        var perguntas = new List<string>();
+        janela.Perguntar = p =>
+        {
+            perguntas.Add(p);
+            return perguntas.Count == 1 ? null : false;
+        };
+        vm.IrAPagina(Pagina.Cadastros);
+        vm.Cadastros.Colar("Produto\tNCM\nTigela\t39241000");
+        Palco.Assentar();
+
+        // Act
+        janela.Close();
+
+        // Assert
+        Assert.Equal(["Salvar a lista de produtos antes de fechar?"], perguntas);
+        Assert.True(janela.IsVisible);
+        Assert.Equal(("Alterações não salvas na lista", "Salvar esta lista (Ctrl+S)"), (vm.Situacao, vm.DicaDeSalvar));
+    });
+
+    [Fact]
     public void Recuperacao_estragada_some_sem_oferecer()
     {
         Directory.CreateDirectory(DoPrograma);

@@ -91,10 +91,12 @@ public sealed class EstoqueContratosECadastrosTestes
         string Mostrado() => ((Opcao<int>)Lista().SelectedItem).Nome;
         bool Gravado() => vm.Empresa.ParaSalvar().Contains("apropriacaoDoEstoque", StringComparison.Ordinal);
         Assert.Equal(("Mês do pedido do crédito do estoque", 7), (AutomationProperties.GetName(Lista()), Lista().Items.Count));
-        Assert.Equal((0, "Primeiro mês de cobrança (março de 2027)", false), ((int)Lista().SelectedValue, Mostrado(), Gravado()));
+        Assert.Equal((0, "Primeiro mês de cobrança", false), ((int)Lista().SelectedValue, Mostrado(), Gravado()));
+        Assert.StartsWith("Mês suposto: março de 2027.", vm.Empresa.NotaDoPedido, StringComparison.Ordinal);
         vm.Empresa.Hipoteses.EmJaneiro = true;
         EmDia(vm);
-        Assert.Equal((0, "Primeiro mês de cobrança (janeiro de 2027)", false), ((int)Lista().SelectedValue, Mostrado(), Gravado()));
+        Assert.Equal((0, "Primeiro mês de cobrança", false), ((int)Lista().SelectedValue, Mostrado(), Gravado()));
+        Assert.StartsWith("Mês suposto: janeiro de 2027.", vm.Empresa.NotaDoPedido, StringComparison.Ordinal);
         vm.Empresa.Hipoteses.EmMarco = true;
         EmDia(vm);
         var antes = vm.Empresa.ParaSalvar();

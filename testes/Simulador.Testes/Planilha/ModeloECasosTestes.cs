@@ -75,6 +75,7 @@ public class ModeloECasosTestes
     [InlineData("CST", "074", SituacaoDaLinha.SubstituicaoTributaria)]
     [InlineData("CST", "090", SituacaoDaLinha.Aviso)]
     [InlineData("CST", "61", SituacaoDaLinha.Combustivel)]
+    [InlineData("CST", "2", SituacaoDaLinha.Combustivel)]
     [InlineData("CST", "102", SituacaoDaLinha.Certa)]
     public void O_CST_decide_o_que_entra(string titulo, string cst, SituacaoDaLinha situacao)
     {

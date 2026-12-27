@@ -178,13 +178,9 @@ public sealed class EmpresaVM : Observavel
 
     private static readonly string[] MesesDoPrazo = ["janeiro", "fevereiro", "março", "abril", "maio", "junho"];
 
-    // Uma lista para cada início da cobrança: a primeira opção diz qual mês ela segue.
-    private static readonly Opcao<int>[] PedidoComJaneiro = OpcoesDoPedido("janeiro"), PedidoComMarco = OpcoesDoPedido("março");
-
-    private static Opcao<int>[] OpcoesDoPedido(string primeiro) =>
-        [new(0, $"Primeiro mês de cobrança ({primeiro} de 2027)"), .. MesesDoPrazo.Select((nome, i) => new Opcao<int>(i + 1, $"{nome} de 2027"))];
-
-    public IReadOnlyList<Opcao<int>> MesesDoPedido => EstoqueDeAbertura.PedidoPadrao(Hipoteses.Atual).Month == 1 ? PedidoComJaneiro : PedidoComMarco;
+    /// <summary>A lista é sempre a mesma: trocá-la junto com a hipótese podia deixar o campo em branco. O mês suposto fica na nota.</summary>
+    public IReadOnlyList<Opcao<int>> MesesDoPedido { get; } =
+        [new(0, "Primeiro mês de cobrança"), .. MesesDoPrazo.Select((nome, i) => new Opcao<int>(i + 1, $"{nome} de 2027"))];
 
     /// <summary>Só o Lucro Presumido pede o crédito do estoque.</summary>
     public bool PedeCreditoDoEstoque => Regime is RegimeVendedor.LucroPresumido or RegimeVendedor.LucroReal;
@@ -203,7 +199,7 @@ public sealed class EmpresaVM : Observavel
         }
     }
 
-    public string NotaDoPedido => (_apropriacao is null ? "Mês suposto, que você pode trocar. " : "")
+    public string NotaDoPedido => (_apropriacao is null ? $"Mês suposto: {MesesDoPrazo[EstoqueDeAbertura.PedidoPadrao(Hipoteses.Atual).Month - 1]} de 2027. Você pode trocar. " : "")
         + "A primeira parcela vem no mês seguinte ao do pedido, que pode ser feito de janeiro a junho de 2027.";
 
     public string DiasParaReceber { get => Texto(); set => Digitar(value); }

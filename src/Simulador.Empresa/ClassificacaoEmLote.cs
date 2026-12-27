@@ -62,6 +62,9 @@ public static class ClassificacaoEmLote
         return $"{total}: {string.Join(", ", partes.Where(p => p.Length > 0))}.";
     }
 
+    /// <summary>O nome de uma opção do código, que vai ao arquivo da lista: mudar este texto perde as escolhas salvas.</summary>
+    public static string Chave(ProdutoEncontrado p) => $"{p.Classificacao.Codigo}/{p.Seletivo?.Id}";
+
     /// <summary>"Regra geral", "Redução de 60% da alíquota", "Alíquota zero"; com o Seletivo, se houver.</summary>
     public static string Regra(ProdutoEncontrado p)
     {
