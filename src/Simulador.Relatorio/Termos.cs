@@ -8,6 +8,7 @@ public static class Termos
     private const string Fcp = "Um adicional do ICMS que vários estados cobram para o fundo de combate à pobreza";
     private const string Difal = "A parte do ICMS que vai para o estado de quem compra";
     private const string Seletivo = "Imposto só para produto que faz mal à saúde ou ao ambiente";
+    private const string PisCofins = "PIS e Cofins são contribuições federais sobre a receita, e acabam quando a CBS começa";
 
     /// <summary>O termo, ou o jeito como ele aparece na tela, e a explicação.</summary>
     public static IReadOnlyDictionary<string, string> Todos { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -32,6 +33,14 @@ public static class Termos
         ["Cumulativo"] = "Regra antiga de PIS e Cofins: 3,65%, sem crédito",
         ["Não cumulativo"] = "Regra antiga de PIS e Cofins: 9,25%, com crédito",
         ["Projeção"] = "Estimativa. A alíquota desse ano ainda não foi fixada em lei",
+        ["CBS"] = "Tributo federal novo que toma o lugar do PIS e da Cofins",
+        ["IBS"] = "Tributo novo dos estados e municípios: toma o lugar do ICMS e do ISS, aos poucos, até 2033",
+        ["CBS e IBS"] = "Os dois tributos novos: a CBS é federal, o IBS é dos estados e municípios",
+        ["ICMS"] = "Imposto do estado sobre mercadoria, e também sobre transporte e comunicação",
+        ["ISS"] = "Imposto da cidade sobre serviço",
+        ["PIS"] = PisCofins,
+        ["Cofins"] = PisCofins,
+        ["PIS e Cofins"] = PisCofins,
     };
 
     /// <summary>A explicação do que está escrito na tela. "NCM 1006.30.21" é explicado como NCM.</summary>

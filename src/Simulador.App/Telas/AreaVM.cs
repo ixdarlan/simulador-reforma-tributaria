@@ -72,7 +72,8 @@ public abstract class AreaVM : FerramentaVM
     /// <summary>A tabela como está na tela, com todas as linhas.</summary>
     public override string Csv()
     {
-        var t = _pagina(Empresa.Contas!, Periodo, int.MaxValue).Tabela;
+        var pagina = _pagina(Empresa.Contas!, Periodo, int.MaxValue);
+        var t = pagina.Tabela;
         var comTexto = t.TituloDoTexto.Length > 0;
         static string Numero(string texto) => texto is "—" ? "" : texto.Replace(".", "", StringComparison.Ordinal).Replace("+", "", StringComparison.Ordinal).Replace('−', '-');
         var texto = new StringBuilder(ParaCelula(t.Titulo));
@@ -90,7 +91,12 @@ public abstract class AreaVM : FerramentaVM
             }
             texto.Append(comTexto ? ";" + ParaCelula(l.Texto) : "").Append("\r\n");
         }
-        return texto.Append("\r\n").Append(PaginasDaEmpresa.Estimativa).Append("\r\n").ToString();
+        texto.Append("\r\n").Append(PaginasDaEmpresa.Estimativa).Append("\r\n");
+        foreach (var aviso in pagina.Avisos)
+        {
+            texto.Append(ParaCelula(aviso)).Append("\r\n");
+        }
+        return texto.ToString();
     }
 
     protected override void Partir(Caso venda, Caso? antes)
@@ -236,7 +242,7 @@ public sealed class ContratosVM : AreaVM
     {
         var c = Empresa.Contas!;
         var p = PaginasDaEmpresa.Contrato(c, Id(Empresa), Periodo);
-        return RelatorioDoContrato.Gerar(c.Contrato(Id(Empresa))!, p, c.Hipoteses, new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora), normal, forte);
+        return RelatorioDoContrato.Gerar(c.Contrato(Id(Empresa))!, p, c.Hipoteses, PaginasDaEmpresa.Avisos(c, vaiParaFora: true), new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora), normal, forte);
     }
 
     protected override IReadOnlyList<LinhaDeMemoria> MemoriaDe(string periodo, string dona) =>

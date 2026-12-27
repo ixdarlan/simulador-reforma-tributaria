@@ -191,4 +191,27 @@ public class EstoqueEContratosTestes
         Assert.Null(ArquivoDaEmpresa.Ler(json.Replace("contratosDeVenda", "vendas"), T));
         Assert.Null(ArquivoDaEmpresa.Ler(json.Replace("\"bens\"", "\"contratosDeVenda\""), T));
     }
+
+    [Fact]
+    public void PDF_do_contrato_nao_leva_o_que_e_so_da_empresa()
+    {
+        // Arrange
+        var contrato = Servico(new(2027, 1, 1), new(2028, 12, 31));
+        var gas = Loja.Mercadoria(3_000, "gas") with { Nome = "Gás de cozinha" };
+        gas = gas with { Operacao = gas.Operacao with { Classificacao = T.ClassificacoesDoProduto("27111910").First(k => !k.TemConta).Codigo, Produto = "27111910" } };
+        var pergunta = Loja.Energia(1_000) with { FaltaResponder = true };
+        var contas = Contas(Loja.Presumido with { Grupos = [contrato, gas, pergunta], VendasComStFora = 3_000, ComprasComStFora = 700 });
+        var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
+
+        // Act
+        var avisos = PaginasDaEmpresa.Avisos(contas, vaiParaFora: true);
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, contas.Hipoteses, avisos);
+
+        // Assert
+        var textos = folha.Notas.SelectMany(n => n.Textos).ToList();
+        Assert.DoesNotContain(textos, t => t.Contains("Gás de cozinha", StringComparison.Ordinal) || t.Contains("ICMS-ST", StringComparison.Ordinal));
+        Assert.Contains(textos, t => t.Contains("pergunta em aberto", StringComparison.Ordinal));
+        // Na tela e no CSV continua tudo.
+        Assert.Contains(PaginasDaEmpresa.Avisos(contas), t => t.Contains("Gás de cozinha", StringComparison.Ordinal));
+    }
 }
