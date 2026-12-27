@@ -16,7 +16,7 @@
                 <RadioButton Content="Janeiro de 2027, como na lei" GroupName="inicio" IsChecked="{Binding EmJaneiro}" Visibility="{Binding EscolheOInicio, Converter={StaticResource Ver}}" />
 
                 <TextBlock Style="{StaticResource Trecho}" Text="CBS e IBS somados, de 2029 a 2033" />
-                <RadioButton Content="26,5%, o limite que a lei quer respeitar" GroupName="cenario" IsChecked="{Binding Teto}" />
+                <RadioButton Content="26,5%, o teto que a lei quer respeitar" GroupName="cenario" IsChecked="{Binding Teto}" />
                 <RadioButton Content="27,91%, a estimativa do Comitê Gestor" GroupName="cenario" IsChecked="{Binding Cgibs}" />
                 <RadioButton Content="29,2%, com a CBS de 2027 mantida" GroupName="cenario" IsChecked="{Binding Mantida}" />
                 <RadioButton Content="Outra" GroupName="cenario" IsChecked="{Binding Outra}" />
@@ -42,7 +42,7 @@
                 <RadioButton Content="10% da alíquota normal, com o corte da LC 224" GroupName="corte" IsChecked="{Binding ComCorte}" Visibility="{Binding PerguntaDoCorte, Converter={StaticResource Ver}}" />
 
                 <TextBlock Style="{StaticResource Trecho}" Text="Metade de um centavo" />
-                <RadioButton Content="Vai para o centavo par, como na calculadora oficial" GroupName="centavo" IsChecked="{Binding ParaPar}" />
+                <RadioButton Content="Vai ao centavo par, como na calculadora oficial" GroupName="centavo" IsChecked="{Binding ParaPar}" />
                 <RadioButton Content="Vai para cima" GroupName="centavo" IsChecked="{Binding ParaCima}" />
 
                 <Button Content="Voltar ao padrão" Click="VoltarAoPadrao" HorizontalAlignment="Left" Margin="{StaticResource Acima12}" Visibility="{Binding TemMudanca, Converter={StaticResource Ver}}" AutomationProperties.Name="Voltar todas as hipóteses ao padrão" />

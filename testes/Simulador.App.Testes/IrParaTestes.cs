@@ -163,7 +163,7 @@ public sealed class IrParaTestes
         // O detalhe é a escolha de agora.
         Assert.Equal("27,91%, a estimativa do Comitê Gestor", Achar(vm, "teto", "Hipóteses").Detalhe);
         vm.Venda.Hipoteses.Teto = true;
-        Assert.Equal("26,5%, o limite que a lei quer respeitar", Achar(vm, "teto", "Hipóteses").Detalhe);
+        Assert.Equal("26,5%, o teto que a lei quer respeitar", Achar(vm, "teto", "Hipóteses").Detalhe);
     }
 
     [Fact]
