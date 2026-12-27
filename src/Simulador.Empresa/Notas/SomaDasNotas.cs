@@ -38,6 +38,11 @@ public static class SomaDasNotas
         var anexo = s.Vendas.SelectMany(n => n.Itens).Any(ContaDaNota.EhDeFabrica) ? AnexoSimples.II : AnexoSimples.I;
         var meses = Math.Max(1, s.Meses.Count);
         List<string> avisos = [];
+        var todas = s.Vendas.Concat(s.Compras).Concat(s.Devolucoes).Concat(s.DevolucoesDeCompra).ToList();
+        if (todas.Exists(n => n.DePlanilha) && todas.Exists(n => !n.DePlanilha))
+        {
+            avisos.Add("As notas em XML e as da planilha não são comparadas entre si: a mesma nota nas duas conta duas vezes.");
+        }
 
         var deOutroMes = s.Compras.Concat(s.Devolucoes).Concat(s.DevolucoesDeCompra)
             .Any(n => n.Emissao is { } dia && !s.Meses.Contains(NotasDoMes.Mes(dia)));
@@ -63,7 +68,8 @@ public static class SomaDasNotas
         var devolvido = vendas.Devolver(s.Devolucoes, avisos, "venda");
         var devolvidoNasCompras = compras.Devolver(s.DevolucoesDeCompra, avisos, "compra");
 
-        var grupos = vendas.Grupos(meses).Concat(compras.Grupos(meses)).ToList();
+        var deOnde = NotasDoMes.DeOnde(s.Vendas.Concat(s.Compras));
+        var grupos = vendas.Grupos(meses).Concat(compras.Grupos(meses)).Select(g => g with { DeOnde = deOnde }).ToList();
         var noMes = grupos.Where(g => g.Area == Area.Vendas).Sum(g => g.Operacao.ValorDaOperacao);
         if (s.Meses.Count > 1)
         {
@@ -275,7 +281,6 @@ public static class SomaDasNotas
                     $"{(nome.Length > 0 ? nome : "Produto sem nome")}{(l.Nomes.Count > 1 ? $" e mais {l.Nomes.Count - 1}" : "")}{complemento}", area, op)
                 {
                     Origem = OrigemDoDado.Lido,
-                    DeOnde = "Notas fiscais (XML)",
                 };
             }
         }

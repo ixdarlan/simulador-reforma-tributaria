@@ -266,6 +266,13 @@ public static partial class Conferidor
     private static bool EhServico(string cfop) =>
         int.Parse(cfop.AsSpan(1), CultureInfo.InvariantCulture) is (>= 251 and <= 258) or (>= 301 and <= 307) or (>= 351 and <= 360) or 932 or 933;
 
+    /// <summary>Os quatro números do CFOP da célula. Vazio quando não há, ou quando há dois diferentes.</summary>
+    internal static string LerCfop(string celula)
+    {
+        var cfop = UmCfop().Match(celula) is { Success: true } achado ? achado.Groups[1].Value + achado.Groups[2].Value : "";
+        return cfop.Length > 0 && OutroCfop().Match(celula) is { Success: true } outro && outro.Groups[1].Value + outro.Groups[2].Value != cfop ? "" : cfop;
+    }
+
     // "5102", "5.102" ou "5102 - Venda de mercadoria".
     [GeneratedRegex(@"^\s*([123567])\.?([0-9]{3})(?!\d)")]
     private static partial Regex UmCfop();

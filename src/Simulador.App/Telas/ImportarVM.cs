@@ -306,6 +306,30 @@ public sealed class ImportarVM : Observavel
         static ArquivoPorLer PorLer(string c) => new(Path.GetFileName(c), () => File.OpenRead(c));
     }
 
+    /// <summary>A planilha de notas entra pelo caminho das notas em XML. O estado e o regime são os da empresa aberta.</summary>
+    public Task LerPlanilhaDeNotas(Func<Stream> abrir)
+    {
+        var aberta = _empresa.Dados;
+        return LerNotas((_, cancelar) =>
+        {
+            static NotasLidas So(string problema) => new([], new HashSet<string>(), [problema]);
+            if (aberta is null)
+            {
+                return So("Crie ou abra a empresa antes: a planilha não diz o estado nem o regime dela.");
+            }
+            try
+            {
+                using var arquivo = abrir();
+                var lida = PlanilhaDeNotas.Abrir(arquivo, new(aberta.Regime, aberta.Uf), _tabelas, cancelar);
+                return lida.Erro.Length > 0 ? So(lida.Erro) : new(lida.Notas, new HashSet<string>(), lida.Avisos);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return So(PastaDeNotas.NaoAbriu);
+            }
+        });
+    }
+
     /// <summary>Junta as notas às que já foram lidas e monta o mês. Serve também à planilha de notas.</summary>
     internal async Task LerNotas(Func<IProgress<decimal>, CancellationToken, NotasLidas> ler)
     {
@@ -359,7 +383,7 @@ public sealed class ImportarVM : Observavel
             _atualizar = _empresa.Dados?.Cnpj is { } cnpj && MesmaDosArquivos(cnpj);
             AcertarAsLinhas();
             IrAoPasso(PassoDaImportacao.Conferir);
-            var fora = notas!.Problemas.Count > 0 ? " Há arquivos que não entraram: veja os avisos." : "";
+            var fora = notas!.Problemas.Count == 0 ? "" : notas.Notas.All(n => n.DePlanilha) ? " Veja os avisos." : " Há arquivos que não entraram: veja os avisos.";
             Contou?.Invoke($"{(notas.Notas.Count == 1 ? "1 nota lida" : $"{notas.Notas.Count} notas lidas")}.{fora} {(Faltam == 0 ? "Nada falta responder." : "Há o que responder.")}");
         }
         catch (ErroDaNota e)
@@ -379,7 +403,7 @@ public sealed class ImportarVM : Observavel
         static string Quantas(int n, string uma, string varias) => n == 1 ? $"1 {uma}" : $"{n} {varias}";
         var devolucoes = s.Devolucoes.Count + s.DevolucoesDeCompra.Count;
         var resumo = $"{Quantas(s.Vendas.Count, "de venda", "de venda")}, {Quantas(devolucoes, "devolução", "devoluções")} e {Quantas(s.Compras.Count, "de compra", "de compra")}.";
-        return new("Notas fiscais (XML)", "lido", Quantas(_notas!.Notas.Count, "nota", "notas"), resumo);
+        return new(NotasDoMes.DeOnde(_notas!.Notas), "lido", Quantas(_notas!.Notas.Count, "nota", "notas"), resumo);
     }
 
     private (CancellationTokenSource Vez, IProgress<decimal> Progresso) Comecar()

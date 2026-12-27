@@ -18,6 +18,8 @@ public partial class PaginaImportar : UserControl
 
     private void Pasta(object quem, RoutedEventArgs e) => Saidas.ImportarPastaDeNotas(Window.GetWindow(this)!, Importar);
 
+    private void PlanilhaDeNotas(object quem, RoutedEventArgs e) => Saidas.ImportarPlanilhaDeNotas(Window.GetWindow(this)!, Importar);
+
     private void Exemplo(object quem, RoutedEventArgs e) => _ = Importar.LerExemplo();
 
     private void Cancelar(object quem, RoutedEventArgs e)

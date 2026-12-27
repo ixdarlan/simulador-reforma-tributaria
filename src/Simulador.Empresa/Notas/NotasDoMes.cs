@@ -25,6 +25,9 @@ public sealed record NotasSeparadas(
 /// <summary>O que cada nota de uma pasta é para a empresa: cada uma conta uma vez, e só se valer.</summary>
 public static class NotasDoMes
 {
+    /// <summary>De onde os números vieram, para a tela dizer.</summary>
+    public static string DeOnde(IEnumerable<NotaFiscal> notas) => notas.All(n => n.DePlanilha) ? "Planilha de notas" : "Notas fiscais (XML)";
+
     /// <param name="daAberta">O resumo do CNPJ da empresa aberta: se ele está nas notas, a pasta é dela.</param>
     /// <param name="recebeu">Na dúvida, a resposta da pessoa: a empresa é quem recebeu.</param>
     public static NotasSeparadas Separar(IReadOnlyList<NotaFiscal> notas, IReadOnlySet<string> canceladas, string? daAberta = null, bool recebeu = false)

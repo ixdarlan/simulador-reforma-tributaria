@@ -28,6 +28,43 @@ public sealed class NotasDoMesNaTelaTestes : IDisposable
         File.WriteAllText(Path.Combine(_pasta, nome), XmlDeTeste.Nota(XmlDeTeste.Item(cfop: cfop), chave: XmlDeTeste.Chave[..^4] + numero.ToString("0000", System.Globalization.CultureInfo.InvariantCulture)));
 
     [Fact]
+    public void A_planilha_de_notas_entra_pelo_Importar_com_a_empresa_aberta()
+    {
+        // Arrange
+        var planilha = Path.Combine(_pasta, "notas.csv");
+        File.WriteAllText(planilha, "Número;CFOP;Produto;NCM;Valor\n1;5102;Panela;73239300;600,00\n2;1202;Panela;73239300;100,00\n");
+
+        Palco.Abrir(1280, (vm, janela) =>
+        {
+            vm.Empresa.Importar(new DadosDaEmpresa { Nome = "Loja", Uf = "SP", Regime = Simulador.Motor.RegimeVendedor.LucroPresumido, Grupos = [] }, atualizar: false, faltam: 0);
+            vm.IrAPagina(Pagina.Importar);
+
+            // Act
+            _ = vm.Importar.LerPlanilhaDeNotas(() => File.OpenRead(planilha));
+            Esperar(() => vm.Importar.Conferindo);
+
+            // Assert
+            Assert.Equal(("Planilha de notas", "2 notas"), (vm.Importar.Cartoes[0].Titulo, vm.Importar.Cartoes[0].Arquivo));
+            vm.Importar.Usar();
+            Assert.Equal(500m, vm.Empresa.Contas!.Hoje.Vendas);
+        });
+    }
+
+    [Fact]
+    public void Sem_empresa_aberta_a_planilha_de_notas_pede_a_empresa() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        vm.IrAPagina(Pagina.Importar);
+
+        // Act
+        _ = vm.Importar.LerPlanilhaDeNotas(() => new MemoryStream());
+        Esperar(() => vm.Importar.TemErro);
+
+        // Assert
+        Assert.Equal("Crie ou abra a empresa antes: a planilha não diz o estado nem o regime dela.", vm.Importar.Erro);
+    });
+
+    [Fact]
     public void Soltar_a_pasta_soma_as_notas_e_usar_monta_a_empresa()
     {
         // Arrange
