@@ -1,6 +1,8 @@
 # Mudanças
 
-## 2.9.0 (em andamento)
+## 2.9.0 (2026-12-27)
+
+Abre o XML de uma nota fiscal e mostra a nota hoje e em cada período, avisa melhor no PDF do contrato e na planilha, e explica mais termos na própria tela.
 
 - Novas dicas: o que quer dizer "oficial", "informado", "interpretação" e "em disputa", o quadro do IBS no menu, "Tributação", "Anexo", "Sem crédito", "Sobra do mês" e outros. Textos mais claros em "Simples por fora", nas Hipóteses e no estoque.
 - Os botões com jeito de ligação passam a ter pelo menos 24 px de área de clique.
