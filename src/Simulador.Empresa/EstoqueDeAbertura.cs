@@ -11,6 +11,19 @@ public sealed record ParcelaDoEstoque(decimal Base, decimal Pis, decimal Cofins)
 /// <param name="Cbs">A CBS do mês depois da parcela: o débito que sobra, com o crédito das compras.</param>
 public sealed record UsoDaParcela(decimal Abatido, decimal NaoAbatido, ImpostoDoMes Cbs);
 
+/// <summary>Como o item foi comprado, pelo NCM: é o que decide o crédito (LC 214, art. 381).</summary>
+public enum CompraDoItem
+{
+    /// <summary>Com o imposto normal, ou o código não basta para dizer outra coisa.</summary>
+    Comum,
+    /// <summary>Alíquota zero, com ou sem o corte da LC 224: não dá crédito.</summary>
+    SemImposto,
+    /// <summary>PIS e Cofins cobrados na indústria ou na importação: dá crédito também no Lucro Real.</summary>
+    Monofasica,
+    /// <summary>Fora das 12 parcelas: o crédito é o PIS e a Cofins da nota (Lei 15.588/2026, art. 39), que o programa não calcula.</summary>
+    BebidaFria,
+}
+
 /// <summary>O que a lei devolve do PIS e da Cofins que já estão no preço do estoque: 12 parcelas, só contra a CBS.</summary>
 public static class EstoqueDeAbertura
 {
@@ -19,14 +32,55 @@ public static class EstoqueDeAbertura
     public const int Parcelas = 12;
     public const string ForaDoPrazo = "O crédito precisa ser pedido entre janeiro e junho de 2027";
 
-    /// <summary>Quem está no Lucro Real já tomou esse crédito na compra, e quem está no Simples não tem.</summary>
-    public static decimal? Calcular(decimal estoque, RegimeVendedor regime) =>
-        regime == RegimeVendedor.LucroPresumido ? Mensal(estoque).Parcela * Parcelas : null;
+    // O que o art. 381, II, traz e a tabela de PIS e Cofins da venda não tem: veículos e máquinas (Lei 10.485, art. 1º;
+    // MP 2.158-35, art. 43) e cigarros (Lei 9.532, art. 53). A cigarrilha (Lei 12.402) divide o código com o charuto, que não está na lista.
+    private static readonly string[] VeiculosECigarros =
+    [
+        "7309", "731029", "76129012", "842481", "8429", "84306990", "8432", "8433", "8434", "8435", "8436", "8437",
+        "8701", "8702", "8703", "8704", "8705", "8706", "87162000", "8711", "240220",
+    ];
 
-    /// <summary>O mesmo, item por item: o que já não paga PIS e Cofins fica de fora.</summary>
-    public static decimal? Calcular(IReadOnlyList<ItemDoInventario> itens, RegimeVendedor regime) => Calcular(ComDireito(itens), regime);
+    /// <summary>Só o NCM inteiro, de 8 dígitos, diz alguma coisa: código interno da loja não.</summary>
+    public static CompraDoItem Compra(string? codigo, ITabelas t)
+    {
+        if (codigo?.Replace(".", "", StringComparison.Ordinal).Trim() is not { Length: 8 } ncm || !ncm.All(char.IsAsciiDigit))
+        {
+            return CompraDoItem.Comum;
+        }
+        if (VeiculosECigarros.Any(c => ncm.StartsWith(c, StringComparison.Ordinal)))
+        {
+            return CompraDoItem.Monofasica;
+        }
+        return t.RegraDoPisCofins(ncm) switch
+        {
+            // A lei cobre só parte do código: quem decide é a pessoa.
+            null or { Confirmar: true } => CompraDoItem.Comum,
+            { Tipo: "bebidasFrias" } => CompraDoItem.BebidaFria,
+            { Tipo: "remedios" or "perfumaria" or "autopecas" or "pneus" } => CompraDoItem.Monofasica,
+            { Tratamento: TratamentoDoPisCofins.Zero or TratamentoDoPisCofins.ZeroComCorte } => CompraDoItem.SemImposto,
+            _ => CompraDoItem.Comum,
+        };
+    }
+
+    /// <summary>Alíquota zero e bebida fria: fora das 12 parcelas, sem escolha.</summary>
+    public static bool NuncaEntra(CompraDoItem compra) => compra is CompraDoItem.SemImposto or CompraDoItem.BebidaFria;
+
+    /// <summary>O estoque que dá crédito. No Lucro Real, só o monofásico: o resto já deu crédito na compra. No Simples, nada.</summary>
+    public static decimal ComDireito(DadosDaEmpresa e, ITabelas t) => e.Regime switch
+    {
+        RegimeVendedor.LucroPresumido when e.Inventario.Count == 0 => e.Estoque,
+        _ => ComDireito(e.Inventario, e.Regime, t),
+    };
+
+    /// <summary>O mesmo sobre uma lista de itens, sem os que a pessoa ou a importação tiraram. O que o NCM exclui não entra nem marcado.</summary>
+    public static decimal ComDireito(IReadOnlyList<ItemDoInventario> itens, RegimeVendedor regime, ITabelas t) => regime == RegimeVendedor.SimplesNacional ? 0
+        : itens.Where(i => !i.ForaDoCredito && Compra(i.Codigo, t) is var compra && !NuncaEntra(compra)
+            && (regime != RegimeVendedor.LucroReal || compra == CompraDoItem.Monofasica)).Sum(i => i.Valor);
 
     public static decimal ComDireito(IReadOnlyList<ItemDoInventario> itens) => itens.Where(i => !i.ForaDoCredito).Sum(i => i.Valor);
+
+    /// <summary>As 12 parcelas somadas.</summary>
+    public static decimal Total(decimal estoque) => Mensal(estoque).Parcela * Parcelas;
 
     /// <summary>A conta da Nota Técnica 13 da EFD-Contribuições. Arredondar os centavos em cada passo é convenção: a nota não diz como.</summary>
     public static ParcelaDoEstoque Mensal(decimal estoque)

@@ -17,7 +17,7 @@ namespace Simulador.App.Testes;
 /// <summary>As três páginas da 2.5.0 na janela de verdade.</summary>
 public sealed class EstoqueContratosECadastrosTestes
 {
-    private const string Estoque = "Item\tNCM\tCusto\tAlíquota\nPanela\t7323.93.00\t100.000,00\t9,25\nArroz\t1006.30.21\t20.000,00\t0";
+    private const string Estoque = "Item\tNCM\tCusto\tAlíquota\nPanela\t7323.93.00\t100.000,00\t9,25\nCopo\t3924.10.00\t20.000,00\t0";
 
     private static void Clicar(ButtonBase botao)
     {
@@ -167,6 +167,22 @@ public sealed class EstoqueContratosECadastrosTestes
 
         // Assert
         Assert.Equal((new DateOnly(2027, 5, 1), 5), (vm.Empresa.Dados!.ApropriacaoDoEstoque, vm.Empresa.MesDoPedido));
+    });
+
+    [Fact]
+    public void Item_que_o_NCM_exclui_fica_desmarcado_e_sem_escolha() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        const string Farmacia = "Item\tNCM\tCusto\tAlíquota\nPerfume\t3303.00.10\t10.000,00\t0\nCerveja\t2203.00.00\t5.000,00\t9,25";
+        NaLoja(vm, Pagina.Estoque);
+
+        // Act
+        vm.Empresa.ColarEstoque(Farmacia);
+        EmDia(vm);
+
+        // Assert
+        Assert.Equal([(true, true), (false, false)], vm.Empresa.Inventario.Select(i => (i.Dentro, i.PodeMarcar)));
+        Assert.Equal("10.000,00", vm.Empresa.Estoque);
     });
 
     [Fact]

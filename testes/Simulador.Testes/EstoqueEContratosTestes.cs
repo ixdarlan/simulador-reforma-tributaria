@@ -24,11 +24,12 @@ public class EstoqueEContratosTestes
     public void E12_doze_itens_dao_doze_parcelas()
     {
         ItemDoInventario[] itens = [.. Enumerable.Range(1, 12).Select(i => new ItemDoInventario($"Item {i}", null, 10_000))];
-        var credito = EstoqueDeAbertura.Calcular(itens, RegimeVendedor.LucroPresumido);
+        var credito = EstoqueDeAbertura.Total(EstoqueDeAbertura.ComDireito(itens, RegimeVendedor.LucroPresumido, T));
         Assert.Equal(11_100m, credito);
-        Assert.Equal(925m, EstoqueDeAbertura.Parcela(credito!.Value));
-        Assert.Null(EstoqueDeAbertura.Calcular(itens, RegimeVendedor.LucroReal));
-        Assert.Null(EstoqueDeAbertura.Calcular(itens, RegimeVendedor.SimplesNacional));
+        Assert.Equal(925m, EstoqueDeAbertura.Parcela(credito));
+        // Sem NCM não há como saber se é monofásico.
+        Assert.Equal(0, EstoqueDeAbertura.ComDireito(itens, RegimeVendedor.LucroReal, T));
+        Assert.Equal(0, EstoqueDeAbertura.ComDireito(itens, RegimeVendedor.SimplesNacional, T));
     }
 
     [Fact]
@@ -36,7 +37,7 @@ public class EstoqueEContratosTestes
     {
         ItemDoInventario[] itens = [new("Panela", null, 10_000), new("Arroz", null, 5_000, ForaDoCredito: true)];
         // Pela Nota Técnica 13, o total é doze vezes a parcela arredondada: 12 × 77,08.
-        Assert.Equal(924.96m, EstoqueDeAbertura.Calcular(itens, RegimeVendedor.LucroPresumido));
+        Assert.Equal(924.96m, EstoqueDeAbertura.Total(EstoqueDeAbertura.ComDireito(itens)));
         // Com a lista, o total digitado antes não vale mais.
         var e = Loja.Presumido with { Inventario = itens };
         Assert.Equal(10_000m, e.EstoqueComCredito);
@@ -158,7 +159,7 @@ public class EstoqueEContratosTestes
         var comMaquina = Pagina(Loja.Presumido with { Grupos = [Maquina()] });
         Assert.Equal("São 9 parcelas em 2027 (R$ 8.325,00) e 3 em 2028 (R$ 2.775,00). É preciso pedir até o fim de junho de 2027. Ele só abate a CBS, e o que passar da CBS do mês não volta em dinheiro. Máquina custa R$ 9.246,52 em março de 2027, depois do crédito: R$ 753,48 a menos que hoje.", comMaquina.Complemento);
         Assert.Equal([925m, 781.36m, 9_246.52m], comMaquina.Numeros.Where(n => n.Titulo != "CBS a recolher, sem ele").Select(n => n.Valor));
-        Assert.Equal("No Lucro Real, o estoque não dá crédito novo.", Pagina(Loja.Presumido with { Regime = RegimeVendedor.LucroReal }).Resposta);
+        Assert.Equal("No Lucro Real, só a lista de itens mostra se o estoque dá crédito.", Pagina(Loja.Presumido with { Regime = RegimeVendedor.LucroReal }).Resposta);
         Assert.Equal("No Simples, o estoque não dá esse crédito.", Pagina(Loja.NoSimples with { Estoque = 1_000 }).Resposta);
     }
 
