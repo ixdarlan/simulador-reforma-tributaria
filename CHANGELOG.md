@@ -4,6 +4,9 @@
 
 Compara a empresa nos quatro regimes, ano a ano, separa a sobra do mês do saldo credor e calcula o PIS e a Cofins à parte de quem fabrica ou importa monofásico no Simples.
 
+- Novas dicas: o que quer dizer "oficial", "informado", "interpretação" e "em disputa", o quadro do IBS no menu, "Tributação", "Anexo", "Sem crédito", "Sobra do mês" e outros. Textos mais claros em "Simples por fora", nas Hipóteses e no estoque.
+- Os botões com jeito de ligação passam a ter pelo menos 24 px de área de clique.
+
 - **Simples por fora, em serviço:** o reajuste máximo que o cliente aceita fica menor. O ISS não dá crédito ao cliente e deixou de ser descontado (Anexo III, março de 2027, com 1,2 milhão em 12 meses: 7,63%, e não 8,00%). Na mercadoria, nada muda.
 - As páginas da empresa avisam, sem bloquear a conta, quando as vendas do mês não combinam com a receita em 12 meses ou passam do limite do Simples ou do Lucro Presumido.
 - **O imposto de hoje de quem fabrica ou importa monofásico no Simples muda, até fevereiro de 2027:** em remédios, perfumaria, autopeças e pneus, o PIS e a Cofins saem do DAS e são pagos à parte, pelas alíquotas do produto, sobre o preço inteiro (não tirar o ICMS dessa base é interpretação). Na empresa, vão em linha própria, além do DAS. Bebidas continuam com o DAS inteiro e um aviso, e quem está no Anexo I é avisado de que a Receita manda usar o II.

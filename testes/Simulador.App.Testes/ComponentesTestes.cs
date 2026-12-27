@@ -33,6 +33,22 @@ public sealed class ComponentesTestes
         TemEstados(new ListBoxItem(), "Normal", "MouseOver", "Disabled");
     });
 
+    /// <summary>A área de clique mínima das WCAG 2.2 (2.5.8).</summary>
+    [Theory]
+    [InlineData("BotaoPrincipal")]
+    [InlineData("Comum")]
+    [InlineData("Discreto")]
+    [InlineData("DeIcone")]
+    [InlineData("Ligacao")]
+    public void Todo_botao_tem_pelo_menos_24_px_de_area_de_clique(string estilo) => Palco.Rodar(() =>
+    {
+        var botao = new Button { Content = "a", Style = Estilo(estilo), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+
+        Palco.Montar(new Border { Child = botao });
+
+        Assert.True(botao.ActualHeight >= 24 && botao.ActualWidth >= 24, $"{estilo}: {botao.ActualWidth} x {botao.ActualHeight}");
+    });
+
     private static Style Estilo(string nome) => (Style)Application.Current.FindResource(nome);
 
     private static void TemEstados(Control controle, params string[] estados)

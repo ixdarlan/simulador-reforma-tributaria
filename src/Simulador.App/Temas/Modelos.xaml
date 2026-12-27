@@ -70,7 +70,7 @@
     <DataTemplate x:Key="SituacaoComNome">
         <StackPanel Orientation="Horizontal">
             <c:Marca Situacao="{Binding Situacao}" VerticalAlignment="Center" />
-            <TextBlock Style="{StaticResource Suave}" Text="{Binding NomeDaSituacao}" Margin="{StaticResource Antes6}" VerticalAlignment="Center" />
+            <TextBlock Style="{StaticResource Suave}" Text="{Binding NomeDaSituacao}" b:Explicacao.Termo="{Binding NomeDaSituacao}" Margin="{StaticResource Antes6}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
@@ -634,7 +634,7 @@
 
     <!-- No pé do menu: quanto do IBS já é cobrado no período escolhido -->
     <DataTemplate x:Key="CartaoDaTransicao">
-        <Border x:Name="cartao" Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDaCaixa}">
+        <Border x:Name="cartao" Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDaCaixa}" ToolTip="Quanto do IBS, o imposto novo dos estados e municípios, já é cobrado neste período. A CBS, federal, não entra aqui">
             <StackPanel>
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Foreground="{DynamicResource Texto}" Text="{Binding Valor}" />

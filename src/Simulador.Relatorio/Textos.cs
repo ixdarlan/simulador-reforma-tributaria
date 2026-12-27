@@ -389,7 +389,7 @@ public static partial class Textos
             "A9" => ($"CBS e IBS na base do {(op is { Tipo: TipoOperacao.Servico, SemIss: null } ? "ISS" : "ICMS")} estão em disputa", "Nenhuma lei trata. Fiscos estaduais dizem que entram.",
                 entram ? "entram" : "ficam fora", entram ? "Se ficarem fora" : "Se entrarem"),
             "A14" => ("O ISS na base do PIS e da Cofins está em disputa", "O STF ainda não terminou o Tema 118.",
-                issFora ? "fora" : "dentro", issFora ? "Se continuar dentro" : "Se sair"),
+                issFora ? "ISS fora da base" : "ISS dentro da base", issFora ? "Se continuar dentro" : "Se sair"),
             "A41" => ("O corte da LC 224 na revenda de monofásicos está em dúvida", "A lei corta 10% dos benefícios federais e não diz se a alíquota zero da revenda entra.",
                 h.CorteNaRevendaDeMonofasicos == true ? "10% da alíquota normal" : "alíquota zero",
                 h.CorteNaRevendaDeMonofasicos == true ? "Se a revenda ficar em zero" : "Se o corte alcançar a revenda"),
