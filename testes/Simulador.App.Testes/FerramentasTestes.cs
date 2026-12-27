@@ -285,7 +285,7 @@ public sealed class FerramentasTestes
         f.EmDia();
 
         // Assert
-        Assert.StartsWith("18,00", Limpo(f.Complemento.Split("saldo credor de R$ ")[1]));
+        Assert.Contains("saldo credor de R$ 18,00 de ICMS", Limpo(f.Complemento));
         Assert.NotEqual("0,00", Linha(f, "Saldo credor em A")[0]);
     }
 

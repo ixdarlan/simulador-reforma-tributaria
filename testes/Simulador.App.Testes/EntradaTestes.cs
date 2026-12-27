@@ -25,6 +25,21 @@ public sealed class EntradaTestes
     public void Formulario_cabe_sem_rolar() => Palco.Abrir(1280, (_, janela) =>
         Assert.Equal(0, Entrada(janela).RolagemDoFormulario.ScrollableHeight));
 
+    [Fact]
+    public void As_compras_so_aparecem_em_Comparar() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        bool Aparecem() => Palco.Dentro<Campo>(Entrada(janela)).Any(c => c.Nome == "Compras" && c.IsVisible);
+        var naVenda = Aparecem();
+
+        // Act
+        vm.IrAPagina(Pagina.Comparar);
+        Palco.Assentar();
+
+        // Assert
+        Assert.Equal((false, true), (naVenda, Aparecem()));
+    });
+
     [Theory]
     [InlineData(1024)]
     [InlineData(1280)]
