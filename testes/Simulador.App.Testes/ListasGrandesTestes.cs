@@ -6,10 +6,16 @@ using Simulador.App.Telas;
 
 namespace Simulador.App.Testes;
 
+/// <summary>Os testes de tempo rodam sozinhos, depois dos outros: a suíte, e a do motor que roda ao lado, não disputam os núcleos com eles.</summary>
+[CollectionDefinition("Tempo", DisableParallelization = true)]
+public sealed class ColecaoDeTempo { }
+
 /// <summary>A lista no limite: o que a pessoa sente ao mudar um valor e ao abrir o arquivo.</summary>
+[Collection("Tempo")]
 public sealed class ListasGrandesTestes
 {
-    private static readonly string[] Ncm = ["3924.10.00", "1006.30.21", "3401.11.90", "7323.93.00", "2203.00.00", "9999.99.99"];
+    // Nenhum deles pede resposta sobre o PIS e a Cofins: a lista inteira entra na conta, a pequena e a do máximo.
+    private static readonly string[] Ncm = ["3924.10.00", "1006.30.21", "6109.10.00", "7323.93.00", "9403.60.00", "9999.99.99"];
 
     private static string Colados(int linhas)
     {
@@ -49,6 +55,7 @@ public sealed class ListasGrandesTestes
             {
                 Assert.Contains($"As outras {linhas - GruposVM.Maximo} não couberam: o limite é {GruposVM.Maximo}.", recado, StringComparison.Ordinal);
             }
+            Assert.Empty(e.Contas!.Resultado.ForaDaConta);
             for (var k = 0; k < 8; k++)
             {
                 var relogio = Stopwatch.StartNew();
@@ -64,19 +71,22 @@ public sealed class ListasGrandesTestes
 
     /// <summary>
     /// O alvo é 300 ms num computador comum, mas um limite em milissegundos falha pela lentidão da máquina do CI.
-    /// Por isso a lista no máximo é comparada com uma pequena, medida antes e depois na mesma máquina.
-    /// No CI, a do máximo custou até 2,5 vezes a pequena; a volta ao quase 1 s de antes passa de 4 vezes.
+    /// Por isso a lista no máximo é comparada com uma pequena, na mesma máquina, uma e outra alternadas em duas voltas.
+    /// No CI, sozinha, a do máximo custa até 3 vezes a pequena; um atraso que cresce com a lista, de 1 ms a cada 8 linhas, passa de 5 vezes.
     /// </summary>
     [Fact]
     public void Com_o_maximo_de_linhas_mudar_um_valor_responde_logo()
     {
         // Arrange
         const int Pequena = 100;
-        var antes = Trocar(Pequena);
+        var (pequena, maxima) = (Trocar(Pequena), long.MaxValue);
 
         // Act
-        var maxima = Trocar(GruposVM.Maximo + 7);
-        var pequena = Math.Min(antes, Trocar(Pequena));
+        for (var volta = 0; volta < 2; volta++)
+        {
+            maxima = Math.Min(maxima, Trocar(GruposVM.Maximo + 7));
+            pequena = Math.Min(pequena, Trocar(Pequena));
+        }
 
         // Assert
         Assert.True(maxima < 3.5 * pequena, $"com {GruposVM.Maximo} linhas, {maxima} ms; com {Pequena}, {pequena} ms");
