@@ -142,7 +142,7 @@ public sealed class SimplesVM(SimuladorVM venda, TabelasEmbutidas tabelas) : Fer
                 ? $"Estimativa: subir o preço para empresas em {FormatoBr.Porcento(empata)} cobre a diferença, e elas aceitam até {FormatoBr.Porcento(aceitam)} sem perder."
                 : $"Estimativa: cobrir a diferença pede {FormatoBr.Porcento(empata)} a mais no preço para empresas, e elas só aceitam até {FormatoBr.Porcento(aceitam)} sem perder.");
         }
-        apoio.Add($"{(_compras == 0 ? "Você não informou compras. " : "")}Só pelas compras, {(c.EmpateNaNota is > 0 and < 100 ? $"empata com {Empate(c)} da receita, pelo valor da nota" : c.EmpateNaNota >= 100 ? "não compensa" : "compensa mesmo sem elas")}.");
+        apoio.Add($"{(_compras == 0 ? "Você não informou compras. " : "")}Olhando só as compras, pagar por fora {(c.EmpateNaNota is > 0 and < 100 ? $"compensa se as compras com crédito passarem de {Empate(c)} da receita, pelo valor da nota" : c.EmpateNaNota >= 100 ? "não compensa" : "compensa mesmo sem compras")}.");
 
         LinhaDoQuadro Linha(string titulo, Func<DentroEFora, string> texto, string id, bool forte = false) => new(titulo, [.. _contas.Select(texto)], Forte: forte) { IdsDaMemoria = [id] };
         List<LinhaDoQuadro> linhas =
