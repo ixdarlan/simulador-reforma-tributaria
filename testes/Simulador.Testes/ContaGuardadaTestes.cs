@@ -141,6 +141,7 @@ public sealed class ContaGuardadaTestes
         public string Versao => T.Versao;
         public IReadOnlyList<Vencimento> Vencimentos => T.Vencimentos;
         public IReadOnlyList<Periodo> Periodos(DateOnly inicio) => T.Periodos(inicio);
+        public Parametro<decimal> Encargo(string nome, DateOnly dia) => T.Encargo(nome, dia);
         public Parametro<decimal> RedutorDoGoverno(Periodo p) => T.RedutorDoGoverno(p);
         public Classificacao Classificacao(string codigo) => T.Classificacao(codigo);
         public IReadOnlyList<Classificacao> ClassificacoesDoProduto(string codigo) => T.ClassificacoesDoProduto(codigo);

@@ -82,6 +82,9 @@ public interface ITabelas
     IReadOnlyList<Periodo> Periodos(DateOnly inicioDaCobranca);
     AliquotasDoPeriodo Aliquotas(Periodo periodo, Hipoteses hipoteses);
     Parametro<decimal> RedutorDoGoverno(Periodo periodo);
+
+    /// <summary>Alíquotas, presunções e limites de IRPJ, CSLL e contribuição sobre a folha, vigentes no dia.</summary>
+    Parametro<decimal> Encargo(string nome, DateOnly dia);
     Classificacao Classificacao(string codigo);
     IReadOnlyList<Classificacao> ClassificacoesDoProduto(string ncmOuNbs);
 

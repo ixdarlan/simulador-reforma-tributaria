@@ -35,6 +35,27 @@ public sealed record ItemDoInventario(string Nome, string? Codigo, decimal Valor
 public sealed record PapelNoMonofasico(string Tipo, PapelDoVendedor Papel, TipoDeRevenda? Revenda = null);
 
 /// <summary>Um mês médio da empresa.</summary>
+public enum AtividadeDoServico { Geral, Carga, Passageiros, Hospitalar }
+
+/// <summary>
+/// O que só a página dos regimes usa para IRPJ, CSLL e contribuição sobre a folha. Valores por ano.
+/// Nulo é sem resposta, e zero é resposta.
+/// </summary>
+public sealed record EncargosParaComparar
+{
+    /// <summary>Antes de IRPJ e CSLL, no regime em que a empresa estava quando respondeu.</summary>
+    public decimal? LucroAnual { get; init; }
+    public RegimeVendedor? RegimeDoLucro { get; init; }
+    public decimal? FolhaAnual { get; init; }
+    public decimal? ProLaboreAnual { get; init; }
+
+    /// <summary>O RAT já ajustado pelo FAP, em porcentagem.</summary>
+    public decimal? RatFap { get; init; }
+    public decimal? Terceiros { get; init; }
+    public bool? Desonerada { get; init; }
+    public AtividadeDoServico? AtividadeDoServico { get; init; }
+}
+
 public sealed record DadosDaEmpresa
 {
     public required string Nome { get; init; }
