@@ -113,30 +113,13 @@ public class DasDoMonofasicoTestes
         Assert.Equal("Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.", Assert.Single(PaginasDaEmpresa.AvisosDoContrato(contas, contrato)));
     }
 
-    private static Grupo Contrato(string ncm) => new("c", "Contrato", Area.ContratosDeVenda, NoSimples(ncm)) { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31), true) };
-
-    // Sem o PIS e a Cofins no DAS de hoje, o "Para sobrar igual" deixa calcular a receita: a tela avisa antes do PDF.
+    // Na bebida, o atacado paga dentro do DAS: o aviso não afirma que o PIS e a Cofins saem.
     [Fact]
-    public void Antes_do_PDF_do_contrato_a_tela_avisa_que_a_receita_pode_ser_calculada()
+    public void Na_bebida_a_confirmacao_diz_que_o_PIS_e_a_Cofins_podem_sair()
     {
-        var contrato = Contrato(Perfume);
-        var contas = new ContasDaEmpresa(Loja(contrato), H, Casos.Tabelas);
+        var aviso = Assert.Single(Comparar(NoSimples("22011000")).Avisos, a => a.Codigo == "simples-monofasico-confirmar").Texto;
 
-        var aviso = PaginasDaEmpresa.AvisoDoPdfDoContrato(contas, contrato);
-
-        Assert.Contains("receita", aviso, StringComparison.Ordinal);
-        Assert.DoesNotContain(PaginasDaEmpresa.AvisosDoContrato(contas, contrato), a => a.Contains("receita", StringComparison.Ordinal));
-    }
-
-    [Theory]
-    [InlineData(Arroz, RegimeVendedor.SimplesNacional)]
-    [InlineData(Perfume, RegimeVendedor.LucroPresumido)]
-    public void Sem_monofasico_no_Simples_o_PDF_do_contrato_nao_pede_aviso(string ncm, RegimeVendedor regime)
-    {
-        var contrato = Contrato(ncm) with { Operacao = NoSimples(ncm) with { Vendedor = regime } };
-        var contas = new ContasDaEmpresa(Loja(contrato) with { Regime = regime }, H, Casos.Tabelas);
-
-        Assert.Equal("", PaginasDaEmpresa.AvisoDoPdfDoContrato(contas, contrato));
+        Assert.Contains("o PIS e a Cofins podem sair do DAS", aviso, StringComparison.Ordinal);
     }
 
     [Fact]

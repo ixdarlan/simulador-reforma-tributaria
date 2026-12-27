@@ -118,11 +118,6 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
     /// <summary>Repassar ou segurar o preço muda alguma coisa nesta página.</summary>
     public virtual bool EscolhePreco => TemNumeros;
 
-    /// <summary>O que dizer antes de o relatório sair daqui. Vazio quando não há.</summary>
-    public virtual string AvisoDoPdf => "";
-
-    public bool TemAvisoDoPdf => AvisoDoPdf.Length > 0;
-
     /// <summary>A página tem um relatório só dela.</summary>
     public virtual bool TemPdf => false;
 

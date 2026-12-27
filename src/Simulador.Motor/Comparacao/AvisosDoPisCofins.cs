@@ -53,7 +53,9 @@ internal static class AvisosDoPisCofins
         var mes = Comparador.UltimoMesDoMonofasico(h);
         if (regra.Confirmar && op.Hoje.RegraDoPisCofins != regra.Id)
         {
-            return new("simples-monofasico-confirmar", $"Se o produto é mesmo de \"{regra.Nome}\" ({regra.Lei}), o PIS e a Cofins saem do DAS até {mes}, e o imposto mostrado pode estar errado. O programa ainda não pergunta isso no Simples.");
+            // Na bebida, o atacado paga dentro do DAS.
+            var saem = tipo == PisCofinsDeHoje.Bebidas ? "podem sair" : "saem";
+            return new("simples-monofasico-confirmar", $"Se o produto é mesmo de \"{regra.Nome}\" ({regra.Lei}), o PIS e a Cofins {saem} do DAS até {mes}, e o imposto mostrado pode estar errado. O programa ainda não pergunta isso no Simples.");
         }
         if (op.Papel != PapelDoVendedor.Revende)
         {

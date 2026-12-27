@@ -231,10 +231,6 @@ public sealed class ContratosVM : AreaVM
 
     public override bool TemPdf => TemConta;
 
-    public override string AvisoDoPdf => TemConta && Empresa.Contas is { } c && c.Contrato(Id(Empresa)) is { } k
-        ? PaginasDaEmpresa.AvisoDoPdfDoContrato(c, k.Contrato)
-        : "";
-
     // O contrato acabado de adicionar ainda não está na conta.
     protected override bool TemOQueCalcular => Empresa.Contas is { } c && Empresa.Contratos.Escolhido is { } k && c.Empresa.Grupos.Any(g => g.Id == k.Grupo.Id);
 

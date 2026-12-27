@@ -457,12 +457,6 @@ public static partial class PaginasDaEmpresa
             : [];
     }
 
-    /// <summary>O que a tela diz antes de o PDF do contrato sair. Vazio quando não há o que dizer. Não vai no PDF.</summary>
-    public static string AvisoDoPdfDoContrato(ContasDaEmpresa c, Grupo contrato) =>
-        contrato.Area == Area.ContratosDeVenda && SimplesNacional.SemPisCofinsNoDas(CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao, c.Tabelas)
-            ? "Antes de gerar o PDF: o PIS e a Cofins do monofásico saem do DAS, e, pelo \"Para sobrar igual\", quem receber o PDF consegue calcular a receita desta empresa."
-            : "";
-
     // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
     private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";
 
