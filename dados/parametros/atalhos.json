@@ -116,6 +116,7 @@
     { "chaves": ["videogame", "vídeo game"], "codigo": "95045000", "nome": "Videogame" },
     { "chaves": ["caixa papelão", "embalagem"], "codigo": "48191000", "nome": "Caixa de papelão" },
     { "chaves": ["sacola", "saco plástico", "saco lixo", "embalagem"], "extras": ["plástica"], "codigo": "39232190", "nome": "Sacola e saco de plástico" },
+    { "chaves": ["potes"], "extras": ["plástico", "plástica", "cozinha"], "codigo": "39241000", "nome": "Potes de plástico" },
     { "chaves": ["tijolo"], "codigo": "69041000", "nome": "Tijolo de barro" },
     { "chaves": ["bloco"], "codigo": "68101100", "nome": "Bloco de concreto" },
     { "chaves": ["piso", "porcelanato"], "extras": ["cerâmico"], "codigo": "69072100", "nome": "Porcelanato" },

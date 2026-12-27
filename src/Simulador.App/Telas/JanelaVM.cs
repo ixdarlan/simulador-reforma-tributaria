@@ -138,6 +138,7 @@ public sealed class JanelaVM : Observavel
             [Pagina.Contratos] = new ContratosVM(Venda, tabelas, Empresa),
         };
         IrPara = new(this, tabelas);
+        Empresa.Contratos.Relatorio = Venda.Relatorio;
         // Quem abre um arquivo quer ver a venda dele.
         Arquivo.Trocou += () =>
         {
@@ -314,6 +315,9 @@ public sealed class JanelaVM : Observavel
     public bool TemOQueSair => Ferramenta?.TemConta ?? (Pagina == Pagina.Cadastros ? Cadastros.TemLista : Venda.TemConta);
 
     public bool TemPdf => Ferramenta?.TemPdf ?? NaVenda;
+
+    /// <summary>Nas páginas da empresa, a exportação da transição inteira.</summary>
+    public bool TemTodosOsPeriodos => Ferramenta is AreaVM { TemConta: true };
 
     public bool TemGrafico => Ferramenta?.TemGrafico ?? Pagina != Pagina.Cadastros;
 
@@ -585,6 +589,7 @@ public sealed class JanelaVM : Observavel
         Avisar(nameof(Titulo));
         Avisar(nameof(TemOQueExportar));
         Avisar(nameof(TemPdf));
+        Avisar(nameof(TemTodosOsPeriodos));
         Avisar(nameof(TemGrafico));
         Avisar(nameof(Resposta));
         Avisar(nameof(Complemento));

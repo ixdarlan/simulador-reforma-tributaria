@@ -156,6 +156,15 @@ internal static class Saidas
             _ => "simulacao.csv",
         }, "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes((vm.Ferramenta?.Csv() ?? DoCadastro(vm)?.Csv() ?? Exportacao.Csv(vm.Venda.Resultado!)).TrimStart('\uFEFF'))]);
 
+    public static void TodosOsPeriodos(Window dona, JanelaVM vm)
+    {
+        if (vm.Ferramenta is AreaVM area)
+        {
+            Exportar(dona, vm, "todos-os-periodos.csv", "Planilha (*.csv)|*.csv",
+                () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(area.CsvDeTodos())]);
+        }
+    }
+
     public static void Imagem(Window dona, JanelaVM vm) => Exportar(dona, vm, "grafico.png", "Imagem (*.png)|*.png", () => Grafico(vm, 2));
 
     internal static void CopiarTabela(JanelaVM vm) => Copiar(vm, vm.Ferramenta is { } f ? f.TabelaParaColar : DoCadastro(vm) is { } c ? c.TabelaParaColar : vm.Venda.TabelaParaColar, "Tabela copiada.");

@@ -1,4 +1,5 @@
 using Simulador.Motor;
+using Simulador.Parametros;
 using Simulador.Relatorio;
 using static Simulador.Relatorio.FormatoBr;
 
@@ -7,8 +8,10 @@ namespace Simulador.Empresa;
 /// <summary>A conta de um contrato em uma página: serve de anexo ao pedido, ou à conversa.</summary>
 public static class RelatorioDoContrato
 {
+    /// <param name="periodo">Até onde vai a conta aberta de um mês, a partir de hoje.</param>
     /// <param name="avisos">O que muda os números do contrato, sem contar a situação da empresa.</param>
-    public static FolhaDeTabela Folha(ContaDoContrato k, PaginaDaEmpresa p, Hipoteses h, IReadOnlyList<string>? avisos, Func<Hipoteses, ContaDoContrato?> calcular)
+    public static FolhaDeTabela Folha(ContaDoContrato k, PaginaDaEmpresa p, string periodo, Hipoteses h, IReadOnlyList<string>? avisos,
+        Func<Hipoteses, ContaDoContrato?> calcular, ProdutoEncontrado? produto = null)
     {
         var (v, op) = (k.Contrato.Vigencia!, k.Contrato.Operacao);
         var nome = k.Contrato.Nome.Length > 0 ? k.Contrato.Nome : "Contrato";
@@ -21,6 +24,7 @@ public static class RelatorioDoContrato
             p.Tabela.Colunas,
             [.. p.Tabela.Linhas.Select(l => (l.Titulo, (IReadOnlyList<string>)[.. l.Celulas.Select(c => c.Texto)], l.Forte))],
             [
+                ("Partes", Partes(k, produto)),
                 ("Como a conta é feita",
                 [
                     "Para sobrar igual: o preço do mês que deixa a quem vende, depois dos impostos, o mesmo que hoje.",
@@ -30,7 +34,45 @@ public static class RelatorioDoContrato
                 ("Hipóteses usadas", [.. Textos.HipotesesUsadas(h, noPadrao => Efeito(k, calcular(noPadrao)), k.RevendeMonofasico).Select(x => x.Texto)]),
                 ("O que a lei diz", [p.Limite, PaginasDaEmpresa.Estimativa]),
                 .. avisos is { Count: > 0 } ? new (string, IReadOnlyList<string>)[] { ("Avisos da conta", avisos) } : [],
-            ]);
+            ])
+        {
+            Memorias = Memorias(k, periodo),
+        };
+    }
+
+    private static List<string> Partes(ContaDoContrato k, ProdutoEncontrado? produto)
+    {
+        var (e, op) = (k.Empresa, k.Contrato.Operacao);
+        var empresa = e.Nome.Length > 0 ? e.Nome : "a empresa";
+        // Na compra, quem vende é o fornecedor, e a empresa é quem compra.
+        var compra = k.Contrato.Area == Area.ContratosDeCompra;
+        List<string> partes =
+        [
+            $"Quem vende: {(compra ? "o fornecedor" : empresa)}, {op.Vendedor.Nome()}, de {op.Origem}.",
+            $"Quem compra: {(compra ? $"{empresa}, {e.Regime.Nome()}" : op.Comprador.Nome())}, em {op.Destino}.",
+            Textos.LinhaDoProduto(op, produto?.Nome, produto?.CodigoComSigla),
+        ];
+        if (op.Vendedor == RegimeVendedor.SimplesNacional)
+        {
+            partes.Add("O imposto de quem vende é o do Simples e não é detalhado aqui.");
+        }
+        if (k.MemoriaDoComprador(CalculoHoje.Id, k.Contrato.Vigencia!.PrecoTravado).Count == 0)
+        {
+            partes.Add("Quem compra não toma crédito: o custo é o preço.");
+        }
+        return partes;
+    }
+
+    /// <summary>A conta de um mês, no preço que o contrato manda cobrar: hoje e cada período que ele alcança, até o escolhido.</summary>
+    private static IReadOnlyList<MemoriaDaFolha> Memorias(ContaDoContrato k, string periodo)
+    {
+        var travado = k.Contrato.Vigencia!.PrecoTravado;
+        var ate = k.Periodos.ToList().FindIndex(x => x.Periodo == periodo) + 1;
+        // O PDF vai ao cliente: com a alíquota e a repartição do DAS, ele chegaria à receita de quem vende.
+        var doSimples = k.Contrato.Operacao.Vendedor == RegimeVendedor.SimplesNacional;
+        return [.. k.Periodos.Take(ate).Where(x => x.Meses > 0).Select(x => x.Periodo).Prepend(CalculoHoje.Id)
+            .Select(x => new MemoriaDaFolha("Memória de um mês: " + Textos.Longo(x), [.. doSimples ? [] : k.MemoriaDoMes(x, travado), .. k.MemoriaDoComprador(x, travado)]))
+            .Where(m => m.Linhas.Count > 0)];
     }
 
     /// <summary>Quanto o contrato inteiro muda por causa de uma hipótese. <paramref name="padrao"/> é a conta sem ela.</summary>

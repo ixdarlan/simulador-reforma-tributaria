@@ -207,7 +207,7 @@ public class EstoqueEContratosTestes
 
         // Act
         var avisos = PaginasDaEmpresa.AvisosDoContrato(contas, contrato);
-        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, contas.Hipoteses, avisos, _ => null);
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, "2027-03", contas.Hipoteses, avisos, _ => null);
 
         // Assert
         var textos = folha.Notas.SelectMany(n => n.Textos).ToList();
@@ -247,7 +247,7 @@ public class EstoqueEContratosTestes
         var pagina = PaginasDaEmpresa.Contrato(contas, contrato.Id, "2027-03");
 
         // Act
-        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, hipoteses, [], h => new ContasDaEmpresa(empresa, h, T).Contrato(contrato.Id));
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(contrato.Id)!, pagina, "2027-03", hipoteses, [], h => new ContasDaEmpresa(empresa, h, T).Contrato(contrato.Id));
 
         // Assert
         var usadas = Assert.Single(folha.Notas, n => n.Titulo == "Hipóteses usadas").Textos;

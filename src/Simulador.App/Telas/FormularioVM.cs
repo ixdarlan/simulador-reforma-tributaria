@@ -96,6 +96,7 @@ public sealed class FormularioVM : Observavel
     private string? _marcaDoPisCofins;
     private (string Marca, PisCofinsHoje Modo)? _daEfd;
     private TipoDeRevenda? _revenda;
+    private readonly IdentificacaoVM? _relatorio;
     private AtividadeDoComprador? _atividade;
     private (string? Regra, bool DaEfd, IReadOnlyList<Opcao<EscolhaDoPisCofins>> Lista)? _escolhasDoPisCofins;
     private ServicoSemIss? _semIss;
@@ -121,6 +122,30 @@ public sealed class FormularioVM : Observavel
 
     /// <summary>Alguma coisa mudou: hora de refazer a conta. Leva o nome do campo quando é texto digitado.</summary>
     public event Action<string>? Mudou;
+
+    /// <summary>Só o formulário de Uma venda, que sai em PDF, pede a identificação.</summary>
+    public IdentificacaoVM? Relatorio
+    {
+        get => _relatorio;
+        init
+        {
+            _relatorio = value;
+            if (value is not null)
+            {
+                value.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(IdentificacaoVM.Aberta))
+                    {
+                        Avisar(nameof(IdentificacaoAberta));
+                    }
+                };
+            }
+        }
+    }
+
+    public bool PedeIdentificacao => Relatorio is not null;
+
+    public bool IdentificacaoAberta => Relatorio is { Aberta: true };
 
     public static IReadOnlyList<Opcao<RegimeVendedor>> Vendedores { get; } = [.. Enum.GetValues<RegimeVendedor>().Select(v => new Opcao<RegimeVendedor>(v, v.Nome()))];
 
@@ -309,6 +334,9 @@ public sealed class FormularioVM : Observavel
         };
 
     public bool VerRevenda => Papel == PapelDoVendedor.Revende && TipoDoMonofasico is not null;
+
+    /// <summary>No Simples, os impostos de hoje não aparecem, mas em bebidas o atacado ou varejo muda o DAS.</summary>
+    public bool VerRevendaNoSimples => NoSimples && Papel == PapelDoVendedor.Revende && RegraDoProduto is { Tipo: "bebidasFrias", Confirmar: false };
 
     public bool VerAtividade => VerUsoDaCompra && CompradorRevende && TipoDoMonofasico switch
     {
@@ -514,7 +542,7 @@ public sealed class FormularioVM : Observavel
     public string BuscaEmVoz => !ListaAberta ? "" : NadaEncontrado ? SemAchado : $"{Achados.Count} na lista. Seta para baixo para escolher";
 
     /// <summary>"NCM 1006.30", embaixo do campo.</summary>
-    public string CodigoDoProduto => Produto is null ? "" : $"{(Produto.Servico ? "NBS" : "NCM")} {Produto.CodigoFormatado}";
+    public string CodigoDoProduto => Produto?.CodigoComSigla ?? "";
 
     public string NomeDoItem => Servico ? "Serviço" : "Produto";
 

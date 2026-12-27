@@ -70,13 +70,16 @@
                             </Style.Triggers>
                         </Style>
                     </c:Segmento.Style>
-                    <RadioButton Content="Repassar tudo" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O que a empresa recebe fica igual. O preço muda." />
+                    <RadioButton Content="Repassar tudo" IsChecked="{Binding Hipoteses.RepassarTudo}" ToolTip="O preço muda para a venda render, sem os impostos, o mesmo de hoje. A sobra ainda pode mudar, pelo crédito das compras." />
                     <RadioButton Content="Segurar o preço" IsChecked="{Binding Hipoteses.SegurarPreco}" ToolTip="O preço fica igual. O que a empresa recebe muda." />
                 </c:Segmento>
                 <TextBlock x:Name="Resposta" Style="{StaticResource RespostaDaConta}" />
             </DockPanel>
             <TextBlock x:Name="Complemento" Style="{StaticResource ComplementoDaConta}" />
             <TextBlock Style="{StaticResource Suave}" Text="{Binding Limite}" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}" />
+            <Border x:Name="AvisoDaConta" HorizontalAlignment="Left" Margin="{StaticResource Acima8}" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="{StaticResource FioInteiro}" CornerRadius="{StaticResource RaioControle}" Padding="{StaticResource RespiroDaCaixa}" Visibility="{Binding TemAviso, Converter={StaticResource Ver}}">
+                <TextBlock Style="{StaticResource Corpo}" Text="{Binding Aviso}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" />
+            </Border>
         </StackPanel>
 
         <!-- Sem empresa aberta, ou sem o que calcular: aqui, o que dá para fazer -->
@@ -155,7 +158,10 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="A conta" Tag="{x:Static t:AbaDaFerramenta.Conta}" c:Segmento.Acao="{StaticResource AcaoDaConta}">
-                        <ListBox x:Name="ListaDaMemoria" PreviewKeyDown="TeclaNaConta" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" Style="{StaticResource ListaDaConta}" ItemContainerStyle="{StaticResource LinhaDaConta}" AutomationProperties.Name="A conta, linha por linha" />
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Suave}" Text="Clique numa linha para ver o nome de cada número." Margin="{StaticResource Depois6}" />
+                            <ListBox x:Name="ListaDaMemoria" PreviewKeyDown="TeclaNaConta" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" SelectedValue="{Binding LinhaDaConta}" Style="{StaticResource ListaDaConta}" ItemContainerStyle="{StaticResource LinhaDaMemoria}" AutomationProperties.Name="A conta, linha por linha" />
+                        </DockPanel>
                     </TabItem>
                 </c:Abas>
             </Border>

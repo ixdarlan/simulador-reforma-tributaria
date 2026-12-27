@@ -25,6 +25,24 @@ public static class SimplesNacional
             : (receita12Meses * Fracao(faixa.Nominal) - faixa.Deduzir) / receita12Meses * 100;
     }
 
+    /// <summary>
+    /// Na revenda de monofásico, o PIS e a Cofins já foram recolhidos por quem fabrica ou importa, e saem do DAS
+    /// (LC 123, art. 18, § 4º-A, I). Em bebidas, só no varejo (Lei 13.097, art. 28). Vale enquanto o monofásico existe.
+    /// </summary>
+    public static bool SemPisCofinsNoDas(Operacao op, ITabelas t) =>
+        op is { Tipo: TipoOperacao.Mercadoria, Vendedor: RegimeVendedor.SimplesNacional, Papel: PapelDoVendedor.Revende }
+        && t.RegraDoPisCofins(op.Produto) is { Tipo: { } tipo } regra
+        && (!regra.Confirmar || op.Hoje.RegraDoPisCofins == regra.Id)
+        && (tipo != PisCofinsDeHoje.Bebidas || op.Revenda == TipoDeRevenda.Varejo);
+
+    /// <summary>Quanto do preço esta venda paga no DAS do período, em porcentagem: a soma da repartição.</summary>
+    internal static decimal NoDas(Operacao op, Periodo p, ITabelas t)
+    {
+        // Nos períodos de teste as leis monofásicas ainda valem.
+        var sai = p.EhTeste && SemPisCofinsNoDas(op, t);
+        return Calcular(Dados(op), p, t).Percentuais.Where(x => !(sai && x.Key is Tributo.Pis or Tributo.Cofins)).Sum(x => x.Value);
+    }
+
     public static Das Calcular(DadosDoSimples dados, Periodo p, ITabelas t, MidpointRounding modo = MidpointRounding.ToEven) =>
         Calcular(dados, dados.ReceitaDoMes, t.Simples(dados.Anexo, p), modo);
 
@@ -74,7 +92,9 @@ public static class SimplesNacional
         {
             return VendaHoje(op, h, t) with { Periodo = p.Id };
         }
-        decimal Sobra(Periodo periodo) => 1 - Fracao(Efetiva(t.Simples(Dados(op).Anexo, periodo), Dados(op).Receita12Meses));
+        decimal Sobra(Periodo periodo) => 1 - Fracao(periodo.EhTeste && SemPisCofinsNoDas(op, t)
+            ? NoDas(op, periodo, t)
+            : Efetiva(t.Simples(Dados(op).Anexo, periodo), Dados(op).Receita12Meses));
 
         // Partindo do preço de hoje, o arredondamento do DAS não vaza para o preço.
         var hoje = VendaHoje(op, h, t);
@@ -106,14 +126,18 @@ public static class SimplesNacional
             dados.Receita12Meses == 0 ? "a nominal da 1ª faixa" : "({0} × {1} − {2}) ÷ {0}",
             [Reais("receita de 12 meses", dados.Receita12Meses), Porcento("nominal", faixa.Nominal), Reais("parcela a deduzir", faixa.Deduzir)],
             Aliquota(das.Efetiva, h.Arredondamento), Situacao.Oficial, tabela.Fontes, Porcentagem);
+        var semPisCofins = p.EhTeste && SemPisCofinsNoDas(op, t);
+        var total = 0m;
         foreach (var (tributo, percentual) in das.Percentuais)
         {
-            conta.Cobrar(tributo, Nome(tributo), "{0} × {1}", preco, percentual, Situacao.Oficial, tabela.Fontes);
+            total += semPisCofins && tributo is Tributo.Pis or Tributo.Cofins
+                ? conta.Cobrar(tributo, Nome(tributo), "{0} × {1}: fora do DAS na revenda de monofásico", preco, 0, Situacao.Oficial, [t.Norma("lc123")])
+                : conta.Cobrar(tributo, Nome(tributo), "{0} × {1}", preco, percentual, Situacao.Oficial, tabela.Fontes);
         }
-        conta.Memoria.Registrar("precoLiquido", "Preço líquido", "{0} − {1}", [Reais("preço", preco), Reais("DAS desta venda", das.Total)],
-            preco - das.Total, Situacao.Oficial, [t.Norma("metodo")]);
+        conta.Memoria.Registrar("precoLiquido", "Preço líquido", "{0} − {1}", [Reais("preço", preco), Reais("DAS desta venda", total)],
+            preco - total, Situacao.Oficial, [t.Norma("metodo")]);
         conta.Memoria.Registrar("precoFinal", "Preço final", "{0}", [Reais("preço", preco)], preco, Situacao.Oficial, [t.Norma("metodo")]);
-        return conta.Fechar(id, preco - das.Total, preco, t.Norma("metodo"));
+        return conta.Fechar(id, preco - total, preco, t.Norma("metodo"));
     }
 
     private static string Nome(Tributo tributo) => tributo switch

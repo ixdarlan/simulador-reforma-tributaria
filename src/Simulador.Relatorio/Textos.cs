@@ -228,6 +228,14 @@ public static partial class Textos
         return $"{NomeDaVenda(op)}, {op.Vendedor.Nome()}, para {Minusculo(op.Comprador.Nome())}{onde}";
     }
 
+    /// <summary>"Produto: nome · NCM 2202.10.00 · cClassTrib 000001", para o relatório.</summary>
+    public static string LinhaDoProduto(Operacao op, string? nome, string? codigo)
+    {
+        var tipo = op.Tipo == TipoOperacao.Servico ? "Serviço" : "Produto";
+        string?[] partes = [$"{tipo}: {nome ?? "não informado"}", codigo, $"cClassTrib {op.Classificacao}"];
+        return string.Join(" · ", partes.OfType<string>());
+    }
+
     private static string Minusculo(string texto) => char.ToLowerInvariant(texto[0]) + texto[1..];
 
     /// <summary>Para começar uma frase ou um título.</summary>
@@ -414,6 +422,35 @@ public static partial class Textos
         ? linha.Formula
         : string.Format(System.Globalization.CultureInfo.InvariantCulture, linha.Formula,
             [.. linha.Operandos.Select(o => (object)(o.Unidade == Operando.Real ? Numero(o.Valor) : Porcento(o.Valor)))]);
+
+    /// <summary>A mesma conta com o nome de cada número no lugar do valor. Vazio quando a linha não tem números.</summary>
+    public static string EmPalavras(LinhaDeMemoria linha) => linha.Operandos.Count == 0 ? ""
+        : "= " + string.Format(System.Globalization.CultureInfo.InvariantCulture, linha.Formula, [.. linha.Operandos.Select(o => (object)NomeDoOperando(o.Nome))]);
+
+    // O total soma os tributos pelo nome que o programa usa por dentro.
+    private static string NomeDoOperando(string nome) => Enum.TryParse<Tributo>(nome, ignoreCase: true, out var tributo) && Enum.IsDefined(tributo)
+        ? tributo switch
+        {
+            Tributo.IbsEstado => "IBS do estado",
+            Tributo.IbsMunicipio => "IBS do município",
+            Tributo.IbsDoDas => "IBS do DAS",
+            Tributo.Seletivo => "Imposto Seletivo",
+            Tributo.Pis => "PIS",
+            Tributo.Cofins => "Cofins",
+            Tributo.Difal => "DIFAL",
+            _ => tributo.ToString().ToUpperInvariant(),
+        }
+        : nome;
+
+    /// <summary>Por que a conta é essa, nas poucas linhas em que a fórmula sozinha não se explica.</summary>
+    public static string PorQue(LinhaDeMemoria linha) => linha.Id switch
+    {
+        "baseVelha" when linha.Formula.Contains('÷', StringComparison.Ordinal) =>
+            $"O {(linha.Titulo.Contains("ISS", StringComparison.Ordinal) ? "ISS" : "ICMS")} faz parte do preço sobre o qual é cobrado. Por isso a conta divide.",
+        "precoLiquido" => "É o preço sem os impostos.",
+        "percentual" => "Soma de todos os impostos sobre o preço sem eles. Por isso passa da alíquota de cada um.",
+        _ => "",
+    };
 
     /// <summary>Para a tela: o WPF separaria o R do $ no fim da linha, e abriria "(1 − 18%)" ao meio.</summary>
     public static string SemQuebra(string texto) => EntreParenteses().Replace(texto.Replace("R$ ", "R\u2060$\u00A0"), m => m.Value.Replace(' ', '\u00A0'));

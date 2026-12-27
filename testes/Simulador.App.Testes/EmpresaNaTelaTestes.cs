@@ -232,6 +232,28 @@ public sealed class EmpresaNaTelaTestes
         Assert.Null(vm.Empresa.Dados!.Simples);
     });
 
+    [Theory]
+    [InlineData(1280)]
+    [InlineData(1024)]
+    public void Visao_geral_mostra_todos_os_periodos_e_a_planilha_da_pagina_nao_muda(double largura) => Palco.Abrir(largura, (vm, janela) =>
+    {
+        // Arrange
+        var area = ComALoja(vm, Pagina.VisaoGeral);
+        var antes = area.Csv();
+
+        // Act
+        Clicar(Resultado(janela).Acao);
+
+        // Assert
+        Assert.Equal("Ver só o período escolhido", area.Acao);
+        Assert.StartsWith("De hoje a 2033", area.Resposta);
+        Assert.True(area.Tabela!.Colunas.Count > 8);
+        Assert.Empty(Cortes.Em(janela.Raiz));
+        Assert.Equal(antes, area.Csv());
+        Assert.True(vm.TemTodosOsPeriodos);
+        Assert.StartsWith("Todos os períodos", area.CsvDeTodos());
+    });
+
     [Fact]
     public void Colar_do_Excel_poe_as_linhas_e_diz_o_que_nao_achou() => Palco.Abrir(1280, (vm, _) =>
     {
