@@ -333,6 +333,16 @@ public class MonofasicoTestes
     public void Simples_que_revende_monofasico_avisa_que_o_DAS_esta_a_mais(PapelDoVendedor papel, string ncm, bool avisa) =>
         Assert.Equal(avisa, AvisaDoDas(Comparador.Comparar(NoSimples(papel, ncm), H, Casos.Tabelas).Avisos));
 
+    // O monofásico do PIS e da Cofins acaba quando a CBS começa: o aviso diz até quando.
+    [Fact]
+    public void O_aviso_do_DAS_diz_ate_quando_vale()
+    {
+        string Aviso(Hipoteses h) => Assert.Single(Comparador.Comparar(NoSimples(), h, Casos.Tabelas).Avisos, a => a.Codigo == "simples-monofasico").Texto;
+
+        Assert.StartsWith("Até fevereiro de 2027, o DAS", Aviso(H), StringComparison.Ordinal);
+        Assert.StartsWith("Até dezembro de 2026, o DAS", Aviso(H with { InicioDaCobranca = Hipoteses.Janeiro }), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Na_empresa_do_Simples_o_aviso_do_DAS_vem_uma_vez_e_vai_no_PDF_do_contrato_de_venda()
     {
@@ -352,7 +362,9 @@ public class MonofasicoTestes
 
         // Assert
         Assert.Single(PaginasDaEmpresa.Avisos(contas), t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
-        Assert.Contains(PaginasDaEmpresa.AvisosDoContrato(contas, contrato), t => t.Contains("DAS mostrado está a mais", StringComparison.Ordinal));
+        Assert.Contains(PaginasDaEmpresa.AvisosDoContrato(contas, contrato), t => t.StartsWith("Até fevereiro de 2027, o DAS mostrado está a mais", StringComparison.Ordinal));
+        var depois = contrato with { Vigencia = new(new(2027, 3, 1), new(2028, 12, 31)) };
+        Assert.Empty(PaginasDaEmpresa.AvisosDoContrato(new ContasDaEmpresa(e with { Grupos = [depois] }, H, Casos.Tabelas), depois));
     }
 
     private static DadosDaEmpresa Loja(Area area, params PapelNoMonofasico[] papeis) => new()

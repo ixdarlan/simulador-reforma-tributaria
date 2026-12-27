@@ -36,6 +36,9 @@ public static class Comparador
             ? [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo is "pis-cofins-efd" or "monofasico-revenda" or "simples-monofasico")]
             : [];
 
+    /// <summary>O monofásico do PIS e da Cofins vale até o mês anterior ao começo da CBS.</summary>
+    public static string AteQuandoValeOMonofasico(Hipoteses h) => h.InicioDaCobranca == Hipoteses.Marco ? "Até fevereiro de 2027" : "Até dezembro de 2026";
+
     /// <summary>A resposta sobre o PIS e a Cofins que falta. Sem ela, nem a conta de hoje existe.</summary>
     public static string? FaltaDoPisCofins(Operacao op, Hipoteses h, ITabelas t) => PisCofinsDeHoje.Da(op, t, h).Pendencia;
 
