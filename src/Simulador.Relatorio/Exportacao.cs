@@ -8,7 +8,10 @@ namespace Simulador.Relatorio;
 /// <summary>O resultado em texto, planilha e desenho.</summary>
 public static class Exportacao
 {
-    /// <summary>Uma linha por valor, com ponto e vírgula: abre direto no Excel em português.</summary>
+    /// <summary>
+    /// Uma linha por valor, com ponto e vírgula: abre direto no Excel em português. Os avisos da conta, os mesmos da
+    /// tela e do PDF, vêm depois de uma linha em branco, um por linha.
+    /// </summary>
     public static string Csv(Resultado r)
     {
         var tabela = TabelaDoResultado.Montar(r);
@@ -22,7 +25,25 @@ public static class Exportacao
                     .Append(linha.Tipo == TipoDeLinha.Percentual ? "%" : "R$").Append(';').Append(linha.Situacoes[c]?.Nome()).Append("\r\n");
             }
         }
+        if (r.Avisos.Count > 0)
+        {
+            texto.Append("\r\n");
+            foreach (var aviso in r.Avisos)
+            {
+                texto.Append(TextoNaCelula(aviso.Texto)).Append("\r\n");
+            }
+        }
         return texto.ToString();
+    }
+
+    // Uma frase inteira em uma célula só, que o Excel não leia como fórmula.
+    private static string TextoNaCelula(string texto)
+    {
+        if (texto.Length > 0 && texto[0] is '=' or '+' or '-' or '@')
+        {
+            texto = "'" + texto;
+        }
+        return texto.AsSpan().IndexOfAny(";\"\r\n") >= 0 ? $"\"{texto.Replace("\"", "\"\"", StringComparison.Ordinal)}\"" : texto;
     }
 
     /// <summary>A tabela com tabulações, para colar em planilha ou e-mail.</summary>
