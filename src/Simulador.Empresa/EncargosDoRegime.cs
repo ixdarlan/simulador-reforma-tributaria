@@ -12,20 +12,49 @@ public sealed record EncargosDaFolha(decimal? Patronal, decimal? Rat, decimal? T
 public static class EncargosDoRegime
 {
     /// <param name="receita">A receita bruta do mês, sem IPI, CBS e IBS.</param>
-    /// <param name="parteDeServico">De 0 a 1: quanto da receita é serviço. O resto é mercadoria ou indústria.</param>
+    /// <param name="partes">Quanto da receita é de cada atividade, de 0 a 1.</param>
     /// <param name="dia">O último dia do período: decide o acréscimo da presunção.</param>
-    public static (decimal Irpj, decimal Csll) Presumido(decimal receita, decimal parteDeServico, AtividadeDoServico atividade, DateOnly dia, ITabelas t)
+    public static (decimal Irpj, decimal Csll) Presumido(decimal receita, IReadOnlyDictionary<Presuncao, decimal> partes, DateOnly dia, ITabelas t)
     {
         decimal V(string nome) => t.Encargo(nome, dia).Valor;
-        var servico = atividade == AtividadeDoServico.Geral ? "Servico" : atividade.ToString();
         var acima = receita > 0 ? Math.Max(0, receita - V("limiteDoAcrescimo") / 12) / receita : 0;
         decimal Base(string tributo)
         {
-            var presuncao = V($"presumido{tributo}Mercadoria") * (1 - parteDeServico) + V($"presumido{tributo}{servico}") * parteDeServico;
+            var presuncao = partes.Sum(x => V($"presumido{tributo}{x.Key}") * x.Value);
             return receita * presuncao / 100 * (1 + acima * V($"acrescimo{tributo}") / 100);
         }
         return (Irpj(Base("Irpj"), dia, t), Centavos(Base("Csll") * V("csll") / 100));
     }
+
+    /// <summary>Venda em que o percentual pode ser o do combustível, pelo NCM: derivado de petróleo, gás e álcool carburante.</summary>
+    public static bool PodeSerCombustivel(Grupo g) =>
+        g.Area == Area.Vendas && g.Operacao is { Tipo: TipoOperacao.Mercadoria, Papel: PapelDoVendedor.Revende, CompradorRevende: false, Produto: { } ncm }
+        && (ncm.StartsWith("2710", StringComparison.Ordinal) || ncm.StartsWith("2711", StringComparison.Ordinal) || ncm.StartsWith("2207", StringComparison.Ordinal));
+
+    /// <summary>A atividade desta venda: a resposta do grupo, se couber no que ele vende, ou o padrão.</summary>
+    /// <param name="doServico">A resposta única para os serviços, dos arquivos da 2.11.0.</param>
+    public static Presuncao De(Grupo g, AtividadeDoServico? doServico)
+    {
+        if (g.Presuncao is { } resposta && Cabe(resposta, g))
+        {
+            return resposta;
+        }
+        if (g.Operacao.Tipo != TipoOperacao.Servico)
+        {
+            return Presuncao.Mercadoria;
+        }
+        return doServico switch
+        {
+            AtividadeDoServico.Carga => Presuncao.Carga,
+            AtividadeDoServico.Passageiros => Presuncao.Passageiros,
+            AtividadeDoServico.Hospitalar => Presuncao.Hospitalar,
+            _ => Presuncao.Servico,
+        };
+    }
+
+    public static bool Cabe(Presuncao p, Grupo g) => g.Operacao.Tipo == TipoOperacao.Servico
+        ? p is Presuncao.Servico or Presuncao.Carga or Presuncao.Passageiros or Presuncao.Hospitalar or Presuncao.Construcao
+        : p is Presuncao.Mercadoria || (p is Presuncao.Combustivel && PodeSerCombustivel(g));
 
     /// <summary>Lucro negativo não paga. Prejuízo de anos anteriores, adições e exclusões ficam de fora.</summary>
     public static (decimal Irpj, decimal Csll) Real(decimal lucroDoMes, DateOnly dia, ITabelas t)

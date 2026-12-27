@@ -13,6 +13,9 @@ public enum Imposto { Ipi, Icms, DifalEFcp, Iss, PisCofins, Das, Seletivo, Cbs, 
 /// <summary>O mês de um produto, serviço ou despesa, escrito como uma operação só.</summary>
 public sealed record Grupo(string Id, string Nome, Area Area, Operacao Operacao)
 {
+    /// <summary>Só a página dos regimes usa: a presunção do Lucro Presumido desta venda. Nulo: ninguém respondeu.</summary>
+    public Presuncao? Presuncao { get; init; }
+
     public OrigemDoDado Origem { get; init; } = OrigemDoDado.Informado;
 
     /// <summary>Como "ECD, I355, conta 3.3.04".</summary>
@@ -36,6 +39,9 @@ public sealed record PapelNoMonofasico(string Tipo, PapelDoVendedor Papel, TipoD
 
 /// <summary>Um mês médio da empresa.</summary>
 public enum AtividadeDoServico { Geral, Carga, Passageiros, Hospitalar }
+
+/// <summary>A atividade que decide o percentual de presunção (Lei 9.249, arts. 15 e 20).</summary>
+public enum Presuncao { Mercadoria, Combustivel, Servico, Carga, Passageiros, Hospitalar, Construcao }
 
 /// <summary>
 /// O que só a página dos regimes usa para IRPJ, CSLL e contribuição sobre a folha. Valores por ano.

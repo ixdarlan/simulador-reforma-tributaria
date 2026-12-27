@@ -497,4 +497,61 @@ public class RegimesDaEmpresaTestes
         Assert.Contains(campo, json);
         Assert.Equal(aceita, ArquivoDaEmpresa.Ler(json, T) is not null);
     }
+
+    private static DadosDaEmpresa Posto(Presuncao? resposta, string ncm = "27101259")
+    {
+        var venda = Casos.Mercadoria() with { Valor = 100_000, Produto = ncm, Papel = PapelDoVendedor.Revende, Comprador = TipoComprador.ConsumidorFinal, CompradorRevende = false };
+        return Respondida(Tudo()) with { Grupos = [new Grupo("v", "Venda", Area.Vendas, venda) { Presuncao = resposta }] };
+    }
+
+    [Fact]
+    public void Grupo_respondido_como_combustivel_usa_1_6_por_cento_e_conclui()
+    {
+        var sem = Comparar(Posto(null));
+
+        var com = Comparar(Posto(Presuncao.Combustivel));
+
+        Assert.Contains(sem.Bloqueios, m => m.Contains("combustível", StringComparison.Ordinal));
+        Assert.DoesNotContain(com.Bloqueios, m => m.Contains("combustível", StringComparison.Ordinal));
+        Assert.True(De(com, CalculoHoje.Id, RegimeComparado.Presumido).IrpjCsll < De(sem, CalculoHoje.Id, RegimeComparado.Presumido).IrpjCsll);
+    }
+
+    [Fact]
+    public void Grupo_respondido_como_outra_mercadoria_fica_nos_8_por_cento_e_conclui()
+    {
+        var r = Comparar(Posto(Presuncao.Mercadoria));
+
+        Assert.DoesNotContain(r.Bloqueios, m => m.Contains("combustível", StringComparison.Ordinal));
+        Assert.Equal(De(Comparar(Posto(null)), CalculoHoje.Id, RegimeComparado.Presumido).IrpjCsll, De(r, CalculoHoje.Id, RegimeComparado.Presumido).IrpjCsll);
+    }
+
+    [Fact]
+    public void Presuncao_de_servico_em_mercadoria_nao_vale() =>
+        Assert.Equal(
+            De(Comparar(Posto(null, "39241000")), CalculoHoje.Id, RegimeComparado.Presumido).IrpjCsll,
+            De(Comparar(Posto(Presuncao.Hospitalar, "39241000")), CalculoHoje.Id, RegimeComparado.Presumido).IrpjCsll);
+
+    [Fact]
+    public void A_resposta_do_grupo_volta_do_arquivo_e_muda_a_empresa()
+    {
+        var e = Posto(Presuncao.Combustivel);
+
+        var lida = ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(e, new())), T)!.Empresa;
+
+        Assert.Equal(Presuncao.Combustivel, lida.Grupos[0].Presuncao);
+        Assert.NotEqual(e, Posto(null));
+    }
+
+    [Theory]
+    [InlineData(10_000, null, true)]
+    [InlineData(10_001, null, false)]
+    [InlineData(10_000, Presuncao.Hospitalar, false)]
+    public void Servico_pequeno_nao_conclui_contra_o_Presumido(int valor, Presuncao? resposta, bool trava)
+    {
+        var servico = Casos.Servico() with { Valor = valor };
+
+        var r = Comparar(Respondida(Tudo()) with { Grupos = [new Grupo("s", "Serviço", Area.Vendas, servico) { Presuncao = resposta }] });
+
+        Assert.Equal(trava, r.Bloqueios.Any(m => m.Contains("16%", StringComparison.Ordinal)));
+    }
 }
