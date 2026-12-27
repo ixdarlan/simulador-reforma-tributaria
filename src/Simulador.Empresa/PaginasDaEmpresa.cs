@@ -398,7 +398,7 @@ public static partial class PaginasDaEmpresa
     /// O resto fala da empresa, e não do contrato.
     /// </summary>
     public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato) =>
-        contrato.Area == Area.ContratosDeVenda && c.Resultado.Avisos.FirstOrDefault(a => a.Codigo == "sublimite") is { } aviso ? [AcimaDoSublimite + aviso.Texto] : [];
+        contrato.Area == Area.ContratosDeVenda && c.Resultado.Avisos.Any(a => a.Codigo == "sublimite") ? ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."] : [];
 
     // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
     private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";
