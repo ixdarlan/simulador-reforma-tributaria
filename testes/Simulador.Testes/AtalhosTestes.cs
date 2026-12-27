@@ -251,4 +251,14 @@ public class AtalhosTestes
         Assert.Empty(erradas);
         Assert.Equal(["pizza"], linhas.Where(l => l[1] == "").Select(l => l[0]));
     }
+
+    /// <summary>"Potes de plástico" é o NCM 3924.10.00, cujo nome oficial começa com "Serviços de mesa". Quem procura potes não pode achar um serviço.</summary>
+    [Fact]
+    public void Potes_de_plastico_nao_aparece_como_servico()
+    {
+        var potes = Busca.Buscar("potes de plástico")[0];
+        Assert.Equal("39241000", potes.Codigo);
+        Assert.False(potes.Servico);
+        Assert.Equal("Potes de plástico", potes.Nome);
+    }
 }

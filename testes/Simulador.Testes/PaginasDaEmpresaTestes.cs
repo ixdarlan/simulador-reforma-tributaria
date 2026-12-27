@@ -25,7 +25,9 @@ public class PaginasDaEmpresaTestes
     {
         var p = PaginasDaEmpresa.VisaoGeral(Contas(), Marco);
         Assert.Equal("Em março de 2027 você recolhe R$ 1.112,66 a mais por mês, e ainda sobram R$ 4.868,56 a mais.", p.Resposta);
-        Assert.Equal("Isso com o preço 6,5% maior. Mantendo o preço de hoje, sobram R$ 22.876,71, quase o mesmo.", p.Complemento);
+        // A sobra a mais é o que as compras e as despesas custam a menos: 4.551,00 + 317,56.
+        Assert.Equal("O imposto a mais entra no preço. A sobra a mais vem das compras: depois do crédito, compras e despesas custam R$ 4.868,56 a menos. "
+            + "Preço 6,5% maior. Mantendo o de hoje, sobram R$ 22.876,71, quase o mesmo.", p.Complemento);
         Assert.Equal(PaginasDaEmpresa.Estimativa, p.Limite);
         Assert.Equal(["Hoje", "mar–dez/27", "Diferença"], p.Tabela.Colunas);
         Assert.Equal(
@@ -47,8 +49,38 @@ public class PaginasDaEmpresaTestes
     {
         var p = PaginasDaEmpresa.VisaoGeral(Contas(h: Segurando), Marco);
         Assert.StartsWith("Em março de 2027 você recolhe R$ 555,23 a menos por mês, e sobram R$ 69,71 a mais.", p.Resposta);
-        Assert.Equal("Isso mantendo o preço de hoje. Com o preço 6,5% maior, para repassar todo o imposto, sobram R$ 27.675,56.", p.Complemento);
+        Assert.Equal("Sem os impostos, as vendas rendem R$ 4.798,85 a menos, e compras e despesas, depois do crédito, custam R$ 4.868,56 a menos. "
+            + "Preço de hoje. Repassando tudo, o preço fica 6,5% maior e sobram R$ 27.675,56.", p.Complemento);
         Assert.Equal("Preço mantido", p.Tabela.Linhas[0].Texto);
+    }
+
+    [Fact]
+    public void Sem_compras_nenhuma_frase_fala_em_credito()
+    {
+        var soVende = Loja.Presumido with { Grupos = [Loja.Venda(100_000)] };
+        foreach (var h in new[] { H, Segurando })
+        {
+            var contas = Contas(soVende, h);
+            foreach (var periodo in new[] { Marco, "2029", "2033" })
+            {
+                Assert.DoesNotContain("crédito", PaginasDaEmpresa.VisaoGeral(contas, periodo).Complemento, StringComparison.Ordinal);
+                Assert.DoesNotContain("crédito", PaginasDaEmpresa.Vendas(contas, periodo).Complemento, StringComparison.Ordinal);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void O_motivo_da_sobra_fecha_com_a_diferenca(bool segurando)
+    {
+        var c = Contas(h: segurando ? Segurando : H);
+        foreach (var m in c.Resultado.Periodos)
+        {
+            var vendas = m.Valor("vendaSemImpostos") - c.Hoje.Valor("vendaSemImpostos");
+            var compras = m.CustoDepoisDoCredito - c.Hoje.CustoDepoisDoCredito;
+            Assert.InRange(m.Sobra - c.Hoje.Sobra - (vendas - compras), -0.02m, 0.02m);
+        }
     }
 
     [Fact]
@@ -82,7 +114,7 @@ public class PaginasDaEmpresaTestes
     {
         var p = PaginasDaEmpresa.Vendas(Contas(ComProdutos), Marco);
         Assert.Equal("Para sobrar o mesmo de hoje, seus preços mudam de +0,1% a +0,5% em março de 2027.", p.Resposta);
-        Assert.Equal("Repassando tudo, subiriam 6,5%.", p.Complemento);
+        Assert.Equal("Repassando tudo, subiriam 6,5%. Não precisa subir tanto: depois do crédito, as compras custam menos.", p.Complemento);
         Assert.Equal(["Potes de plástico", "18.000,00", "19.164,01", "+6,5%", "18.090,78", "+0,50%", ""], Linhas(p)[0]);
         Assert.Equal(["Toalhas de cozinha", "4.500,00", "4.791,01", "+6,5%", "4.504,82", "+0,11%", ""], Linhas(p)[4]);
         Assert.Equal("Total", p.Tabela.Linhas[^1].Titulo);

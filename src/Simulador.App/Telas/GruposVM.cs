@@ -94,6 +94,11 @@ public sealed class GruposVM : Observavel
 
     public FormularioVM Formulario { get; }
 
+    /// <summary>Só na lista de contratos, que sai em PDF.</summary>
+    public IdentificacaoVM? Relatorio { get; set; }
+
+    public bool PedeIdentificacao => Relatorio is not null;
+
     public IReadOnlyList<Opcao<Area>> Tipos => SaoContratos ? TiposDeContrato : TiposDeCompra;
 
     /// <summary>As áreas dos grupos desta lista.</summary>

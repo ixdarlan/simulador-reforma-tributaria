@@ -32,7 +32,7 @@ public static class CalculoDaEmpresa
         Periodo?[] periodos = [null, .. t.Periodos(h.InicioDaCobranca)];
         var linhas = periodos.Select(_ => new List<Linha>(comConta.Count)).ToArray();
         var revendeMonofasico = false;
-        var dasAMais = new SortedDictionary<string, Aviso>(StringComparer.Ordinal);
+        var doMonofasico = new SortedDictionary<string, Aviso>(StringComparer.Ordinal);
         var contas = ContasGuardadas.De(comConta, e, h, t);
         for (var n = 0; n < contas.Length; n++)
         {
@@ -49,7 +49,8 @@ public static class CalculoDaEmpresa
                 }
                 else if (aviso.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))
                 {
-                    dasAMais[aviso.Codigo] = aviso;
+                    // Um por texto: dois produtos podem pedir avisos diferentes com o mesmo código.
+                    doMonofasico[$"{aviso.Codigo}\n{aviso.Texto}"] = aviso;
                 }
                 else
                 {
@@ -57,7 +58,7 @@ public static class CalculoDaEmpresa
                 }
             }
         }
-        avisos.AddRange(dasAMais.Values);
+        avisos.AddRange(doMonofasico.Values);
         if (revendeMonofasico)
         {
             avisos.Add(new("monofasico-revenda", "Nos monofásicos que a empresa revende, o PIS e a Cofins de hoje vêm no preço do fornecedor e saem em março de 2027. A comparação usa o custo de compra de hoje: falta o novo preço do fornecedor."));
@@ -88,6 +89,9 @@ public static class CalculoDaEmpresa
     internal sealed record Linha(Grupo Grupo, decimal Preco, IReadOnlyList<Parcela> Impostos, Situacao Situacao, IReadOnlyList<LinhaDeMemoria> Memoria)
     {
         public decimal CreditoDoCliente { get; init; }
+
+        /// <summary>A conta do crédito e do custo de quem compra. Vazia quando ele não toma crédito.</summary>
+        public IReadOnlyList<LinhaDeMemoria> MemoriaDoComprador { get; init; } = [];
 
         /// <summary>O da nota, dê ele crédito ou não.</summary>
         public decimal Icms { get; init; }
@@ -227,9 +231,9 @@ public static class CalculoDaEmpresa
         var contas = Comparador.Periodos(g.Operacao, h, t);
         for (var i = 0; i < periodos.Count; i++)
         {
-            var conta = EhPorFora(e) && !periodos[i].EhTeste
-                ? SimplesForaDoDas.Venda(contas[i].PrecoFinal, g.Operacao, periodos[i], h, t)
-                : contas[i];
+            var conta = !EhPorFora(e) || periodos[i].EhTeste ? contas[i]
+                : h.Preco == HipoteseDePreco.RepassarTudo ? SimplesForaDoDas.VendaQueSobra(hoje.PrecoLiquido, g.Operacao, periodos[i], h, t)
+                : SimplesForaDoDas.Venda(contas[i].PrecoFinal, g.Operacao, periodos[i], h, t);
             // Segurando, o preço é o de hoje, e não o que a conta de trás para a frente conseguiu fechar.
             linhas.Add(Vendida(g, h.Preco == HipoteseDePreco.SegurarPreco ? NoPreco(conta, hoje.PrecoFinal) : conta, periodos[i].EhTeste, t));
         }
@@ -252,11 +256,15 @@ public static class CalculoDaEmpresa
         };
     }
 
-    private static Linha Vendida(Grupo g, Apuracao a, bool sistemaDeHoje, ITabelas t) =>
-        new(g, a.PrecoFinal, Parcelas(a.Tributos, a, g.Operacao.Vendedor == RegimeVendedor.SimplesNacional), a.Situacao, a.Memoria)
+    private static Linha Vendida(Grupo g, Apuracao a, bool sistemaDeHoje, ITabelas t)
+    {
+        var comprador = CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t);
+        return new(g, a.PrecoFinal, Parcelas(a.Tributos, a, g.Operacao.Vendedor == RegimeVendedor.SimplesNacional), a.Situacao, a.Memoria)
         {
-            CreditoDoCliente = CreditosDoComprador.Calcular(a, sistemaDeHoje, g.Operacao, t).Creditos,
+            CreditoDoCliente = comprador.Creditos,
+            MemoriaDoComprador = comprador.Memoria,
         };
+    }
 
     /// <summary>O preço de compra anda com o imposto do fornecedor, na medida do <see cref="DadosDaEmpresa.RepasseQueVale"/>, mesmo quando a empresa segura o dela.</summary>
     internal static List<Linha> DaCompra(Grupo g, DadosDaEmpresa e, Hipoteses h, ITabelas t)
@@ -309,13 +317,15 @@ public static class CalculoDaEmpresa
     };
 
     /// <summary>O DAS do mês é um só, sobre a receita somada: arredondar venda a venda daria outro número.</summary>
-    private static ImpostoDoMes Das(Periodo? p, decimal vendas, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    private static ImpostoDoMes Das(Periodo? p, decimal vendas, decimal monofasicas, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
         var periodo = p ?? t.Periodos(h.InicioDaCobranca)[0];
         var das = SimplesNacional.Calcular(e.Simples! with { ReceitaDoMes = vendas }, periodo, t, h.Arredondamento);
         var dentro = EhPorFora(e) && !periodo.EhTeste
             ? das.Valores.Where(v => v.Key is not (Tributo.Cbs or Tributo.IbsDoDas)).Sum(v => v.Value)
             : das.Total;
+        // Sobre a revenda de monofásicos, o PIS e a Cofins não entram. Depois do monofásico, o valor chega zero.
+        dentro -= new[] { Tributo.Pis, Tributo.Cofins }.Sum(x => Arredondamento.Dinheiro(monofasicas * Arredondamento.Fracao(das.Percentuais.GetValueOrDefault(x)), h.Arredondamento));
         return new(dentro, 0, Situacao.Oficial);
     }
 
@@ -339,6 +349,7 @@ public static class CalculoDaEmpresa
         var vendas = m.Somar("vendas", "Vendas do mês", Parcelar(vendidas, n => vendidas[n].Preco), "nenhuma venda", doPreco, deOnde);
         var compras = m.Somar("compras", "Compras e despesas do mês", Parcelar(compradas, n => compradas[n].Preco), "nenhuma compra", doPreco, deOnde);
 
+        var monofasicas = p?.EhTeste != false ? vendidas.Where(l => SimplesNacional.SemPisCofinsNoDas(l.Grupo.Operacao, t)).Sum(l => l.Preco) : 0;
         var (dasVendidas, dasCompradas) = (PorImposto(vendidas), PorImposto(compradas));
         var impostos = new SortedDictionary<Imposto, ImpostoDoMes>();
         foreach (var i in Enum.GetValues<Imposto>())
@@ -349,13 +360,14 @@ public static class CalculoDaEmpresa
                 continue;
             }
             var situacao = (Situacao)Math.Max((int)(debitos?.Situacao ?? default), (int)(creditos?.Situacao ?? default));
-            var mes = i == Imposto.Das ? Das(p, vendas, e, h, t) : new(debitos?.Soma ?? 0, creditos?.Soma ?? 0, situacao);
+            var mes = i == Imposto.Das ? Das(p, vendas, monofasicas, e, h, t) : new(debitos?.Soma ?? 0, creditos?.Soma ?? 0, situacao);
             impostos[i] = mes;
 
             var id = IdDe(i);
             if (i == Imposto.Das)
             {
-                m.Registrar($"{id}.debito", "DAS do mês", "o DAS de {0}", [Reais("vendas", vendas)], mes.Debito, mes.Situacao, LeiDe(i));
+                m.Registrar($"{id}.debito", "DAS do mês", monofasicas == 0 ? "o DAS de {0}" : "o DAS de {0}, sem o PIS e a Cofins sobre {1} de monofásicos",
+                    monofasicas == 0 ? [Reais("vendas", vendas)] : [Reais("vendas", vendas), Reais("revenda de monofásicos", monofasicas)], mes.Debito, mes.Situacao, LeiDe(i));
             }
             else
             {

@@ -1,10 +1,14 @@
 # Mudanças
 
-## 2.7.0 (em preparação)
+## 2.7.0 (em andamento)
+
+- O CSV de uma venda leva os avisos da tela e do PDF, em linhas novas no fim. As colunas não mudam.
+- A Visão geral mostra todos os períodos lado a lado, e as páginas da empresa exportam um arquivo novo, "Todos os períodos", com a empresa, as premissas e o que ficou fora da conta.
+- Quando a conta deixa algo de fora, a Visão geral diz "Parcial" no começo.
 
 **Simples com CBS e IBS por fora do DAS**
 
-- **Os números da empresa do Simples mudam em relação à 2.6.0, também dentro do DAS.** A conta passa a manter o preço de compra de hoje, e o campo "Repassam" fica desativado, com o valor guardado no arquivo. Exemplo (Anexo I, R$ 600.000,00 em 12 meses, vendas de R$ 50.000,00 e compras de R$ 32.000,00 por mês): em 2033, dentro do DAS, a sobra mensal mostrada passa de R$ 15.729,45 para R$ 14.405,02, a mesma de hoje; por fora, de R$ 13.274,39 para R$ 12.238,96.
+- **Os números da empresa do Simples mudam em relação à 2.6.0, também dentro do DAS.** A conta passa a manter o preço de compra de hoje, e o campo "Repassam" fica desativado, com o valor guardado no arquivo. Exemplo (Anexo I, R$ 600.000,00 em 12 meses, vendas de R$ 50.000,00 e compras de R$ 32.000,00 por mês): em 2033, dentro do DAS, a sobra mensal mostrada passa de R$ 15.729,45 para R$ 14.405,02, a mesma de hoje; por fora, de R$ 22.422,86 para R$ 21.387,42.
 - Com isso, a tela "Simples por fora" e a conta da empresa dão a mesma diferença entre ficar no DAS e sair, e as duas escrevem a premissa ao lado do número.
 - A tela "Simples por fora" conclui com o reajuste que empata e o reajuste máximo que o cliente aceita, como estimativa, e o crédito dos clientes segue a parte das vendas para empresas.
 
@@ -64,6 +68,12 @@ Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, most
 
 - Entre regimes diferentes, a diferença usa só os tributos que os dois lados calculam. IRPJ, CSLL e CPP, que só o DAS calcula, aparecem em linha à parte.
 - A ressalva "antes dos créditos das compras" vai também no CSV e nas cópias.
+
+**Simples por fora do DAS e contratos**
+
+- No contrato de quem é do Simples e paga CBS e IBS por fora do DAS, "Para sobrar igual" e "A cobrar a mais" passam a mostrar o reajuste que deixa sobrar o mesmo que hoje. Antes ficavam no preço de hoje e em zero.
+- Pela mesma causa, na conta da empresa "Repassar tudo" passa a subir o preço das vendas de quem está por fora, na página Vendas e nas que somam as vendas.
+- Na página Contratos, em contrato de venda de quem é do Simples, a tela avisa que os valores do PDF permitem estimar a receita da empresa. O PDF não muda.
 
 **Telas e busca**
 

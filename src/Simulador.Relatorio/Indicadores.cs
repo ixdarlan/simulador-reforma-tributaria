@@ -30,6 +30,12 @@ public sealed record Indicador(Medida Medida, string Titulo, decimal Valor, deci
     /// <summary>De que o valor é feito, quando ele se divide em camadas. Sem partes, o gráfico mostra a diferença contra hoje.</summary>
     public IReadOnlyList<SerieDoPeriodo>? Partes { get; init; }
 
+    /// <summary>
+    /// Sem camadas, os pontos são só o que passa de hoje ou falta para chegar nele, e o título precisa dizer.
+    /// Contra outra coisa, o número já é uma diferença e o nome dele já diz.
+    /// </summary>
+    public string TituloDoGrafico => Partes is null && Referencia == Referencia.DeHoje ? $"{Titulo}: diferença contra hoje" : $"{Titulo} em cada período";
+
     /// <summary>Nulo quando não há o que mostrar: sem imposto nenhum, ou igual a hoje em todos os períodos.</summary>
     public GeometriaDePontos? Geometria(int linhas) => Partes is null
         ? Serie.All(v => Math.Abs(v.Valor - Hoje) <= Tolerancia) ? null : GeometriaDePontos.Diferencas(Serie, Hoje, linhas)

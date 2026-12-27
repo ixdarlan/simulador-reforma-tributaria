@@ -122,6 +122,7 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
     private Dictionary<string, string> _rotulos = [];
     private IReadOnlyList<CustoDaProposta> _custos = [];
     private string? _falta;
+    private DateOnly _inicio;
     private TipoComprador _comprador = TipoComprador.LucroReal;
     private bool _revende = true;
 
@@ -212,6 +213,7 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
         }
         _rotulos = Propostas.ToDictionary(p => p.Letra, p => p.Rotulo);
         _custos = CompararFornecedores.Calcular(modelo, propostas!, venda.Hipoteses, Tabelas);
+        _inicio = venda.Hipoteses.InicioDaCobranca;
         _falta = CompararFornecedores.Falta(modelo, propostas!, venda.Hipoteses, Tabelas);
         return true;
     }
@@ -241,6 +243,10 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
         {
             apoio.Add("A reforma ainda não tem conta para este produto.");
         }
+        else if (PorQueOCreditoEMenor(agora) is { } motivo)
+        {
+            apoio.Add(motivo);
+        }
 
         LinhaDoQuadro Linha(string titulo, string letra, Func<CustoDaProposta, decimal> valor, string id, bool forte = false) =>
             new(titulo, [.. _custos.Where(c => c.Proposta.Nome == letra).Select(c => FormatoBr.Numero(valor(c)))], Forte: forte) { IdsDaMemoria = [id], Dona = letra };
@@ -265,6 +271,23 @@ public sealed class FornecedoresVM(SimuladorVM venda, TabelasEmbutidas tabelas) 
                 Referencia = new(a, $"igual à {_rotulos[a]}", $"que a {_rotulos[a]}"),
             },
             $"A {_rotulos[a]} e a {_rotulos[outra]} custam o mesmo em todos os períodos.");
+    }
+
+    // Só na reforma: hoje o PIS e a Cofins de fornecedor do Simples seguem outra regra (LC 214, art. 47, § 9º, II).
+    private string? PorQueOCreditoEMenor(IReadOnlyList<CustoDaProposta> agora)
+    {
+        if (Comprador is not (TipoComprador.LucroReal or TipoComprador.LucroPresumido)
+            || Tabelas.Periodos(_inicio).First(p => p.Id == Periodo).EhTeste)
+        {
+            return null;
+        }
+        var noSimples = agora.Where(c => c.Proposta is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: false }).Select(Nome).Order(StringComparer.Ordinal).ToList();
+        return noSimples.Count switch
+        {
+            0 => null,
+            1 => $"A {noSimples[0]} está no Simples: o crédito de CBS e IBS dela é só o que ela pagou dentro do DAS, bem menos que a alíquota cheia.",
+            _ => $"{Textos.Lista(noSimples)} estão no Simples: o crédito de CBS e IBS delas é só o que pagaram dentro do DAS, bem menos que a alíquota cheia.",
+        };
     }
 
     private string Nome(CustoDaProposta c) => _rotulos[c.Proposta.Nome];

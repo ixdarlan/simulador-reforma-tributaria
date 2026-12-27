@@ -77,7 +77,11 @@ public static partial class PaginasDaEmpresa
         SoAgora("Estoque", "estoque.parcela", PorQueDoEstoque(c, m));
         Area("Resultado", "sobra", "Antes de folha, IRPJ e CSLL");
 
-        return Avisar(c, new(resposta, CondicaoDoPreco(c, periodo), Estimativa, IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
+        if (Parcial(c))
+        {
+            resposta = "Parcial: " + Minuscula(resposta);
+        }
+        return Avisar(c, new(resposta, DeOndeVemASobra(c, m, CondicaoDoPreco(c, periodo)), Estimativa, IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
             new("Área", [Textos.NaRegua(CalculoHoje.Id), Textos.NaRegua(periodo), "Diferença"], linhas, "O que mexe")));
     }
 
@@ -98,6 +102,14 @@ public static partial class PaginasDaEmpresa
                     c.Empresa is { Regime: RegimeVendedor.SimplesNacional, PorForaDoDas: true } ? "" : "Para ver o preço que deixa sobrar o mesmo, o produto precisa ter o mesmo nome em Vendas e em Compras.")
                 : ($"Para sobrar o mesmo de hoje, {Mudam(mudancas)} em {quando}.",
                     subiriam == 0 ? "Repassando tudo, eles ficariam iguais." : $"Repassando tudo, {(subiriam > 0 ? "subiriam" : "cairiam")} {UmaCasa(Math.Abs(subiriam))}.");
+
+        // As duas colunas de diferença não batem por causa do crédito das compras.
+        if (mudancas.Count > 0 && m.Creditos > 0 && subiriam != 0 && !c.Periodo(periodo)!.EhTeste)
+        {
+            complemento += " " + (subiriam > 0 && mudancas.Max() < subiriam ? "Não precisa subir tanto: depois do crédito, as compras custam menos."
+                : subiriam > 0 && mudancas.Min() > subiriam ? "Precisa subir mais: mesmo com o crédito, as compras custam mais."
+                : "A diferença entre as duas colunas é o efeito do crédito das compras.");
+        }
 
         LinhaDaPagina Linha(Grupo g)
         {
@@ -184,7 +196,7 @@ public static partial class PaginasDaEmpresa
         var mudou = m.ARecolher - hoje.ARecolher;
         var resposta = $"Você recolhe {Reais(m.ARecolher)} por mês em {Quando(m)}: {(Igual(mudou) ? "o mesmo de hoje" : AMais(mudou))}.";
         var oIcms = Recolhe(m, Imposto.Icms) - Recolhe(hoje, Imposto.Icms);
-        var doSaldo = $"Além disso, sobram {Reais(m.SaldoCredor)} de crédito, a devolver no prazo da lei.";
+        var doSaldo = $"Além disso, o crédito das compras passa do imposto em {Reais(m.SaldoCredor)}. É saldo credor, a devolver no prazo da lei.";
         var complemento = p.EhTeste ? "Os impostos de hoje continuam valendo."
             : oIcms > 0.02m && c.Hipoteses.NovosNaBaseDoIcmsEIss ? $"O ICMS sobe {Reais(oIcms)}, porque CBS e IBS entram na base dele. Esse ponto ainda está em aberto."
             : m.SaldoCredor > 0 ? doSaldo
@@ -313,11 +325,35 @@ public static partial class PaginasDaEmpresa
         var preco = $"{UmaCasa(Math.Abs(mudou))} {(mudou > 0 ? "maior" : "menor")}";
         if (c.Segura)
         {
-            return $"Isso mantendo o preço de hoje. Com o preço {preco}, para repassar todo o imposto, sobram {Reais(repassando.Sobra)}.";
+            return $"Preço de hoje. Repassando tudo, o preço fica {preco} e sobram {Reais(repassando.Sobra)}.";
         }
         var diferenca = segurando.Sobra - hoje.Sobra;
         var perto = Math.Abs(diferenca) <= Math.Abs(hoje.Sobra) / 100 ? "quase o mesmo" : AMais(diferenca) + " que hoje";
-        return $"Isso com o preço {preco}. Mantendo o preço de hoje, sobram {Reais(segurando.Sobra)}, {perto}.";
+        return $"Preço {preco}. Mantendo o de hoje, sobram {Reais(segurando.Sobra)}, {perto}.";
+    }
+
+    /// <summary>
+    /// A sobra muda pelo que as vendas rendem sem os impostos e pelo que as compras custam depois do crédito.
+    /// Sem dizer qual dos dois, pagar mais imposto e sobrar mais parece engano.
+    /// </summary>
+    private static string DeOndeVemASobra(ContasDaEmpresa c, MesDaEmpresa m, string condicao)
+    {
+        var hoje = c.Hoje;
+        var sobra = m.Sobra - hoje.Sobra;
+        if (c.Periodo(m.Periodo)!.EhTeste || Igual(sobra))
+        {
+            return condicao;
+        }
+        var vendas = m.Valor("vendaSemImpostos") - hoje.Valor("vendaSemImpostos");
+        var compras = m.CustoDepoisDoCredito - hoje.CustoDepoisDoCredito;
+        var credito = m.Creditos > 0 ? "depois do crédito, " : "";
+        var custam = $"compras e despesas{(m.Creditos > 0 ? ", depois do crédito," : "")} custam {AMais(compras)}";
+        var motivo = Igual(vendas)
+            ? $"A sobra a {(sobra > 0 ? "mais" : "menos")} vem das compras: {credito}compras e despesas custam {AMais(compras)}."
+            : Igual(compras) ? $"A diferença vem das vendas: sem os impostos, elas rendem {AMais(vendas)}."
+            : $"Sem os impostos, as vendas rendem {AMais(vendas)}, e {custam}.";
+        var noPreco = !c.Segura && m.ARecolher - hoje.ARecolher > Indicador.Tolerancia && sobra > 0 ? "O imposto a mais entra no preço. " : "";
+        return $"{noPreco}{motivo} {condicao}".TrimEnd();
     }
 
     private static string PorQueDasCompras(ContasDaEmpresa c, MesDaEmpresa m)
@@ -409,8 +445,7 @@ public static partial class PaginasDaEmpresa
         {
             Levar("saldo-credor");
         }
-        Levar("simples-monofasico");
-        Levar("simples-monofasico-bebidas");
+        avisos.AddRange(c.Resultado.Avisos.Where(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal)).Select(a => a.Texto));
         Levar("monofasico-revenda");
         DaEfd(c.Resultado.Avisos, avisos);
         return avisos;
@@ -452,13 +487,22 @@ public static partial class PaginasDaEmpresa
             return ["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS."];
         }
         var venda = CalculoDaEmpresa.ParaAConta(contrato, c.Empresa, c.Tabelas).Operacao;
-        // O DAS só sai a mais enquanto há monofásico: contrato que começa depois não leva o aviso.
+        // Sem a resposta, ou sem a conta de quem fabrica, o DAS de hoje pode estar errado. Contrato que começa depois do monofásico não leva o aviso.
         var alcanca = contrato.Vigencia is not { } v || v.Inicio < c.Hipoteses.InicioDaCobranca;
         // O motivo é assunto da empresa, e não de quem recebe o PDF.
-        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))
+        return alcanca && Comparador.AvisosDaEmpresa(venda, c.Hipoteses, c.Tabelas).Any(a => a.Codigo is "simples-monofasico-bebidas" or "simples-monofasico-fabrica" or "simples-monofasico-confirmar")
             ? ["Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado."]
             : [];
     }
+
+    /// <summary>
+    /// Os números do contrato de quem é do Simples saem da alíquota efetiva do DAS, e quem recebe o PDF pode estimar a receita.
+    /// Vai só para a tela. Vazio quando não há o que avisar.
+    /// </summary>
+    public static string AvisoAntesDoPdf(DadosDaEmpresa e, Grupo contrato) =>
+        e.Regime == RegimeVendedor.SimplesNacional && contrato.Area == Area.ContratosDeVenda
+            ? "Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar."
+            : "";
 
     // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
     private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";

@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Simulador.App.Base;
 using Simulador.App.Controles;
 using Simulador.App.Telas;
@@ -13,7 +15,39 @@ public partial class ResultadoDaVenda : UserControl
     // De onde a pessoa saiu para a conta, para o Esc levar de volta.
     private (Aba Aba, TabelaNaTela Tabela)? _origem;
 
-    public ResultadoDaVenda() => InitializeComponent();
+    public ResultadoDaVenda()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, e) =>
+        {
+            if (e.OldValue is SimuladorVM antes)
+            {
+                antes.PropertyChanged -= AoTrocarDeConta;
+            }
+            if (e.NewValue is SimuladorVM agora)
+            {
+                agora.PropertyChanged += AoTrocarDeConta;
+            }
+        };
+    }
+
+    // Entre hoje e o período, a linha aberta muda de lugar e cresce com os nomes e as normas: continua à vista.
+    private void AoTrocarDeConta(object? quem, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SimuladorVM.ContaDeHoje))
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+            {
+                foreach (var lista in new[] { ListaDaMemoria, ListaAoLado })
+                {
+                    if (lista.IsVisible && lista.SelectedItem is not null)
+                    {
+                        Rolar(lista);
+                    }
+                }
+            });
+        }
+    }
 
     private SimuladorVM Venda => (SimuladorVM)DataContext;
 
@@ -32,7 +66,7 @@ public partial class ResultadoDaVenda : UserControl
         {
             // O foco não saiu do número: quem não vê a coluna do lado precisa ouvir o que mudou nela.
             Rolar(ListaAoLado);
-            Leitor.Dizer(ListaAoLado, ((LinhaNaTela)ListaAoLado.SelectedItem).Leitura);
+            Leitor.Dizer(ListaAoLado, ((LinhaNaTela)ListaAoLado.SelectedItem).LeituraEscolhida);
         }
         else
         {

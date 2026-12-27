@@ -281,12 +281,16 @@ public class EmpresaTestes
         Iguais(Enumerable.Repeat(14405.02m, 6), Cobrados.Select(p => Mes(r, p).Sobra));
     }
 
+    /// <summary>
+    /// Repassando, o preço sobe até a venda deixar o mesmo de hoje (R$ 54.819,13 em março de 2027), e o crédito das compras
+    /// fica com a empresa, como nos outros regimes. Com o preço de dentro do DAS, o número saía sem repasse nenhum.
+    /// </summary>
     [Fact]
     public void E7_loja_no_Simples_por_fora()
     {
         var r = CalculoDaEmpresa.Calcular(Loja.NoSimples with { PorForaDoDas = true }, H, T);
-        Iguais([5168.71m, 5110.09m, 5266.59m, 5399.60m, 5510.36m, 5761.04m], Cobrados.Select(p => Mes(r, p).ARecolher));
-        Iguais([12831.29m, 12889.91m, 12733.41m, 12600.40m, 12489.64m, 12238.96m], Cobrados.Select(p => Mes(r, p).Sobra));
+        Iguais([5908.42m, 5886.32m, 6243.34m, 6594.18m, 6939.05m, 8890.27m], Cobrados.Select(p => Mes(r, p).ARecolher));
+        Iguais([16910.76m, 17091.53m, 17557.51m, 18026.65m, 18498.76m, 21387.42m], Cobrados.Select(p => Mes(r, p).Sobra));
         Assert.Equal(14405.02m, Mes(r, "2027-01").Sobra);
     }
 

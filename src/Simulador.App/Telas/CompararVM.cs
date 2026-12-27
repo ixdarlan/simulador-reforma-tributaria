@@ -174,7 +174,7 @@ public sealed class CompararVM : FerramentaVM
                 : new(titulo, [.. _linhas.Select(_ => NaoCalculado)], Apoio: true);
         }
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
-        return new(resposta, complemento + DasAMais(),
+        return new(resposta, complemento + BebidaNoSimples() + MonofasicoSemConta(),
             UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], linhas),
             serie.Length == 0 ? null : new(Medida.Impostos, "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
@@ -193,15 +193,22 @@ public sealed class CompararVM : FerramentaVM
     /// <summary>"R$ 45,92 a menos", ou "o mesmo".</summary>
     private static string Contra(decimal diferenca) => diferenca == 0 ? "o mesmo" : $"{FormatoBr.Reais(Math.Abs(diferenca))} {(diferenca > 0 ? "a mais" : "a menos")}";
 
-    private string DasAMais()
+    /// <summary>Em bebidas no Simples, sem saber se é varejo, o DAS de hoje pode estar a mais.</summary>
+    private string BebidaNoSimples()
     {
-        var mes = Comparador.UltimoMesDoMonofasico(_a.Hipoteses);
-        string Lados(string codigo) => string.Join(" e de ", new[] { ("A", _a), ("B", _b) }
-            .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo == codigo))
+        var quais = string.Join(" e de ", new[] { ("A", _a), ("B", _b) }
+            .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo == "simples-monofasico-bebidas"))
             .Select(x => x.Item1));
-        var (certos, seVarejo) = (Lados("simples-monofasico"), Lados("simples-monofasico-bebidas"));
-        return (certos.Length == 0 ? "" : $" Até {mes}, o DAS de {certos} está a mais: o PIS e a Cofins do monofásico saem dele, e o programa ainda não separa.")
-            + (seVarejo.Length == 0 ? "" : $" Se a venda de bebidas de {seVarejo} é no varejo, o DAS está a mais até {mes}.");
+        return quais.Length == 0 ? "" : $" Se a venda de bebidas de {quais} é no varejo, o DAS de hoje é menor que o mostrado: responda atacado ou varejo em Revenda.";
+    }
+
+    /// <summary>Monofásico que o programa não calcula no Simples: o de quem fabrica ou importa e o que falta confirmar.</summary>
+    private string MonofasicoSemConta()
+    {
+        var quais = string.Join(" e de ", new[] { ("A", _a), ("B", _b) }
+            .Where(x => Comparador.AvisosDaEmpresa(x.Item2.Operacao, x.Item2.Hipoteses, Tabelas).Any(a => a.Codigo is "simples-monofasico-fabrica" or "simples-monofasico-confirmar"))
+            .Select(x => x.Item1));
+        return quais.Length == 0 ? "" : $" O DAS de {quais} pode estar errado: há PIS e Cofins de monofásico que o programa não calcula no Simples.";
     }
 
     private void Carregar(Caso caso)

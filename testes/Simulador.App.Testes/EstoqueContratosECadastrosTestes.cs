@@ -277,6 +277,43 @@ public sealed class EstoqueContratosECadastrosTestes
     });
 
     [Fact]
+    public void Contrato_do_Simples_por_fora_mostra_o_reajuste_na_tela_e_no_CSV() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        var k = ComContrato(vm, janela);
+        k.Preco = PrecoDoContrato.MaisImpostos;
+
+        // Act
+        vm.Empresa.Regime = RegimeVendedor.SimplesNacional;
+        vm.Empresa.PorForaDoDas = true;
+        EmDia(vm);
+
+        // Assert
+        Assert.Contains(" a mais até 12/2033", Resposta(vm));
+        var marco = vm.Ferramenta!.Tabela!.Linhas.First(l => l.Titulo.StartsWith("mar", StringComparison.OrdinalIgnoreCase));
+        Assert.NotEqual(("10.000,00", "0,00"), (marco.Celulas[0], marco.Celulas[1]));
+        // Neste CSV, as colunas são as da tabela, e cada período é uma linha.
+        static string NaPlanilha(string numero) => numero.Replace(".", "", StringComparison.Ordinal);
+        Assert.Contains($"\r\n{marco.Titulo};{NaPlanilha(marco.Celulas[0])};{NaPlanilha(marco.Celulas[1])};", vm.Ferramenta.Csv());
+    });
+
+    [Fact]
+    public void Contrato_de_venda_de_quem_e_do_Simples_avisa_na_tela_antes_do_PDF() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        // Arrange
+        ComContrato(vm, janela);
+        bool Avisa() => Palco.Dentro<TextBlock>(Resultado(janela)).Any(t => t.IsVisible && t.Text == "Os valores deste PDF permitem estimar a receita da empresa. Confira antes de enviar.");
+        var noRegimeNormal = Avisa();
+
+        // Act
+        vm.Empresa.Regime = RegimeVendedor.SimplesNacional;
+        EmDia(vm);
+
+        // Assert
+        Assert.Equal((false, true, true), (noRegimeNormal, Avisa(), vm.TemPdf));
+    });
+
+    [Fact]
     public void Data_que_nao_da_para_entender_e_dita_ao_lado_do_campo() => Palco.Abrir(1280, (vm, janela) =>
     {
         var k = ComContrato(vm, janela);
@@ -323,17 +360,32 @@ public sealed class EstoqueContratosECadastrosTestes
     });
 
     [Fact]
-    public void PDF_do_contrato_cabe_em_uma_pagina() => Palco.Abrir(1280, (vm, janela) =>
+    public void PDF_do_contrato_tem_a_tabela_em_uma_pagina_e_a_conta_depois() => Palco.Abrir(1280, (vm, janela) =>
     {
         ComContrato(vm, janela);
         var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
-        var pdf = Encoding.Latin1.GetString(((ContratosVM)vm.Ferramenta!).Pdf(new(2026, 12, 26), File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf"))));
+        var (normal, forte) = (File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
+        var contratos = (ContratosVM)vm.Ferramenta!;
+        var soATabela = Encoding.Latin1.GetString(RelatorioPdf.Gerar(contratos.Folha() with { Memorias = [] }, new("1.0.0", "2026-12-23", new(2026, 12, 26)), normal, forte));
+        var pdf = Encoding.Latin1.GetString(contratos.Pdf(new(2026, 12, 26), normal, forte));
+        Assert.Contains("/Count 1 >>", soATabela);
         Assert.StartsWith("%PDF", pdf);
-        Assert.Contains("/Count 1", pdf);
+        Assert.DoesNotContain("/Count 1 >>", pdf);
         if (Environment.GetEnvironmentVariable("GRAVAR_PDF") is { Length: > 0 } onde)
         {
             File.WriteAllBytes(onde, Encoding.Latin1.GetBytes(pdf));
         }
+    });
+
+    [Fact]
+    public void O_responsavel_do_PDF_e_o_mesmo_na_venda_e_no_contrato() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Venda.Relatorio.Responsavel = "Ana Souza";
+
+        ComContrato(vm, janela);
+
+        var campo = Assert.Single(Palco.Dentro<TextBox>(janela.Conteudo), t => t.IsVisible && AutomationProperties.GetName(t) == "Responsável que o PDF do contrato identifica");
+        Assert.Equal("Ana Souza", campo.Text);
     });
 
     /// <summary>O PDF pode ir ao cliente ou ao fornecedor: não leva o que a empresa vende e compra. A tela continua dizendo.</summary>

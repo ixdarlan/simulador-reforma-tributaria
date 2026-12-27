@@ -65,6 +65,20 @@ public class PontosTestes
     }
 
     [Fact]
+    public void O_titulo_diz_quando_os_pontos_mostram_so_a_diferenca()
+    {
+        ValorDoPeriodo[] serie = [new("2026", 1000, false), new("2033", 951.85m, false)];
+        var preco = new Indicador(Medida.PrecoFinal, "Preço final", 951.85m, -48.15m, 1000, serie);
+        var impostos = preco with { Titulo = "Impostos", Partes = Series("1 1") };
+        // Contra outra coisa, o título já diz a diferença, e o valor é ela.
+        var entreDuas = preco with { Titulo = "Impostos de B menos os de A", Referencia = new("A", "igual a A", "que A") };
+
+        Assert.Equal("Preço final: diferença contra hoje", preco.TituloDoGrafico);
+        Assert.Equal("Impostos em cada período", impostos.TituloDoGrafico);
+        Assert.Equal("Impostos de B menos os de A em cada período", entreDuas.TituloDoGrafico);
+    }
+
+    [Fact]
     public void Nada_muda_nao_tem_grafico() =>
         Assert.Null(GeometriaDePontos.Diferencas([.. Periodos.Select(p => new ValorDoPeriodo(p, 744.15m, false))], 744.15m, 22));
 

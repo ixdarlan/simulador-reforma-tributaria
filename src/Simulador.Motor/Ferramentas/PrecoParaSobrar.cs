@@ -60,7 +60,7 @@ public static class PrecoParaSobrar
 
     // A soma da repartição, e não a alíquota efetiva: na faixa do teto do ISS, os percentuais da lei não fecham 100%.
     private static decimal DoSimples(Operacao op, Periodo p, ITabelas t) =>
-        1 / (1 - Fracao(SimplesNacional.Calcular(op.Simples!, p, t).Percentuais.Values.Sum()));
+        1 / (1 - Fracao(SimplesNacional.NoDas(op, p, t)));
 
     /// <summary>
     /// A fórmula de uma vez só erra por centavos, porque cada imposto arredonda sozinho. Ela dá o ponto de partida:

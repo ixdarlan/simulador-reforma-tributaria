@@ -14,12 +14,24 @@ public sealed record LinhaNaTela(string Id, string Titulo, string Conta, string 
     public LinhaNaTela(LinhaDeMemoria l)
         : this(l.Id, l.Titulo, Textos.SemQuebra(Textos.Conta(l)), Textos.Valor(l), l.Situacao, l.Fontes)
     {
+        (EmPalavras, PorQue) = (Textos.EmPalavras(l), Textos.PorQue(l));
     }
+
+    /// <summary>Só a linha escolhida mostra: o nome de cada número e, em algumas, o motivo.</summary>
+    public string EmPalavras { get; init; } = "";
+
+    public string PorQue { get; init; } = "";
+
+    public bool TemPalavras => EmPalavras.Length > 0;
+
+    public bool TemPorQue => PorQue.Length > 0;
 
     public string NomeDaSituacao => Situacao.Nome();
 
     /// <summary>O que o leitor de tela diz.</summary>
     public string Leitura => $"{Titulo}: {Conta}, igual a {Valor}, {NomeDaSituacao}";
+
+    public string LeituraEscolhida => TemPalavras ? $"{Titulo}: {Conta} {EmPalavras}, igual a {Valor}, {NomeDaSituacao}. {PorQue}".TrimEnd() : Leitura;
 }
 
 /// <summary>A página Uma venda, sem saber desenhar.</summary>
@@ -35,10 +47,19 @@ public sealed class SimuladorVM : Observavel
     public SimuladorVM(TabelasEmbutidas tabelas)
     {
         _tabelas = tabelas;
-        Formulario = new FormularioVM(tabelas);
+        Formulario = new FormularioVM(tabelas) { Relatorio = Relatorio };
         Hipoteses = new HipotesesVM();
         Formulario.Mudou += Esperar;
         Hipoteses.Mudou += Esperar;
+        // O nome do cliente não muda a conta, mas muda o que a tela avisa sobre o PDF.
+        Relatorio.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IdentificacaoVM.Cliente))
+            {
+                Avisar(nameof(AvisoDoPdf));
+                Avisar(nameof(TemAvisoDoPdf));
+            }
+        };
         Calcular();
     }
 
@@ -50,7 +71,15 @@ public sealed class SimuladorVM : Observavel
 
     public FormularioVM Formulario { get; }
 
+    /// <summary>De quem o PDF fala e quem o assina. Não vai para o arquivo nem muda a conta.</summary>
+    public IdentificacaoVM Relatorio { get; } = new();
+
     public HipotesesVM Hipoteses { get; }
+
+    /// <summary>O que a pessoa precisa ler antes de mandar o PDF a alguém. Fica só na tela. Vazio quando não há.</summary>
+    public string AvisoDoPdf => TemConta ? RelatorioPdf.AvisoAntesDoPdf(Operacao!, Relatorio.Cliente) : "";
+
+    public bool TemAvisoDoPdf => AvisoDoPdf.Length > 0;
 
     public Operacao? Operacao { get; private set; }
 
@@ -333,7 +362,19 @@ public sealed class SimuladorVM : Observavel
     public string ParaSalvar() => ArquivoDeCaso.Escrever(Caso);
 
     public byte[] Pdf(DateTime agora, byte[] normal, byte[] forte) =>
-        RelatorioPdf.Gerar(Operacao!, HipotesesDaConta, Resultado!, Periodo, h => Comparador.Comparar(Operacao!, h, _tabelas), new(VersaoDoPrograma, _tabelas.Versao, agora), normal, forte);
+        RelatorioPdf.Gerar(Operacao!, HipotesesDaConta, Resultado!, Periodo, h => Comparador.Comparar(Operacao!, h, _tabelas), Identificar(agora), normal, forte);
+
+    private Identificacao Identificar(DateTime agora)
+    {
+        var produto = Operacao!.Produto is { } codigo ? _tabelas.Busca.PorCodigo(codigo, Operacao.CategoriaDoSeletivo, Operacao.Classificacao) : null;
+        return new(VersaoDoPrograma, _tabelas.Versao, agora)
+        {
+            Cliente = Relatorio.Cliente,
+            Responsavel = Relatorio.Responsavel,
+            Produto = produto?.Nome,
+            Codigo = produto?.CodigoComSigla,
+        };
+    }
 
     public string TabelaParaColar() => Exportacao.TabelaParaColar(TodosOsPeriodos ? TabelaDoResultado.Montar(Resultado!) : TabelaDoResultado.Montar(Resultado!, Periodo));
 

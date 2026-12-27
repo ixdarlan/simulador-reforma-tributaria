@@ -101,6 +101,13 @@ public abstract class AreaVM : FerramentaVM
         return texto.ToString();
     }
 
+    /// <summary>O que a tela mostra. A planilha da página continua sendo a do período.</summary>
+    protected virtual PaginaDaEmpresa NaTela(ContasDaEmpresa c) => _pagina(c, Periodo, PaginasDaEmpresa.LinhasNaTela);
+
+    /// <summary>O arquivo com todos os períodos, o mesmo de qualquer página da empresa.</summary>
+    public string CsvDeTodos() => PaginasDaEmpresa.TransicaoEmCsv(Empresa.Contas!, SimuladorVM.VersaoDoPrograma,
+        FormatoBr.Data(DateOnly.ParseExact(Tabelas.Versao, "yyyy-MM-dd")));
+
     protected override void Partir(Caso venda, Caso? antes)
     {
     }
@@ -126,7 +133,7 @@ public abstract class AreaVM : FerramentaVM
         {
             return Falta;
         }
-        var p = _pagina(Empresa.Contas!, Periodo, PaginasDaEmpresa.LinhasNaTela);
+        var p = NaTela(Empresa.Contas!);
         _limite = p.Limite;
         return new(p.Resposta, p.Complemento, p.Tabela.Linhas.Count == 0 ? null : ParaQuadro(p.Tabela), Numeros: p.Numeros);
     }
@@ -145,7 +152,22 @@ public abstract class AreaVM : FerramentaVM
 }
 
 public sealed class VisaoGeralVM(SimuladorVM venda, TabelasEmbutidas tabelas, EmpresaVM empresa)
-    : AreaVM(venda, tabelas, empresa, (c, p, _) => PaginasDaEmpresa.VisaoGeral(c, p));
+    : AreaVM(venda, tabelas, empresa, (c, p, _) => PaginasDaEmpresa.VisaoGeral(c, p))
+{
+    private bool _todos;
+
+    public override string Acao => !TemConta ? "" : _todos ? "Ver só o período escolhido" : "Ver todos os períodos";
+
+    public override string DicaDaAcao => "De hoje a 2033, lado a lado";
+
+    public override void Agir()
+    {
+        _todos = !_todos;
+        Calcular();
+    }
+
+    protected override PaginaDaEmpresa NaTela(ContasDaEmpresa c) => _todos ? PaginasDaEmpresa.Transicao(c, Periodo) : base.NaTela(c);
+}
 
 public sealed class VendasVM(SimuladorVM venda, TabelasEmbutidas tabelas, EmpresaVM empresa)
     : AreaVM(venda, tabelas, empresa, PaginasDaEmpresa.Vendas)
@@ -231,6 +253,8 @@ public sealed class ContratosVM : AreaVM
 
     public override bool TemPdf => TemConta;
 
+    public override string Aviso => TemPdf && Empresa.Contas!.Contrato(Id(Empresa)) is { } k ? PaginasDaEmpresa.AvisoAntesDoPdf(Empresa.Contas.Empresa, k.Contrato) : "";
+
     // O contrato acabado de adicionar ainda não está na conta.
     protected override bool TemOQueCalcular => Empresa.Contas is { } c && Empresa.Contratos.Escolhido is { } k && c.Empresa.Grupos.Any(g => g.Id == k.Grupo.Id);
 
@@ -241,7 +265,7 @@ public sealed class ContratosVM : AreaVM
         : [];
 
     public byte[] Pdf(DateTime agora, byte[] normal, byte[] forte) =>
-        RelatorioPdf.Gerar(Folha(), new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora), normal, forte);
+        RelatorioPdf.Gerar(Folha(), new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora) { Responsavel = Venda.Relatorio.Responsavel }, normal, forte);
 
     /// <summary>O PDF pode ir ao cliente ou ao fornecedor: os avisos vão sem os dados da empresa.</summary>
     internal FolhaDeTabela Folha()
@@ -249,8 +273,10 @@ public sealed class ContratosVM : AreaVM
         var c = Empresa.Contas!;
         var id = Id(Empresa);
         var k = c.Contrato(id)!;
-        return RelatorioDoContrato.Folha(k, PaginasDaEmpresa.Contrato(c, id, Periodo), c.Hipoteses, PaginasDaEmpresa.AvisosDoContrato(c, k.Contrato),
-            h => new ContasDaEmpresa(c.Empresa, h, Tabelas).Contrato(id));
+        var op = k.Contrato.Operacao;
+        var produto = op.Produto is { } codigo ? Tabelas.Busca.PorCodigo(codigo, op.CategoriaDoSeletivo, op.Classificacao) : null;
+        return RelatorioDoContrato.Folha(k, PaginasDaEmpresa.Contrato(c, id, Periodo), Periodo, c.Hipoteses, PaginasDaEmpresa.AvisosDoContrato(c, k.Contrato),
+            h => new ContasDaEmpresa(c.Empresa, h, Tabelas).Contrato(id), produto);
     }
 
     protected override IReadOnlyList<LinhaDeMemoria> MemoriaDe(string periodo, string dona) =>

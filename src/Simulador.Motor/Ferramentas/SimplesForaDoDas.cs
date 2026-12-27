@@ -131,6 +131,28 @@ public static class SimplesForaDoDas
         };
     }
 
+    /// <summary>
+    /// A venda por fora que deixa sobrar <paramref name="liquido"/>: o repasse de tudo. O preço de dentro do DAS não serve,
+    /// porque lá ele não muda, e por fora CBS e IBS pesam mais.
+    /// </summary>
+    public static Apuracao VendaQueSobra(decimal liquido, Operacao op, Periodo p, Hipoteses h, ITabelas t)
+    {
+        // Tudo é proporcional ao preço. Uma venda grande dá a proporção sem o ruído do centavo.
+        const decimal referencia = 1_000_000;
+        var parte = Venda(referencia, op, p, h, t).PrecoLiquido / referencia;
+        var conta = Venda(Dinheiro(liquido / parte, h.Arredondamento), op, p, h, t);
+        IReadOnlyList<Fonte> metodo = [t.Norma("metodo")];
+        return conta with
+        {
+            Memoria = [.. conta.Memoria.Select(l => l.Id != "precoFinal" ? l : l with
+            {
+                Formula = "{0} ÷ {1}",
+                Operandos = [Reais("o que precisa sobrar, como hoje", liquido), Porcento("parte do preço que sobra", decimal.Round(parte * 100, 4))],
+                Fontes = metodo,
+            })],
+        };
+    }
+
     /// <summary>CBS e IBS de um preço que já os contém. O ICMS e o ISS de dentro do DAS saem da base (ponto A16).</summary>
     private static Apuracao Novos(decimal preco, Operacao op, Periodo p, Hipoteses h, ITabelas t)
     {
