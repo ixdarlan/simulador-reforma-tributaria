@@ -265,7 +265,7 @@ public sealed class ContratosVM : AreaVM
         : [];
 
     public byte[] Pdf(DateTime agora, byte[] normal, byte[] forte) =>
-        RelatorioPdf.Gerar(Folha(), new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora), normal, forte);
+        RelatorioPdf.Gerar(Folha(), new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora) { Responsavel = Venda.Relatorio.Responsavel }, normal, forte);
 
     /// <summary>O PDF pode ir ao cliente ou ao fornecedor: os avisos vão sem os dados da empresa.</summary>
     internal FolhaDeTabela Folha()
@@ -273,8 +273,10 @@ public sealed class ContratosVM : AreaVM
         var c = Empresa.Contas!;
         var id = Id(Empresa);
         var k = c.Contrato(id)!;
-        return RelatorioDoContrato.Folha(k, PaginasDaEmpresa.Contrato(c, id, Periodo), c.Hipoteses, PaginasDaEmpresa.AvisosDoContrato(c, k.Contrato),
-            h => new ContasDaEmpresa(c.Empresa, h, Tabelas).Contrato(id));
+        var op = k.Contrato.Operacao;
+        var produto = op.Produto is { } codigo ? Tabelas.Busca.PorCodigo(codigo, op.CategoriaDoSeletivo, op.Classificacao) : null;
+        return RelatorioDoContrato.Folha(k, PaginasDaEmpresa.Contrato(c, id, Periodo), Periodo, c.Hipoteses, PaginasDaEmpresa.AvisosDoContrato(c, k.Contrato),
+            h => new ContasDaEmpresa(c.Empresa, h, Tabelas).Contrato(id), produto);
     }
 
     protected override IReadOnlyList<LinhaDeMemoria> MemoriaDe(string periodo, string dona) =>

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Simulador.App.Controles;
@@ -39,6 +40,38 @@ public sealed class EntradaTestes
 
         Assert.Equal(pergunta, f.VerRevendaNoSimples);
         Assert.Equal(0, Entrada(janela).RolagemDoFormulario.ScrollableHeight);
+    });
+
+    [Fact]
+    public void Os_nomes_do_relatorio_ficam_recolhidos_ate_serem_pedidos() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var entrada = Entrada(janela);
+        var aoAbrir = entrada.CampoCliente.IsVisible;
+
+        entrada.BotaoIdentificar.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Palco.Assentar();
+        entrada.CampoCliente.Text = "Padaria Exemplo";
+        Palco.Assentar();
+
+        Assert.False(aoAbrir);
+        Assert.True(entrada.CampoCliente.IsVisible && entrada.CampoResponsavel.IsVisible);
+        Assert.Equal("Padaria Exemplo", vm.Venda.Relatorio.Cliente);
+    });
+
+    [Fact]
+    public void No_Simples_a_tela_avisa_quando_o_PDF_vai_identificar_o_cliente() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.Venda.Formulario.Vendedor = RegimeVendedor.SimplesNacional;
+        vm.Venda.EmDia();
+        Palco.Assentar();
+        var tela = Palco.Dentro<ResultadoDaVenda>(janela.Conteudo).Single();
+        var semCliente = tela.AvisoDaConta.IsVisible;
+
+        vm.Venda.Relatorio.Cliente = "Padaria Exemplo";
+        Palco.Assentar();
+
+        Assert.False(semCliente);
+        Assert.True(tela.AvisoDaConta.IsVisible);
     });
 
     [Theory]

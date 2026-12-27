@@ -7,7 +7,19 @@
         <Border Style="{StaticResource Moldura}">
             <ScrollViewer x:Name="RolagemDoFormulario" Style="{StaticResource RolagemNoRespiro}" ScrollChanged="Rolou">
                 <StackPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
-                    <TextBlock Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="{Binding Titulo}" />
+                    <DockPanel Margin="{StaticResource Abaixo6}">
+                        <!-- Na linha do título, para o formulário continuar cabendo sem rolar -->
+                        <Button x:Name="BotaoIdentificar" DockPanel.Dock="Right" Style="{StaticResource Ligacao}" FontSize="{StaticResource LetraPequena}" Content="{Binding Relatorio.Acao}" Click="Identificar" Visibility="{Binding PedeIdentificacao, Converter={StaticResource Ver}}" ToolTip="Cliente e responsável que o relatório em PDF leva" />
+                        <TextBlock Style="{StaticResource Trecho}" Margin="0" Text="{Binding Titulo}" />
+                    </DockPanel>
+                    <StackPanel Visibility="{Binding IdentificacaoAberta, Converter={StaticResource Ver}}">
+                        <c:Campo Nome="Cliente">
+                            <TextBox x:Name="CampoCliente" MaxLength="80" Text="{Binding Relatorio.Cliente, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cliente que o relatório identifica" />
+                        </c:Campo>
+                        <c:Campo Nome="Responsável" Margin="{StaticResource Abaixo6}">
+                            <TextBox x:Name="CampoResponsavel" MaxLength="80" Text="{Binding Relatorio.Responsavel, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Responsável que o relatório identifica" />
+                        </c:Campo>
+                    </StackPanel>
                     <c:Segmento HorizontalAlignment="Stretch" Margin="{StaticResource Abaixo4}" AutomationProperties.Name="{Binding Titulo}">
                         <RadioButton Content="Mercadoria" IsChecked="{Binding Mercadoria}" AutomationProperties.Name="Mercadoria" />
                         <RadioButton Content="Serviço" IsChecked="{Binding Servico}" AutomationProperties.Name="Serviço" />

@@ -34,7 +34,7 @@ Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os imp
 - **No Simples, vale pagar CBS e IBS por fora do DAS?** O que muda por mês, para você e para o seu cliente.
 - **E se fosse outro regime, estado ou produto?** Duas vendas lado a lado, em um arquivo só.
 - **E a empresa inteira?** Vendas, compras, imposto a recolher, caixa e o que sobra no mês. Os produtos entram um a um, colados do Excel ou abertos de uma planilha .xlsx ou .csv.
-- **O contrato aguenta até 2033?** Quanto sobra a menos com o preço travado, em um PDF de uma página.
+- **O contrato aguenta até 2033?** Quanto sobra a menos com o preço travado, em um PDF com a tabela na primeira página e a conta de um mês, período a período, nas seguintes.
 - **O estoque e as máquinas dão crédito?** Quanto, e até quando pedir.
 - **Que código vai na nota?** O cClassTrib de uma lista inteira de produtos, com o artigo da lei.
 - **De onde saiu este número?** A conta, a norma e o link.

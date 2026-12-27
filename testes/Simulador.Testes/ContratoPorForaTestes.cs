@@ -58,7 +58,7 @@ public class ContratoPorForaTestes
         var pagina = PaginasDaEmpresa.Contrato(contas, Contrato.Id, "2027-03");
 
         // Act
-        var folha = RelatorioDoContrato.Folha(contas.Contrato(Contrato.Id)!, pagina, H, null, _ => null);
+        var folha = RelatorioDoContrato.Folha(contas.Contrato(Contrato.Id)!, pagina, "2027-03", H, null, _ => null);
 
         // Assert
         var marco = pagina.Tabela.Linhas.Single(l => l.Titulo.StartsWith("mar", StringComparison.OrdinalIgnoreCase));

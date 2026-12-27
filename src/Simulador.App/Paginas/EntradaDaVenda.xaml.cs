@@ -47,6 +47,16 @@ public partial class EntradaDaVenda : UserControl
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => CampoFrete.Focus());
     }
 
+    private void Identificar(object quem, RoutedEventArgs e)
+    {
+        var relatorio = Venda.Relatorio!;
+        relatorio.Aberta = !relatorio.Aberta;
+        if (relatorio.Aberta)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, () => CampoCliente.Focus());
+        }
+    }
+
     // A lista dos achados fica logo abaixo do campo, por cima da página.
     private void Abriu(object quem, DependencyPropertyChangedEventArgs e) => PorNoLugar();
 
