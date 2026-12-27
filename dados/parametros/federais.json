@@ -146,6 +146,174 @@
       "fontes": [
         "lc224"
       ]
+    },
+    {
+      "id": "pis.mono.perfumaria.2026",
+      "valor": "2.2",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Perfumaria e higiene na indústria e no importador",
+      "fontes": [
+        "l10147"
+      ]
+    },
+    {
+      "id": "cofins.mono.perfumaria.2026",
+      "valor": "10.3",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Perfumaria e higiene na indústria e no importador",
+      "fontes": [
+        "l10147"
+      ]
+    },
+    {
+      "id": "pis.mono.remedios.2026",
+      "valor": "2.1",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Remédios na indústria e no importador",
+      "fontes": [
+        "l10147"
+      ]
+    },
+    {
+      "id": "cofins.mono.remedios.2026",
+      "valor": "9.9",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Remédios na indústria e no importador",
+      "fontes": [
+        "l10147"
+      ]
+    },
+    {
+      "id": "pis.mono.autopecas.2026",
+      "valor": "2.3",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Autopeça vendida pela indústria ao comércio ou ao consumidor",
+      "fontes": [
+        "l10485"
+      ]
+    },
+    {
+      "id": "cofins.mono.autopecas.2026",
+      "valor": "10.8",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Autopeça vendida pela indústria ao comércio ou ao consumidor",
+      "fontes": [
+        "l10485"
+      ]
+    },
+    {
+      "id": "pis.mono.autopecasMenor.2026",
+      "valor": "1.65",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Autopeça vendida pela indústria a fabricante",
+      "fontes": [
+        "l10485"
+      ]
+    },
+    {
+      "id": "cofins.mono.autopecasMenor.2026",
+      "valor": "7.6",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Autopeça vendida pela indústria a fabricante",
+      "fontes": [
+        "l10485"
+      ]
+    },
+    {
+      "id": "pis.mono.pneus.2026",
+      "valor": "2",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Pneus e câmaras na indústria e no importador",
+      "fontes": [
+        "l10485"
+      ]
+    },
+    {
+      "id": "cofins.mono.pneus.2026",
+      "valor": "9.5",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Pneus e câmaras na indústria e no importador",
+      "fontes": [
+        "l10485"
+      ]
+    },
+    {
+      "id": "pis.mono.bebidasFrias.2026",
+      "valor": "2.32",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Bebidas frias vendidas a fabricante ou atacadista",
+      "fontes": [
+        "l13097"
+      ]
+    },
+    {
+      "id": "cofins.mono.bebidasFrias.2026",
+      "valor": "10.68",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Bebidas frias vendidas a fabricante ou atacadista",
+      "fontes": [
+        "l13097"
+      ]
+    },
+    {
+      "id": "pis.mono.bebidasFriasMenor.2026",
+      "valor": "1.86",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Bebidas frias vendidas a varejista ou consumidor",
+      "fontes": [
+        "l13097"
+      ]
+    },
+    {
+      "id": "cofins.mono.bebidasFriasMenor.2026",
+      "valor": "8.54",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Bebidas frias vendidas a varejista ou consumidor",
+      "fontes": [
+        "l13097"
+      ]
     }
   ]
 }

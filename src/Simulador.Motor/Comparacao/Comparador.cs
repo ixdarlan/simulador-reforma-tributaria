@@ -31,7 +31,7 @@ public static class Comparador
 
     /// <summary>O que o PIS e a Cofins desta venda têm de diferente do que a EFD declarou. Vazio quando nada.</summary>
     public static IReadOnlyList<Aviso> AvisosDaEfd(Operacao op, Hipoteses h, ITabelas t) =>
-        [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), t).Where(a => a.Codigo == "pis-cofins-efd")];
+        [.. AvisosDoPisCofins.Da(op, CalculoHoje.Calcular(op, h, t), h, t).Where(a => a.Codigo == "pis-cofins-efd")];
 
     /// <summary>Nulo quando a venda pode ser calculada.</summary>
     public static string? MotivoSemConta(Operacao op, Hipoteses h, ITabelas t)
@@ -41,7 +41,7 @@ public static class Comparador
         {
             return classe.MotivoSemConta;
         }
-        if (PisCofinsDeHoje.Da(op, t).Pendencia is { } semResposta)
+        if (PisCofinsDeHoje.Da(op, t, h).Pendencia is { } semResposta)
         {
             return semResposta;
         }
@@ -82,7 +82,7 @@ public static class Comparador
         Avisar(servico && simples && t.RegraDoServico(op.Produto) is not null, "simples-sem-iss", "O DAS desta conta traz a parte do ISS, que este serviço não paga. Confira o anexo e as regras do Simples para ele.");
         Avisar(simples && op.Simples!.Receita12Meses > SimplesNacional.Sublimite, "sublimite", "Nessa faixa, ICMS, ISS e IBS não entram no DAS. Esta conta mostra só a parte de dentro.");
         Avisar(!simples && CalculoHoje.AliquotaDoIpi(op) != 0, "ipi", "O IPI vai a zero quando a CBS começa, menos para produtos da Zona Franca. A lista ainda não saiu.");
-        avisos.AddRange(AvisosDoPisCofins.Da(op, hoje, t));
+        avisos.AddRange(AvisosDoPisCofins.Da(op, hoje, h, t));
         return avisos;
     }
 }

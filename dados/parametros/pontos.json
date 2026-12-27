@@ -233,6 +233,12 @@
       "duvida": "Se um contrato entre particulares pode ser revisto por causa da reforma",
       "enquantoIsso": "Mostra o tamanho da diferença, sem dizer que há direito.",
       "decide": "Justiça"
+    },
+    {
+      "codigo": "A41",
+      "duvida": "Se o corte de 10% da LC 224 alcança a revenda de produtos monofásicos",
+      "enquantoIsso": "Não aplica o corte. Dá para trocar em Hipóteses.",
+      "decide": "Receita"
     }
   ]
 }

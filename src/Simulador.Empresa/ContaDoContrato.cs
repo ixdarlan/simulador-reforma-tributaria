@@ -42,7 +42,7 @@ public sealed class ContaDoContrato
     /// <summary>O contrato precisa ter conta: quem chama confere antes.</summary>
     public static ContaDoContrato Calcular(Grupo contrato, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
-        var g = CalculoDaEmpresa.DaEmpresa(contrato, e);
+        var g = CalculoDaEmpresa.ParaAConta(contrato, e, t);
         // Na compra, quem vende é o fornecedor: o Simples por fora desta empresa não é o dele.
         var quemVende = g.Area == Area.ContratosDeCompra ? e with { PorForaDoDas = false } : e;
         var repassando = CalculoDaEmpresa.DaVenda(g, quemVende, h with { Preco = HipoteseDePreco.RepassarTudo }, t);

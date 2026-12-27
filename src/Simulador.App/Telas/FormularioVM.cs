@@ -7,6 +7,12 @@ using Simulador.Relatorio;
 namespace Simulador.App.Telas;
 
 /// <summary>As linhas da lista de PIS e Cofins. Os cinco últimos têm o nome de <see cref="PisCofinsHoje"/>.</summary>
+public enum EscolhaDaRevenda { NaoSei, Atacado, Varejo }
+
+public enum EscolhaDaAtividade { NaoSei, Fabricante, Atacado, Varejo }
+
+public enum EscolhaDaZonaFranca { NaoSei, Sim, Nao }
+
 public enum EscolhaDoPisCofins { PelaRegra, DaLei, ComoNaEfd, Normal, Zero, ZeroComCorte, Informado, Cumulativo }
 
 /// <summary>O erro de cada campo. Campo certo devolve texto vazio.</summary>
@@ -40,6 +46,7 @@ public sealed class FormularioVM : Observavel
     public static readonly IReadOnlyDictionary<string, string> NomesDosCampos = new Dictionary<string, string>
     {
         ["Valor"] = "Valor",
+        ["Revenda"] = "Atacado ou varejo",
         ["Frete"] = "Frete",
         ["Seguro"] = "Seguro",
         ["Outras"] = "Outras",
@@ -88,6 +95,8 @@ public sealed class FormularioVM : Observavel
     private PisCofinsHoje _pisCofins;
     private string? _marcaDoPisCofins;
     private (string Marca, PisCofinsHoje Modo)? _daEfd;
+    private TipoDeRevenda? _revenda;
+    private AtividadeDoComprador? _atividade;
     private (string? Regra, bool DaEfd, IReadOnlyList<Opcao<EscolhaDoPisCofins>> Lista)? _escolhasDoPisCofins;
     private ServicoSemIss? _semIss;
     private string _origem = "SP", _destino = "SP", _textoDaBusca = "";
@@ -244,6 +253,71 @@ public sealed class FormularioVM : Observavel
     public RegimeVendedor Vendedor { get => _vendedor; set => Escolher(ref _vendedor, value); }
 
     public PapelDoVendedor Papel { get => _papel; set => Escolher(ref _papel, value); }
+
+    // O WPF trata nulo como "nada escolhido": a falta de resposta precisa de um valor próprio.
+    public EscolhaDaRevenda RevendaEscolhida
+    {
+        get => _revenda is { } r ? (EscolhaDaRevenda)((int)r + 1) : EscolhaDaRevenda.NaoSei;
+        set => Escolher(ref _revenda, value == EscolhaDaRevenda.NaoSei ? null : (TipoDeRevenda)((int)value - 1));
+    }
+
+    public EscolhaDaAtividade AtividadeEscolhida
+    {
+        get => _atividade is { } a ? (EscolhaDaAtividade)((int)a + 1) : EscolhaDaAtividade.NaoSei;
+        set => Escolher(ref _atividade, value == EscolhaDaAtividade.NaoSei ? null : (AtividadeDoComprador)((int)value - 1));
+    }
+
+    /// <summary>"Sim" deixa a venda com o que a EFD declarou. "Não" devolve o produto à regra.</summary>
+    public EscolhaDaZonaFranca ZonaFrancaEscolhida
+    {
+        get => EscolhaDaZonaFranca.NaoSei;
+        set
+        {
+            if (value != EscolhaDaZonaFranca.NaoSei && VerZonaFranca)
+            {
+                if (value == EscolhaDaZonaFranca.Sim)
+                {
+                    _marcaDoPisCofins = "operacao.zonaFranca";
+                }
+                else
+                {
+                    (_marcaDoPisCofins, _pisCofins) = (null, PisCofinsHoje.Normal);
+                }
+                AvisarTudo();
+                Mudou?.Invoke(nameof(PisCofins));
+            }
+        }
+    }
+
+    public static IReadOnlyList<Opcao<EscolhaDaRevenda>> Revendas { get; } =
+        [new(EscolhaDaRevenda.NaoSei, "Não sei"), new(EscolhaDaRevenda.Atacado, "Atacado"), new(EscolhaDaRevenda.Varejo, "Varejo")];
+
+    public static IReadOnlyList<Opcao<EscolhaDaAtividade>> Atividades { get; } =
+        [new(EscolhaDaAtividade.NaoSei, "Não sei"), new(EscolhaDaAtividade.Fabricante, "Fabricante"), new(EscolhaDaAtividade.Atacado, "Atacadista"), new(EscolhaDaAtividade.Varejo, "Varejista")];
+
+    public static IReadOnlyList<Opcao<EscolhaDaZonaFranca>> RespostasDaZonaFranca { get; } =
+        [new(EscolhaDaZonaFranca.NaoSei, "Não sei"), new(EscolhaDaZonaFranca.Sim, "Sim"), new(EscolhaDaZonaFranca.Nao, "Não")];
+
+    // O tipo de monofásico cuja regra está valendo. Nulo quando vale uma escolha da pessoa ou o benefício daquela venda.
+    private string? TipoDoMonofasico => !ForaDoSimples || RegraDoProduto is not { Tipo: { } tipo, Confirmar: var confirmar } ? null
+        : PisCofinsEscolhido switch
+        {
+            EscolhaDoPisCofins.PelaRegra when !confirmar => tipo,
+            EscolhaDoPisCofins.DaLei => tipo,
+            EscolhaDoPisCofins.ComoNaEfd when _marcaDoPisCofins?.StartsWith("declarado", StringComparison.Ordinal) == true => tipo,
+            _ => null,
+        };
+
+    public bool VerRevenda => Papel == PapelDoVendedor.Revende && TipoDoMonofasico is not null;
+
+    public bool VerAtividade => VerUsoDaCompra && TipoDoMonofasico switch
+    {
+        "bebidasFrias" => Papel != PapelDoVendedor.Revende || _revenda == TipoDeRevenda.Atacado,
+        "autopecas" => Papel != PapelDoVendedor.Revende,
+        _ => false,
+    };
+
+    public bool VerZonaFranca => Papel != PapelDoVendedor.Revende && _marcaDoPisCofins == "declarado.05" && TipoDoMonofasico is "perfumaria" or "autopecas" or "pneus";
 
     public TipoComprador Comprador { get => _comprador; set => Escolher(ref _comprador, value); }
 
@@ -573,6 +647,8 @@ public sealed class FormularioVM : Observavel
             Desconto = Ler("Desconto"),
             Vendedor = Vendedor,
             Papel = Mercadoria ? Papel : PapelDoVendedor.Revende,
+            Revenda = Mercadoria && Papel == PapelDoVendedor.Revende ? _revenda : null,
+            AtividadeDoComprador = Mercadoria && VerUsoDaCompra ? _atividade : null,
             ProdutoImportado = VerImportado && ProdutoImportado,
             Comprador = Comprador,
             CompradorRevende = VerUsoDaCompra && CompradorRevende,
@@ -615,6 +691,7 @@ public sealed class FormularioVM : Observavel
         _revende = op.CompradorRevende || !op.CompradorEhEmpresa;
         (_origem, _destino, _pisCofins, _icmsInterestadual) = (op.Origem, op.Destino, op.Hoje.PisCofins, op.Hoje.IcmsInterestadual);
         _marcaDoPisCofins = op.Hoje.RegraDoPisCofins;
+        (_revenda, _atividade) = (op.Revenda, op.AtividadeDoComprador);
         _daEfd = _marcaDoPisCofins is { } marca && DaEfd(marca) ? (marca, _pisCofins) : null;
         _textos["Valor"] = FormatoBr.Numero(op.Valor);
         (_textos["Frete"], _textos["Seguro"], _textos["Outras"], _textos["Desconto"]) = (N(op.Frete), N(op.Seguro), N(op.Outras), N(op.Desconto));

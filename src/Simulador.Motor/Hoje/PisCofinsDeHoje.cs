@@ -6,7 +6,7 @@ namespace Simulador.Motor;
 /// </summary>
 internal sealed record PisCofinsDeHoje(PisCofinsHoje Modo, Parametro<decimal> Pis, Parametro<decimal> Cofins)
 {
-    public const string Manual = "manual", Declarado = "declarado", DaOperacao = "operacao";
+    public const string Manual = "manual", Declarado = "declarado", DaOperacao = "operacao", Bebidas = "bebidasFrias";
 
     /// <summary>A regra do produto que valeu. Nulo: valeu o que está na venda.</summary>
     public RegraDoPisCofins? Regra { get; private init; }
@@ -18,7 +18,8 @@ internal sealed record PisCofinsDeHoje(PisCofinsHoje Modo, Parametro<decimal> Pi
     public static string? Marca(Operacao op) =>
         op.Hoje.RegraDoPisCofins?.Split('.')[0] ?? (op.Hoje.PisCofins == PisCofinsHoje.Normal ? null : Manual);
 
-    public static PisCofinsDeHoje Da(Operacao op, ITabelas t)
+    /// <param name="h">Só o corte na revenda de monofásicos pesa aqui. Sem as hipóteses, vale o padrão.</param>
+    public static PisCofinsDeHoje Da(Operacao op, ITabelas t, Hipoteses? h = null)
     {
         var daVenda = DaVenda(op, t);
         // No Simples o produto não muda o DAS, e em serviço não há regra por NBS.
@@ -34,13 +35,13 @@ internal sealed record PisCofinsDeHoje(PisCofinsHoje Modo, Parametro<decimal> Pi
         if (marca is not (null or Declarado))
         {
             return t.RegraDoPisCofinsPorId(marca) is { Tratamento: not TratamentoDoPisCofins.Escolher } confirmada
-                ? PelaRegra(op, confirmada, t)
+                ? Aplicar(op, confirmada, t, h)
                 : daVenda with { Pendencia = "Falta dizer o PIS e a Cofins deste produto: esta versão não conhece a resposta gravada no arquivo. Escolha a alíquota em PIS e Cofins." };
         }
         return t.RegraDoPisCofins(op.Produto) switch
         {
             null => daVenda,
-            { Confirmar: false, Tratamento: not TratamentoDoPisCofins.Escolher } regra => PelaRegra(op, regra, t),
+            { Confirmar: false, Tratamento: not TratamentoDoPisCofins.Escolher } regra => Aplicar(op, regra, t, h),
             { } regra => daVenda with { Pendencia = Pergunta(regra) },
         };
     }
@@ -60,17 +61,77 @@ internal sealed record PisCofinsDeHoje(PisCofinsHoje Modo, Parametro<decimal> Pi
             new("cofins.informado", op.Hoje.CofinsInformado, Situacao.Informado, regra, fontes));
     }
 
-    private static PisCofinsDeHoje PelaRegra(Operacao op, RegraDoPisCofins regra, ITabelas t)
+    private static PisCofinsDeHoje Aplicar(Operacao op, RegraDoPisCofins regra, ITabelas t, Hipoteses? h) => regra.Tratamento == TratamentoDoPisCofins.Monofasico
+        ? Monofasico(op, regra, t, h)
+        : Zerado(op, regra, t, semCorte: regra.Tratamento == TratamentoDoPisCofins.Zero,
+            situacao: regra.Tratamento == TratamentoDoPisCofins.Zero ? Situacao.Oficial : null);
+
+    /// <param name="situacao">Nulo: a da alíquota na tabela.</param>
+    private static PisCofinsDeHoje Zerado(Operacao op, RegraDoPisCofins regra, ITabelas t, bool semCorte, Situacao? situacao)
     {
-        var semCorte = regra.Tratamento == TratamentoDoPisCofins.Zero;
         var modo = semCorte ? PisCofinsHoje.Zero : PisCofinsHoje.ZeroComCorte;
         Parametro<decimal> DaLei(Parametro<decimal> p) => p with
         {
-            Situacao = semCorte ? Situacao.Oficial : p.Situacao,
+            Situacao = situacao ?? p.Situacao,
             Regra = $"{regra.Nome} ({regra.Lei})",
             Fontes = regra.Fontes,
         };
         return new(modo, DaLei(t.Pis(op.Vendedor, modo)), DaLei(t.Cofins(op.Vendedor, modo))) { Regra = regra };
+    }
+
+    // A indústria e o importador pagam a alíquota própria. A revenda não paga, menos a de bebidas no atacado.
+    private static PisCofinsDeHoje Monofasico(Operacao op, RegraDoPisCofins regra, ITabelas t, Hipoteses? h)
+    {
+        var daVenda = DaVenda(op, t);
+        var industria = op.Papel != PapelDoVendedor.Revende;
+        if (!industria && op.Revenda is null)
+        {
+            return daVenda with { Pendencia = $"Falta dizer o PIS e a Cofins deste produto: {regra.Nome} têm alíquota própria ({regra.Lei}). Você fabrica ou importa, vende no atacado ou vende no varejo?" };
+        }
+        if (!industria && (op.Revenda == TipoDeRevenda.Varejo || regra.Tipo != Bebidas))
+        {
+            // Não aplicar o corte é uma leitura da lei, e aplicar é outra.
+            return Zerado(op, regra, t, semCorte: h?.CorteNaRevendaDeMonofasicos != true, situacao: Situacao.Interpretacao);
+        }
+        // O CST 05 da indústria serve para a venda à Zona Franca, que é zero, e a EFD não separa.
+        if (industria && op.Hoje.RegraDoPisCofins == "declarado.05" && regra.Tipo is "perfumaria" or "autopecas" or "pneus")
+        {
+            return daVenda with { Pendencia = "Falta dizer o PIS e a Cofins deste produto: esta venda vai para a Zona Franca de Manaus ou para uma área de livre comércio? Escolha em PIS e Cofins." };
+        }
+        var dependeDoComprador = regra.Tipo is Bebidas or "autopecas";
+        if (dependeDoComprador && op.CompradorEhEmpresa && op.AtividadeDoComprador is null)
+        {
+            return DentroDoDeclarado(op, regra, t)
+                ?? daVenda with { Pendencia = $"Falta dizer o que o comprador faz: a alíquota de PIS e Cofins de {regra.Nome} muda se ele fabrica, vende no atacado ou no varejo." };
+        }
+        var menor = regra.Tipo switch
+        {
+            Bebidas => !op.CompradorEhEmpresa || op.AtividadeDoComprador == AtividadeDoComprador.Varejo,
+            "autopecas" => op.CompradorEhEmpresa && op.AtividadeDoComprador == AtividadeDoComprador.Fabricante,
+            _ => false,
+        };
+        var (pis, cofins) = t.PisCofinsMonofasico(regra.Tipo!, menor);
+        return new(PisCofinsHoje.Informado, pis with { Fontes = regra.Fontes }, cofins with { Fontes = regra.Fontes }) { Regra = regra };
+    }
+
+    // A EFD já traz a mistura de compradores: entre as duas alíquotas, vale a declarada.
+    private static PisCofinsDeHoje? DentroDoDeclarado(Operacao op, RegraDoPisCofins regra, ITabelas t)
+    {
+        if (op.Hoje.RegraDoPisCofins != Declarado || op.Hoje.PisCofins != PisCofinsHoje.Informado)
+        {
+            return null;
+        }
+        var (um, outro) = (t.PisCofinsMonofasico(regra.Tipo!, menor: true).Pis.Valor, t.PisCofinsMonofasico(regra.Tipo!, menor: false).Pis.Valor);
+        if (op.Hoje.PisInformado < Math.Min(um, outro) || op.Hoje.PisInformado > Math.Max(um, outro))
+        {
+            return null;
+        }
+        var declarado = DaVenda(op, t);
+        return declarado with
+        {
+            Pis = declarado.Pis with { Situacao = Situacao.Interpretacao, Regra = "Declarado na EFD", Fontes = regra.Fontes },
+            Cofins = declarado.Cofins with { Situacao = Situacao.Interpretacao, Regra = "Declarado na EFD", Fontes = regra.Fontes },
+        };
     }
 
     private static string Pergunta(RegraDoPisCofins regra) => regra.Tratamento == TratamentoDoPisCofins.Escolher

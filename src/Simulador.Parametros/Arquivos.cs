@@ -23,7 +23,7 @@ internal sealed record ArquivoDoSeletivo(List<SeletivoJson> Produtos);
 
 internal sealed record ArquivoDoPisCofins(List<RegraDoPisCofinsJson> Regras);
 
-internal sealed record RegraDoPisCofinsJson(string Id, string Nome, string Lei, string Tratamento, bool Confirmar, List<string> Fontes, List<AlcanceJson> Ncm);
+internal sealed record RegraDoPisCofinsJson(string Id, string Nome, string Lei, string Tratamento, bool Confirmar, List<string> Fontes, List<AlcanceJson> Ncm, string? Tipo = null);
 
 internal sealed record SeletivoJson(string Id, string Nome, List<string> Ncm, List<string>? Exceto, bool Especial, string? MotivoSemConta, List<ParametroJson> Parametros);
 

@@ -7,17 +7,27 @@ internal static class AvisosDoPisCofins
 {
     private static readonly NumberFormatInfo Br = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
 
-    public static IEnumerable<Aviso> Da(Operacao op, Apuracao hoje, ITabelas t)
+    public static IEnumerable<Aviso> Da(Operacao op, Apuracao hoje, Hipoteses h, ITabelas t)
     {
         if (op.Vendedor == RegimeVendedor.SimplesNacional || op.Tipo != TipoOperacao.Mercadoria)
         {
             yield break;
         }
-        var usado = PisCofinsDeHoje.Da(op, t);
+        var usado = PisCofinsDeHoje.Da(op, t, h);
         if (usado.Regra is { } regra)
         {
-            var quanto = usado.Modo == PisCofinsHoje.Zero ? "alíquota zero" : "alíquota zero com o corte de 10% da LC 224";
+            var quanto = usado.Modo switch
+            {
+                PisCofinsHoje.Zero => "alíquota zero",
+                PisCofinsHoje.ZeroComCorte => "alíquota zero com o corte de 10% da LC 224",
+                _ => "alíquota própria do produto",
+            };
             yield return new("pis-cofins-regra", $"PIS e Cofins pela regra do produto: {quanto} ({regra.Lei}: {regra.Nome}).");
+        }
+        // Trocar o imposto de hoje por zero sem mexer no custo faz a reforma parecer pior do que é.
+        if (usado is { Regra.Tipo: not null, Pendencia: null } && op.Papel == PapelDoVendedor.Revende && usado.Modo != PisCofinsHoje.Informado)
+        {
+            yield return new("monofasico-revenda", "O PIS e a Cofins deste produto já vêm no preço do fornecedor e saem em março de 2027. A comparação com a reforma usa o custo de compra de hoje: falta o novo preço do fornecedor.");
         }
         if (DaEfd(op, hoje, usado, t) is { } texto)
         {
@@ -41,7 +51,7 @@ internal static class AvisosDoPisCofins
         {
             return null;
         }
-        if (usado.Regra is null)
+        if (usado.Regra is null || usado.Pendencia is not null)
         {
             // Antes da 2.6.0, a alíquota do CST 02 era calculada errada, e o arquivo não guarda a base para refazer.
             if (op.Hoje.RegraDoPisCofins == "declarado.antigo" && op.Hoje.PisCofins == PisCofinsHoje.Informado)
@@ -57,12 +67,25 @@ internal static class AvisosDoPisCofins
         {
             return null;
         }
+        if (antes < depois && antes > 0)
+        {
+            return "A EFD traz este produto com alíquota menor que a da lei. A conta usa a lei. Confira com o contador.";
+        }
+        if (antes < depois && usado.Modo != PisCofinsHoje.ZeroComCorte)
+        {
+            return "A EFD traz este produto com alíquota zero, e pela lei ele paga. A conta usa a lei. Confira com o contador.";
+        }
         if (antes < depois)
         {
             return "A EFD traz este produto com alíquota zero. Pela lei, ele paga 10% da alíquota normal, e esse corte não aparece no item da EFD (NT 012/2026). A conta usa a lei.";
         }
         var pago = hoje.Memoria.First(l => l.Id == "basePisCofins").Valor * antes / 100;
-        var daLei = depois == 0 ? "zero" : "de 10% da normal";
+        var daLei = usado.Modo switch
+        {
+            PisCofinsHoje.Zero => "zero",
+            PisCofinsHoje.ZeroComCorte => "de 10% da normal",
+            _ => $"de {depois.ToString("0.##", Br)}%",
+        };
         return $"A EFD traz este produto como tributado (R$ {pago.ToString("#,##0.00", Br)}). Pela lei, a alíquota é {daLei}. A conta usa a lei. Confira com o contador: pode haver imposto pago a mais.";
     }
 }

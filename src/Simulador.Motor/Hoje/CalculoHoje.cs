@@ -45,7 +45,7 @@ public static class CalculoHoje
         m.Registrar("basePisCofins", "Base de PIS e Cofins", op.PagaIcms || (op.PagaIss && h.IssForaDoPisCofins) ? "{0} − {1}" : "{0}",
             [Reais("valor da operação", vo), Reais(imposto, icms + iss)], basePisCofins, op.PagaIss ? Situacao.EmDisputa : Situacao.Oficial, leiDaBase);
 
-        var (pis, cofins) = AliquotasDePisCofins(op, t);
+        var (pis, cofins) = AliquotasDePisCofins(op, t, h);
         conta.Cobrar(Tributo.Pis, "PIS", "{0} × {1}", basePisCofins, pis.Valor, pis.Situacao, pis.Fontes);
         conta.Cobrar(Tributo.Cofins, "Cofins", "{0} × {1}", basePisCofins, cofins.Valor, cofins.Situacao, cofins.Fontes);
 
@@ -72,9 +72,9 @@ public static class CalculoHoje
     internal static decimal Interestadual(Operacao op, ITabelas t) =>
         op.Hoje.IcmsInterestadual ?? t.IcmsInterestadual(op.Origem, op.Destino, op.ProdutoImportado);
 
-    internal static (Parametro<decimal> Pis, Parametro<decimal> Cofins) AliquotasDePisCofins(Operacao op, ITabelas t)
+    internal static (Parametro<decimal> Pis, Parametro<decimal> Cofins) AliquotasDePisCofins(Operacao op, ITabelas t, Hipoteses h)
     {
-        var usado = PisCofinsDeHoje.Da(op, t);
+        var usado = PisCofinsDeHoje.Da(op, t, h);
         return (usado.Pis, usado.Cofins);
     }
 

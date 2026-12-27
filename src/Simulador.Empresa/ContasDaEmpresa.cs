@@ -81,7 +81,7 @@ public sealed class ContasDaEmpresa
         return partes.Length == 1 ? k.MemoriaDoTotal() : k.MemoriaDoMes(periodo, PaginasDaEmpresa.Travado(partes[0]) == dona);
     }
 
-    public string? MotivoSemConta(Grupo g) => Comparador.MotivoSemConta(CalculoDaEmpresa.DaEmpresa(g, Empresa).Operacao, Hipoteses, Tabelas);
+    public string? MotivoSemConta(Grupo g) => Comparador.MotivoSemConta(CalculoDaEmpresa.ParaAConta(g, Empresa, Tabelas).Operacao, Hipoteses, Tabelas);
 
     /// <summary>A conta do mês ou, com o grupo, só a dele.</summary>
     public IReadOnlyList<LinhaDeMemoria> Memoria(string periodo, string grupo = "")

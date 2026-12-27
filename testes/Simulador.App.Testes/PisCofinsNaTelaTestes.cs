@@ -82,4 +82,58 @@ public sealed class PisCofinsNaTelaTestes
         Assert.Equal(EscolhaDoPisCofins.ComoNaEfd, f.PisCofinsEscolhido);
         Assert.Null(Marca(f));
     }
+
+    [Fact]
+    public void Monofasico_na_revenda_pergunta_atacado_ou_varejo()
+    {
+        var f = Com("33030010");
+
+        var antes = (f.VerRevenda, f.RevendaEscolhida, f.VerAtividade, f.VerZonaFranca);
+        f.RevendaEscolhida = EscolhaDaRevenda.Varejo;
+        var venda = f.Montar(new())!;
+
+        Assert.Equal((true, EscolhaDaRevenda.NaoSei, false, false), antes);
+        Assert.Equal(TipoDeRevenda.Varejo, venda.Revenda);
+        Assert.Null(Comparador.MotivoSemConta(venda, new(), T));
+    }
+
+    [Fact]
+    public void Bebida_para_empresa_pergunta_o_que_o_comprador_faz()
+    {
+        var f = Com("22021000");
+        f.Papel = PapelDoVendedor.Fabrica;
+        f.Comprador = TipoComprador.LucroReal;
+
+        var (verRevenda, verAtividade) = (f.VerRevenda, f.VerAtividade);
+        f.AtividadeEscolhida = EscolhaDaAtividade.Varejo;
+
+        Assert.Equal((false, true), (verRevenda, verAtividade));
+        Assert.Equal(AtividadeDoComprador.Varejo, f.Montar(new())!.AtividadeDoComprador);
+    }
+
+    [Theory]
+    [InlineData(EscolhaDaZonaFranca.Sim, "operacao.zonaFranca", PisCofinsHoje.Zero)]
+    [InlineData(EscolhaDaZonaFranca.Nao, null, PisCofinsHoje.Normal)]
+    public void CST_05_pergunta_se_a_venda_vai_para_a_Zona_Franca(EscolhaDaZonaFranca resposta, string? marca, PisCofinsHoje modo)
+    {
+        var f = Com("33030010", "declarado.05", PisCofinsHoje.Zero);
+        f.Papel = PapelDoVendedor.Fabrica;
+
+        var via = f.VerZonaFranca;
+        f.ZonaFrancaEscolhida = resposta;
+        var hoje = f.Montar(new())!.Hoje;
+
+        Assert.True(via);
+        Assert.Equal((marca, modo), (hoje.RegraDoPisCofins, hoje.PisCofins));
+        Assert.False(f.VerZonaFranca);
+    }
+
+    [Fact]
+    public void Produto_comum_nao_ganha_pergunta_nova()
+    {
+        var f = Com("39241000");
+        f.Comprador = TipoComprador.LucroReal;
+
+        Assert.Equal((false, false, false), (f.VerRevenda, f.VerAtividade, f.VerZonaFranca));
+    }
 }

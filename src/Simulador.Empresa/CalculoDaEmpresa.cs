@@ -15,7 +15,7 @@ public static class CalculoDaEmpresa
         var comConta = new List<Grupo>();
         var fora = new List<Grupo>();
         var avisos = new List<Aviso>();
-        foreach (var g in e.Grupos.Where(g => g.Area is Area.Vendas or Area.Compras or Area.Despesas && g.Operacao.ValorDaOperacao != 0).Select(g => DaEmpresa(g, e)))
+        foreach (var g in e.Grupos.Where(g => g.Area is Area.Vendas or Area.Compras or Area.Despesas && g.Operacao.ValorDaOperacao != 0).Select(g => ParaAConta(g, e, t)))
         {
             if (Comparador.MotivoSemConta(g.Operacao, h, t) is { } motivo)
             {
@@ -96,10 +96,29 @@ public static class CalculoDaEmpresa
         return g with { Operacao = g.Operacao with { Comprador = comprador, Creditos = creditos } };
     }
 
+    /// <summary>
+    /// Como o grupo entra na conta: o regime da empresa e, na venda, o que ela é nos monofásicos.
+    /// Não serve para carregar o formulário: gravaria no produto uma resposta que é da empresa.
+    /// </summary>
+    public static Grupo ParaAConta(Grupo g, DadosDaEmpresa e, ITabelas t)
+    {
+        g = DaEmpresa(g, e);
+        var op = g.Operacao;
+        // A resposta do próprio produto vale mais. Na compra, o papel é o do fornecedor, e a empresa não responde por ele.
+        if (g.Area is not (Area.Vendas or Area.ContratosDeVenda) || op.Tipo != TipoOperacao.Mercadoria
+            || op.Papel != PapelDoVendedor.Revende || op.Revenda is not null || t.RegraDoPisCofins(op.Produto)?.Tipo is not { } tipo)
+        {
+            return g;
+        }
+        return e.PapeisNosMonofasicos?.FirstOrDefault(p => p.Tipo == tipo) is { } resposta
+            ? g with { Operacao = op with { Papel = resposta.Papel, Revenda = resposta.Revenda } }
+            : g;
+    }
+
     /// <summary>A conta de um grupo em um período: a venda ou, na compra, o preço e o crédito.</summary>
     public static IReadOnlyList<LinhaDeMemoria> ContaDoGrupo(Grupo g, string periodo, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
-        g = DaEmpresa(g, e);
+        g = ParaAConta(g, e, t);
         var i = periodo == CalculoHoje.Id ? 0 : 1 + t.Periodos(h.InicioDaCobranca).ToList().FindIndex(p => p.Id == periodo);
         return (g.Area == Area.Vendas ? DaVenda(g, e, h, t) : DaCompra(g, e, h, t))[i].Memoria;
     }

@@ -57,7 +57,7 @@ public sealed class TabelasEmbutidas : ITabelas
             Enum.Parse<ServicoSemIss>(s.Imposto, ignoreCase: true), s.Cumulativo, s.Telecomunicacao, s.Explicacao,
             Enum.Parse<Situacao>(s.Situacao, ignoreCase: true), [.. s.Fontes.Select(Norma)], s.Ponto)))];
         _pisCofins = [.. from r in leitor.Ler<ArquivoDoPisCofins>("pis-cofins.json").Regras
-            let regra = new RegraDoPisCofins(r.Id, r.Nome, Enum.Parse<TratamentoDoPisCofins>(r.Tratamento, ignoreCase: true), r.Confirmar, r.Lei, [.. r.Fontes.Select(Norma)])
+            let regra = new RegraDoPisCofins(r.Id, r.Nome, Enum.Parse<TratamentoDoPisCofins>(r.Tratamento, ignoreCase: true), r.Confirmar, r.Lei, [.. r.Fontes.Select(Norma)]) { Tipo = r.Tipo }
             from a in r.Ncm
             select (a, regra)];
         Vencimentos = [.. leitor.Ler<ArquivoDeVencimentos>("vencimentos.json").Vencimentos.Select(v =>
@@ -186,6 +186,12 @@ public sealed class TabelasEmbutidas : ITabelas
         ncm is null ? null : _regraDoCodigo.GetOrAdd(ncm, n => _pisCofins.Where(x => x.Alcance.Cobre(n)).OrderByDescending(x => x.Alcance.Codigo.Length).Select(x => x.Regra).FirstOrDefault());
 
     public RegraDoPisCofins? RegraDoPisCofinsPorId(string id) => _pisCofins.Find(x => x.Regra.Id == id).Regra;
+
+    public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsMonofasico(string tipo, bool menor)
+    {
+        var serie = $"mono.{tipo}{(menor ? "Menor" : "")}";
+        return (Vigente($"pis.{serie}", new(2026, 12, 31)), Vigente($"cofins.{serie}", new(2026, 12, 31)));
+    }
 
     public Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo) => Federal("pis", regime, modo);
 

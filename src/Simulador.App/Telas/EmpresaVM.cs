@@ -273,6 +273,7 @@ public sealed class EmpresaVM : Observavel
                 Nome = antes.Nome,
                 PorForaDoDas = antes.PorForaDoDas,
                 RepasseDosFornecedores = antes.RepasseDosFornecedores,
+                PapeisNosMonofasicos = antes.PapeisNosMonofasicos,
                 Inventario = nova.Inventario.Count > 0 ? nova.Inventario : antes.Inventario,
                 Grupos = [.. nova.Grupos.Where(g => !ficam.Exists(f => EhOMesmoDado(f, g))), .. ficam],
             };

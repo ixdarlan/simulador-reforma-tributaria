@@ -118,6 +118,15 @@
                         <c:Campo Nome="PIS e Cofins" Erro="{Binding Erros[PisCofins]}">
                             <ComboBox ItemsSource="{Binding EscolhasDoPisCofins}" SelectedValue="{Binding PisCofinsEscolhido}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" />
                         </c:Campo>
+                        <c:Campo Nome="Revenda" Erro="{Binding Erros[Revenda]}" Visibility="{Binding VerRevenda, Converter={StaticResource Ver}}">
+                            <ComboBox ItemsSource="{x:Static t:FormularioVM.Revendas}" SelectedValue="{Binding RevendaEscolhida}" SelectedValuePath="Valor" AutomationProperties.Name="Quem revende vende no atacado ou no varejo" />
+                        </c:Campo>
+                        <c:Campo Nome="Cliente é" Visibility="{Binding VerAtividade, Converter={StaticResource Ver}}">
+                            <ComboBox ItemsSource="{x:Static t:FormularioVM.Atividades}" SelectedValue="{Binding AtividadeEscolhida}" SelectedValuePath="Valor" AutomationProperties.Name="O que o comprador faz" />
+                        </c:Campo>
+                        <c:Campo Nome="Zona Franca" Visibility="{Binding VerZonaFranca, Converter={StaticResource Ver}}">
+                            <ComboBox ItemsSource="{x:Static t:FormularioVM.RespostasDaZonaFranca}" SelectedValue="{Binding ZonaFrancaEscolhida}" SelectedValuePath="Valor" AutomationProperties.Name="A venda vai para a Zona Franca de Manaus ou área de livre comércio" />
+                        </c:Campo>
                         <StackPanel Visibility="{Binding VerPisCofins, Converter={StaticResource Ver}}">
                             <c:Campo Nome="PIS" Erro="{Binding Erros[Pis]}">
                                 <TextBox Style="{StaticResource Numero}" c:Campo.Unidade="%" Text="{Binding Pis, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="PIS em porcentagem" />
