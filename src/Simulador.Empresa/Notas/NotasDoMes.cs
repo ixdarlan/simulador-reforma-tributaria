@@ -97,6 +97,15 @@ public static class NotasDoMes
 
     public static DateOnly Mes(DateOnly d) => new(d.Year, d.Month, 1);
 
+    /// <summary>
+    /// Se as notas novas são de outra empresa, e começam outra importação: a das anteriores não aparece nelas, nem vendendo
+    /// nem comprando. Enquanto não se sabe qual é a das anteriores, nada é descartado.
+    /// </summary>
+    public static bool DeOutraEmpresa(NotasSeparadas? antes, IReadOnlyList<NotaFiscal> novas) =>
+        antes is { EmDuvida: false, Empresa: { } empresa }
+        && novas.Any(n => n.Emitente is not null)
+        && !novas.Any(n => n.Emitente == empresa || n.Destinatario == empresa);
+
     // Nas vendas a empresa emite e nas compras recebe: é quem está em mais notas.
     private static (string? Empresa, bool EmDuvida) DeQuemSao(IReadOnlyList<NotaFiscal> notas, string? daAberta, bool recebeu)
     {
