@@ -76,6 +76,18 @@ public class ColagemTestes
         Assert.Equal(["Linha 2: não entendi o CFOP \"venda\": entrou como venda. Confira."], problemas);
     }
 
+    // Dígitos de largura total não são um CFOP, e não podem derrubar a leitura.
+    [Theory]
+    [InlineData("５１０２")]
+    [InlineData("5１０２")]
+    public void CFOP_com_digitos_de_largura_total_entra_com_aviso(string cfop)
+    {
+        var (linhas, problemas) = Colagem.Ler($"Produto;NCM;CFOP;Valor\nPote;3924.10.00;{cfop};500");
+
+        Assert.Single(linhas);
+        Assert.Equal([$"Linha 2: não entendi o CFOP \"{cfop}\": entrou como venda. Confira."], problemas);
+    }
+
     // Nas compras, a planilha costuma trazer o CFOP de quem vendeu (5102), e a regra é só das vendas.
     [Fact]
     public void Nas_compras_o_CFOP_nao_muda_nada() =>

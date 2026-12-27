@@ -261,7 +261,7 @@ public static partial class Conferidor
         int.Parse(cfop.AsSpan(1), CultureInfo.InvariantCulture) is (>= 251 and <= 258) or (>= 301 and <= 307) or (>= 351 and <= 360) or 932 or 933;
 
     // "5102", "5.102" ou "5102 - Venda de mercadoria".
-    [GeneratedRegex(@"^\s*([123567])\.?(\d{3})(?!\d)")]
+    [GeneratedRegex(@"^\s*([123567])\.?([0-9]{3})(?!\d)")]
     private static partial Regex UmCfop();
 
     private static readonly string[] Csosn = ["101", "102", "103", "201", "202", "203", "300", "400", "500", "900"];
