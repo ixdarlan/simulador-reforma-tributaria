@@ -22,6 +22,9 @@ public static class OQueMuda
             ("O que você vende", o => o.Tipo == TipoOperacao.Servico ? "serviço" : "mercadoria"),
             ("Produto", produto),
             ("Papel de quem vende", o => o.Tipo == TipoOperacao.Mercadoria ? o.Papel.Nome() : null),
+            // "Não sei" também é uma resposta: sem a linha, trocar só ela deixaria B "igual a A" com outro imposto.
+            ("Atacado ou varejo", o => o.Tipo != TipoOperacao.Mercadoria || o.Papel != PapelDoVendedor.Revende ? null
+                : o.Revenda switch { TipoDeRevenda.Atacado => "atacado", TipoDeRevenda.Varejo => "varejo", _ => "não sei" }),
             ("Valor", o => FormatoBr.Reais(o.Valor)),
             ("Frete", o => FormatoBr.Reais(o.Frete)),
             ("Seguro", o => FormatoBr.Reais(o.Seguro)),
@@ -33,6 +36,14 @@ public static class OQueMuda
             ("Receita do mês", o => o.Simples is { } s ? FormatoBr.Reais(s.ReceitaDoMes) : null),
             ("Quem compra", o => o.Comprador.Nome()),
             ("Para que compra", o => !o.CompradorEhEmpresa ? null : o.CompradorRevende ? "revenda ou insumo" : "uso próprio"),
+            ("O que o comprador faz", o => o.Tipo != TipoOperacao.Mercadoria || !o.CompradorEhEmpresa ? null
+                : o.AtividadeDoComprador switch
+                {
+                    AtividadeDoComprador.Fabricante => "fabricante",
+                    AtividadeDoComprador.Atacado => "atacadista",
+                    AtividadeDoComprador.Varejo => "varejista",
+                    _ => "não sei",
+                }),
             ("Estado de origem", o => o.Origem),
             ("Estado de destino", o => o.Destino),
             ("Produto importado", o => o.Tipo == TipoOperacao.Mercadoria ? o.ProdutoImportado ? "sim" : "não" : null),
@@ -51,6 +62,14 @@ public static class OQueMuda
                 PisCofinsHoje.ZeroComCorte => "zero com o corte",
                 _ => $"{FormatoBr.Porcento(o.Hoje.PisInformado)} e {FormatoBr.Porcento(o.Hoje.CofinsInformado)}",
             }),
+            (DeOndeVemOPisCofins, o => o.Simples is not null ? null : o.Hoje.RegraDoPisCofins?.Split('.')[0] switch
+            {
+                null => "pela regra do produto",
+                "manual" => "escolhido à mão",
+                "declarado" => "como na EFD",
+                "operacao" => "benefício desta venda",
+                _ => "regra confirmada",
+            }),
         ];
         (string Campo, Func<Hipoteses, string> Valor)[] dasHipoteses =
         [
@@ -60,14 +79,18 @@ public static class OQueMuda
             ("Revenda de monofásicos", h => h.CorteNaRevendaDeMonofasicos == true ? "10% da alíquota normal" : "alíquota zero"),
             ("Metade de um centavo", h => h.Arredondamento == MidpointRounding.ToEven ? "vai para o par" : "vai para cima"),
         ];
-        return
+        Mudanca[] mudancas =
         [
             .. daVenda.Select(c => (c.Campo, A: c.Valor(a.Operacao), B: c.Valor(b.Operacao)))
                 .Concat(dasHipoteses.Select(c => (c.Campo, A: (string?)c.Valor(a.Hipoteses), B: (string?)c.Valor(b.Hipoteses))))
                 .Where(c => c.A is not null && c.B is not null && c.A != c.B)
                 .Select(c => new Mudanca(c.Campo, c.A!, c.B!)),
         ];
+        // Com o PIS e a Cofins já na lista, de onde eles vêm seria repetir a mesma mudança.
+        return mudancas.Any(m => m.Campo == "PIS e Cofins") ? [.. mudancas.Where(m => m.Campo != DeOndeVemOPisCofins)] : mudancas;
     }
+
+    private const string DeOndeVemOPisCofins = "Resposta sobre o PIS e a Cofins";
 
     private static string? DoIcms(Operacao o, string valor) => o.Simples is null && o.PagaIcms ? valor : null;
 }
