@@ -280,26 +280,23 @@ public sealed class FerramentasTestes
     [InlineData(RegimeVendedor.LucroPresumido)]
     public void Na_planilha_de_Comparar_as_linhas_das_compras_vao_para_o_fim(RegimeVendedor regime)
     {
-        // Arrange: quem lê a planilha pela ordem tem de achar o que já saía no mesmo lugar.
+        // Arrange: quem lê a planilha tem de achar o que já saía no mesmo lugar, com o mesmo nome e o mesmo número.
         var f = Aberta(new CompararVM(Venda(), Tabelas));
         f.Formulario!.Vendedor = regime;
         f.EmDia();
-        static (string Periodo, string Item)[] Itens(FerramentaVM f) =>
-            [.. f.Csv().Split("\r\n\r\n")[0].Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1)
-                .Select(l => l.Split(';'))
-                .Select(c => (c[0], c[1].Replace(", sem descontar as compras", "", StringComparison.Ordinal)))];
-        var antes = Itens(f);
+        static string[] Linhas(FerramentaVM f) => f.Csv().Split("\r\n\r\n")[0].Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        var antes = Linhas(f);
 
         // Act
         f.Formulario.Compras!.Valor = "600,00";
         f.EmDia();
 
         // Assert
-        var depois = Itens(f);
+        var depois = Linhas(f);
         Assert.Equal(antes, depois.Take(antes.Length));
-        Assert.Equal(
-            ["Crédito das compras em A", "Crédito das compras em B", "A pagar em A", "A pagar em B"],
-            depois.Skip(antes.Length).Select(i => i.Item).Where(i => !i.StartsWith("Saldo", StringComparison.Ordinal)).Distinct());
+        var novas = depois.Skip(antes.Length).Select(l => l.Split(';')[1]).Where(i => !i.StartsWith("Saldo", StringComparison.Ordinal)).Distinct().ToList();
+        Assert.Equal(["Crédito das compras em A", "Crédito das compras em B", "A pagar em A", "A pagar em B", "B menos A, a pagar"], novas.Take(5));
+        Assert.Equal(2, novas.Skip(5).Count(i => i.StartsWith("Sobra em ", StringComparison.Ordinal) && i.EndsWith(", sem descontar as compras", StringComparison.Ordinal)));
     }
 
     [Fact]

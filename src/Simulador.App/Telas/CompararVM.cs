@@ -166,28 +166,18 @@ public sealed class CompararVM : FerramentaVM
         var fora = _linhas[0].SoDeUmLado;
         var (total, liquido) = fora.Count == 0 ? ("total", "precoLiquido") : ("sobreAVenda", "sobraComparavel");
         var (impostos, sobra) = fora.Count == 0 ? ("Impostos", "") : ("Impostos sobre a venda", $", antes de {Nomes(fora)}");
-        var semAsCompras = ComCompras ? ", sem descontar as compras" : "";
-        liquido = ComCompras ? "sobraDepoisDoCredito" : liquido;
+        // As linhas de sempre, sem as compras: é o que a planilha já levava, com o mesmo nome e o mesmo número.
         List<LinhaDoQuadro> linhas =
         [
             Linha($"{impostos} em A", l => FormatoBr.Numero(l.ImpostosDeA), "A", total),
             Linha($"{impostos} em B", l => FormatoBr.Numero(l.ImpostosDeB), "B", total),
-            Linha("B menos A", l => FormatoBr.ComSinal(l.Impostos), "B", ComCompras ? "aPagar" : total, true),
+            Linha("B menos A", l => FormatoBr.ComSinal(l.ImpostosDeB - l.ImpostosDeA), "B", total, true),
             Linha("Preço final em A", l => FormatoBr.Numero(l.A.PrecoFinal), "A", "precoFinal"),
             Linha("Preço final em B", l => FormatoBr.Numero(l.B.PrecoFinal), "B", "precoFinal"),
             Linha("Preço, B menos A", l => FormatoBr.ComSinal(l.Preco), "B", "precoFinal", true),
-            Linha($"Sobra em A{sobra}{semAsCompras}", l => FormatoBr.Numero(l.SobraDeA), "A", liquido),
-            Linha($"Sobra em B{sobra}{semAsCompras}", l => FormatoBr.Numero(l.SobraDeB), "B", liquido),
+            Linha($"Sobra em A{sobra}", l => FormatoBr.Numero(l.SobraDeA - (l.CreditoDeA?.Usado ?? 0)), "A", liquido),
+            Linha($"Sobra em B{sobra}", l => FormatoBr.Numero(l.SobraDeB - (l.CreditoDeB?.Usado ?? 0)), "B", liquido),
         ];
-        List<LinhaDoQuadro> dasCompras = !ComCompras ? []
-            :
-            [
-                Linha("Crédito das compras em A", l => FormatoBr.Numero(l.CreditoDeA!.Usado), "A", "creditoDasCompras"),
-                Linha("Crédito das compras em B", l => FormatoBr.Numero(l.CreditoDeB!.Usado), "B", "creditoDasCompras"),
-                Linha("A pagar em A", l => FormatoBr.Numero(l.APagarDeA), "A", "aPagar"),
-                Linha("A pagar em B", l => FormatoBr.Numero(l.APagarDeB), "B", "aPagar"),
-                .. SaldoEm("A", l => l.CreditoDeA!), .. SaldoEm("B", l => l.CreditoDeB!),
-            ];
 
         IEnumerable<LinhaDoQuadro> SaldoEm(string dona, Func<DiferencaDoPeriodo, CreditoDeEntrada> lado) =>
             _linhas.All(l => lado(l).Saldo.Count == 0) ? []
@@ -197,13 +187,29 @@ public sealed class CompararVM : FerramentaVM
             // Logo abaixo dos impostos: o que ficou de fora, lado a lado.
             linhas.InsertRange(3, [SoDeUmLado("A", l => l.A), SoDeUmLado("B", l => l.B)]);
         }
-        var naTela = linhas;
+        List<LinhaDoQuadro> naTela = linhas, dasCompras = [];
         if (ComCompras)
         {
+            var aPagar = Linha("B menos A", l => FormatoBr.ComSinal(l.Impostos), "B", "aPagar", true);
+            LinhaDoQuadro[] credito =
+            [
+                Linha("Crédito das compras em A", l => FormatoBr.Numero(l.CreditoDeA!.Usado), "A", "creditoDasCompras"),
+                Linha("Crédito das compras em B", l => FormatoBr.Numero(l.CreditoDeB!.Usado), "B", "creditoDasCompras"),
+                Linha("A pagar em A", l => FormatoBr.Numero(l.APagarDeA), "A", "aPagar"),
+                Linha("A pagar em B", l => FormatoBr.Numero(l.APagarDeB), "B", "aPagar"),
+                .. SaldoEm("A", l => l.CreditoDeA!), .. SaldoEm("B", l => l.CreditoDeB!),
+            ];
+            LinhaDoQuadro[] sobras =
+            [
+                Linha($"Sobra em A{sobra}, sem descontar as compras", l => FormatoBr.Numero(l.SobraDeA), "A", "sobraDepoisDoCredito"),
+                Linha($"Sobra em B{sobra}, sem descontar as compras", l => FormatoBr.Numero(l.SobraDeB), "B", "sobraDepoisDoCredito"),
+            ];
             // Na tela, as compras entram entre os impostos e a diferença, que passa a ser do que se paga.
-            naTela = [.. linhas];
+            naTela = [.. linhas.SkipLast(2), .. sobras];
             naTela.RemoveAt(2);
-            naTela.InsertRange(fora.Count > 0 ? 4 : 2, [.. dasCompras, linhas[2]]);
+            naTela.InsertRange(fora.Count > 0 ? 4 : 2, [.. credito, aPagar]);
+            // Na planilha, vai tudo para o fim, e o que muda de sentido ganha outro nome.
+            dasCompras = [.. credito, aPagar with { Titulo = "B menos A, a pagar" }, .. sobras];
         }
 
         LinhaDoQuadro SoDeUmLado(string dona, Func<DiferencaDoPeriodo, Apuracao> lado)
@@ -215,7 +221,6 @@ public sealed class CompararVM : FerramentaVM
         }
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
         return new(resposta, complemento + BebidaNoSimples() + MonofasicoSemConta(),
-            // Na planilha, o que já saía fica onde estava, e o das compras vai para o fim.
             UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], naTela) with { BlocosDaPlanilha = ComCompras ? [linhas, dasCompras] : [] },
             serie.Length == 0 ? null : new(Medida.Impostos, ComCompras ? "A pagar em B menos em A" : "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
