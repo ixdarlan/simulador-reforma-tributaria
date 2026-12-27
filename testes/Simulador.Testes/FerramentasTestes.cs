@@ -252,6 +252,23 @@ public class FerramentasTestes
         Assert.Null(nenhuma.ReajusteMaximoDoCliente);
     }
 
+    // O ISS não vira crédito de ninguém: em serviço ele não sai do custo do cliente (parecer do ciclo 2).
+    [Theory]
+    [InlineData("2027-03", 7.63)]
+    [InlineData("2032", 11.72)]
+    public void Em_servico_o_reajuste_maximo_nao_desconta_o_ISS(string periodo, double maximo)
+    {
+        // Arrange
+        DadosDoSimples servico = new(AnexoSimples.III, 1_200_000, 100_000);
+
+        // Act
+        var d = SimplesForaDoDas.Calcular(servico, [], H, T).Single(x => x.Periodo == periodo);
+
+        // Assert
+        Assert.Equal((decimal)maximo, d.ReajusteMaximoDoCliente);
+        Assert.DoesNotContain("ISS", d.Memoria.Single(l => l.Id == "reajusteMaximo").ToString(), StringComparison.Ordinal);
+    }
+
     private static void Perto(decimal esperado, decimal obtido) => Assert.InRange(obtido, esperado - 0.01m, esperado + 0.01m);
 
     [Fact]
