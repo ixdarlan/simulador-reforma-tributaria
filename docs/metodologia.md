@@ -294,6 +294,8 @@ Cada produto vendido, cada compra e cada despesa é uma operação das seções 
 
 **Fornecedores.** O imposto deles também muda, e com ele o preço de compra. O repasse vai de 0% a 100%: `preço = preço de hoje + repasse × (preço com tudo repassado − preço de hoje)`. Na empresa do Simples o repasse não se aplica: a conta mantém o preço de compra de hoje (seção 6.5), e o percentual informado fica guardado no arquivo.
 
+A tela Fornecedores diz quem tem o menor custo depois do crédito em cada período, e em que ano o menor custo muda de proposta. Não entram IPI, redução de base do ICMS, FCP nem a alíquota de produto importado.
+
 **Caixa.** Hoje, do meio do mês da venda até o vencimento passam cerca de 45 dias. Quando o banco separar CBS e IBS no pagamento, esse dinheiro deixa de girar: `−(CBS + IBS das vendas) × (45 − dias que o cliente leva para pagar) ÷ 30`. É uma vez só, e é estimativa.
 
 **Estoque.** O PIS e a Cofins que já estão no preço do estoque de 31/12/2026 voltam como crédito contra a CBS, em 12 parcelas iguais (LC 214, art. 381). O que conta é como o item foi comprado, não como é vendido.
@@ -331,3 +333,9 @@ São contas diferentes: a primeira inclui o imposto sobre o próprio reajuste. U
 | Sobra, repassando tudo | 22.807,00 | 27.675,56 | 28.302,20 |
 
 A loja de exemplo do programa tem os mesmos totais em 12 produtos. Como cada produto arredonda o seu imposto, ela difere em alguns centavos.
+
+## 8. Memória de cálculo e PDF
+
+- **Venda.** O PDF leva a memória de cálculo de hoje até o período escolhido, com a norma de cada linha. Pode trazer o nome do cliente e de quem fez a conta.
+- **Simples com cliente identificado.** O PDF não abre o detalhe do DAS. Dentro do DAS, a memória mostra só o crédito de quem compra, do qual se estima a receita de quem vende, e a tela avisa isso.
+- **Contrato.** O PDF diz quem vende, quem compra e o produto, e traz a memória de um mês até o período. No Simples, a memória traz só o crédito de quem compra.
