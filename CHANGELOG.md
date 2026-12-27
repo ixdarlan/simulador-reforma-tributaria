@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.10.0 (em andamento)
+
+- **Somar as notas do mês.** Arraste a pasta dos XML das NF-e para a janela, ou use "Somar uma pasta de notas (XML)": o programa monta o mês da empresa pelas notas, pelo mesmo caminho do Importar SPED, para conferir antes de usar. As devoluções abatem, a nota repetida conta uma vez, a cancelada (com o XML do cancelamento na pasta) e a não autorizada ficam fora, e item com substituição tributária, combustível ou que não é venda aparece à parte, com o valor e o motivo. As notas dos fornecedores que estiverem na pasta entram como compras. Com notas de mais de um mês, vale a média.
+
 ## 2.9.0 (2026-12-27)
 
 Abre o XML de uma nota fiscal e mostra a nota hoje e em cada período, avisa melhor no PDF do contrato e na planilha, e explica mais termos na própria tela.

@@ -72,6 +72,8 @@ Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os imp
 
 Abra o XML de uma NF-e, ou arraste o arquivo para a janela: a página Nota fiscal mostra cada item e o total, hoje e em cada período até 2033. Nome, documento e endereço não são lidos, e nada é gravado.
 
+Arraste a pasta com os XML do mês e o programa soma as notas na empresa: vendas por produto, devoluções abatidas, nota repetida contada uma vez e as compras dos fornecedores que estiverem na pasta.
+
 **Um contrato com o preço travado**
 
 <picture>
