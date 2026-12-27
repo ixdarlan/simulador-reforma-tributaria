@@ -7,6 +7,8 @@
 - A Visão geral e os períodos lado a lado avisam quando "Vendas que empatam no caixa" ou a sobra mantendo o outro preço não contam um saldo credor que a conta da tela não mostra.
 - Na planilha, uma célula com dois CFOP diferentes entra como venda e pede conferência, em vez de seguir o primeiro.
 - **PDF do contrato de quem é do Simples:** em venda de bebida no atacado, o PDF avisa que o crédito de PIS e Cofins do atacadista (Lei 13.097, art. 30) não está na conta. Quando o código do produto não decide se ele é monofásico e a pergunta está sem resposta, o PDF avisa que o comprador que revende pode não ter os 9,25% mostrados. De quem fabrica ou importa monofásico e está no Anexo I, o PDF diz que a conta está incompleta. Os números do contrato não mudam.
+- Página nova, "Nota fiscal", pelo menu do alto ("Abrir nota fiscal (XML)") ou arrastando o arquivo: abre o XML de uma NF-e (modelo 55) e mostra a nota hoje e em cada período até 2033, item por item e no total, com o que o cliente que toma crédito paga de verdade. Item com substituição tributária, combustível, serviço, devolução ou que não é venda fica fora, com o valor e o motivo. Nome, CPF, CNPJ e endereço não são lidos, e nada é gravado.
+- "Abrir planilha" com o XML de uma nota agora diz que é uma nota e oferece abrir, em vez de mandar salvar como .xlsx.
 
 ## 2.8.0 (2026-12-27)
 

@@ -150,6 +150,9 @@ public sealed class ArquivoVM : Observavel
     /// <summary>São arquivos do SPED: quem lê é a página Importar.</summary>
     public event Action<IReadOnlyList<string>>? AchouSped;
 
+    /// <summary>É um XML: quem lê é a página Nota fiscal, que diz se é uma NF-e.</summary>
+    public event Action<string>? AchouNota;
+
     /// <summary>É uma planilha: a janela sabe que lista a recebe.</summary>
     public event Action<string>? AchouPlanilha;
 
@@ -166,6 +169,12 @@ public sealed class ArquivoVM : Observavel
         {
             AchouPlanilha?.Invoke(caminho);
             return false;
+        }
+        if (EhXml(caminho))
+        {
+            // Não entra nos recentes, como o SPED: o programa não guarda nada da nota, nem onde ela está.
+            AchouNota?.Invoke(caminho);
+            return true;
         }
         string json;
         try
@@ -298,7 +307,7 @@ public sealed class ArquivoVM : Observavel
         }
         else if (Abrir(escolhido) && caminhos.Count > 1)
         {
-            Recado = $"Abri só {Path.GetFileName(escolhido)}: cabe uma simulação por vez.";
+            Recado = $"Abri só {Path.GetFileName(escolhido)}: cabe {(EhXml(escolhido) ? "uma nota" : "uma simulação")} por vez.";
         }
     }
 
@@ -542,6 +551,8 @@ public sealed class ArquivoVM : Observavel
     public void Cair() => _recuperacao.Dispose();
 
     private static bool EhPlanilha(string caminho) => Path.GetExtension(caminho).ToLowerInvariant() is ".xlsx" or ".xlsm" or ".xls" or ".ods" or ".csv";
+
+    private static bool EhXml(string caminho) => Path.GetExtension(caminho).Equals(".xml", StringComparison.OrdinalIgnoreCase);
 
     // Todo SPED começa assim. Pode ter gigabytes: basta ler o começo.
     private static bool PareceSped(string caminho)

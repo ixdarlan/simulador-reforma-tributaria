@@ -1,0 +1,85 @@
+namespace Simulador.Empresa.Notas;
+
+/// <summary>
+/// O que a conta precisa de uma NF-e. Nome, CPF, CNPJ, endereço e chave de acesso não entram aqui:
+/// o programa não os lê do arquivo (decisão 13, como no SPED).
+/// </summary>
+public sealed record NotaFiscal
+{
+    public required string Numero { get; init; }
+    public required string Serie { get; init; }
+    public DateOnly? Emissao { get; init; }
+
+    /// <summary>1 normal, 2 complementar, 3 de ajuste, 4 devolução.</summary>
+    public int Finalidade { get; init; } = 1;
+
+    /// <summary>Emitida por quem recebeu a mercadoria, e não por quem a mandou.</summary>
+    public bool Entrada { get; init; }
+
+    /// <summary>Código de regime de quem emite: 1 Simples, 2 Simples acima do sublimite, 3 normal, 4 MEI.</summary>
+    public required int Crt { get; init; }
+    public required string UfDoEmitente { get; init; }
+
+    /// <summary>"EX" quando vai para fora do país.</summary>
+    public required string UfDoDestino { get; init; }
+    public bool ConsumidorFinal { get; init; }
+
+    /// <summary>Quem recebe tem inscrição no ICMS.</summary>
+    public bool Contribuinte { get; init; }
+
+    /// <summary>O total que a nota diz.</summary>
+    public required decimal Total { get; init; }
+
+    /// <summary>Emitida no ambiente de teste da Sefaz.</summary>
+    public bool DeTeste { get; init; }
+
+    /// <summary>O arquivo traz o protocolo de autorização. O cancelamento posterior não aparece nele.</summary>
+    public bool Autorizada { get; init; }
+    public required IReadOnlyList<ItemDaNota> Itens { get; init; }
+
+    public bool Devolucao => Finalidade == 4;
+}
+
+/// <summary>Um item, com os valores e as alíquotas que a nota declara. Alíquota em porcentagem (18, não 0,18).</summary>
+public sealed record ItemDaNota
+{
+    public required int Numero { get; init; }
+    public required string Nome { get; init; }
+    public required string Ncm { get; init; }
+    public required string Cfop { get; init; }
+    public required decimal Valor { get; init; }
+    public decimal Frete { get; init; }
+    public decimal Seguro { get; init; }
+    public decimal Outras { get; init; }
+    public decimal Desconto { get; init; }
+
+    /// <summary>Falso no item que não soma no total da nota.</summary>
+    public bool NoTotal { get; init; } = true;
+
+    /// <summary>CST ou, no Simples, CSOSN.</summary>
+    public string CstDoIcms { get; init; } = "";
+
+    /// <summary>A alíquota da origem, já sem a parte diferida. Zero no item isento ou não tributado.</summary>
+    public decimal Icms { get; init; }
+    public decimal ReducaoDaBase { get; init; }
+    public decimal Fcp { get; init; }
+
+    /// <summary>A alíquota interna do destino, quando a nota traz o DIFAL.</summary>
+    public decimal? IcmsNoDestino { get; init; }
+
+    /// <summary>O valor do IPI, em reais.</summary>
+    public decimal Ipi { get; init; }
+
+    /// <summary>ICMS e FCP cobrados por substituição tributária nesta nota, em reais.</summary>
+    public decimal St { get; init; }
+    public string CstDoPis { get; init; } = "";
+    public decimal Pis { get; init; }
+    public decimal Cofins { get; init; }
+    public bool Combustivel { get; init; }
+
+    /// <summary>Serviço com ISS dentro da NF-e.</summary>
+    public bool Servico { get; init; }
+
+    /// <summary>Quanto o item pesa no total da nota.</summary>
+    public decimal NaNota => Valor + Frete + Seguro + Outras - Desconto + Ipi + St;
+}

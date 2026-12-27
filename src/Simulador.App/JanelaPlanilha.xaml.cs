@@ -43,7 +43,7 @@ public partial class JanelaPlanilha : JanelaPequena
 
     private void IrAoComeco() => Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
     {
-        var onde = _vm.TemErro ? _vm.EhSped ? BotaoSped : Outro
+        var onde = _vm.TemErro ? _vm.EhSped ? BotaoSped : _vm.EhNota ? BotaoNota : Outro
             : _vm.Conferindo ? Filtro.Dentro<RadioButton>().FirstOrDefault()
             : _vm.NasColunas ? _vm.AbaVazia ? CampoAba : (UIElement?)Campos.Dentro<ComboBox>().FirstOrDefault() : Cancelar;
         if (onde is null || (IsKeyboardFocusWithin && _vm.NasColunas && (CampoAba.IsKeyboardFocusWithin || CampoTitulo.IsKeyboardFocusWithin)))
@@ -74,6 +74,8 @@ public partial class JanelaPlanilha : JanelaPequena
     private void SalvarModelo(object quem, RoutedEventArgs e) => Saidas.SalvarModelo(this, _vm.NomeDoModelo, _vm.Modelo());
 
     private void IrParaSped(object quem, RoutedEventArgs e) => _vm.IrParaSped();
+
+    private void IrParaNota(object quem, RoutedEventArgs e) => _vm.IrParaNota();
 
     private async void TrocarArquivo(object quem, RoutedEventArgs e)
     {

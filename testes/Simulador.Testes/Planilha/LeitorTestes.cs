@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
 using Simulador.Empresa.Planilha;
+using static Simulador.Testes.Notas.XmlDeTeste;
 
 namespace Simulador.Testes.Planilha;
 
@@ -119,6 +120,24 @@ public class LeitorTestes
         Assert.Equal(ErroDaPlanilha.Estragada, Erro(new Xlsx().Aba("<row><c t=\"s\"><v>7</v></c></row>").Gravar().ToArray()));
         var sped = Assert.Throws<ErroDaPlanilha>(() => Csv("|0000|LECD|01012026|"));
         Assert.True(sped.EhSped);
+    }
+
+    [Fact]
+    public void O_XML_de_uma_nota_fiscal_e_reconhecido()
+    {
+        var erro = Assert.Throws<ErroDaPlanilha>(() => ArquivoDePlanilha.Abrir(Arquivo(Nota(Item()))));
+
+        Assert.Equal((ErroDaPlanilha.Nota, true, false), (erro.Message, erro.EhNota, erro.EhSped));
+    }
+
+    [Theory]
+    [InlineData("<?xml version=\"1.0\"?><cteProc xmlns=\"http://www.portalfiscal.inf.br/cte\"/>", ErroDaPlanilha.OutroDocumentoFiscal)]
+    [InlineData("<?xml version=\"1.0\"?><Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"/>", ErroDaPlanilha.Pagina)]
+    public void Outro_XML_nao_manda_abrir_a_nota(string xml, string esperado)
+    {
+        var erro = Assert.Throws<ErroDaPlanilha>(() => ArquivoDePlanilha.Abrir(Arquivo(xml)));
+
+        Assert.Equal((esperado, false), (erro.Message, erro.EhNota));
     }
 
     [Fact]

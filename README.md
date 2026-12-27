@@ -68,6 +68,10 @@ Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os imp
   <img src="docs/imagens/importar-claro.png" alt="Página Importar: a ECD e as duas EFD lidas, as vendas de cada produto, de onde veio cada número, o que falta responder e se confere com os arquivos" width="100%">
 </picture>
 
+**A nota fiscal, pelo XML**
+
+Abra o XML de uma NF-e, ou arraste o arquivo para a janela: a página Nota fiscal mostra cada item e o total, hoje e em cada período até 2033. Nome, documento e endereço não são lidos, e nada é gravado.
+
 **Um contrato com o preço travado**
 
 <picture>

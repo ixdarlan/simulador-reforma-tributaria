@@ -46,6 +46,16 @@ internal static class Saidas
         }
     }
 
+    public static void AbrirNota(Window dona, ArquivoVM arquivo, NotaVM nota)
+    {
+        var caixa = new OpenFileDialog { Filter = "Nota fiscal (*.xml)|*.xml|Todos os arquivos|*.*", Title = "Abrir nota fiscal", InitialDirectory = PastaInicial(arquivo) };
+        // A pasta da nota pode ter nome de cliente: não fica guardada (decisão 14).
+        if (caixa.ShowDialog(dona) == true)
+        {
+            _ = nota.Abrir(caixa.FileName);
+        }
+    }
+
     /// <summary>Qual planilha abrir. Nulo quando a pessoa desiste.</summary>
     public static string? EscolherPlanilha(Window dona, ArquivoVM arquivo)
     {
