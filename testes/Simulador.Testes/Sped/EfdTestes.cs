@@ -444,6 +444,7 @@ public class EfdTestes
     [InlineData("33030010", "04", "5102", false)]
     [InlineData("10063021", null, null, true)]
     [InlineData("48181000", null, null, true)]
+    [InlineData("22011000", null, null, true)]
     [InlineData("94036000", "08", "7102", false)]
     [InlineData("94036000", "06", "5102", true)]
     public void No_estoque_o_credito_depende_de_como_o_item_foi_comprado(string ncm, string? cst, string? cfop, bool fora)

@@ -254,6 +254,8 @@ public class EstoqueDeAberturaTestes
     [InlineData("24022000", "924.96", "924.96")]  // cigarro
     [InlineData("24021000", "924.96", "0")]       // charuto divide o código com a cigarrilha e não está na lista
     [InlineData("22030000", "0", "0")]            // cerveja
+    [InlineData("84248229", "924.96", "924.96")]  // irrigador, Lei 10.485
+    [InlineData("22011000", "924.96", "0")]       // água: pode ser bebida fria, e vale a marca da pessoa
     [InlineData("94036000", "924.96", "0")]       // móvel: mercadoria comum
     [InlineData("8703.21.00", "924.96", "924.96")]
     [InlineData("1001", "924.96", "0")]           // código interno da loja, que não é NCM
@@ -314,5 +316,35 @@ public class EstoqueDeAberturaTestes
         // Assert
         Assert.Equal(0, EstoqueDeAbertura.ComDireito(e, T));
         Assert.Contains("Lei 15.588/2026, art. 39", pagina.Limite);
+    }
+
+    [Theory]
+    [InlineData(PapelDoVendedor.Fabrica, "0")]
+    [InlineData(PapelDoVendedor.Importa, "0")]
+    [InlineData(PapelDoVendedor.Revende, "924.96")]
+    public void No_Lucro_Real_quem_fabrica_ou_importa_nao_tem_o_credito_do_monofasico(PapelDoVendedor papel, string total)
+    {
+        // Arrange
+        var e = ComItem(RegimeVendedor.LucroReal, "33030010") with { PapeisNosMonofasicos = [new("perfumaria", papel)] };
+
+        // Act
+        var credito = EstoqueDeAbertura.Total(EstoqueDeAbertura.ComDireito(e, T));
+
+        // Assert
+        Assert.Equal(D(total), credito);
+    }
+
+    [Fact]
+    public void O_que_pode_ser_bebida_fria_e_esta_desmarcado_e_dito_na_pagina()
+    {
+        // Arrange
+        var e = ComItem(RegimeVendedor.LucroPresumido, "22011000", fora: true);
+
+        // Act
+        var pagina = PaginasDaEmpresa.Estoque(Contas(e), "2027-03");
+
+        // Assert
+        Assert.Contains("Lei 15.588/2026, art. 39", pagina.Limite);
+        Assert.Contains("marque se não for", pagina.Limite);
     }
 }

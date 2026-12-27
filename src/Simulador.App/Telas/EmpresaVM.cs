@@ -122,7 +122,7 @@ public sealed class EmpresaVM : Observavel
         {
             var fora = Inventario.Count(i => i.Fora);
             var itens = Inventario.Count == 1 ? "1 item" : $"{Inventario.Count} itens";
-            var comDireito = EstoqueDeAbertura.ComDireito([.. Inventario.Select(i => i.Item)], Regime, _tabelas);
+            var comDireito = EstoqueDeAbertura.ComDireito([.. Inventario.Select(i => i.Item)], Regime, _tabelas, Dados?.PapeisNosMonofasicos);
             return $"{itens}, {FormatoBr.Reais(comDireito)} com direito ao crédito." + (fora == 0 ? "" : fora == 1 ? " 1 fora." : $" {fora} fora.")
                 + (Regime == RegimeVendedor.LucroReal ? " No Lucro Real, só o monofásico conta." : "");
         }
@@ -391,7 +391,7 @@ public sealed class EmpresaVM : Observavel
         // Com o NCM, a lei decide: o monofásico entra mesmo com zero, que é a alíquota da revenda.
         bool Fora(LinhaColada l) => EstoqueDeAbertura.Compra(l.Codigo, _tabelas) switch
         {
-            CompraDoItem.SemImposto or CompraDoItem.BebidaFria => true,
+            CompraDoItem.SemImposto or CompraDoItem.BebidaFria or CompraDoItem.TalvezBebidaFria => true,
             CompraDoItem.Monofasica => false,
             _ => l.Aliquota == 0,
         };

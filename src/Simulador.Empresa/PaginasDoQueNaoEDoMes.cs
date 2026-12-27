@@ -74,9 +74,14 @@ public static partial class PaginasDaEmpresa
         {
             limite += "Quem tem parte da receita no cumulativo pode ter mais crédito, que fica fora desta conta. ";
         }
-        if (e.Regime != RegimeVendedor.SimplesNacional && e.Inventario.Any(i => EstoqueDeAbertura.Compra(i.Codigo, c.Tabelas) == CompraDoItem.BebidaFria))
+        var compras = e.Inventario.Select(i => (Item: i, Compra: EstoqueDeAbertura.Compra(i.Codigo, c.Tabelas))).ToList();
+        if (e.Regime != RegimeVendedor.SimplesNacional && compras.Any(x => x.Compra is CompraDoItem.BebidaFria or CompraDoItem.TalvezBebidaFria))
         {
             limite += "Bebidas frias em estoque têm crédito próprio: o PIS e a Cofins informados na nota de compra (Lei 15.588/2026, art. 39). Não entram nas 12 parcelas e o programa ainda não calcula. A Receita vai regulamentar. ";
+        }
+        if (e.Regime == RegimeVendedor.LucroPresumido && compras.Any(x => x.Compra == CompraDoItem.TalvezBebidaFria && x.Item.ForaDoCredito))
+        {
+            limite += "Há item que pode ser bebida fria e está desmarcado: marque se não for. ";
         }
         var naoAbatido = m.Valor("estoque.naoAbatido");
         var aviso = naoAbatido == 0 ? ""
