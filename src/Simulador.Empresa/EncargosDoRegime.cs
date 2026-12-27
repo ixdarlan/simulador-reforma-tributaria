@@ -1,0 +1,55 @@
+using Simulador.Motor;
+
+namespace Simulador.Empresa;
+
+/// <summary>Os encargos sobre a folha de um mês. Nulo: não calculado.</summary>
+public sealed record EncargosDaFolha(decimal? Patronal, decimal? Rat, decimal? Terceiros);
+
+/// <summary>
+/// IRPJ, CSLL e contribuição sobre a folha de um mês típico, só para comparar os regimes. O período legal é o trimestre ou o
+/// ano, e a lei fala em proporção por período: aqui é estimativa.
+/// </summary>
+public static class EncargosDoRegime
+{
+    /// <param name="receita">A receita bruta do mês, sem IPI, CBS e IBS.</param>
+    /// <param name="parteDeServico">De 0 a 1: quanto da receita é serviço. O resto é mercadoria ou indústria.</param>
+    /// <param name="dia">O último dia do período: decide o acréscimo da presunção.</param>
+    public static (decimal Irpj, decimal Csll) Presumido(decimal receita, decimal parteDeServico, AtividadeDoServico atividade, DateOnly dia, ITabelas t)
+    {
+        decimal V(string nome) => t.Encargo(nome, dia).Valor;
+        var servico = atividade == AtividadeDoServico.Geral ? "Servico" : atividade.ToString();
+        var acima = receita > 0 ? Math.Max(0, receita - V("limiteDoAcrescimo") / 12) / receita : 0;
+        decimal Base(string tributo)
+        {
+            var presuncao = V($"presumido{tributo}Mercadoria") * (1 - parteDeServico) + V($"presumido{tributo}{servico}") * parteDeServico;
+            return receita * presuncao / 100 * (1 + acima * V($"acrescimo{tributo}") / 100);
+        }
+        return (Irpj(Base("Irpj"), dia, t), Centavos(Base("Csll") * V("csll") / 100));
+    }
+
+    /// <summary>Lucro negativo não paga. Prejuízo de anos anteriores, adições e exclusões ficam de fora.</summary>
+    public static (decimal Irpj, decimal Csll) Real(decimal lucroDoMes, DateOnly dia, ITabelas t)
+    {
+        var lucro = Math.Max(0, lucroDoMes);
+        return (Irpj(lucro, dia, t), Centavos(lucro * t.Encargo("csll", dia).Valor / 100));
+    }
+
+    public static EncargosDaFolha Folha(EncargosParaComparar? respostas, DateOnly dia, ITabelas t)
+    {
+        if (respostas?.FolhaAnual is not { } folha)
+        {
+            return new(null, null, null);
+        }
+        decimal? patronal = respostas.Desonerada != true && respostas.ProLaboreAnual is { } socios
+            ? Centavos((folha + socios) / 12 * t.Encargo("patronal", dia).Valor / 100)
+            : null;
+        decimal? SobreAFolha(decimal? aliquota) => aliquota is { } a ? Centavos(folha / 12 * a / 100) : null;
+        return new(patronal, SobreAFolha(respostas.RatFap), SobreAFolha(respostas.Terceiros));
+    }
+
+    private static decimal Irpj(decimal lucroDoMes, DateOnly dia, ITabelas t) => Centavos(
+        lucroDoMes * t.Encargo("irpj", dia).Valor / 100
+        + Math.Max(0, lucroDoMes - t.Encargo("limiteDoAdicional", dia).Valor) * t.Encargo("adicionalIrpj", dia).Valor / 100);
+
+    private static decimal Centavos(decimal valor) => Math.Round(valor, 2, MidpointRounding.AwayFromZero);
+}

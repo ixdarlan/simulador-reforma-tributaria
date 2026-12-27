@@ -1,0 +1,249 @@
+{
+  "parametros": [
+    {
+      "id": "encargos.irpj.2026",
+      "valor": "15",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "IRPJ sobre o lucro",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.adicionalIrpj.2026",
+      "valor": "10",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Adicional de IRPJ sobre o que passa do limite no mês",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.limiteDoAdicional.2026",
+      "valor": "20000",
+      "unidade": "R$",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Lucro por mês acima do qual há o adicional de IRPJ",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.csll.2026",
+      "valor": "9",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "CSLL das empresas em geral",
+      "fontes": [
+        "l7689"
+      ]
+    },
+    {
+      "id": "encargos.presumidoIrpjMercadoria.2026",
+      "valor": "8",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para o IRPJ: mercadoria e indústria",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoCsllMercadoria.2026",
+      "valor": "12",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para a CSLL: mercadoria e indústria",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoIrpjServico.2026",
+      "valor": "32",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para o IRPJ: serviço em geral",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoCsllServico.2026",
+      "valor": "32",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para a CSLL: serviço em geral",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoIrpjCarga.2026",
+      "valor": "8",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para o IRPJ: transporte de carga",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoCsllCarga.2026",
+      "valor": "12",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para a CSLL: transporte de carga",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoIrpjPassageiros.2026",
+      "valor": "16",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para o IRPJ: transporte de passageiros",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoCsllPassageiros.2026",
+      "valor": "12",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para a CSLL: transporte de passageiros",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoIrpjHospitalar.2026",
+      "valor": "8",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para o IRPJ: serviço hospitalar (sociedade empresária, normas da Anvisa)",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoCsllHospitalar.2026",
+      "valor": "12",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para a CSLL: serviço hospitalar (sociedade empresária, normas da Anvisa)",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.limiteDoAcrescimo.2026",
+      "valor": "5000000",
+      "unidade": "R$",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Receita no ano acima da qual a presunção aumenta",
+      "fontes": [
+        "lc224",
+        "lc239"
+      ]
+    },
+    {
+      "id": "encargos.acrescimoIrpj.2026",
+      "valor": "10",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2026-12-31",
+      "situacao": "oficial",
+      "regra": "Acréscimo na presunção do IRPJ, sobre a receita acima do limite",
+      "fontes": [
+        "lc224",
+        "lc239"
+      ]
+    },
+    {
+      "id": "encargos.acrescimoIrpj.2027",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2027-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Acréscimo na presunção do IRPJ, sobre a receita acima do limite",
+      "fontes": [
+        "lc224",
+        "lc239"
+      ]
+    },
+    {
+      "id": "encargos.acrescimoCsll.2026",
+      "valor": "10",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Acréscimo na presunção da CSLL, sobre a receita acima do limite",
+      "fontes": [
+        "lc224",
+        "lc239"
+      ]
+    },
+    {
+      "id": "encargos.acrescimoCsll.2027",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2027-03-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Acréscimo na presunção da CSLL, sobre a receita acima do limite",
+      "fontes": [
+        "lc224",
+        "lc239"
+      ]
+    },
+    {
+      "id": "encargos.patronal.2026",
+      "valor": "20",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Contribuição patronal sobre a folha, o pró-labore e os autônomos",
+      "fontes": [
+        "l8212"
+      ]
+    }
+  ]
+}

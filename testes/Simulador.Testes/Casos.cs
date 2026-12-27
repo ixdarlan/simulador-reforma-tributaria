@@ -86,6 +86,7 @@ internal static class Casos
         public string Versao => Tabelas.Versao;
         public IReadOnlyList<Periodo> Periodos(DateOnly inicio) => Tabelas.Periodos(inicio);
         public AliquotasDoPeriodo Aliquotas(Periodo p, Hipoteses h) => new(P("cbs", cbs), P("ibsEstado", estado), P("ibsMunicipio", municipio), Tabelas.Aliquotas(p, h).FatorIcmsIss);
+        public Parametro<decimal> Encargo(string nome, DateOnly dia) => Tabelas.Encargo(nome, dia);
         public Parametro<decimal> RedutorDoGoverno(Periodo p) => Tabelas.RedutorDoGoverno(p);
         public Classificacao Classificacao(string codigo) => Tabelas.Classificacao(codigo);
         public IReadOnlyList<Classificacao> ClassificacoesDoProduto(string codigo) => Tabelas.ClassificacoesDoProduto(codigo);

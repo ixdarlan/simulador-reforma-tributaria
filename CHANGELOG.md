@@ -1,9 +1,13 @@
 # Mudanças
 
-## 2.11.0
+## 2.11.0 (2026-12-27)
+
+Confere a nota fiscal com o Raio X, soma IRPJ, CSLL e CPP à comparação de regimes ano a ano e melhora legendas e áreas de clique.
 
 - **Raio X da nota.** Ao abrir o XML de uma NF-e, a página Nota fiscal revisa a nota como foi emitida: se o código de classificação (cClassTrib) de cada item combina com o NCM, se a redução é a do código e se a conta de IBS e CBS fecha, inclusive a alíquota de teste de 2026. Cada ponto vem com o que a nota traz, o esperado e a norma. Onde o NCM tem mais de uma regra, o programa pede para conferir em vez de apontar diferença, e nota sem os campos da reforma é dita como tal, conforme a data em que passaram a ser obrigatórios para quem emitiu. Não confere a base de cálculo nem diz se a Sefaz aceita a nota.
 - Caixas de marcar e opções ficaram com pelo menos 24 px de área de clique, e ganharam explicação as siglas das normas, as duas colunas de 2027, as linhas "empata" e "fora do DAS" e a "Situação".
+- Em Regimes ano a ano, o Lucro Presumido passa a ter a estimativa de IRPJ e CSLL. Com o lucro, a folha, o pró-labore, o RAT e os terceiros respondidos, o Lucro Real e a contribuição sobre a folha também entram, e a página compara os regimes nos dois sentidos.
+- No Simples Anexo IV, a CPP e o RAT passam a ser somados, e o bloqueio sai quando a folha está respondida.
 
 ## 2.10.0 (2026-12-27)
 

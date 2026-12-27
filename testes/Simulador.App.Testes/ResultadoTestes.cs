@@ -339,7 +339,7 @@ public sealed class ResultadoTestes
         vm.Ir(Pagina.Tabelas);
         Palco.Assentar();
         string[] Grupos() => [.. vm.Tabelas.Parametros.Select(p => p.Assunto).Distinct()];
-        Assert.Equal(["CBS, IBS e transição", "Cenários de 2029 a 2033", "ICMS", "PIS e Cofins", "Simples Nacional", "Imposto Seletivo", "Governo"], Grupos());
+        Assert.Equal(["CBS, IBS e transição", "Cenários de 2029 a 2033", "ICMS", "PIS e Cofins", "Simples Nacional", "Imposto Seletivo", "IRPJ, CSLL e folha", "Governo"], Grupos());
         // O título do grupo está na tela, uma vez, e o de cada coluna em cima do que ela mostra.
         Assert.Single(Palco.Dentro<TextBlock>(janela.Conteudo), t => t.Text == "CBS, IBS e transição");
         Rect Onde(string texto) => Palco.Onde(Palco.Dentro<TextBlock>(janela.Conteudo).First(t => t.Text == texto), janela);

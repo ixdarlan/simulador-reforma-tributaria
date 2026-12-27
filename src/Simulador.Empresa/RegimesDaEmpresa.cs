@@ -10,13 +10,28 @@ public sealed record ColunaDoRegime(RegimeComparado Regime, string Nome, bool At
 
 /// <summary>Um mês da empresa em um regime, com o mesmo preço de venda e de compra dos outros.</summary>
 /// <param name="Principal">Impostos sobre vendas e compras a pagar: cada tributo abate só o próprio crédito.</param>
-/// <param name="SoDoDas">IRPJ, CSLL e CPP, que o DAS junta. Nulo no Presumido e no Real: dependem do lucro e da folha.</param>
+/// <param name="SoDoDas">IRPJ, CSLL e CPP, que o DAS junta. Nulo no Presumido e no Real.</param>
 public sealed record ValorDoRegime(decimal Principal, decimal? SoDoDas, decimal SaldoCredor, decimal CreditoAosClientes)
 {
-    public decimal Inteiro => Principal + (SoDoDas ?? 0);
+    /// <summary>A estimativa de IRPJ e CSLL fora do DAS. Nulo: não calculada, ou está no DAS.</summary>
+    public decimal? IrpjCsll { get; init; }
+
+    /// <summary>A contribuição sobre a folha fora do DAS, só com o que foi respondido. Nulo: nada calculado.</summary>
+    public decimal? Encargos { get; init; }
+
+    /// <summary>O que falta para as contas deste regime ficarem completas.</summary>
+    public Falta Falta { get; init; }
+
+    public decimal Inteiro => Principal + (SoDoDas ?? 0) + (Encargos ?? 0);
+
+    /// <summary>Todas as contas feitas, já sem o saldo credor. Incompleta, é o mínimo que o regime paga.</summary>
+    public decimal Total => Inteiro - SaldoCredor + (IrpjCsll ?? 0);
 }
 
-public enum Veredito { PagaMenos, NaoDaParaConcluir, SemConclusao }
+[Flags]
+public enum Falta { Nada = 0, Lucro = 1, Folha = 2, ProLabore = 4, Rat = 8, Terceiros = 16, Desoneracao = 32 }
+
+public enum Veredito { PagaMenos, NaoDaParaConcluir, SemConclusao, OutroPagaMenos, Empate }
 
 /// <summary>Um regime do Simples contra um de fora dele.</summary>
 public sealed record ComparacaoDoSimples(RegimeComparado Simples, RegimeComparado Outro, Veredito Veredito);
@@ -53,10 +68,11 @@ public sealed record RegimesComparados(
 public static class RegimesDaEmpresa
 {
     public const string Premissa = "Mesmo preço de venda e de compra em todos os regimes. O preço real pode mudar.";
-    public const string NaoDiz = "Isso não diz qual regime é melhor: faltam IRPJ, CSLL e folha.";
-    public const string SimplesPagaMenos = "com os dados informados, o Simples paga menos, mesmo sem contar IRPJ, CSLL e folha do outro regime.";
+    public const string NaoDiz = "Isso não diz qual regime é melhor: ficam de fora receita financeira, incentivos, prejuízo de anos anteriores e créditos que você não informou.";
+    public const string SimplesPagaMenos = "nestas contas, o Simples paga menos.";
+    public const string Estimativa = "IRPJ e CSLL são estimativa de um mês típico, sem receita financeira, incentivos, prejuízo de anos anteriores, adições nem exclusões.";
     public const string Ressalva = "Não inclui créditos que você não informou, benefício de ICMS nem ICMS antecipado em compra de outro estado.";
-    public const string NaoDaParaConcluir = "não dá para concluir: faltam IRPJ, CSLL e folha do outro regime.";
+    public const string NaoDaParaConcluir = "não dá para concluir";
     public const string Empate = "Presumido e Real empatam nos impostos sobre vendas e compras. A escolha depende de IRPJ e CSLL.";
     public const decimal LimiteDoSimples = 4_800_000m, LimiteDoPresumido = 78_000_000m;
     private const decimal IssSuposto = 5;
@@ -127,6 +143,17 @@ public static class RegimesDaEmpresa
         }
         var travas = Travas(e, h, t, simples, semSimples, naConta, supostos, motivosDoFora, contas);
         var periodos = t.Periodos(h.InicioDaCobranca);
+        var vendidos = naConta.Where(g => g.Area == Area.Vendas).Select(g => g.Operacao).ToList();
+        var parteDeServico = vendidos.Sum(o => o.ValorDaOperacao) is > 0 and var total
+            ? vendidos.Where(o => o.Tipo == TipoOperacao.Servico).Sum(o => o.ValorDaOperacao) / total
+            : 0;
+        var encargos = new ContaDosEncargos(e, atual, parteDeServico, t);
+        // O lucro dos outros regimes e períodos parte do que se paga hoje.
+        if (contas.TryGetValue(atual == RegimeComparado.SimplesPorFora ? RegimeComparado.SimplesDentro : atual, out var deHoje))
+        {
+            var regime = atual == RegimeComparado.SimplesPorFora ? RegimeComparado.SimplesDentro : atual;
+            encargos.CustoDeHoje = encargos.Custo(deHoje.Hoje, regime, Valor(deHoje.Hoje, regime, simples, periodos[0], h, t, encargos));
+        }
         var linhas = new List<RegimesNoPeriodo>();
         foreach (var periodo in new Periodo?[] { null }.Concat(periodos))
         {
@@ -140,12 +167,13 @@ public static class RegimesDaEmpresa
                     continue;
                 }
                 var mes = periodo is null ? conta.Hoje : conta.Periodos.First(m => m.Periodo == id);
-                valores[r] = Valor(mes, r, simples, periodo ?? periodos[0], h, t);
+                valores[r] = Valor(mes, r, simples, periodo ?? periodos[0], h, t, encargos);
             }
             var valem = travas.Where(x => x.Quando(periodo)).ToList();
             bool Travado(RegimeComparado outro, bool comSimples) =>
                 valem.Any(x => (comSimples || !x.SoDoSimples) && (x.Contra is null || x.Contra == outro));
             var comparacoes = Comparacoes(valores, outro => Travado(outro, true));
+
             var motivos = valem.Select(x => x.Motivo).Distinct(StringComparer.Ordinal).ToList();
             linhas.Add(new(id, valores, motivos.Count == 0 ? Titulo(id, valores) : "", comparacoes,
                 Conclusoes(valores, comparacoes, Travado(RegimeComparado.Presumido, false) || Travado(RegimeComparado.Real, false)),
@@ -161,6 +189,24 @@ public static class RegimesDaEmpresa
         if (vendas * 12 > LimiteDoPresumido)
         {
             gerais.Add("Com estas vendas, a empresa passa de R$ 78.000.000,00 no ano, o limite do Lucro Presumido.");
+        }
+        var falta = linhas.SelectMany(l => l.Valores.Values).Aggregate(Falta.Nada, (soma, v) => soma | v.Falta);
+        if (falta != Falta.Nada)
+        {
+            gerais.Add($"Para completar estas contas, falta {Dizer(falta)}.");
+        }
+        if (e.Encargos is { LucroAnual: not null } && e.Encargos.RegimeDoLucro != e.Regime)
+        {
+            gerais.Add("O lucro foi respondido quando a empresa estava em outro regime. Responda de novo para calcular o Lucro Real.");
+        }
+        gerais.Add(Estimativa);
+        if (parteDeServico is > 0 and < 1)
+        {
+            gerais.Add("No Lucro Presumido, a receita é repartida entre mercadoria e serviço pela proporção das vendas.");
+        }
+        if (parteDeServico > 0 && e.Encargos?.AtividadeDoServico is null)
+        {
+            gerais.Add("Supusemos 32% de presunção no serviço. Transporte e serviço hospitalar têm percentuais menores: confira a atividade.");
         }
         return new(colunas, linhas, [.. travas.Select(x => x.Motivo).Distinct(StringComparer.Ordinal)], gerais, [.. fora.Values]);
 
@@ -223,7 +269,95 @@ public static class RegimesDaEmpresa
         return (grupos, supostos, semIpi);
     }
 
-    private static ValorDoRegime Valor(MesDaEmpresa mes, RegimeComparado r, DadosDoSimples? simples, Periodo periodo, Hipoteses h, ITabelas t)
+    /// <summary>IRPJ, CSLL e folha de cada regime e período, com o que a pessoa respondeu.</summary>
+    private sealed class ContaDosEncargos(DadosDaEmpresa e, RegimeComparado atual, decimal parteDeServico, ITabelas t)
+    {
+        private readonly EncargosParaComparar? _respostas = e.Encargos;
+
+        /// <summary>Nulo quando o regime de hoje não tem conta completa.</summary>
+        public decimal? CustoDeHoje { get; set; }
+
+        /// <summary>O que sai do lucro. No Presumido e no Real a folha é a mesma, e só entra na conta de quem é hoje do Simples.</summary>
+        public decimal? Custo(MesDaEmpresa mes, RegimeComparado r, ValorDoRegime v)
+        {
+            var semFolha = v.Principal - v.SaldoCredor;
+            if (!EhSimples(atual))
+            {
+                return semFolha;
+            }
+            if (EhSimples(r))
+            {
+                var cppNoDas = v.SoDoDas is null ? 0 : CppNoDas;
+                return v.Falta == Falta.Nada ? semFolha + cppNoDas + (v.Encargos ?? 0) : null;
+            }
+            return (v.Falta & ~Falta.Lucro) == Falta.Nada ? semFolha + v.Encargos : null;
+        }
+
+        public decimal CppNoDas { get; set; }
+
+        public ValorDoRegime Completar(ValorDoRegime v, MesDaEmpresa mes, RegimeComparado r, DadosDoSimples? simples, DateOnly dia)
+        {
+            var folha = EncargosDoRegime.Folha(_respostas, dia, t);
+            if (EhSimples(r))
+            {
+                // Só no Anexo IV a CPP e o RAT ficam fora do DAS, e sem os terceiros.
+                if (simples!.Anexo != AnexoSimples.IV)
+                {
+                    return v;
+                }
+                return v with { Encargos = Soma(folha.Patronal, folha.Rat), Falta = DaFolha(folha, comTerceiros: false) };
+            }
+            var foraDoDas = v with { Encargos = Soma(folha.Patronal, folha.Rat, folha.Terceiros), Falta = DaFolha(folha, comTerceiros: true) };
+            if (r == RegimeComparado.Presumido)
+            {
+                var receita = mes.Vendas - new[] { Imposto.Ipi, Imposto.Cbs, Imposto.Ibs }.Sum(i => mes.Impostos.GetValueOrDefault(i)?.Debito ?? 0);
+                var (irpj, csll) = EncargosDoRegime.Presumido(receita, parteDeServico, _respostas?.AtividadeDoServico ?? AtividadeDoServico.Geral, dia, t);
+                return foraDoDas with { IrpjCsll = irpj + csll };
+            }
+            if (_respostas is not { LucroAnual: { } informado } || _respostas.RegimeDoLucro != e.Regime)
+            {
+                return foraDoDas with { Falta = foraDoDas.Falta | Falta.Lucro };
+            }
+            if (CustoDeHoje is not { } deHoje || Custo(mes, r, foraDoDas) is not { } custo)
+            {
+                return foraDoDas;
+            }
+            var (ir, contribuicao) = EncargosDoRegime.Real(informado / 12 + deHoje - custo, dia, t);
+            return foraDoDas with { IrpjCsll = ir + contribuicao };
+        }
+
+        private static decimal? Soma(params decimal?[] parcelas) => parcelas.All(p => p is null) ? null : parcelas.Sum(p => p ?? 0);
+
+        private Falta DaFolha(EncargosDaFolha folha, bool comTerceiros)
+        {
+            var falta = Falta.Nada;
+            if (_respostas?.FolhaAnual is null)
+            {
+                falta |= Falta.Folha;
+            }
+            if (_respostas?.ProLaboreAnual is null)
+            {
+                falta |= Falta.ProLabore;
+            }
+            if (_respostas?.RatFap is null)
+            {
+                falta |= Falta.Rat;
+            }
+            if (comTerceiros && _respostas?.Terceiros is null)
+            {
+                falta |= Falta.Terceiros;
+            }
+            return _respostas?.Desonerada == true && folha.Patronal is null ? falta | Falta.Desoneracao : falta;
+        }
+    }
+
+    private static string Dizer(Falta falta) => Textos.Lista([.. new (Falta Qual, string Nome)[]
+    {
+        (Falta.Lucro, "o lucro anual"), (Falta.Folha, "a folha"), (Falta.ProLabore, "o pró-labore"), (Falta.Rat, "o RAT"),
+        (Falta.Terceiros, "os terceiros"), (Falta.Desoneracao, "a contribuição patronal da folha desonerada, que o programa não calcula"),
+    }.Where(x => falta.HasFlag(x.Qual)).Select(x => x.Nome)]);
+
+    private static ValorDoRegime Valor(MesDaEmpresa mes, RegimeComparado r, DadosDoSimples? simples, Periodo periodo, Hipoteses h, ITabelas t, ContaDosEncargos encargos)
     {
         var principal = mes.Impostos.Where(x => x.Key != Imposto.Das).Sum(x => x.Value.ARecolher);
         decimal? soDoDas = null;
@@ -232,9 +366,10 @@ public static class RegimesDaEmpresa
             var das = mes.Impostos.GetValueOrDefault(Imposto.Das)?.Debito ?? 0;
             var valores = SimplesNacional.Calcular(simples! with { ReceitaDoMes = mes.Vendas }, periodo, t, h.Arredondamento).Valores;
             soDoDas = das == 0 ? 0 : new[] { Tributo.Irpj, Tributo.Csll, Tributo.Cpp }.Sum(x => valores.GetValueOrDefault(x));
+            encargos.CppNoDas = das == 0 ? 0 : valores.GetValueOrDefault(Tributo.Cpp);
             principal += das - soDoDas.Value;
         }
-        return new(principal, soDoDas, mes.SaldoCredor, mes.Valor("clientes.credito"));
+        return encargos.Completar(new(principal, soDoDas, mes.SaldoCredor, mes.Valor("clientes.credito")), mes, r, simples, periodo.Fim);
     }
 
     /// <summary>Quantos itens saíram, quanto valem e por quê. O do IPI é o que só esta página tira.</summary>
@@ -309,6 +444,12 @@ public static class RegimesDaEmpresa
         {
             travas.Add(new("Há máquina: só o Lucro Real tem o crédito de PIS e Cofins dela, e ele não está na tabela.", ComPisCofins));
         }
+        // A revenda de combustível para consumo tem presunção de 1,6%, e a conta usa a da mercadoria (Lei 9.249, art. 15, § 1º, I).
+        if (grupos.Any(g => g.Area == Area.Vendas && g.Operacao is { Tipo: TipoOperacao.Mercadoria, Papel: PapelDoVendedor.Revende, CompradorRevende: false } op
+            && op.Produto is { } ncm && (ncm.StartsWith("2710", StringComparison.Ordinal) || ncm.StartsWith("2711", StringComparison.Ordinal) || ncm.StartsWith("2207", StringComparison.Ordinal))))
+        {
+            travas.Add(new("Há venda de combustível para consumo: no Lucro Presumido a presunção do IRPJ é menor que a usada aqui.", Sempre, Contra: RegimeComparado.Presumido));
+        }
         if (semSimples is not null)
         {
             return travas;
@@ -317,9 +458,11 @@ public static class RegimesDaEmpresa
         {
             travas.Add(new("Acima de R$ 3.600.000,00 em 12 meses, o ICMS e o ISS saem do DAS, e a conta do Simples fica incompleta.", Sempre, true));
         }
-        if (simples.Anexo == AnexoSimples.IV)
+        var folha = e.Encargos;
+        var temFolha = folha is { FolhaAnual: not null, ProLaboreAnual: not null, RatFap: not null, Desonerada: not true };
+        if (simples.Anexo == AnexoSimples.IV && !temFolha)
         {
-            travas.Add(new("No Anexo IV, a CPP também fica fora do DAS.", Sempre, true));
+            travas.Add(new("No Anexo IV, a CPP e o RAT ficam fora do DAS: responda a folha, o pró-labore e o RAT.", Sempre, true));
         }
         if (grupos.Any(g => g.Area != Area.Vendas && g.Operacao.Tipo == TipoOperacao.Mercadoria && g.Operacao.Origem.Length > 0 && g.Operacao.Origem != e.Uf))
         {
@@ -364,12 +507,20 @@ public static class RegimesDaEmpresa
     [
         .. from simples in Todos.Select(x => x.Regime).Where(x => EhSimples(x) && valores.ContainsKey(x))
            from outro in new[] { RegimeComparado.Presumido, RegimeComparado.Real }.Where(valores.ContainsKey)
-               // O que falta no outro só pode aumentar a conta dele: por isso a conclusão vale em um sentido só.
-           let veredito = travado(outro) ? Veredito.SemConclusao
-               : valores[simples].Inteiro < valores[outro].Principal - valores[outro].SaldoCredor ? Veredito.PagaMenos
-               : Veredito.NaoDaParaConcluir
+           let veredito = travado(outro) ? Veredito.SemConclusao : Julgar(valores[simples], valores[outro])
            select new ComparacaoDoSimples(simples, outro, veredito),
     ];
+
+    private static Veredito Julgar(ValorDoRegime simples, ValorDoRegime outro)
+    {
+        if (simples.Falta == Falta.Nada && outro.Falta == Falta.Nada)
+        {
+            var diferenca = simples.Total - outro.Total;
+            return Math.Abs(diferenca) <= Indicador.Tolerancia ? Veredito.Empate : diferenca < 0 ? Veredito.PagaMenos : Veredito.OutroPagaMenos;
+        }
+        // O que falta no outro só pode aumentar a conta dele: por isso a conclusão vale em um sentido só.
+        return simples.Falta == Falta.Nada && simples.Inteiro < outro.Total ? Veredito.PagaMenos : Veredito.NaoDaParaConcluir;
+    }
 
     private static string Titulo(string periodo, Dictionary<RegimeComparado, ValorDoRegime> valores)
     {
@@ -392,12 +543,23 @@ public static class RegimesDaEmpresa
         List<string> frases = [.. comparacoes.Select(c => $"{Nome(c.Simples)} contra {Nome(c.Outro)}: " + c.Veredito switch
         {
             Veredito.PagaMenos => SimplesPagaMenos,
-            Veredito.NaoDaParaConcluir => NaoDaParaConcluir,
+            Veredito.OutroPagaMenos => $"nestas contas, o {Nome(c.Outro)} paga menos.",
+            Veredito.Empate => "nestas contas, os dois pagam o mesmo.",
+            Veredito.NaoDaParaConcluir => (valores[c.Simples].Falta | valores[c.Outro].Falta) is var falta && falta != Falta.Nada
+                ? $"{NaoDaParaConcluir}: falta {Dizer(falta)}."
+                : $"{NaoDaParaConcluir}.",
             _ => "sem conclusão neste período.",
         })];
         if (!semPresumidoComReal && valores.TryGetValue(RegimeComparado.Presumido, out var presumido) && valores.TryGetValue(RegimeComparado.Real, out var real))
         {
             var diferenca = presumido.Principal - real.Principal;
+            if (presumido.IrpjCsll is not null && real.IrpjCsll is not null)
+            {
+                var tudo = presumido.Total - real.Total;
+                frases.Add(Math.Abs(tudo) <= Indicador.Tolerancia ? "Nestas contas, o Lucro Presumido e o Lucro Real pagam o mesmo."
+                    : $"Nestas contas, o Lucro {(tudo < 0 ? "Presumido" : "Real")} paga menos que o Lucro {(tudo < 0 ? "Real" : "Presumido")}: {FormatoBr.Reais(Math.Abs(tudo))} por mês.");
+                return frases;
+            }
             frases.Add(Math.Abs(diferenca) <= Indicador.Tolerancia ? Empate
                 : $"Lucro {(diferenca < 0 ? "Presumido" : "Real")} tem {FormatoBr.Reais(Math.Abs(diferenca))} a menos que o Lucro {(diferenca < 0 ? "Real" : "Presumido")} nesses impostos.");
         }

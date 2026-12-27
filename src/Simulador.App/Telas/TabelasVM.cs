@@ -84,6 +84,28 @@ public sealed record ParametroNaTela(ParametroListado Origem)
         ["cachaca"] = "cachaça",
     };
 
+    private static readonly Dictionary<string, string> Encargos = new()
+    {
+        ["irpj"] = "IRPJ",
+        ["adicionalIrpj"] = "Adicional de IRPJ",
+        ["limiteDoAdicional"] = "Limite do adicional de IRPJ, por mês",
+        ["csll"] = "CSLL",
+        ["presumidoIrpjMercadoria"] = "Presunção do IRPJ, mercadoria",
+        ["presumidoCsllMercadoria"] = "Presunção da CSLL, mercadoria",
+        ["presumidoIrpjServico"] = "Presunção do IRPJ, serviço",
+        ["presumidoCsllServico"] = "Presunção da CSLL, serviço",
+        ["presumidoIrpjCarga"] = "Presunção do IRPJ, transporte de carga",
+        ["presumidoCsllCarga"] = "Presunção da CSLL, transporte de carga",
+        ["presumidoIrpjPassageiros"] = "Presunção do IRPJ, passageiros",
+        ["presumidoCsllPassageiros"] = "Presunção da CSLL, passageiros",
+        ["presumidoIrpjHospitalar"] = "Presunção do IRPJ, hospitalar",
+        ["presumidoCsllHospitalar"] = "Presunção da CSLL, hospitalar",
+        ["limiteDoAcrescimo"] = "Limite do acréscimo na presunção, por ano",
+        ["acrescimoIrpj"] = "Acréscimo na presunção do IRPJ",
+        ["acrescimoCsll"] = "Acréscimo na presunção da CSLL",
+        ["patronal"] = "Contribuição patronal",
+    };
+
     public string Assunto => Origem.Assunto;
 
     public string Id => Origem.Id;
@@ -98,11 +120,17 @@ public sealed record ParametroNaTela(ParametroListado Origem)
             {
                 return $"Anexo {anexo}, faixa {faixa}";
             }
+            if (partes is ["encargos", var qual, _])
+            {
+                return Encargos[qual];
+            }
             return string.Join(", ", partes.Skip(1).Where(p => !char.IsAsciiDigit(p[0])).Select(p => Detalhes.GetValueOrDefault(p, p.Replace('-', ' '))).Prepend(Nomes.GetValueOrDefault(partes[0], partes[0])));
         }
     }
 
-    public string Valor => Origem.Unidade == Operando.Porcentagem ? FormatoBr.Porcento(Origem.Valor) : $"{FormatoBr.Numero(Origem.Valor)} {Origem.Unidade}";
+    public string Valor => Origem.Unidade == Operando.Porcentagem ? FormatoBr.Porcento(Origem.Valor)
+        : Origem.Unidade == "R$" ? FormatoBr.Reais(Origem.Valor)
+        : $"{FormatoBr.Numero(Origem.Valor)} {Origem.Unidade}";
 
     public string Vigencia => $"{FormatoBr.Data(Origem.De)} a {FormatoBr.Data(Origem.Ate)}";
 

@@ -45,6 +45,7 @@ public sealed class TabelasEmbutidas : ITabelas
         Acrescentar("PIS e Cofins", leitor.Ler<ArquivoDeParametros>("federais.json").Parametros);
         _todos.AddRange(FaixasDoSimples());
         Acrescentar("Imposto Seletivo", _seletivo.SelectMany(s => s.Parametros));
+        Acrescentar("IRPJ, CSLL e folha", leitor.Ler<ArquivoDeParametros>("encargos.json").Parametros);
         Acrescentar("Governo", leitor.Ler<ArquivoDeParametros>("regimes.json").Parametros);
 
         _alcances = leitor.Ler<ArquivoDeClassificacoes>("classificacao.json").Classificacoes;
@@ -122,6 +123,8 @@ public sealed class TabelasEmbutidas : ITabelas
             [.. ibs.Fontes, .. parte.Fontes]);
         return new(cbs, DoAno("ibsEstado", cheioDoEstado, "estado"), DoAno("ibsMunicipio", ibs.Valor - cheioDoEstado, "município"), fator);
     }
+
+    public Parametro<decimal> Encargo(string nome, DateOnly dia) => Vigente($"encargos.{nome}", dia);
 
     public Parametro<decimal> RedutorDoGoverno(Periodo periodo) => Vigente("redutorDoGoverno", periodo.Fim);
 

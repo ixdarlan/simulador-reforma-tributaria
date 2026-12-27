@@ -231,14 +231,16 @@ public class RegimesDaEmpresaTestes
     [InlineData("2028", Veredito.SemConclusao, Veredito.SemConclusao)]
     [InlineData("2029", Veredito.PagaMenos, Veredito.PagaMenos)]
     [InlineData("2030", Veredito.PagaMenos, Veredito.PagaMenos)]
-    [InlineData("2031", Veredito.NaoDaParaConcluir, Veredito.NaoDaParaConcluir)]
-    [InlineData("2033", Veredito.NaoDaParaConcluir, Veredito.NaoDaParaConcluir)]
+    [InlineData("2031", Veredito.PagaMenos, Veredito.NaoDaParaConcluir)]
+    [InlineData("2033", Veredito.PagaMenos, Veredito.NaoDaParaConcluir)]
     public void A_loja_do_desenho_conclui_por_periodo_e_por_par(string periodo, Veredito contraPresumido, Veredito contraReal)
     {
         var r = Comparar(Exemplo() with { SimplesParaComparar = AnexoI });
 
         Assert.Equal((contraPresumido, contraReal), (Contra(r, periodo, RegimeComparado.Presumido), Contra(r, periodo, RegimeComparado.Real)));
-        Assert.All(No(r, periodo).Comparacoes.Where(c => c.Simples == RegimeComparado.SimplesPorFora), c => Assert.NotEqual(Veredito.PagaMenos, c.Veredito));
+        // Contra o Real, sem o lucro, o piso dele não tem IRPJ nem CSLL.
+        Assert.All(No(r, periodo).Comparacoes.Where(c => c.Simples == RegimeComparado.SimplesPorFora && c.Outro == RegimeComparado.Real),
+            c => Assert.NotEqual(Veredito.PagaMenos, c.Veredito));
     }
 
     [Fact]
@@ -365,5 +367,134 @@ public class RegimesDaEmpresaTestes
         Assert.Empty(r.Periodos);
         Assert.StartsWith("Nenhuma venda entrou na conta.", r.PorQueSemVenda, StringComparison.Ordinal);
         Assert.Contains("IPI", r.PorQueSemVenda, StringComparison.Ordinal);
+    }
+
+    private static readonly EncargosParaComparar Folha = new() { FolhaAnual = 130_000, ProLaboreAnual = 24_000, RatFap = 2, Terceiros = 5.8m };
+
+    private static DadosDaEmpresa Respondida(EncargosParaComparar? respostas, AnexoSimples anexo = AnexoSimples.I) =>
+        SemEstoque() with { SimplesParaComparar = AnexoI with { Anexo = anexo }, Encargos = respostas };
+
+    private static EncargosParaComparar Tudo(RegimeVendedor regime = RegimeVendedor.LucroPresumido) =>
+        Folha with { LucroAnual = 600_000, RegimeDoLucro = regime };
+
+    [Fact]
+    public void Sem_resposta_o_Presumido_ja_tem_IRPJ_e_CSLL_e_o_resto_diz_o_que_falta()
+    {
+        var r = Comparar(Respondida(null));
+
+        var presumido = De(r, CalculoHoje.Id, RegimeComparado.Presumido);
+        var real = De(r, CalculoHoje.Id, RegimeComparado.Real);
+        Assert.Equal((2_280.00m, null), (presumido.IrpjCsll, presumido.Encargos));
+        Assert.Equal((null, null), (real.IrpjCsll, real.Encargos));
+        Assert.True(real.Falta.HasFlag(Falta.Lucro));
+        Assert.Contains(r.Avisos, a => a.StartsWith("Para completar estas contas, falta o lucro anual", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Sem_os_terceiros_conclui_so_a_favor_do_Simples()
+    {
+        var r = Comparar(Respondida(Tudo() with { Terceiros = null }));
+
+        Assert.All(r.Periodos.SelectMany(p => p.Comparacoes), c => Assert.NotEqual(Veredito.OutroPagaMenos, c.Veredito));
+        Assert.Equal(Veredito.PagaMenos, Contra(r, "2033", RegimeComparado.Presumido));
+    }
+
+    [Fact]
+    public void Com_tudo_respondido_conclui_nos_dois_sentidos()
+    {
+        var e = Respondida(Tudo());
+        e = e with { Grupos = [.. e.Grupos.Select(g => g.Area == Area.Despesas ? g with { Operacao = g.Operacao with { Creditos = new(g.Operacao.Creditos?.Icms, true, null) } } : g)] };
+
+        var r = Comparar(e);
+
+        var hoje = No(r, CalculoHoje.Id);
+        Assert.All(hoje.Valores.Values, v => Assert.Equal(Falta.Nada, v.Falta));
+        Assert.All(r.Periodos.SelectMany(p => p.Comparacoes), c => Assert.NotEqual(Veredito.NaoDaParaConcluir, c.Veredito));
+        Assert.Contains(hoje.Conclusoes, c => c.StartsWith("Nestas contas, o Lucro", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Em_hoje_o_lucro_do_Real_de_hoje_e_o_informado()
+    {
+        var r = Comparar(Respondida(new() { LucroAnual = 600_000, RegimeDoLucro = RegimeVendedor.LucroReal }) with { Regime = RegimeVendedor.LucroReal });
+
+        Assert.Equal(15_000.00m, De(r, CalculoHoje.Id, RegimeComparado.Real).IrpjCsll);
+    }
+
+    [Fact]
+    public void Lucro_respondido_em_outro_regime_nao_vale()
+    {
+        var r = Comparar(Respondida(Tudo(RegimeVendedor.LucroReal)));
+
+        Assert.Null(De(r, CalculoHoje.Id, RegimeComparado.Real).IrpjCsll);
+        Assert.Contains(r.Avisos, a => a.Contains("em outro regime", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void No_Anexo_IV_a_folha_respondida_soma_CPP_e_RAT_e_tira_o_bloqueio()
+    {
+        var sem = Comparar(Respondida(null, AnexoSimples.IV));
+
+        var com = Comparar(Respondida(Tudo(), AnexoSimples.IV));
+
+        static bool Anexo(string m) => m.StartsWith("No Anexo IV", StringComparison.Ordinal);
+        Assert.Contains(sem.Bloqueios, Anexo);
+        Assert.DoesNotContain(com.Bloqueios, Anexo);
+        Assert.Equal(2_783.34m, De(com, CalculoHoje.Id, RegimeComparado.SimplesDentro).Encargos);
+    }
+
+    [Fact]
+    public void Com_folha_desonerada_nada_conclui_contra_o_Simples()
+    {
+        var r = Comparar(Respondida(Tudo() with { Desonerada = true }));
+
+        var presumido = De(r, CalculoHoje.Id, RegimeComparado.Presumido);
+        Assert.True(presumido.Falta.HasFlag(Falta.Desoneracao));
+        Assert.All(r.Periodos.SelectMany(p => p.Comparacoes), c => Assert.NotEqual(Veredito.OutroPagaMenos, c.Veredito));
+    }
+
+    [Theory]
+    [InlineData("27101259", true)]
+    [InlineData("27111910", true)]
+    [InlineData("39241000", false)]
+    public void Combustivel_ao_consumidor_nao_conclui_contra_o_Presumido(string ncm, bool trava)
+    {
+        var venda = Casos.Mercadoria() with { Produto = ncm, Papel = PapelDoVendedor.Revende, Comprador = TipoComprador.ConsumidorFinal, CompradorRevende = false };
+
+        var r = Comparar(Respondida(Tudo()) with { Grupos = [new Grupo("v", "Venda", Area.Vendas, venda)] });
+
+        Assert.Equal(trava, r.Bloqueios.Any(m => m.Contains("combustível", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void As_respostas_dos_encargos_voltam_do_arquivo_e_sem_elas_o_arquivo_nao_muda()
+    {
+        var e = Exemplo();
+        var sem = ArquivoDaEmpresa.Escrever(new(e, new()));
+
+        var com = ArquivoDaEmpresa.Escrever(new(e with { Encargos = Tudo() }, new()));
+
+        Assert.DoesNotContain("encargos", sem);
+        Assert.Equal(Tudo(), ArquivoDaEmpresa.Ler(com, T)!.Empresa.Encargos);
+        Assert.NotEqual(e, e with { Encargos = Tudo() });
+    }
+
+    [Fact]
+    public void A_copia_sem_nomes_nao_leva_lucro_nem_folha() =>
+        Assert.DoesNotContain("encargos", ArquivoDaEmpresa.Escrever(new(Exemplo() with { Encargos = Tudo() }, new()), semNomes: true));
+
+    [Theory]
+    [InlineData("\"folhaAnual\": \"-1\"", false)]
+    [InlineData("\"ratFap\": \"101\"", false)]
+    [InlineData("\"terceiros\": \"-1\"", false)]
+    [InlineData("\"atividadeDoServico\": \"outra\"", false)]
+    [InlineData("\"lucroAnual\": \"-5000\"", true)]
+    public void Arquivo_com_resposta_fora_da_faixa_e_recusado(string campo, bool aceita)
+    {
+        var json = ArquivoDaEmpresa.Escrever(new(Exemplo() with { Encargos = new() { ProLaboreAnual = 1 } }, new()))
+            .Replace("\"proLaboreAnual\": \"1\"", campo, StringComparison.Ordinal);
+
+        Assert.Contains(campo, json);
+        Assert.Equal(aceita, ArquivoDaEmpresa.Ler(json, T) is not null);
     }
 }

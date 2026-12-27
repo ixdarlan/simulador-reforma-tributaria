@@ -2,7 +2,7 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-26. São 154 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-27. São 174 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 
@@ -185,6 +185,31 @@ Tabelas de 2026-12-26. São 154 valores, cada um com vigência, situação e fon
 | `seletivo.barco-motor.2028` | 12% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
 | `seletivo.embarcacao.2027` | 7,8% | 01/01/2027 | 31/12/2027 | oficial | Alíquota inicial de 6,5% × fator 1,20 | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
 | `seletivo.embarcacao.2028` | 7,8% | 01/01/2028 | 31/12/2033 | projeção | Repete 2027. A lei definitiva ainda não saiu | [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm) |
+
+## IRPJ, CSLL e folha
+
+| Parâmetro | Valor | De | Até | Situação | Regra | Fonte |
+|---|--:|---|---|---|---|---|
+| `encargos.irpj.2026` | 15% | 01/01/2026 | 31/12/2033 | oficial | IRPJ sobre o lucro | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.adicionalIrpj.2026` | 10% | 01/01/2026 | 31/12/2033 | oficial | Adicional de IRPJ sobre o que passa do limite no mês | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.limiteDoAdicional.2026` | 20.000,00 R$ | 01/01/2026 | 31/12/2033 | oficial | Lucro por mês acima do qual há o adicional de IRPJ | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.csll.2026` | 9% | 01/01/2026 | 31/12/2033 | oficial | CSLL das empresas em geral | [Lei 7.689/1988](https://www.planalto.gov.br/ccivil_03/leis/l7689.htm) |
+| `encargos.presumidoIrpjMercadoria.2026` | 8% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: mercadoria e indústria | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoCsllMercadoria.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: mercadoria e indústria | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoIrpjServico.2026` | 32% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: serviço em geral | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoCsllServico.2026` | 32% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: serviço em geral | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoIrpjCarga.2026` | 8% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: transporte de carga | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoCsllCarga.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: transporte de carga | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoIrpjPassageiros.2026` | 16% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: transporte de passageiros | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoCsllPassageiros.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: transporte de passageiros | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoIrpjHospitalar.2026` | 8% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: serviço hospitalar (sociedade empresária, normas da Anvisa) | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoCsllHospitalar.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: serviço hospitalar (sociedade empresária, normas da Anvisa) | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.limiteDoAcrescimo.2026` | 5.000.000,00 R$ | 01/01/2026 | 31/12/2033 | oficial | Receita no ano acima da qual a presunção aumenta | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm); [LC 239/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp239.htm) |
+| `encargos.acrescimoIrpj.2026` | 10% | 01/01/2026 | 31/12/2026 | oficial | Acréscimo na presunção do IRPJ, sobre a receita acima do limite | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm); [LC 239/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp239.htm) |
+| `encargos.acrescimoIrpj.2027` | 20% | 01/01/2027 | 31/12/2033 | oficial | Acréscimo na presunção do IRPJ, sobre a receita acima do limite | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm); [LC 239/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp239.htm) |
+| `encargos.acrescimoCsll.2026` | 10% | 01/01/2026 | 28/02/2027 | oficial | Acréscimo na presunção da CSLL, sobre a receita acima do limite | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm); [LC 239/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp239.htm) |
+| `encargos.acrescimoCsll.2027` | 20% | 01/03/2027 | 31/12/2033 | oficial | Acréscimo na presunção da CSLL, sobre a receita acima do limite | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm); [LC 239/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp239.htm) |
+| `encargos.patronal.2026` | 20% | 01/01/2026 | 31/12/2033 | oficial | Contribuição patronal sobre a folha, o pró-labore e os autônomos | [Lei 8.212/1991](https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm) |
 
 ## Governo
 

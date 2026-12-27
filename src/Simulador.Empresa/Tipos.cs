@@ -35,6 +35,27 @@ public sealed record ItemDoInventario(string Nome, string? Codigo, decimal Valor
 public sealed record PapelNoMonofasico(string Tipo, PapelDoVendedor Papel, TipoDeRevenda? Revenda = null);
 
 /// <summary>Um mês médio da empresa.</summary>
+public enum AtividadeDoServico { Geral, Carga, Passageiros, Hospitalar }
+
+/// <summary>
+/// O que só a página dos regimes usa para IRPJ, CSLL e contribuição sobre a folha. Valores por ano.
+/// Nulo é sem resposta, e zero é resposta.
+/// </summary>
+public sealed record EncargosParaComparar
+{
+    /// <summary>Antes de IRPJ e CSLL, no regime em que a empresa estava quando respondeu.</summary>
+    public decimal? LucroAnual { get; init; }
+    public RegimeVendedor? RegimeDoLucro { get; init; }
+    public decimal? FolhaAnual { get; init; }
+    public decimal? ProLaboreAnual { get; init; }
+
+    /// <summary>O RAT já ajustado pelo FAP, em porcentagem.</summary>
+    public decimal? RatFap { get; init; }
+    public decimal? Terceiros { get; init; }
+    public bool? Desonerada { get; init; }
+    public AtividadeDoServico? AtividadeDoServico { get; init; }
+}
+
 public sealed record DadosDaEmpresa
 {
     public required string Nome { get; init; }
@@ -50,6 +71,9 @@ public sealed record DadosDaEmpresa
 
     /// <summary>Só em quem não é do Simples: o Anexo e a receita para a página que compara os regimes. Nulo: ninguém respondeu.</summary>
     public DadosDoSimples? SimplesParaComparar { get; init; }
+
+    /// <summary>Lucro, folha e o mais que a página dos regimes pede. Nulo: ninguém respondeu nada.</summary>
+    public EncargosParaComparar? Encargos { get; init; }
     public int? AnoDosDados { get; init; }
     public IReadOnlyList<Grupo> Grupos { get; init; } = [];
 
@@ -91,6 +115,7 @@ public sealed record DadosDaEmpresa
         outra is not null
         && (Nome, Cnpj, Regime, Uf, Simples, PorForaDoDas, AnoDosDados) == (outra.Nome, outra.Cnpj, outra.Regime, outra.Uf, outra.Simples, outra.PorForaDoDas, outra.AnoDosDados)
         && SimplesParaComparar == outra.SimplesParaComparar
+        && Encargos == outra.Encargos
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
         && ApropriacaoDoEstoque == outra.ApropriacaoDoEstoque
         && (VendasComStFora, ComprasComStFora) == (outra.VendasComStFora, outra.ComprasComStFora)
