@@ -328,7 +328,7 @@ public class RelatorioTestes
         var escrito = TextoDoPdf(pdf);
         Assert.Contains("ponto vazado é projeção", escrito);
         Assert.Contains("− ", escrito);
-        Assert.Contains("Programa 1.0.0 · Tabelas de 2026-12-23", escrito);
+        Assert.Contains("Programa 1.0.0 · Tabelas de 23/12/2026", escrito);
         Assert.Contains("Créditos de quem compra", escrito);
         Assert.Contains("LC 87/1996, arts. 20 e 33. Lido em 25/12/2026.", escrito);
     }

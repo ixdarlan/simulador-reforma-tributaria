@@ -259,7 +259,10 @@ public sealed class RelatorioPdf
         _y = Margem + 12;
         _pagina.Texto(_forte, 16, Margem, _y, titulo, Tinta);
         _y += 22;
-        var rodape = $"Programa {_id.VersaoDoPrograma} · Tabelas de {_id.VersaoDasTabelas} · Gerado em {_id.GeradoEm:dd/MM/yyyy HH:mm}";
+        var versaoDasTabelas = DateOnly.TryParseExact(_id.VersaoDasTabelas, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var dia)
+            ? FormatoBr.Data(dia)
+            : _id.VersaoDasTabelas;
+        var rodape = $"Programa {_id.VersaoDoPrograma} · Tabelas de {versaoDasTabelas} · Gerado em {_id.GeradoEm:dd/MM/yyyy HH:mm}";
         _pagina.Linha(Margem, Altura - 52, Margem + Util, Altura - 52, 0.6, Fio);
         _pagina.Texto(_normal, 7.5, Margem, Altura - 40, rodape, Apoio);
         Direita(_normal, 7.5, Margem + Util, Altura - 40, $"{_numero}", Apoio);
