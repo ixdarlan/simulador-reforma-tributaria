@@ -1,6 +1,8 @@
 # Mudanças
 
-## 2.7.0 (em andamento)
+## 2.7.0 (2026-12-27)
+
+Mostra todos os períodos lado a lado, leva a memória de cálculo ao PDF, compara vendas com o crédito das compras e corrige a conta dos monofásicos e do Simples por fora do DAS.
 
 - O CSV de uma venda leva os avisos da tela e do PDF, em linhas novas no fim. As colunas não mudam.
 - A Visão geral mostra todos os períodos lado a lado, pelo botão "Ver todos os períodos", e as páginas da empresa exportam um arquivo novo, "Todos os períodos", com a empresa, as premissas e o que ficou fora da conta.

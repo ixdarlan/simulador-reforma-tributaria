@@ -5,8 +5,8 @@
       "simulador.empresa": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Parametros": "[2.6.0, )",
-          "Simulador.Relatorio": "[2.6.0, )"
+          "Simulador.Parametros": "[2.7.0, )",
+          "Simulador.Relatorio": "[2.7.0, )"
         }
       },
       "simulador.motor": {
@@ -15,13 +15,13 @@
       "simulador.parametros": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.6.0, )"
+          "Simulador.Motor": "[2.7.0, )"
         }
       },
       "simulador.relatorio": {
         "type": "Project",
         "dependencies": {
-          "Simulador.Motor": "[2.6.0, )"
+          "Simulador.Motor": "[2.7.0, )"
         }
       }
     }
