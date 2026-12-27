@@ -103,7 +103,6 @@ public sealed class JanelaVM : Observavel
         [
             new(Pagina.UmaVenda, "Uma venda", "IconeEtiqueta"),
             new(Pagina.Comparar, "Comparar", "IconeComparar"),
-            new(Pagina.Nota, "Nota fiscal", "IconePapel"),
             new(Pagina.VisaoGeral, "Visão geral", "IconePainel", "Empresa"),
             new(Pagina.Vendas, "Vendas", "IconeSacola"),
             new(Pagina.Compras, "Compras e despesas", "IconeCaixa"),
@@ -323,7 +322,7 @@ public sealed class JanelaVM : Observavel
     /// <summary>"Uma venda / ", apagado, antes do título.</summary>
     public string Caminho => Empilhada ? "" : NaVenda ? "Uma venda / " : NaEmpresa ? $"{Empresa.Dados!.Nome} / " : "";
 
-    public string Titulo => NaVenda ? Textos.NomeDaVenda(Venda.Operacao!) : Pagina == Pagina.Importar ? "Importar SPED" : Menu.First(i => i.Pagina == Pagina).Nome;
+    public string Titulo => NaVenda ? Textos.NomeDaVenda(Venda.Operacao!) : Pagina == Pagina.Importar ? "Importar SPED" : Pagina == Pagina.Nota ? "Nota fiscal" : Menu.First(i => i.Pagina == Pagina).Nome;
 
     public bool NaVenda => Pagina == Pagina.UmaVenda;
 

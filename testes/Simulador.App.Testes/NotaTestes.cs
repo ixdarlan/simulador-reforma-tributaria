@@ -48,6 +48,9 @@ public sealed class NotaTestes : IDisposable
         Esperar(vm.Nota.Abrir(Panela()));
 
         var pagina = Palco.Dentro<PaginaNota>(janela.Conteudo).Single();
+        // Fora do menu lateral, como Importar: um item a mais esconderia o cartão da transição.
+        Assert.Equal("Nota fiscal", vm.Titulo);
+        Assert.DoesNotContain(vm.Menu, i => i.Pagina == Pagina.Nota);
         Assert.Equal("Total da nota: R$ 600,00. Itens na conta: R$ 600,00.", Limpo(vm.Nota.Fechamento));
         Assert.Equal(["Preço de cada item", "Imposto em cada item"], vm.Nota.Quadros.Select(q => q.Titulo));
         Assert.Equal(2, Palco.Dentro<TabelaNaTela>(pagina).Count());
