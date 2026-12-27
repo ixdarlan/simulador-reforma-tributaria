@@ -87,6 +87,7 @@
     { "chaves": ["vela"], "extras": ["aniversário"], "codigo": "34060000", "nome": "Vela de parafina ou de cera" },
     { "chaves": ["desinfetante", "álcool gel"], "codigo": "38089419", "nome": "Desinfetante e álcool em gel" },
     { "chaves": ["remédio", "medicamento"], "extras": ["farmácia"], "codigo": "30049099", "nome": "Remédio pronto para venda" },
+    { "chaves": ["dipirona"], "extras": ["remédio", "comprimido", "gotas"], "codigo": "30049069", "nome": "Remédio com dipirona" },
     { "chaves": ["anticoncepcional"], "extras": ["pílula"], "codigo": "30066000", "nome": "Anticoncepcional" },
     { "chaves": ["sofá", "poltrona"], "codigo": "94016100", "nome": "Sofá e poltrona de madeira, estofados" },
     { "chaves": ["mesa", "estante", "rack"], "codigo": "94036000", "nome": "Mesa e outros móveis de madeira" },

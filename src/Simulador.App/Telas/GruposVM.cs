@@ -270,7 +270,7 @@ public sealed class GruposVM : Observavel
         var formulario = Novo();
         var ids = NovosIds();
         List<Grupo> novos = [];
-        List<string> semCodigo = [], semAliquota = [], problemas = [];
+        List<string> semCodigo = [], semAliquota = [], variasRegras = [], problemas = [];
         var semPrazo = 0;
         foreach (var l in cabem)
         {
@@ -280,6 +280,10 @@ public sealed class GruposVM : Observavel
                 if (_tabelas.Busca.PorCodigo(codigo, null) is { } produto)
                 {
                     formulario.Produto = produto;
+                    if (_tabelas.Busca.Opcoes(codigo).Count > 1)
+                    {
+                        variasRegras.Add($"{produto.CodigoFormatado} como {produto.Nome}");
+                    }
                 }
                 else
                 {
@@ -320,6 +324,10 @@ public sealed class GruposVM : Observavel
         if (semCodigo.Count > 0)
         {
             problemas.Add(semCodigo.Count == 1 ? $"Não achei o código {semCodigo[0]}: ficou com a tributação integral." : $"Não achei {semCodigo.Count} códigos: ficaram com a tributação integral.");
+        }
+        if (variasRegras.Distinct().ToList() is { Count: > 0 } repetidas)
+        {
+            problemas.Add($"Há código com mais de uma regra, e usei a primeira ({string.Join("; ", repetidas.Take(3))}{(repetidas.Count > 3 ? "; e outros" : "")}). Confira o produto.");
         }
         if (semAliquota.Count > 0)
         {
@@ -478,7 +486,7 @@ public sealed class GruposVM : Observavel
     {
         var (de, ate) = (Datas.LerMes(Inicio), Datas.LerMes(Fim));
         ErroDasDatas = Datas.AnoForaDoLimite(Inicio) || Datas.AnoForaDoLimite(Fim) ? $"Use um ano de {Datas.PrimeiroAno} a {Datas.UltimoAno}."
-            : de is null || ate is null ? "Escreva o mês e o ano, como 03/2027." : ate < de ? "O fim vem depois do começo." : "";
+            : de is null || ate is null ? "Escreva o mês e o ano, como 03/2027." : ate < de ? "O fim precisa ser igual ou posterior ao começo. Corrija o mês final." : "";
         Avisar(nameof(ErroDasDatas));
         return ErroDasDatas.Length > 0 ? null : antes with { Inicio = de!.Value, Fim = ate!.Value.AddMonths(1).AddDays(-1) };
     }

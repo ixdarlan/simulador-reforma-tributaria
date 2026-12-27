@@ -438,6 +438,33 @@ public class ArquivoDaEmpresaTestes
         Assert.Contains("\"tipo\": \"empresa\"", json);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(0)]
+    [InlineData(3000)]
+    public void Ida_e_volta_guarda_o_ST_fora_da_conta(int? valor)
+    {
+        var salva = Salva with { Empresa = Salva.Empresa with { VendasComStFora = valor, ComprasComStFora = valor } };
+
+        var json = ArquivoDaEmpresa.Escrever(salva, semNomes: true);
+        var lida = ArquivoDaEmpresa.Ler(json, T)!.Empresa;
+
+        Assert.Equal((valor, valor), ((int?)lida.VendasComStFora, (int?)lida.ComprasComStFora));
+        // Nulo não é escrito; zero é.
+        Assert.Equal(valor is not null, json.Contains("vendasComStFora", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("\"vendasComStFora\": \"-1\"")]
+    [InlineData("\"comprasComStFora\": \"-1\"")]
+    public void ST_negativo_e_recusado(string campo)
+    {
+        var json = ArquivoDaEmpresa.Escrever(Salva).Replace("\"repasseDosFornecedores\"", $"{campo},\n    \"repasseDosFornecedores\"", StringComparison.Ordinal);
+
+        Assert.Contains(campo, json);
+        Assert.Null(ArquivoDaEmpresa.Ler(json, T));
+    }
+
     [Fact]
     public void Empresa_no_Simples_ida_e_volta() => Assert.Equal(Loja.NoSimples.Simples, ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(Loja.NoSimples, new())), T)!.Empresa.Simples);
 

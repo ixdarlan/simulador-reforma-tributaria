@@ -28,7 +28,7 @@
     <!-- O mesmo para as outras listas: a explicação só aparece na lista aberta -->
     <DataTemplate x:Key="ItemComDetalhe">
         <StackPanel>
-            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" ToolTip="{Binding Nome}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
             <TextBlock x:Name="detalhe" Style="{StaticResource Suave}" Text="{Binding Detalhe}" MaxWidth="{StaticResource LarguraDaDica}" HorizontalAlignment="Left" Visibility="Collapsed" />
         </StackPanel>
         <DataTemplate.Triggers>
@@ -554,6 +554,7 @@
         <Setter Property="Content" Value="{Binding}" />
         <Setter Property="AutomationProperties.Name" Value="{Binding Nome}" />
         <Setter Property="AutomationProperties.HelpText" Value="{Binding Detalhe}" />
+        <Setter Property="Height" Value="{StaticResource AlturaDaLinhaDoMenu}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -604,7 +605,6 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="b:Grade.Estreita" Value="True">
-                <Setter Property="Height" Value="{StaticResource AlturaDeDuasLinhas}" />
                 <Setter Property="ToolTip" Value="{Binding Dica}" />
                 <Setter Property="ToolTipService.Placement" Value="Right" />
             </Trigger>

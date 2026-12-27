@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Xml.Linq;
@@ -13,7 +14,7 @@ namespace Simulador.App.Testes;
 
 public partial class TermosTestes
 {
-    /// <summary>Nome de imposto e de arquivo a pessoa já conhece, ou está na própria nota.</summary>
+    /// <summary>Nome de imposto, que tem a própria dica, e de arquivo, que a pessoa já conhece.</summary>
     private static readonly string[] _conhecidas = ["ICMS", "ISS", "IPI", "PIS", "CBS", "IBS", "PDF", "CSV"];
 
     [Fact]
@@ -48,11 +49,11 @@ public partial class TermosTestes
         }
     }
 
-    /// <summary>Os quinze da lista do plano. As outras chaves são o jeito como eles aparecem na tela.</summary>
+    /// <summary>Os quinze da lista do plano e seis dos impostos. As outras chaves são o jeito como eles aparecem na tela.</summary>
     [Fact]
-    public void Sao_quinze_termos_de_uma_ou_duas_frases()
+    public void Sao_vinte_e_um_termos_de_uma_ou_duas_frases()
     {
-        Assert.Equal(15, Termos.Todos.Values.Distinct().Count());
+        Assert.Equal(21, Termos.Todos.Values.Distinct().Count());
         Assert.All(Termos.Todos.Values, v => Assert.True(v.Length <= 100 && !v.EndsWith('.')));
     }
 
@@ -70,7 +71,7 @@ public partial class TermosTestes
             Assert.Equal(Termos.De(termo), AutomationProperties.GetHelpText(bloco));
             Assert.Same(janela.FindResource("Apoio"), Assert.Single(bloco.TextDecorations).Pen.Brush);
         }
-        var preco = Palco.Dentro<TextBlock>(janela.Conteudo).First(t => t.Text == "ICMS");
+        var preco = Palco.Dentro<TextBlock>(janela.Conteudo).First(t => t.Text == "Preço final");
         Assert.Null(preco.ToolTip);
         Assert.Empty(preco.TextDecorations);
         vm.Venda.Formulario.TextoDaBusca = "arroz";
@@ -79,6 +80,44 @@ public partial class TermosTestes
         var codigo = Palco.Dentro<TextBlock>(janela.Conteudo).First(t => t.Text.StartsWith("NCM "));
         Assert.Equal(Termos.De("NCM"), codigo.ToolTip);
         Assert.EndsWith(Termos.De("NCM")!, AutomationProperties.GetHelpText(EntradaTestes.Entrada(janela).Busca));
+    });
+
+    [Theory]
+    [InlineData("CBS", "Tributo federal novo que toma o lugar do PIS e da Cofins")]
+    [InlineData("IBS", "Tributo novo dos estados e municípios: toma o lugar do ICMS e do ISS, aos poucos, até 2033")]
+    [InlineData("CBS e IBS", "Os dois tributos novos: a CBS é federal, o IBS é dos estados e municípios")]
+    [InlineData("ICMS", "Imposto do estado sobre mercadoria, e também sobre transporte e comunicação")]
+    [InlineData("ISS", "Imposto da cidade sobre serviço")]
+    [InlineData("PIS", "PIS e Cofins são contribuições federais sobre a receita, e acabam quando a CBS começa")]
+    [InlineData("Cofins", "PIS e Cofins são contribuições federais sobre a receita, e acabam quando a CBS começa")]
+    [InlineData("PIS e Cofins", "PIS e Cofins são contribuições federais sobre a receita, e acabam quando a CBS começa")]
+    public void Sigla_de_imposto_tem_explicacao(string sigla, string frase) => Assert.Equal(frase, Termos.De(sigla));
+
+    [Theory]
+    [InlineData(Pagina.UmaVenda)]
+    [InlineData(Pagina.Fiscal)]
+    public void Sigla_de_imposto_ganha_a_dica_sem_mudar_o_nome(Pagina pagina) => Palco.Abrir(1280, (vm, janela) =>
+    {
+        if (pagina == Pagina.Fiscal)
+        {
+            vm.Arquivo.Abrir(Exemplo.Loja);
+        }
+        else
+        {
+            vm.Arquivo.Abrir(ResultadoTestes.Caminho("mercadoria"));
+        }
+        vm.IrAPagina(pagina);
+        Palco.Assentar();
+
+        var siglas = Palco.Dentro<TextBlock>(janela.Conteudo).Where(t => t.IsVisible && t.Text is "CBS" or "IBS" or "ICMS" or "PIS e Cofins").ToList();
+
+        Assert.NotEmpty(siglas);
+        Assert.Contains(siglas, t => t.ToolTip is not null);
+        Assert.All(siglas.Where(t => t.ToolTip is not null), t =>
+        {
+            Assert.NotEmpty(t.TextDecorations);
+            Assert.Equal(t.Text, UIElementAutomationPeer.CreatePeerForElement(t).GetName());
+        });
     });
 
     [Fact]

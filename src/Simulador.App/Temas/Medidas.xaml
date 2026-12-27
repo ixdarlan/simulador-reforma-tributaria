@@ -72,7 +72,7 @@
     <!-- Janela: 12 entre o menu, as colunas e a borda -->
     <Thickness x:Key="RespiroDoMenu">12,4,8,12</Thickness>
     <Thickness x:Key="RespiroDoMenuEstreito">8,4,8,12</Thickness>
-    <Thickness x:Key="GrupoDoMenu">8,12,8,4</Thickness>
+    <Thickness x:Key="GrupoDoMenu">8,8,8,2</Thickness>
     <Thickness x:Key="LadosDoConteudo">4,0,12,0</Thickness>
     <Thickness x:Key="RespiroDoConteudo">4,0,12,12</Thickness>
     <Thickness x:Key="RespiroDaColuna">4,0,8,12</Thickness>
@@ -96,6 +96,7 @@
     <!-- Cinco linhas dos produtos da empresa -->
     <s:Double x:Key="AlturaDosGrupos">152</s:Double>
     <s:Double x:Key="AlturaDeDuasLinhas">36</s:Double>
+    <s:Double x:Key="AlturaDaLinhaDoMenu">28</s:Double>
     <s:Double x:Key="LarguraDoMenu">216</s:Double>
     <s:Double x:Key="LarguraDoMenuEstreito">52</s:Double>
     <s:Double x:Key="LarguraDaEntrada">292</s:Double>
