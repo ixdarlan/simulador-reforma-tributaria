@@ -189,10 +189,22 @@ public class AtalhosTestes
     [Theory]
     [InlineData("08029900", "Outra fruta de casca rija, fresca ou seca…: outra")]
     [InlineData("20091100", "Suco (sumo) de laranja: congelado")]
-    [InlineData("10063011", "Arroz semibranqueado ou branqueado…: polido ou brunido")]
+    [InlineData("10063011", "Arroz semibranqueado ou branqueado…: parboilizado: polido ou brunido")]
+    [InlineData("10063021", "Arroz semibranqueado ou branqueado…: não parboilizado: polido ou brunido")]
     [InlineData("15159022", "Óleo de tungue: refinado")]
     [InlineData("61099000", "Camisetas (T-shirts), camisetas interiores…: de outras matérias têxteis")]
     public void Nome_diz_de_que_produto_se_trata(string codigo, string nome) => Assert.Equal(nome, Busca.PorCodigo(codigo, null)!.Nome);
+
+    /// <summary>Quem vê a lista precisa saber qual é qual: o código é diferente, e o nome também.</summary>
+    [Theory]
+    [InlineData("1006.30")]
+    [InlineData("1006.30.1")]
+    [InlineData("arroz parboilizado")]
+    public void Itens_quase_iguais_tem_nomes_diferentes(string texto)
+    {
+        var nomes = Busca.Buscar(texto).Select(p => p.Nome).ToList();
+        Assert.Equal(nomes.Distinct(), nomes);
+    }
 
     /// <summary>Há três "Batatas" na tabela, com três regras.</summary>
     [Theory]

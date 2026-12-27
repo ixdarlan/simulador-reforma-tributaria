@@ -51,12 +51,32 @@ public static class Programa
         }
     }
 
+    /// <summary>Arquivo de empresa tem "tipo": "empresa" na raiz. Não é venda, então o comando recusa.</summary>
+    private static bool EhArquivoDeEmpresa(string texto)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(texto);
+            return doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("tipo", out var tipo)
+                && tipo.ValueKind == JsonValueKind.String
+                && tipo.GetString() == "empresa";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     private static int Simular(string arquivo, bool json, TextWriter saida, TextWriter erro)
     {
         var tabelas = TabelasEmbutidas.Carregar();
-        if (!File.Exists(arquivo) || ArquivoDeCaso.Ler(File.ReadAllText(arquivo), tabelas) is not { } caso)
+        var texto = File.Exists(arquivo) ? File.ReadAllText(arquivo) : null;
+        if (texto is null || ArquivoDeCaso.Ler(texto, tabelas) is not { } caso)
         {
-            erro.WriteLine($"Não consegui abrir {arquivo}.");
+            erro.WriteLine(texto is not null && EhArquivoDeEmpresa(texto)
+                ? $"{arquivo} é um arquivo de empresa. O comando simular aceita apenas arquivo de venda."
+                : $"Não consegui abrir {arquivo}.");
             return 1;
         }
         var r = Comparador.Comparar(caso.Operacao, caso.Hipoteses, tabelas);

@@ -23,6 +23,13 @@ public sealed class ContasDaEmpresa
         _repassados = new(() => Repassando.Grupos.ToDictionary(g => (g.Periodo, g.Grupo)));
     }
 
+    /// <summary>Faz já a conta que toda página pede. Pode ser chamada fora da linha da janela: a empresa não muda depois de criada.</summary>
+    public void Adiantar()
+    {
+        _ = _resultado.Value;
+        _ = _outro.Value;
+    }
+
     public DadosDaEmpresa Empresa { get; }
 
     public Hipoteses Hipoteses { get; }

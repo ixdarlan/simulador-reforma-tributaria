@@ -554,6 +554,7 @@
         <Setter Property="Content" Value="{Binding}" />
         <Setter Property="AutomationProperties.Name" Value="{Binding Nome}" />
         <Setter Property="AutomationProperties.HelpText" Value="{Binding Detalhe}" />
+        <Setter Property="Height" Value="{StaticResource AlturaDaLinhaDoMenu}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -604,7 +605,6 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="b:Grade.Estreita" Value="True">
-                <Setter Property="Height" Value="{StaticResource AlturaDeDuasLinhas}" />
                 <Setter Property="ToolTip" Value="{Binding Dica}" />
                 <Setter Property="ToolTipService.Placement" Value="Right" />
             </Trigger>

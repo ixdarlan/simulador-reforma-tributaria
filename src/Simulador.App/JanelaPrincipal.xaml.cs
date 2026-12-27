@@ -49,10 +49,19 @@ public partial class JanelaPrincipal : Window
         // Dentro de um campo com texto por desfazer, o próprio campo atende antes.
         CommandBindings.Add(new(ApplicationCommands.Undo, Desfazer, (_, e) => e.CanExecute = vm.PodeDesfazer));
         CommandBindings.Add(new(ApplicationCommands.Redo, Refazer, (_, e) => e.CanExecute = vm.PodeRefazer));
-        _espera.Tick += (_, _) =>
+        _espera.Tick += async (_, _) =>
         {
             _espera.Stop();
             vm.Venda.EmDia();
+            if (vm.Ferramenta is AreaVM)
+            {
+                // A conta da empresa é feita fora da linha da janela. Quem voltou a digitar fica com a da pausa seguinte.
+                await vm.Empresa.Adiantar();
+                if (_espera.IsEnabled)
+                {
+                    return;
+                }
+            }
             vm.Ferramenta?.EmDia();
         };
         vm.Venda.PrecisaCalcular += Esperar;
@@ -194,11 +203,16 @@ public partial class JanelaPrincipal : Window
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && (_vm.IrPara.Aberto || _vm.Hipoteses.Aberta))
+        if (e.Key == Key.Escape && (_vm.IrPara.Aberto || _vm.MenuAberto || _vm.Hipoteses.Aberta))
         {
             if (_vm.IrPara.Aberto)
             {
                 _vm.IrPara.Aberto = false;
+            }
+            else if (_vm.MenuAberto)
+            {
+                _vm.MenuAberto = false;
+                Focar(() => BotaoDoMenu);
             }
             else
             {
@@ -225,13 +239,69 @@ public partial class JanelaPrincipal : Window
         {
             Activate();
             // Uma pergunta aberta aqui dentro travaria a pasta de onde o arquivo veio.
-            Dispatcher.BeginInvoke(() => _vm.Arquivo.Soltar(arquivos));
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (arquivos is [var um] && um.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && File.Exists(um))
+                {
+                    _ = _vm.Arquivo.AbrirSemTravar(um);
+                }
+                else
+                {
+                    _vm.Arquivo.Soltar(arquivos);
+                }
+            });
             e.Handled = true;
         }
         base.OnPreviewDrop(e);
     }
 
     // Menu.
+
+    // Na janela estreita: os nomes por cima da página, até a pessoa escolher ou sair.
+    private void AbrirMenuDePaginas(object quem, RoutedEventArgs e)
+    {
+        _vm.MenuAberto = true;
+        Focar(() => Itens.Dentro<Button>().FirstOrDefault(b => b.DataContext is ItemDoMenu { Aberta: true }) ?? Empresa);
+    }
+
+    // Clicar ou levar o foco para a página fecha o menu. Lista suspensa e menu do Windows ficam fora da árvore da janela.
+    private void FecharMenuSeSaiu(object quem)
+    {
+        if (_vm.MenuAberto && quem is Visual parte && IsAncestorOf(parte) && !Lateral.IsAncestorOf(parte))
+        {
+            _vm.MenuAberto = false;
+        }
+    }
+
+    protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+    {
+        FecharMenuSeSaiu(e.OriginalSource);
+        base.OnPreviewMouseDown(e);
+    }
+
+    protected override void OnPreviewGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    {
+        FecharMenuSeSaiu(e.NewFocus);
+        base.OnPreviewGotKeyboardFocus(e);
+    }
+
+    // O cartão do IBS só ocupa o pé do menu quando as páginas cabem inteiras acima dele.
+    private double _alturaDoCartao;
+
+    private void AjustarCartaoDoMenu(object quem, ScrollChangedEventArgs e)
+    {
+        var sobra = RolagemDoMenu.ViewportHeight - RolagemDoMenu.ExtentHeight;
+        if (sobra < 0 && CartaoDoMenu.Visibility == Visibility.Visible && CartaoDoMenu.ActualHeight > 0)
+        {
+            _alturaDoCartao = CartaoDoMenu.ActualHeight;
+            CartaoDoMenu.Visibility = Visibility.Collapsed;
+        }
+        else if (CartaoDoMenu.Visibility == Visibility.Collapsed && sobra >= _alturaDoCartao)
+        {
+            CartaoDoMenu.Visibility = Visibility.Visible;
+        }
+    }
+
     private void Escolher(object quem, RoutedEventArgs e)
     {
         if (quem is FrameworkElement { DataContext: ItemDoMenu item })
@@ -336,7 +406,7 @@ public partial class JanelaPrincipal : Window
             }
             fazer(_vm.ListaDaPlanilha()!);
         }
-        yield return Destino.Acao("Abrir planilha", null, () => Na(AbrirPlanilha), "excel csv xlsx importar colunas lista produtos");
+        yield return Destino.Acao("Abrir planilha", null, () => Na(AbrirPlanilha), "planilha", "excel", "csv", "xlsx importar colunas lista produtos");
         yield return Destino.Acao("Colar do Excel", null, () => Na(Colar), "planilha copiar lista produtos colunas");
     }
 
@@ -460,7 +530,7 @@ public partial class JanelaPrincipal : Window
     {
         if (quem is FrameworkElement { DataContext: ArquivoRecente recente })
         {
-            _vm.Arquivo.Abrir(recente);
+            _ = _vm.Arquivo.AbrirSemTravar(recente);
         }
     }
 

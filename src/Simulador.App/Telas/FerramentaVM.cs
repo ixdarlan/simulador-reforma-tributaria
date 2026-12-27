@@ -342,9 +342,18 @@ public abstract class FerramentaVM(SimuladorVM venda, TabelasEmbutidas tabelas, 
         Periodos = [.. colunas.Select(c => c.Periodo)],
     };
 
-    // O nome da proposta é a pessoa que digita: ponto e vírgula ou tabulação mudariam a planilha de coluna,
-    // e um "=" no começo viraria fórmula no Excel.
-    protected static string ParaCelula(string titulo) => titulo.Replace(';', ',').Replace('\t', ' ').TrimStart('=', '+', '-', '@', ' ');
+    // O nome vem de quem digita ou de um arquivo de fora: ponto e vírgula, tabulação ou quebra de linha mudariam a
+    // planilha de coluna, e um "=" no começo viraria fórmula no Excel, mesmo entre aspas.
+    internal static string ParaCelula(string titulo)
+    {
+        var texto = titulo.Replace(';', ',').Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ').TrimStart(' ');
+        if (texto.Length > 0 && texto[0] is '=' or '+' or '-' or '@')
+        {
+            texto = "'" + texto;
+        }
+        // O Excel tira as aspas do campo antes de ler: com elas dobradas, continuam parte do texto.
+        return texto.Contains('"', StringComparison.Ordinal) ? $"\"{texto.Replace("\"", "\"\"", StringComparison.Ordinal)}\"" : texto;
+    }
 
     protected void AcertarAsDonas()
     {

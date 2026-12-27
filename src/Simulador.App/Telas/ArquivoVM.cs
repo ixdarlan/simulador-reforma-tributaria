@@ -28,6 +28,9 @@ public sealed class ArquivoVM : Observavel
     /// <summary>Uma simulação tem 1 mil letras. Acima disto, o arquivo é outra coisa.</summary>
     private const long MaiorArquivo = 20_000_000;
 
+    /// <summary>Abaixo disto, a empresa tem poucas centenas de linhas, e ler na linha da janela não se nota.</summary>
+    private const long ArquivoPequeno = 100_000;
+
     private readonly SimuladorVM _venda;
     private readonly EmpresaVM _empresa;
     private readonly ITabelas _tabelas;
@@ -36,6 +39,8 @@ public sealed class ArquivoVM : Observavel
     private readonly Recuperacao _recuperacao;
     private readonly Caso _inicial;
     private Documento _documento = new();
+    private (string Json, EmpresaSalva Empresa, ContasDaEmpresa Contas)? _adiantada;
+    private int _pedidos;
     private (Caso? Caso, EmpresaSalva? Empresa, Guardado Dados)? _caida;
     private string _recado = "";
 
@@ -184,6 +189,64 @@ public sealed class ArquivoVM : Observavel
         return true;
     }
 
+    /// <summary>Abrir, com a leitura e a conta de uma empresa fora da linha da janela. Vale o último arquivo pedido.</summary>
+    public async Task AbrirSemTravar(string caminho)
+    {
+        var pedido = ++_pedidos;
+        if (Grande(caminho))
+        {
+            Recado = $"Abrindo {Path.GetFileName(caminho)}…";
+            var lida = await Task.Run(() => LerAdiantado(caminho));
+            if (pedido != _pedidos)
+            {
+                return;
+            }
+            (Recado, _adiantada) = ("", lida);
+        }
+        Abrir(caminho);
+        _adiantada = null;
+    }
+
+    /// <summary>Como <see cref="Abrir(ArquivoRecente)"/>, sem travar a janela.</summary>
+    public async Task AbrirSemTravar(ArquivoRecente recente)
+    {
+        if (recente.Sumiu)
+        {
+            Recentes.Tirar(recente.Caminho);
+        }
+        else
+        {
+            await AbrirSemTravar(recente.Caminho);
+        }
+    }
+
+    // Só o que é de empresa: a venda e a comparação são pequenas.
+    private static bool Grande(string caminho)
+    {
+        var arquivo = new FileInfo(caminho);
+        return caminho.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && arquivo.Exists && arquivo.Length is > ArquivoPequeno and <= MaiorArquivo;
+    }
+
+    // O que não der para ler, quem diz é o Abrir.
+    private (string, EmpresaSalva, ContasDaEmpresa)? LerAdiantado(string caminho)
+    {
+        try
+        {
+            var json = File.ReadAllText(caminho);
+            if (ArquivoDaEmpresa.Ler(json, _tabelas) is not { } empresa)
+            {
+                return null;
+            }
+            var contas = new ContasDaEmpresa(empresa.Empresa, empresa.Hipoteses, _tabelas);
+            contas.Adiantar();
+            return (json, empresa, contas);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>O que ainda existe abre. O que sumiu sai da lista.</summary>
     public void Abrir(ArquivoRecente recente)
     {
@@ -229,14 +292,15 @@ public sealed class ArquivoVM : Observavel
     /// <summary>Falso quando o texto não é uma simulação que o programa entenda, ou a pessoa desistiu: a da tela continua.</summary>
     public bool Carregar(string json, string? caminho = null)
     {
-        if (ArquivoDaEmpresa.Ler(json, _tabelas) is { } empresa)
+        var adiantada = _adiantada is { } lida && lida.Json == json ? lida : ((string Json, EmpresaSalva Empresa, ContasDaEmpresa Contas)?)null;
+        if ((adiantada?.Empresa ?? ArquivoDaEmpresa.Ler(json, _tabelas)) is { } empresa)
         {
             _empresa.EmDia();
             if (!PodeTrocar(Trabalho.Empresa))
             {
                 return false;
             }
-            _empresa.Abrir(empresa, caminho);
+            _empresa.Abrir(empresa, caminho, adiantada?.Contas);
             AbriuEmpresa?.Invoke();
             return true;
         }

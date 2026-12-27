@@ -61,6 +61,7 @@ public sealed class EmpresaVM : Observavel
     private readonly Dictionary<string, string> _textos = [];
     private Dictionary<string, string> _erros = [];
     private DocumentoDaEmpresa _documento = new();
+    private ContasDaEmpresa? _adiantadas;
     private RegimeVendedor _regime;
     private AnexoSimples _anexo;
     private string _uf = "SP", _campo = "";
@@ -138,15 +139,8 @@ public sealed class EmpresaVM : Observavel
 
     public bool TemMudancas => Dados is not null && ParaGuardar() != _documento.Salvo;
 
-    /// <summary>Com um campo errado, desfazer volta à última conta certa.</summary>
-    public bool PodeDesfazer
-    {
-        get
-        {
-            EmDia();
-            return !_certa || _historico.PodeDesfazer;
-        }
-    }
+    /// <summary>Com um campo errado, desfazer volta à última conta certa. Não faz a conta: a janela pergunta a cada tecla.</summary>
+    public bool PodeDesfazer => (Dados is not null && (_mexeu || !_certa || !Feita)) || _historico.PodeDesfazer;
 
     public bool PodeRefazer => _historico.PodeRefazer;
 
@@ -224,9 +218,11 @@ public sealed class EmpresaVM : Observavel
         Terminou("");
     }
 
-    public void Abrir(EmpresaSalva empresa, string? caminho)
+    /// <param name="contas">As que já foram feitas desta mesma empresa, ao ler o arquivo.</param>
+    public void Abrir(EmpresaSalva empresa, string? caminho, ContasDaEmpresa? contas = null)
     {
         EmDia();
+        _adiantadas = contas;
         Usar(empresa, new(caminho));
         _documento.Salvo = ParaGuardar();
         Terminou("");
@@ -396,6 +392,36 @@ public sealed class EmpresaVM : Observavel
         {
             return true;
         }
+        if (!LerDigitado())
+        {
+            return false;
+        }
+        if (!Feita)
+        {
+            Terminou(_campo);
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Faz fora da linha da janela a conta que o próximo <see cref="EmDia"/> vai pedir: com lista grande, é o que demora.
+    /// Quem mexer enquanto isso fica com a conta da pausa seguinte.
+    /// </summary>
+    public async Task Adiantar()
+    {
+        if (Dados is null || !LerDigitado() || Feita)
+        {
+            return;
+        }
+        var contas = new ContasDaEmpresa(Dados, Hipoteses.Atual, _tabelas);
+        await Task.Run(contas.Adiantar);
+        _adiantadas = contas;
+    }
+
+    private bool Feita => Contas is { } c && ReferenceEquals(c.Empresa, Dados) && c.Hipoteses == Hipoteses.Atual;
+
+    private bool LerDigitado()
+    {
         if (_mexeu)
         {
             _mexeu = false;
@@ -407,15 +433,7 @@ public sealed class EmpresaVM : Observavel
             }
             Avisar(nameof(Erros));
         }
-        if (!_certa || Hipoteses.Erro.Length > 0)
-        {
-            return false;
-        }
-        if (!ReferenceEquals(Contas?.Empresa, Dados) || Contas.Hipoteses != Hipoteses.Atual)
-        {
-            Terminou(_campo);
-        }
-        return true;
+        return _certa && Hipoteses.Erro.Length == 0;
     }
 
     internal void Mexer(string campo)
@@ -535,7 +553,10 @@ public sealed class EmpresaVM : Observavel
 
     private void Terminou(string campo)
     {
-        Contas = Dados is null ? null : new(Dados, Hipoteses.Atual, _tabelas);
+        Contas = Dados is null ? null
+            : _adiantadas is { } a && ReferenceEquals(a.Empresa, Dados) && a.Hipoteses == Hipoteses.Atual ? a
+            : new(Dados, Hipoteses.Atual, _tabelas);
+        _adiantadas = null;
         _historico.Guardar(new(ParaGuardar(), _documento), campo, _relogio());
         Avisar();
         Calculou?.Invoke();

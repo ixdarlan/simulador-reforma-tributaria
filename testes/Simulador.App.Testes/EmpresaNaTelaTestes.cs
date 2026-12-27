@@ -248,6 +248,20 @@ public sealed class EmpresaNaTelaTestes
     });
 
     [Fact]
+    public void Colar_avisa_o_codigo_que_tem_mais_de_uma_regra() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        vm.NovaEmpresa();
+        Ir(vm, Pagina.Vendas);
+
+        // Act
+        var recado = vm.Empresa.Vendas.Colar("Produto\tNCM\tValor\r\nPacote A\t96190000\t100,00\r\nPacote B\t96190000\t100,00\r\nPotes\t39241000\t100,00\r\n");
+
+        // Assert
+        Assert.EndsWith(" Há código com mais de uma regra, e usei a primeira (9619.00.00 como Fralda). Confira o produto.", recado);
+    });
+
+    [Fact]
     public void Abrir_como_venda_e_desfazivel() => Palco.Abrir(1280, (vm, janela) =>
     {
         ComALoja(vm, Pagina.Vendas);
