@@ -8,6 +8,8 @@ namespace Simulador.App.Telas;
 public sealed class CompararVM : FerramentaVM
 {
     private readonly FormularioVM _formulario;
+    private readonly ComprasDaComparacaoVM _compras = new();
+    private ComprasDaVenda _comprado = new(0, 0);
     private IReadOnlyList<DiferencaDoPeriodo> _linhas = [];
     private IReadOnlyList<Mudanca> _mudancas = [];
     private Caso _a = null!, _b = null!;
@@ -16,8 +18,9 @@ public sealed class CompararVM : FerramentaVM
     public CompararVM(SimuladorVM venda, TabelasEmbutidas tabelas)
         : base(venda, tabelas, new HipotesesVM { EscolheOInicio = false })
     {
-        _formulario = new(tabelas, titulo: "O que você vende em B");
+        _formulario = new(tabelas, titulo: "O que você vende em B") { Compras = _compras };
         _formulario.Mudou += _ => Esperar();
+        _compras.Mudou += Esperar;
         Hipoteses.Mudou += _ => Esperar();
     }
 
@@ -25,14 +28,20 @@ public sealed class CompararVM : FerramentaVM
 
     public override IReadOnlyList<Mudanca> Mudancas => _mudancas;
 
-    public override string Limite => OutroRegime
-        ? "O programa não recomenda um regime: isso depende da folha, do lucro e dos créditos das compras, que esta conta não vê."
-        : "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê.";
+    public override string Limite => ComCompras
+        ? "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê. Não entram nesta conta: o crédito de compra de quem está no Simples, o de bebidas no atacado (pelo valor da nota), o de energia, aluguel e máquinas, e a anulação em venda isenta ou imune. "
+            + "A compra entra como se pagasse CBS e IBS cheios: deixe fora a que tem alíquota zero na reforma."
+        : OutroRegime
+            ? "O programa não recomenda um regime: isso depende da folha, do lucro e dos créditos das compras, que esta conta só vê se você informar as compras."
+            : "O programa não recomenda um regime: isso depende da folha e do lucro, que ele não vê.";
 
     /// <summary>Com regimes diferentes, o crédito das compras muda de um para o outro, e esta conta só vê a venda.</summary>
     private bool OutroRegime => _b is not null && _a.Operacao.Vendedor != _b.Operacao.Vendedor;
 
-    protected override string Ressalva => OutroRegime ? "A diferença é só sobre a venda, antes dos créditos das compras." : "";
+    private bool ComCompras => _comprado.ValorNasNotas > 0;
+
+    protected override string Ressalva => ComCompras ? "Crédito só das compras informadas, com o preço do fornecedor mantido. Fornecedor do Simples, bebidas no atacado, energia, aluguel e máquinas não entram."
+        : OutroRegime ? "A diferença é só sobre a venda, antes dos créditos das compras." : "";
 
     public override string Acao => TemMudancas ? "Igualar a A" : "";
 
@@ -44,7 +53,7 @@ public sealed class CompararVM : FerramentaVM
     /// <summary>B tem mudança que não está em arquivo nenhum.</summary>
     public bool FaltaSalvar => TemMudancas && _salvo != (_a, _b);
 
-    protected override IReadOnlyList<string> CamposErrados => _formulario.CamposErrados;
+    protected override IReadOnlyList<string> CamposErrados => [.. _formulario.CamposErrados, .. _compras.CamposErrados];
 
     protected override IReadOnlyList<string> PeriodosDaConta => [.. _linhas.Skip(1).Select(l => l.Periodo)];
 
@@ -77,6 +86,10 @@ public sealed class CompararVM : FerramentaVM
 
     protected override void Partir(Caso venda, Caso? antes)
     {
+        if (antes is null)
+        {
+            _compras.Icms = FormatoBr.Aliquota(Tabelas.IcmsInterno(venda.Operacao.Origem).Valor);
+        }
         // Quem já mexeu em B não perde o que fez porque A mudou.
         if (antes is null || (!TemMudancas && !Desatualizado))
         {
@@ -88,13 +101,15 @@ public sealed class CompararVM : FerramentaVM
     {
         // Os períodos precisam casar. E a comparação é de imposto, não de quem fica com a diferença.
         var hipoteses = Hipoteses.Atual with { InicioDaCobranca = venda.Hipoteses.InicioDaCobranca, Preco = venda.Hipoteses.Preco };
-        if (_formulario.Montar(hipoteses) is not { } op || Hipoteses.Erro.Length > 0)
+        var comprado = _compras.Montar();
+        if (_formulario.Montar(hipoteses) is not { } op || comprado is null || Hipoteses.Erro.Length > 0)
         {
             return false;
         }
+        _comprado = comprado;
         (_a, _b) = (venda, new(op, hipoteses));
         Hipoteses.RevendeMonofasicos = Comparador.AvisosDaEmpresa(op, hipoteses, Tabelas).Any(a => a.Codigo == "monofasico-revenda");
-        _linhas = CompararVendas.Calcular(_a.Operacao, _b.Operacao, _a.Hipoteses, _b.Hipoteses, Tabelas);
+        _linhas = CompararVendas.Calcular(_a.Operacao, _b.Operacao, _a.Hipoteses, _b.Hipoteses, Tabelas, _comprado);
         _mudancas = OQueMuda.Entre(_a, _b, Produto);
         return true;
     }
@@ -120,12 +135,13 @@ public sealed class CompararVM : FerramentaVM
         var (resposta, complemento) = ("B ainda é igual a A.", "A é a venda aberta. Mude em B o regime, o produto, o estado, o preço ou uma hipótese.");
         if (TemMudancas)
         {
-            resposta = OutroRegime
-                ? $"Sobre esta venda, hoje B tem {(hoje.Impostos == 0 ? "os mesmos tributos" : $"{FormatoBr.Reais(Math.Abs(hoje.Impostos))} {(hoje.Impostos > 0 ? "a mais" : "a menos")} de tributos")} que A, antes dos créditos das compras."
+            var oQue = ComCompras ? "de tributos a pagar" : "de tributos";
+            resposta = OutroRegime || ComCompras
+                ? $"Sobre esta venda, {(ComCompras ? $"com {FormatoBr.Reais(_comprado.ValorNasNotas)} em compras e o preço do fornecedor mantido, " : "")}hoje B tem {(hoje.Impostos == 0 ? "os mesmos tributos" + (ComCompras ? " a pagar" : "") : $"{FormatoBr.Reais(Math.Abs(hoje.Impostos))} {(hoje.Impostos > 0 ? "a mais" : "a menos")} {oQue}")} que A{(ComCompras ? "" : ", antes dos créditos das compras")}."
                 : $"Hoje B paga {Contra(hoje.Impostos)} que A.";
             if (agora != hoje)
             {
-                var (um, outro) = OutroRegime ? ("tem", "passa a ter") : ("paga", "passa a pagar");
+                var (um, outro) = OutroRegime || ComCompras ? ("tem", "passa a ter") : ("paga", "passa a pagar");
                 var verbo = Math.Sign(agora.Impostos) == Math.Sign(hoje.Impostos) ? um : outro;
                 resposta += $" Em {Quando(agora.Periodo, DasDuas(agora))} {(agora.Impostos == hoje.Impostos ? "continua assim" : $"{verbo} {Contra(agora.Impostos)}")}.";
             }
@@ -139,6 +155,7 @@ public sealed class CompararVM : FerramentaVM
                 complemento += $" Acima de R$ 3.600.000,00 em 12 meses, o ICMS e o ISS saem do DAS e não estão na conta de {(AcimaDoSublimite(_a.Operacao) ? "A" : "B")}.";
             }
         }
+        complemento += SaldoCredor(agora);
         if (Periodos.Count == 0)
         {
             complemento += " A reforma ainda não tem conta para uma das duas.";
@@ -149,21 +166,39 @@ public sealed class CompararVM : FerramentaVM
         var fora = _linhas[0].SoDeUmLado;
         var (total, liquido) = fora.Count == 0 ? ("total", "precoLiquido") : ("sobreAVenda", "sobraComparavel");
         var (impostos, sobra) = fora.Count == 0 ? ("Impostos", "") : ("Impostos sobre a venda", $", antes de {Nomes(fora)}");
+        var semAsCompras = ComCompras ? ", sem descontar as compras" : "";
+        liquido = ComCompras ? "sobraDepoisDoCredito" : liquido;
         List<LinhaDoQuadro> linhas =
         [
             Linha($"{impostos} em A", l => FormatoBr.Numero(l.ImpostosDeA), "A", total),
             Linha($"{impostos} em B", l => FormatoBr.Numero(l.ImpostosDeB), "B", total),
-            Linha("B menos A", l => FormatoBr.ComSinal(l.Impostos), "B", total, true),
+            Linha("B menos A", l => FormatoBr.ComSinal(l.Impostos), "B", ComCompras ? "aPagar" : total, true),
             Linha("Preço final em A", l => FormatoBr.Numero(l.A.PrecoFinal), "A", "precoFinal"),
             Linha("Preço final em B", l => FormatoBr.Numero(l.B.PrecoFinal), "B", "precoFinal"),
             Linha("Preço, B menos A", l => FormatoBr.ComSinal(l.Preco), "B", "precoFinal", true),
-            Linha($"Sobra em A{sobra}", l => FormatoBr.Numero(l.SobraDeA), "A", liquido),
-            Linha($"Sobra em B{sobra}", l => FormatoBr.Numero(l.SobraDeB), "B", liquido),
+            Linha($"Sobra em A{sobra}{semAsCompras}", l => FormatoBr.Numero(l.SobraDeA), "A", liquido),
+            Linha($"Sobra em B{sobra}{semAsCompras}", l => FormatoBr.Numero(l.SobraDeB), "B", liquido),
         ];
+        if (ComCompras)
+        {
+            // Entre os impostos e a diferença, que passa a ser do que se paga.
+            linhas.InsertRange(2,
+            [
+                Linha("Crédito das compras em A", l => FormatoBr.Numero(l.CreditoDeA!.Usado), "A", "creditoDasCompras"),
+                Linha("Crédito das compras em B", l => FormatoBr.Numero(l.CreditoDeB!.Usado), "B", "creditoDasCompras"),
+                Linha("A pagar em A", l => FormatoBr.Numero(l.APagarDeA), "A", "aPagar"),
+                Linha("A pagar em B", l => FormatoBr.Numero(l.APagarDeB), "B", "aPagar"),
+                .. SaldoEm("A", l => l.CreditoDeA!), .. SaldoEm("B", l => l.CreditoDeB!),
+            ]);
+        }
+
+        IEnumerable<LinhaDoQuadro> SaldoEm(string dona, Func<DiferencaDoPeriodo, CreditoDeEntrada> lado) =>
+            _linhas.All(l => lado(l).Saldo.Count == 0) ? []
+                : [new LinhaDoQuadro($"Saldo credor em {dona}", [.. _linhas.Select(l => FormatoBr.Numero(lado(l).Saldo.Values.Sum()))]) { IdsDaMemoria = [.. _linhas.SelectMany(l => lado(l).Saldo.Keys).Distinct().Select(n => $"saldo.{n}"), "creditoDasCompras"], Dona = dona }];
         if (fora.Count > 0)
         {
             // Logo abaixo dos impostos: o que ficou de fora, lado a lado.
-            linhas.InsertRange(3, [SoDeUmLado("A", l => l.A), SoDeUmLado("B", l => l.B)]);
+            linhas.InsertRange(ComCompras ? 2 : 3, [SoDeUmLado("A", l => l.A), SoDeUmLado("B", l => l.B)]);
         }
 
         LinhaDoQuadro SoDeUmLado(string dona, Func<DiferencaDoPeriodo, Apuracao> lado)
@@ -176,8 +211,17 @@ public sealed class CompararVM : FerramentaVM
         ValorDoPeriodo[] serie = [.. _linhas.Skip(1).Select(l => new ValorDoPeriodo(l.Periodo, l.Impostos, DasDuas(l) == Situacao.Projecao))];
         return new(resposta, complemento + BebidaNoSimples() + MonofasicoSemConta(),
             UmQuadro("Duas vendas", [.. _linhas.Select(l => (l.Periodo, DasDuas(l)))], linhas),
-            serie.Length == 0 ? null : new(Medida.Impostos, "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
+            serie.Length == 0 ? null : new(Medida.Impostos, ComCompras ? "A pagar em B menos em A" : "Impostos de B menos os de A", agora.Impostos, agora.Impostos, 0, serie) { Referencia = new("A", "igual a A", "que A") },
             TemMudancas ? "As duas pagam o mesmo imposto em todos os períodos." : "A diferença aparece aqui quando B mudar.");
+    }
+
+    /// <summary>O que passou do débito, para a tela não o dar como dinheiro.</summary>
+    private static string SaldoCredor(DiferencaDoPeriodo l)
+    {
+        var frases = new[] { ("A", l.CreditoDeA), ("B", l.CreditoDeB) }
+            .Where(x => x.Item2 is { Saldo.Count: > 0 })
+            .Select(x => $"{string.Join(" e ", x.Item2!.Saldo.Select(s => $"{FormatoBr.Reais(s.Value)} de {s.Key}"))} em {x.Item1}").ToList();
+        return frases.Count == 0 ? "" : $" Sobra saldo credor de {string.Join("; ", frases)}, que não abate outro tributo.";
     }
 
     private static bool AcimaDoSublimite(Operacao op) =>

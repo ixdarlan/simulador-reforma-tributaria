@@ -216,6 +216,78 @@ public class FerramentasTestes
         Assert.All(linhas.Values, d => Assert.Equal(d.Preco - d.Impostos, d.Sobra));
     }
 
+    private static Operacao NoSimplesDoExemplo => Casos.Mercadoria() with { Vendedor = RegimeVendedor.SimplesNacional, Simples = new(AnexoSimples.I, 600_000, 50_000) };
+
+    /// <summary>Casos do parecer do ciclo 2: venda de R$ 1.000,00 no Lucro Real (A) e no Simples (B), preço mantido.</summary>
+    [Theory]
+    [InlineData("hoje", 600, false, 102.34, 35.23)]
+    [InlineData("hoje", 900, false, 25.58, 35.23)]
+    [InlineData("hoje", 1100, false, 0, 35.23)]
+    [InlineData("hoje", 600, true, 147.85, 35.23)]
+    [InlineData("2027-03", 600, false, 103.17, 35.23)]
+    [InlineData("2033", 600, false, 87.28, 35.23)]
+    public void O_credito_das_compras_abate_o_imposto_de_quem_tem_direito(string periodo, decimal valor, bool semPisCofins, decimal real, decimal simples)
+    {
+        // Arrange
+        var segurando = H with { Preco = HipoteseDePreco.SegurarPreco };
+
+        // Act
+        var d = CompararVendas.Calcular(Casos.Mercadoria(), NoSimplesDoExemplo, segurando, segurando, T, new(valor, 18, semPisCofins)).Single(l => l.Periodo == periodo);
+
+        // Assert
+        Assert.InRange(d.APagarDeA, real - 0.01m, real + 0.01m);
+        Assert.InRange(d.APagarDeB, simples - 0.01m, simples + 0.01m);
+        Assert.Equal(d.APagarDeB - d.APagarDeA, d.Impostos);
+        Assert.Null(d.CreditoDeB?.Usado is > 0 ? "o Simples dentro do DAS não tem crédito" : null);
+    }
+
+    /// <summary>Cada tributo abate só o seu: o que sobra é saldo credor, e não reduz os outros.</summary>
+    [Fact]
+    public void O_credito_que_passa_do_debito_vira_saldo_credor()
+    {
+        // Arrange
+        var compras = new ComprasDaVenda(1100, 18);
+
+        // Act
+        var hoje = CompararVendas.Calcular(Casos.Mercadoria(), NoSimplesDoExemplo, H, H, T, compras)[0];
+
+        // Assert
+        var saldo = hoje.CreditoDeA!.Saldo;
+        Assert.Equal(18.00m, saldo[CreditoDeEntrada.Icms]);
+        Assert.InRange(saldo[CreditoDeEntrada.PisCofins], 7.58m, 7.60m);
+        Assert.Equal(255.85m, hoje.CreditoDeA.Usado);
+        Assert.Equal(hoje.SobraDeA, hoje.A.Memoria.Single(l => l.Id == "sobraDepoisDoCredito").Valor);
+    }
+
+    [Fact]
+    public void Sem_compras_a_conta_e_a_de_antes()
+    {
+        // Arrange
+        var sem = CompararVendas.Calcular(Casos.Mercadoria(), NoSimplesDoExemplo, H, H, T);
+
+        // Act
+        var zeradas = CompararVendas.Calcular(Casos.Mercadoria(), NoSimplesDoExemplo, H, H, T, new(0, 18));
+
+        // Assert
+        Assert.Equal(sem.Select(l => (l.Impostos, l.Sobra)), zeradas.Select(l => (l.Impostos, l.Sobra)));
+        Assert.All(zeradas, l => Assert.Null(l.CreditoDeA));
+    }
+
+    /// <summary>Quem não é do ICMS na venda não usa o ICMS da compra (LC 87, art. 20, § 3º).</summary>
+    [Fact]
+    public void Venda_de_servico_nao_usa_o_ICMS_da_compra()
+    {
+        // Arrange
+        var servico = Casos.Servico();
+
+        // Act
+        var hoje = CompararVendas.Calcular(servico, servico with { Vendedor = RegimeVendedor.LucroPresumido }, H, H, T, new(600, 18))[0];
+
+        // Assert
+        Assert.DoesNotContain(CreditoDeEntrada.Icms, hoje.CreditoDeA!.Saldo.Keys);
+        Assert.Equal(hoje.ImpostosDeA - hoje.CreditoDeA.Usado, hoje.APagarDeA);
+    }
+
     [Fact]
     public void Iguais_nao_tem_diferenca() =>
         Assert.All(CompararVendas.Calcular(Casos.Servico(), Casos.Servico(), H, H, T), d => Assert.Equal((0m, 0m, 0m), (d.Impostos, d.Preco, d.Sobra)));

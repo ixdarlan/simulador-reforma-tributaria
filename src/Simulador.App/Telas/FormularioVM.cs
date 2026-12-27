@@ -610,6 +610,11 @@ public sealed class FormularioVM : Observavel
     /// <summary>Em Comparar, diz que os campos são os de B.</summary>
     public string Titulo { get; }
 
+    /// <summary>Só em Comparar: as compras, que abatem o imposto dos dois lados.</summary>
+    public ComprasDaComparacaoVM? Compras { get; init; }
+
+    public bool PedeCompras => Compras is not null;
+
     /// <summary>Os campos errados, com o nome que está na tela.</summary>
     public IReadOnlyList<string> CamposErrados => [.. Erros.Campos.Select(c => c == NomesDosCampos["Valor"] ? NomeDoValor : c)];
 

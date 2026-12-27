@@ -6,6 +6,11 @@
 - A Visão geral mostra todos os períodos lado a lado, e as páginas da empresa exportam um arquivo novo, "Todos os períodos", com a empresa, as premissas e o que ficou fora da conta.
 - Quando a conta deixa algo de fora, a Visão geral diz "Parcial" no começo.
 
+**Comparar com o crédito das compras**
+
+- A tela Comparar pede as compras e o ICMS delas e abate o crédito de cada lado conforme o regime: Lucro Real e Presumido tomam, o Simples dentro do DAS não. O que passa do débito aparece como saldo credor, em linha separada. Sem compras informadas, nada muda, e o aviso "antes dos créditos das compras" continua.
+- As compras não são gravadas no arquivo da comparação.
+
 ## 2.6.0 (2026-12-27)
 
 Lê planilha do Excel e do CSV com um aviso para cada linha que não entra, mostra os avisos nas telas e nos PDFs, e pede o crédito do estoque em 12 parcelas. Os arquivos salvos na 2.5.1 continuam abrindo.
