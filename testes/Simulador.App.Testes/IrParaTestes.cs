@@ -334,7 +334,7 @@ public sealed class IrParaTestes
         vm.Ir(Pagina.Hipoteses);
         Palco.Assentar();
         var titulos = Palco.Dentro<TextBlock>(janela.Hipoteses).Select(t => t.Text).ToHashSet();
-        var opcoes = Palco.Dentro<RadioButton>(janela.Hipoteses).Select(r => (string)r.Content).ToList();
+        var opcoes = Palco.Dentro<RadioButton>(janela.Hipoteses).Where(r => r.IsVisible).Select(r => (string)r.Content).ToList();
         Assert.Equal(5, vm.Venda.Hipoteses.Escolhas.Count);
         Assert.All(vm.Venda.Hipoteses.Escolhas, e => Assert.Contains(e.Nome, titulos));
         Assert.Equal(opcoes, vm.Venda.Hipoteses.Escolhas.SelectMany(e => e.Opcoes));

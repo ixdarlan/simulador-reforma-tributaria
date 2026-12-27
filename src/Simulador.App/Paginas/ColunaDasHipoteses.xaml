@@ -37,14 +37,9 @@
                 <RadioButton Content="Dentro" GroupName="iss" IsChecked="{Binding IssDentro}" />
                 <RadioButton Content="Fora" GroupName="iss" IsChecked="{Binding IssFora}" />
 
-                <!-- Um ContentControl recolhido não monta o que tem dentro: sem revenda de monofásico, a pergunta não existe na tela. -->
-                <ContentControl Focusable="False" IsTabStop="False" Visibility="{Binding PerguntaDoCorte, Converter={StaticResource Ver}}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Trecho}" Text="Revenda de monofásicos" />
-                        <RadioButton Content="Alíquota zero, sem o corte (interpretação)" GroupName="corte" IsChecked="{Binding SemCorte}" />
-                        <RadioButton Content="10% da alíquota normal, com o corte da LC 224" GroupName="corte" IsChecked="{Binding ComCorte}" />
-                    </StackPanel>
-                </ContentControl>
+                <TextBlock Style="{StaticResource Trecho}" Text="Revenda de monofásicos" Visibility="{Binding PerguntaDoCorte, Converter={StaticResource Ver}}" />
+                <RadioButton Content="Alíquota zero, sem o corte (interpretação)" GroupName="corte" IsChecked="{Binding SemCorte}" Visibility="{Binding PerguntaDoCorte, Converter={StaticResource Ver}}" />
+                <RadioButton Content="10% da alíquota normal, com o corte da LC 224" GroupName="corte" IsChecked="{Binding ComCorte}" Visibility="{Binding PerguntaDoCorte, Converter={StaticResource Ver}}" />
 
                 <TextBlock Style="{StaticResource Trecho}" Text="Metade de um centavo" />
                 <RadioButton Content="Vai para o par, como na calculadora oficial" GroupName="centavo" IsChecked="{Binding ParaPar}" />
