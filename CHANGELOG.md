@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.8.0 (em andamento)
+
+- Página nova, "Regimes ano a ano": a empresa no Simples dentro do DAS, no Simples por fora, no Lucro Presumido e no Lucro Real, de hoje a 2033, nos impostos sobre vendas e compras. O IRPJ, a CSLL e a folha do Presumido e do Real não são calculados, e a página só conclui quando isso não muda a resposta. Quem não está no Simples informa o Anexo e a receita de 12 meses, que ficam salvos com a empresa.
+
 ## 2.7.0 (em andamento)
 
 - O CSV de uma venda leva os avisos da tela e do PDF, em linhas novas no fim. As colunas não mudam.
