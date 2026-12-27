@@ -70,9 +70,9 @@ Você descreve **uma venda** ou **o mês da empresa**. O programa calcula os imp
 
 **A nota fiscal, pelo XML**
 
-Abra o XML de uma NF-e, ou arraste o arquivo para a janela: a página Nota fiscal mostra cada item e o total, hoje e em cada período até 2033. No alto, o Raio X revisa a nota como foi emitida: o código de classificação (cClassTrib) contra o NCM, a redução e a conta de IBS e CBS, cada diferença com o escrito, o esperado e a norma. Ele não diz se a Sefaz aceita a nota. Nome, documento e endereço não são lidos, e nada é gravado.
+Abra o XML de uma NF-e, ou arraste o arquivo para a janela: a página Nota fiscal mostra cada item e o total, hoje e em cada período até 2033. No alto, o Raio X revisa a nota como foi emitida: o código de classificação (cClassTrib) contra o NCM, a redução e a conta de IBS e CBS, cada diferença com o escrito, o esperado e a norma. Ele não diz se a Sefaz aceita a nota. CPF e endereço não são lidos, do CNPJ só fica um resumo na memória, e nada é gravado.
 
-Arraste a pasta com os XML do mês e o programa soma as notas na empresa: vendas por produto, devoluções abatidas, nota repetida contada uma vez e as compras dos fornecedores que estiverem na pasta. Sem os XML, o relatório de notas do seu sistema em planilha entra pelo mesmo caminho.
+Arraste a pasta com os XML do mês e o programa soma as notas na empresa: vendas por produto, devoluções abatidas, nota repetida contada uma vez e as compras dos fornecedores que estiverem na pasta. Sem os XML, o relatório de notas do seu sistema em planilha entra pelo mesmo caminho. Depois de somar a pasta, "Ver clientes e fornecedores" separa quem toma crédito, quem paga a conta inteira e de quem pedir desconto. Os nomes aparecem só na tela e não são gravados.
 
 **Um contrato com o preço travado**
 

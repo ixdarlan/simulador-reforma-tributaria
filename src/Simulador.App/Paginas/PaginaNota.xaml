@@ -8,7 +8,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel HorizontalAlignment="Left">
                 <TextBlock Style="{StaticResource Titulo}" Text="A nota hoje e até 2033" />
-                <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="Abra o XML de uma NF-e, ou arraste o arquivo para a janela. O programa lê e esquece: nome, CPF, CNPJ e endereço não são lidos, e nada é gravado." />
+                <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="Abra o XML de uma NF-e, ou arraste o arquivo para a janela. O programa lê e esquece: CPF e endereço não são lidos, do CNPJ só fica um resumo na memória, e nada é gravado." />
                 <Button x:Name="BotaoAbrir" Margin="{StaticResource Acima12}" HorizontalAlignment="Left" Content="Abrir nota fiscal" Click="AbrirNota" />
 
                 <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Calculando..." Visibility="{Binding Ocupada, Converter={StaticResource Ver}}" />

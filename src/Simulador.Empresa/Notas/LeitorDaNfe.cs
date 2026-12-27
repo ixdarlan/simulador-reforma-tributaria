@@ -138,6 +138,8 @@ public static class LeitorDaNfe
             Identidade = Resumo(info.Attribute("Id")?.Value.Replace("NFe", "", StringComparison.Ordinal) ?? ""),
             Emitente = Empresa(emitente),
             Destinatario = destinatario is null ? null : Empresa(destinatario),
+            NomeDoEmitente = NomeDaEmpresa(emitente),
+            NomeDoDestinatario = destinatario is null ? null : NomeDaEmpresa(destinatario),
             Recusada = protocolo is not (null or "100" or "150"),
             Numero = Digitos(Texto(ide, "nNF"), 9),
             Serie = Digitos(Texto(ide, "serie"), 3),
@@ -177,6 +179,9 @@ public static class LeitorDaNfe
 
     // O CPF não é lido.
     private static string? Empresa(XElement quem) => ResumoDaEmpresa(Texto(quem, "CNPJ"));
+
+    // O nome de pessoa, com CPF, também não é lido.
+    private static string? NomeDaEmpresa(XElement quem) => Empresa(quem) is null ? null : Nome(Texto(quem, "xNome"));
 
     private static string? Resumo(string texto) => texto.Length == 0 ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texto)));
 

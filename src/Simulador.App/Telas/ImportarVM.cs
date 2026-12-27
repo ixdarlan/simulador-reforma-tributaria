@@ -158,6 +158,11 @@ public sealed class ImportarVM : Observavel
 
     public PassoDaImportacao Passo { get; private set; }
 
+    /// <summary>As notas lidas e a empresa do mês que sai delas, para o mapa de clientes e fornecedores.</summary>
+    internal (NotasSeparadas, DadosDaEmpresa)? DasNotas => _separadas is { } s && _rascunho is { } r ? (s, r.Empresa) : null;
+
+    public bool TemNotas => DasNotas is not null;
+
     public bool Escolhendo => Passo == PassoDaImportacao.Escolher;
 
     public bool Lendo => Passo == PassoDaImportacao.Ler;

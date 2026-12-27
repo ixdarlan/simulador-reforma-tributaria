@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.12.0
+
+- **Clientes e fornecedores.** Depois de somar uma pasta de notas, "Ver clientes e fornecedores" mostra quem toma crédito e aceita reajuste, quem paga a conta inteira, quem falta responder e, nos fornecedores, quanto pedir de desconto, cada nome com as notas que formam o número. Os nomes aparecem só na tela: não vão para o arquivo salvo nem para o que se exporta. O nome de quem não tem CNPJ não é lido.
+
 ## 2.11.0 (2026-12-27)
 
 Confere a nota fiscal com o Raio X, soma IRPJ, CSLL e CPP à comparação de regimes ano a ano e melhora legendas e áreas de clique.

@@ -101,10 +101,22 @@ public class LeitorDaNfeTestes
         var tudo = $"{n} {string.Join(' ', n.Itens)}";
 
         // Assert
-        foreach (var segredo in new[] { "Segredo", "Fulana", "Escondida", "Particular", "example.com", "casa azul", "12345678000199", "11122233344", "3526121234" })
+        foreach (var segredo in new[] { "Fulana", "Escondida", "Particular", "example.com", "casa azul", "12345678000199", "11122233344", "3526121234" })
         {
             Assert.DoesNotContain(segredo, tudo);
         }
+    }
+
+    [Fact]
+    public void Le_o_nome_de_quem_tem_CNPJ_e_nunca_o_de_quem_tem_CPF()
+    {
+        // Arrange e Act
+        var aPessoa = Ler(Nota(Item()));
+        var aEmpresa = Ler(Nota(Item(), destinatario: Cliente));
+
+        // Assert: o nome da empresa só serve à tela do mapa (decisão 14).
+        Assert.Equal(("Loja Segredo Ltda", null), (aPessoa.NomeDoEmitente, aPessoa.NomeDoDestinatario));
+        Assert.Equal("Fulana de Tal", aEmpresa.NomeDoDestinatario);
     }
 
     [Fact]
