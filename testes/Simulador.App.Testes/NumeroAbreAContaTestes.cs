@@ -367,6 +367,8 @@ public sealed class NumeroAbreAContaTestes
         // A mesma linha continua aberta: dá para comparar o ICMS de hoje com o do período.
         Assert.Equal((true, "icms"), (vm.Venda.ContaDeHoje, ((LinhaNaTela)Resultado(janela).ListaDaMemoria.SelectedItem).Id));
         Assert.Contains("1.000,00 × 18%", Palco.Dentro<TextBlock>(Resultado(janela).ListaDaMemoria).Select(t => t.Text));
+        // Só a linha escolhida diz o nome de cada número.
+        Assert.Equal(["= base × alíquota"], Palco.Dentro<TextBlock>(Resultado(janela).ListaDaMemoria).Where(t => t.IsVisible && t.Text.StartsWith("= ", StringComparison.Ordinal)).Select(t => t.Text));
         vm.Venda.Periodo = "2033";
         Palco.Assentar();
         Assert.Equal((false, true, "2033"), (opcoes[0].IsChecked, opcoes[1].IsChecked, opcoes[1].Content));

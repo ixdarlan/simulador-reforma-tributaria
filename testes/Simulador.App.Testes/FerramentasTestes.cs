@@ -145,10 +145,12 @@ public sealed class FerramentasTestes
     {
         var f = Fornecedores();
         Assert.Equal("Em março de 2027, a proposta A sai mais barata: R$ 7.420,81 depois do crédito, contra R$ 8.682,92.", Limpo(f.Resposta));
-        Assert.Equal("Para empatar, a B teria de vender por R$ 7.691,80.", Limpo(f.Complemento));
+        Assert.Equal("Para empatar, a B teria de vender por R$ 7.691,80. A B está no Simples: o crédito de CBS e IBS dela é só o que ela pagou dentro do DAS, bem menos que a alíquota cheia.", Limpo(f.Complemento));
         Assert.Equal(["7.441,50", "7.420,81"], [Linha(f, "Custo da A")[0], Linha(f, "Custo da A")[3]]);
         f.Propostas[1].PorFora = true;
         f.EmDia();
+        // Por fora do DAS, o crédito é o da alíquota cheia, e não há o que explicar.
+        Assert.DoesNotContain("está no Simples", f.Complemento, StringComparison.Ordinal);
         // 9.000,00 menos o crédito de 1.051,38. Em 10.000,00, o motor dá 8.831,79.
         Assert.Equal("7.948,62", Linha(f, "Custo da B")[3]);
     }
