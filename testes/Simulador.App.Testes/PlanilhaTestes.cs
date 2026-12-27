@@ -55,7 +55,7 @@ public sealed class PlanilhaTestes : IDisposable
     {
         var p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha());
         Assert.True(p.NasColunas);
-        Assert.Equal(["A: Descrição", "C: Valor total", "B: NCM", "D: Alíq. ICMS", "Não tem"], p.Campos.Select(c => c.Opcoes.First(o => o.Valor == c.Coluna).Nome));
+        Assert.Equal(["A: Descrição", "C: Valor total", "B: NCM", "D: Alíq. ICMS", "Não tem", "Não tem"], p.Campos.Select(c => c.Opcoes.First(o => o.Valor == c.Coluna).Nome));
         Esperar(p.Seguir());
         Assert.Equal("2 produtos, R$ 1.500,00.", Limpo(p.Resposta));
         Assert.Equal(("Trazer 2 produtos", "4", "3", "1"), (p.TextoDoBotao, p.QuantasTodas, p.QuantasEntram, p.QuantasDeFora));
@@ -94,6 +94,29 @@ public sealed class PlanilhaTestes : IDisposable
             vm.Empresa.Desfazer();
             Assert.Equal(["Copo azul", "Prato"], vm.Empresa.Vendas.Itens.Select(i => i.Nome));
         }
+    });
+
+    [Fact]
+    public void Pelo_CFOP_o_que_nao_e_venda_fica_de_fora_e_a_devolucao_nao_se_marca() => ComEmpresa((vm, _) =>
+    {
+        const string texto = "Produto;NCM;CFOP;Valor\nCopo;3924.10.00;5102;1.000,00\nCopo;3924.10.00;1202;200,00\nBrinde;3924.10.00;5910;50,00\n";
+        var p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha(), texto);
+        var cfop = p.Campos.First(c => c.Campo == Campo.Cfop);
+        Assert.Equal((2, false, "CFOP"), (cfop.Coluna, cfop.Obrigatorio, cfop.Nome));
+        Esperar(p.Seguir());
+        Assert.Equal([(true, true), (false, false), (false, true)], p.Linhas.Select(l => (l.Entra, l.PodeEntrar)));
+        p.Linhas[1].Entra = true;
+        Assert.False(p.Linhas[1].Entra);
+        Assert.Equal("1 produto, R$ 1.000,00.", Limpo(p.Resposta));
+        Esperar(p.Seguir());
+
+        // As colunas lembradas sem o CFOP, como as de antes, não desligam a regra.
+        p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha(), texto);
+        p.Campos.First(c => c.Campo == Campo.Cfop).Coluna = CampoDaPlanilha.Nenhuma;
+        Esperar(p.Seguir());
+        p.VaiTrocar = true;
+        Esperar(p.Seguir());
+        Assert.Equal(2, Aberta(vm, vm.Empresa.Vendas.DaPlanilha(), texto).Campos.First(c => c.Campo == Campo.Cfop).Coluna);
     });
 
     [Fact]

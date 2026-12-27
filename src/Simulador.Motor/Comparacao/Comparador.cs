@@ -59,6 +59,9 @@ public static class Comparador
         return avisos;
     }
 
+    /// <summary>Só o que se avisa do crédito de quem compra: na compra de uma empresa, o DAS do fornecedor não é assunto.</summary>
+    public static IReadOnlyList<Aviso> AvisosDoCredito(Operacao op, Hipoteses h, ITabelas t) => [.. AvisosDoPisCofins.DoCredito(op, h, t)];
+
     /// <summary>O monofásico do PIS e da Cofins vale até o mês anterior ao começo da CBS.</summary>
     public static string UltimoMesDoMonofasico(Hipoteses h) => h.InicioDaCobranca == Hipoteses.Marco ? "fevereiro de 2027" : "dezembro de 2026";
 
@@ -110,9 +113,10 @@ public static class Comparador
         Avisar(seletivo && op.Papel == PapelDoVendedor.Importa, "seletivo-importacao", "O Seletivo foi pago na entrada no país. Aqui ele faz parte do custo.");
         Avisar(op.TemDifal && op.CompradorEhEmpresa && !simples, "difal-comprador", "Se a empresa que compra for contribuinte do ICMS, é ela quem paga o DIFAL.");
         Avisar(servico && op.PagaIcms && op.Origem != op.Destino && !simples, "servico-entre-estados", "De um estado para outro, vale a alíquota do campo ICMS. Se houver DIFAL, ele fica de fora desta conta.");
+        // A ordem é a que o CSV e o PDF da venda sempre tiveram.
+        avisos.AddRange(ForaDoDas(op, h, t));
         Avisar(simples && op.Simples!.Receita12Meses > SimplesNacional.Sublimite, "sublimite", "Nessa faixa, ICMS, ISS e IBS não entram no DAS. Esta conta mostra só a parte de dentro.");
         Avisar(!simples && CalculoHoje.AliquotaDoIpi(op) != 0, "ipi", "O IPI vai a zero quando a CBS começa, menos para produtos da Zona Franca. A lista ainda não saiu.");
-        avisos.AddRange(ForaDoDas(op, h, t));
         avisos.AddRange(AvisosDoPisCofins.Da(op, hoje, h, t));
         return avisos;
     }

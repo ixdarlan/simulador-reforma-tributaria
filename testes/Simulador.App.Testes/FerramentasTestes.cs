@@ -412,6 +412,33 @@ public sealed class FerramentasTestes
         Assert.All(itens.Skip(primeiraDoComprador), i => Assert.Contains("quem compra", i));
     }
 
+    [Theory]
+    [InlineData(RegimeVendedor.LucroReal)]
+    [InlineData(RegimeVendedor.SimplesNacional)]
+    public void Comparar_so_com_a_revenda_trocada_em_B_guarda_a_resposta_e_deixa_salvar(RegimeVendedor regime)
+    {
+        // Arrange: refrigerante, em que atacado e varejo pagam diferente.
+        var caso = ArquivoDeCaso.Ler(Exemplo.Ler("mercadoria"), Tabelas)!;
+        var venda = new SimuladorVM(Tabelas);
+        Assert.True(venda.Abrir(ArquivoDeCaso.Escrever(caso with { Operacao = caso.Operacao with { Produto = "22021000" } })));
+        venda.Formulario.Vendedor = regime;
+        venda.EmDia();
+        var f = Aberta(new CompararVM(venda, Tabelas));
+
+        // Act
+        f.Formulario!.RevendaEscolhida = EscolhaDaRevenda.Varejo;
+        f.EmDia();
+        venda.Formulario.Valor = "2.000,00";
+        venda.EmDia();
+        f.Entrar();
+
+        // Assert
+        Assert.Equal(EscolhaDaRevenda.Varejo, f.Formulario.RevendaEscolhida);
+        Assert.Contains("Atacado ou varejo: não sei em A, varejo em B", f.Mudancas.Select(m => m.ToString()));
+        Assert.NotEqual("B ainda é igual a A.", f.Resposta);
+        Assert.True(f.FaltaSalvar);
+    }
+
     [Fact]
     public void Comparar_no_mesmo_regime_sai_sem_ressalva()
     {

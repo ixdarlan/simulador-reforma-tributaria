@@ -30,10 +30,16 @@ public static class SimplesNacional
     /// (LC 123, art. 18, § 4º-A, I). Em bebidas, só no varejo (Lei 13.097, art. 28). Vale enquanto o monofásico existe.
     /// </summary>
     public static bool SemPisCofinsNoDas(Operacao op, ITabelas t) =>
-        op is { Tipo: TipoOperacao.Mercadoria, Vendedor: RegimeVendedor.SimplesNacional, Papel: PapelDoVendedor.Revende }
-        && t.RegraDoPisCofins(op.Produto) is { Tipo: { } tipo } regra
-        && (!regra.Confirmar || op.Hoje.RegraDoPisCofins == regra.Id)
+        op is { Vendedor: RegimeVendedor.SimplesNacional, Papel: PapelDoVendedor.Revende }
+        && Monofasico(op, t) is { } tipo
         && (tipo != PisCofinsDeHoje.Bebidas || op.Revenda == TipoDeRevenda.Varejo);
+
+    /// <summary>O tipo de monofásico do produto. Nulo fora deles, ou quando o código pede confirmação e ela não veio.</summary>
+    internal static string? Monofasico(Operacao op, ITabelas t) =>
+        op.Tipo == TipoOperacao.Mercadoria && t.RegraDoPisCofins(op.Produto) is { Tipo: { } tipo } regra
+        && (!regra.Confirmar || op.Hoje.RegraDoPisCofins == regra.Id)
+            ? tipo
+            : null;
 
     /// <summary>Quanto do preço esta venda paga no DAS do período, em porcentagem: a soma da repartição.</summary>
     internal static decimal NoDas(Operacao op, Periodo p, ITabelas t)

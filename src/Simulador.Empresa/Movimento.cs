@@ -1,6 +1,4 @@
-using Simulador.Empresa;
-
-namespace Simulador.Sped;
+namespace Simulador.Empresa;
 
 /// <summary>O que uma nota é para a conta da empresa.</summary>
 public enum Movimento { Outro, Venda, DevolucaoDeVenda, Compra, DevolucaoDeCompra, UsoEConsumo, Ativo, Exportacao, Transferencia }
@@ -48,5 +46,5 @@ public static class Movimentos
         cfop.Length == 4 && cfop[1..] is "401" or "402" or "403" or "404" or "405" or "410" or "411" or "413" || CstDoIcms.TemSt(cst);
 
     /// <summary>Cancelada, denegada ou com o número inutilizado.</summary>
-    internal static bool NaoVale(string situacao) => situacao is "02" or "03" or "04" or "05";
+    public static bool NaoVale(string situacao) => situacao is "02" or "03" or "04" or "05";
 }
