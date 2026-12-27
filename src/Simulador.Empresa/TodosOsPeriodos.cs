@@ -20,7 +20,13 @@ public static partial class PaginasDaEmpresa
         List<LinhaDaPagina> linhas = [.. LinhasDaTransicao(c).Select(l => new LinhaDaPagina(l.Titulo, [.. meses.Select(m => Do(m, l.Id))], Forte: l.Id == "sobra"))];
         linhas.Add(new("Situação", [.. meses.Select(m => new Celula(m.Situacao.Nome()))], Apoio: true));
         var resposta = $"De hoje a {meses[^1].Periodo}, um mês da empresa em cada período.";
-        return Avisar(c, new(Parcial(c) ? "Parcial: " + Minuscula(resposta) : resposta, CondicaoDoPreco(c, periodo), Estimativa,
+        // A tabela vai de hoje ao fim, e a condição do preço é a de um período só: ela diz qual.
+        var condicao = CondicaoDoPreco(c, periodo);
+        if (condicao.Length > 0)
+        {
+            condicao = $"Em {Quando(c.Mes(periodo))}: {Minuscula(condicao)}";
+        }
+        return Avisar(c, new(Parcial(c) ? "Parcial: " + Minuscula(resposta) : resposta, condicao, Estimativa,
             IndicadoresDaEmpresa.DaEmpresa(c.Resultado, c.Empate, periodo),
             new("Por mês", [.. meses.Select(m => Textos.NaRegua(m.Periodo))], linhas)));
     }
