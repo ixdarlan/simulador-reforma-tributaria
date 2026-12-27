@@ -368,19 +368,15 @@ public static partial class PaginasDaEmpresa
     }
 
     /// <summary>O que a conta da empresa avisa, na ordem em que a página diz.</summary>
-    /// <param name="vaiParaFora">No PDF que pode ir ao cliente ou fornecedor: sem o que a empresa compra e vende, e sem o nome de outros itens.</param>
-    public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false, bool vaiParaFora = false)
+    public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false)
     {
         var fora = c.Resultado.ForaDaConta;
         List<string> avisos = [];
-        if (fora.Count > 0 && !vaiParaFora)
+        if (fora.Count > 0)
         {
             avisos.Add($"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês{ParteFora(c.Empresa, fora)}.");
         }
-        if (!vaiParaFora)
-        {
-            ComSt(c.Empresa, avisos);
-        }
+        ComSt(c.Empresa, avisos);
         void Levar(string codigo, string antes = "")
         {
             if (c.Resultado.Avisos.FirstOrDefault(a => a.Codigo == codigo) is { } aviso)
@@ -388,8 +384,7 @@ public static partial class PaginasDaEmpresa
                 avisos.Add(antes + aviso.Texto);
             }
         }
-        // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
-        Levar("sublimite", "Receita em 12 meses acima do sublimite do Simples. ");
+        Levar("sublimite", AcimaDoSublimite);
         Levar("falta-responder");
         if (!dizOSaldo)
         {
@@ -397,6 +392,16 @@ public static partial class PaginasDaEmpresa
         }
         return avisos;
     }
+
+    /// <summary>
+    /// O PDF do contrato pode ir ao cliente ou ao fornecedor. Só leva o que muda os números dele: o sublimite, em contrato de venda.
+    /// O resto fala da empresa, e não do contrato.
+    /// </summary>
+    public static IReadOnlyList<string> AvisosDoContrato(ContasDaEmpresa c, Grupo contrato) =>
+        contrato.Area == Area.ContratosDeVenda && c.Resultado.Avisos.FirstOrDefault(a => a.Codigo == "sublimite") is { } aviso ? [AcimaDoSublimite + aviso.Texto] : [];
+
+    // O texto da conta não diz a palavra, e quem lê precisa saber de que faixa se fala.
+    private const string AcimaDoSublimite = "Receita em 12 meses acima do sublimite do Simples. ";
 
     /// <summary>" (5% das compras)": a parte de cada área que ficou fora, sobre tudo o que a empresa tem nela.</summary>
     private static string ParteFora(DadosDaEmpresa e, IReadOnlyList<Grupo> fora)

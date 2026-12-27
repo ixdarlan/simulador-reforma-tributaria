@@ -246,7 +246,8 @@ public sealed class ContratosVM : AreaVM
     {
         var c = Empresa.Contas!;
         var id = Id(Empresa);
-        return RelatorioDoContrato.Folha(c.Contrato(id)!, PaginasDaEmpresa.Contrato(c, id, Periodo), c.Hipoteses, PaginasDaEmpresa.Avisos(c, vaiParaFora: true),
+        var k = c.Contrato(id)!;
+        return RelatorioDoContrato.Folha(k, PaginasDaEmpresa.Contrato(c, id, Periodo), c.Hipoteses, PaginasDaEmpresa.AvisosDoContrato(c, k.Contrato),
             h => new ContasDaEmpresa(c.Empresa, h, Tabelas).Contrato(id));
     }
 

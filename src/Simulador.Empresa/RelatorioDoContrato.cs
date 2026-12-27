@@ -7,7 +7,7 @@ namespace Simulador.Empresa;
 /// <summary>A conta de um contrato em uma página: serve de anexo ao pedido, ou à conversa.</summary>
 public static class RelatorioDoContrato
 {
-    /// <param name="avisos">O que a conta da empresa avisa: vai no PDF como aparece na tela.</param>
+    /// <param name="avisos">O que muda os números do contrato, sem contar a situação da empresa.</param>
     public static FolhaDeTabela Folha(ContaDoContrato k, PaginaDaEmpresa p, Hipoteses h, IReadOnlyList<string>? avisos, Func<Hipoteses, ContaDoContrato?> calcular)
     {
         var (v, op) = (k.Contrato.Vigencia!, k.Contrato.Operacao);
@@ -29,7 +29,7 @@ public static class RelatorioDoContrato
                 ]),
                 ("Hipóteses usadas", [.. Textos.HipotesesUsadas(h, noPadrao => Efeito(k, calcular(noPadrao))).Select(x => x.Texto)]),
                 ("O que a lei diz", [p.Limite, PaginasDaEmpresa.Estimativa]),
-                .. avisos is { Count: > 0 } ? new (string, IReadOnlyList<string>)[] { ("Avisos da conta da empresa", avisos) } : [],
+                .. avisos is { Count: > 0 } ? new (string, IReadOnlyList<string>)[] { ("Avisos da conta", avisos) } : [],
             ]);
     }
 
