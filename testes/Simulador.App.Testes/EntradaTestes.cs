@@ -25,6 +25,22 @@ public sealed class EntradaTestes
     public void Formulario_cabe_sem_rolar() => Palco.Abrir(1280, (_, janela) =>
         Assert.Equal(0, Entrada(janela).RolagemDoFormulario.ScrollableHeight));
 
+    // No Simples saem os impostos de hoje e entram o anexo, as receitas e, na bebida, a revenda.
+    [Theory]
+    [InlineData("10063021", false)]
+    [InlineData("22021000", true)]
+    public void Formulario_do_Simples_cabe_sem_rolar_e_so_a_bebida_pergunta_a_revenda(string ncm, bool pergunta) => Palco.Abrir(1280, (vm, janela) =>
+    {
+        var f = vm.Venda.Formulario;
+        f.TextoDaBusca = ncm;
+        f.Produto = f.Achados[0];
+        f.Vendedor = RegimeVendedor.SimplesNacional;
+        Palco.Assentar();
+
+        Assert.Equal(pergunta, f.VerRevendaNoSimples);
+        Assert.Equal(0, Entrada(janela).RolagemDoFormulario.ScrollableHeight);
+    });
+
     [Theory]
     [InlineData(1024)]
     [InlineData(1280)]

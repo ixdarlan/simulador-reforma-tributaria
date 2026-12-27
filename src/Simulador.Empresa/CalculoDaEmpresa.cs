@@ -32,7 +32,7 @@ public static class CalculoDaEmpresa
         Periodo?[] periodos = [null, .. t.Periodos(h.InicioDaCobranca)];
         var linhas = periodos.Select(_ => new List<Linha>(comConta.Count)).ToArray();
         var revendeMonofasico = false;
-        var dasAMais = new SortedDictionary<string, Aviso>(StringComparer.Ordinal);
+        var doMonofasico = new SortedDictionary<string, Aviso>(StringComparer.Ordinal);
         var contas = ContasGuardadas.De(comConta, e, h, t);
         for (var n = 0; n < contas.Length; n++)
         {
@@ -49,7 +49,8 @@ public static class CalculoDaEmpresa
                 }
                 else if (aviso.Codigo.StartsWith("simples-monofasico", StringComparison.Ordinal))
                 {
-                    dasAMais[aviso.Codigo] = aviso;
+                    // Um por texto: dois produtos podem pedir avisos diferentes com o mesmo código.
+                    doMonofasico[$"{aviso.Codigo}\n{aviso.Texto}"] = aviso;
                 }
                 else
                 {
@@ -57,7 +58,7 @@ public static class CalculoDaEmpresa
                 }
             }
         }
-        avisos.AddRange(dasAMais.Values);
+        avisos.AddRange(doMonofasico.Values);
         if (revendeMonofasico)
         {
             avisos.Add(new("monofasico-revenda", "Nos monofásicos que a empresa revende, o PIS e a Cofins de hoje vêm no preço do fornecedor e saem em março de 2027. A comparação usa o custo de compra de hoje: falta o novo preço do fornecedor."));
@@ -308,13 +309,15 @@ public static class CalculoDaEmpresa
     };
 
     /// <summary>O DAS do mês é um só, sobre a receita somada: arredondar venda a venda daria outro número.</summary>
-    private static ImpostoDoMes Das(Periodo? p, decimal vendas, DadosDaEmpresa e, Hipoteses h, ITabelas t)
+    private static ImpostoDoMes Das(Periodo? p, decimal vendas, decimal monofasicas, DadosDaEmpresa e, Hipoteses h, ITabelas t)
     {
         var periodo = p ?? t.Periodos(h.InicioDaCobranca)[0];
         var das = SimplesNacional.Calcular(e.Simples! with { ReceitaDoMes = vendas }, periodo, t, h.Arredondamento);
         var dentro = EhPorFora(e) && !periodo.EhTeste
             ? das.Valores.Where(v => v.Key is not (Tributo.Cbs or Tributo.IbsDoDas)).Sum(v => v.Value)
             : das.Total;
+        // Sobre a revenda de monofásicos, o PIS e a Cofins não entram. Depois do monofásico, o valor chega zero.
+        dentro -= new[] { Tributo.Pis, Tributo.Cofins }.Sum(x => Arredondamento.Dinheiro(monofasicas * Arredondamento.Fracao(das.Percentuais.GetValueOrDefault(x)), h.Arredondamento));
         return new(dentro, 0, Situacao.Oficial);
     }
 
@@ -338,6 +341,7 @@ public static class CalculoDaEmpresa
         var vendas = m.Somar("vendas", "Vendas do mês", Parcelar(vendidas, n => vendidas[n].Preco), "nenhuma venda", doPreco, deOnde);
         var compras = m.Somar("compras", "Compras e despesas do mês", Parcelar(compradas, n => compradas[n].Preco), "nenhuma compra", doPreco, deOnde);
 
+        var monofasicas = p?.EhTeste != false ? vendidas.Where(l => SimplesNacional.SemPisCofinsNoDas(l.Grupo.Operacao, t)).Sum(l => l.Preco) : 0;
         var (dasVendidas, dasCompradas) = (PorImposto(vendidas), PorImposto(compradas));
         var impostos = new SortedDictionary<Imposto, ImpostoDoMes>();
         foreach (var i in Enum.GetValues<Imposto>())
@@ -348,13 +352,14 @@ public static class CalculoDaEmpresa
                 continue;
             }
             var situacao = (Situacao)Math.Max((int)(debitos?.Situacao ?? default), (int)(creditos?.Situacao ?? default));
-            var mes = i == Imposto.Das ? Das(p, vendas, e, h, t) : new(debitos?.Soma ?? 0, creditos?.Soma ?? 0, situacao);
+            var mes = i == Imposto.Das ? Das(p, vendas, monofasicas, e, h, t) : new(debitos?.Soma ?? 0, creditos?.Soma ?? 0, situacao);
             impostos[i] = mes;
 
             var id = IdDe(i);
             if (i == Imposto.Das)
             {
-                m.Registrar($"{id}.debito", "DAS do mês", "o DAS de {0}", [Reais("vendas", vendas)], mes.Debito, mes.Situacao, LeiDe(i));
+                m.Registrar($"{id}.debito", "DAS do mês", monofasicas == 0 ? "o DAS de {0}" : "o DAS de {0}, sem o PIS e a Cofins sobre {1} de monofásicos",
+                    monofasicas == 0 ? [Reais("vendas", vendas)] : [Reais("vendas", vendas), Reais("revenda de monofásicos", monofasicas)], mes.Debito, mes.Situacao, LeiDe(i));
             }
             else
             {
