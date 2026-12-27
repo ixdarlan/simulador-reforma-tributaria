@@ -368,15 +368,19 @@ public static partial class PaginasDaEmpresa
     }
 
     /// <summary>O que a conta da empresa avisa, na ordem em que a página diz.</summary>
-    public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false)
+    /// <param name="vaiParaFora">No PDF que pode ir ao cliente ou fornecedor: sem o que a empresa compra e vende, e sem o nome de outros itens.</param>
+    public static IReadOnlyList<string> Avisos(ContasDaEmpresa c, bool dizOSaldo = false, bool vaiParaFora = false)
     {
         var fora = c.Resultado.ForaDaConta;
         List<string> avisos = [];
-        if (fora.Count > 0)
+        if (fora.Count > 0 && !vaiParaFora)
         {
-            avisos.Add($"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês.");
+            avisos.Add($"{(fora.Count == 1 ? $"{fora[0].Nome} ficou" : $"{fora.Count} itens ficaram")} fora da conta: {Reais(fora.Sum(g => g.Operacao.ValorDaOperacao))} por mês{ParteFora(c.Empresa, fora)}.");
         }
-        ComSt(c.Empresa, avisos);
+        if (!vaiParaFora)
+        {
+            ComSt(c.Empresa, avisos);
+        }
         void Levar(string codigo, string antes = "")
         {
             if (c.Resultado.Avisos.FirstOrDefault(a => a.Codigo == codigo) is { } aviso)
@@ -394,6 +398,24 @@ public static partial class PaginasDaEmpresa
         return avisos;
     }
 
+    /// <summary>" (5% das compras)": a parte de cada área que ficou fora, sobre tudo o que a empresa tem nela.</summary>
+    private static string ParteFora(DadosDaEmpresa e, IReadOnlyList<Grupo> fora)
+    {
+        List<string> partes = [];
+        foreach (var (area, nome) in new[] { (Area.Vendas, "das vendas"), (Area.Compras, "das compras"), (Area.Despesas, "das despesas") })
+        {
+            var valor = fora.Where(g => g.Area == area).Sum(g => g.Operacao.ValorDaOperacao);
+            if (valor > 0)
+            {
+                partes.Add($"{Quanto(valor, e.Grupos.Where(g => g.Area == area).Sum(g => g.Operacao.ValorDaOperacao))} {nome}");
+            }
+        }
+        return partes.Count == 0 ? "" : $" ({string.Join(" e ", partes)})";
+    }
+
+    private static string Quanto(decimal parte, decimal total) =>
+        100 * parte / total < 1 ? "menos de 1%" : $"{decimal.Round(100 * parte / total, 0, MidpointRounding.AwayFromZero):0}%";
+
     /// <summary>O que a EFD trouxe com ICMS-ST fala do arquivo: continua verdade se a pessoa digitar essas vendas depois.</summary>
     private static void ComSt(DadosDaEmpresa e, List<string> avisos)
     {
@@ -403,9 +425,8 @@ public static partial class PaginasDaEmpresa
             var grupos = e.Grupos.Where(g => g.Area == area).ToList();
             if (valor is { } st && st > 0)
             {
-                var parte = 100 * st / (st + grupos.Sum(g => g.Operacao.ValorDaOperacao));
-                var quanto = parte < 1 ? "menos de 1%" : $"{decimal.Round(parte, 0, MidpointRounding.AwayFromZero):0}%";
-                avisos.Add($"A EFD trouxe {Reais(st)} por mês de {nome} com ICMS-ST ({quanto} das {nome}), que ficaram fora da conta.");
+                var parte = Quanto(st, st + grupos.Sum(g => g.Operacao.ValorDaOperacao));
+                avisos.Add($"A EFD trouxe {Reais(st)} por mês de {nome} com ICMS-ST ({parte} das {nome}), que ficaram fora da conta.");
             }
             else if (valor is null && grupos.Any(g => g.Origem != OrigemDoDado.Informado && g.DeOnde?.Contains("EFD", StringComparison.Ordinal) == true))
             {

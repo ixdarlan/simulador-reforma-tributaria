@@ -243,7 +243,7 @@ public sealed class ContratosVM : AreaVM
         var c = Empresa.Contas!;
         var p = PaginasDaEmpresa.Contrato(c, Id(Empresa), Periodo);
         var id = Id(Empresa);
-        return RelatorioDoContrato.Gerar(c.Contrato(id)!, p, c.Hipoteses, PaginasDaEmpresa.Avisos(c),
+        return RelatorioDoContrato.Gerar(c.Contrato(id)!, p, c.Hipoteses, PaginasDaEmpresa.Avisos(c, vaiParaFora: true),
             h => new ContasDaEmpresa(c.Empresa, h, Tabelas).Contrato(id), new(SimuladorVM.VersaoDoPrograma, Tabelas.Versao, agora), normal, forte);
     }
 

@@ -249,8 +249,25 @@ public class PaginasDaEmpresaTestes
         var gas = Loja.Mercadoria(3_000, "gas") with { Nome = "Gás de cozinha" };
         gas = gas with { Operacao = gas.Operacao with { Classificacao = T.ClassificacoesDoProduto("27111910").First(k => !k.TemConta).Codigo, Produto = "27111910" } };
         var c = Contas(Empresa with { Grupos = [.. Empresa.Grupos, gas] });
-        Assert.StartsWith("Gás de cozinha ficou fora da conta: R$ 3.000,00 por mês.", PaginasDaEmpresa.VisaoGeral(c, Marco).Limite);
+        Assert.StartsWith("Gás de cozinha ficou fora da conta: R$ 3.000,00 por mês (", PaginasDaEmpresa.VisaoGeral(c, Marco).Limite);
         Assert.DoesNotContain(PaginasDaEmpresa.Compras(c, Marco).Tabela.Linhas, l => l.Titulo == "Gás de cozinha");
+    }
+
+    [Fact]
+    public void O_que_fica_fora_da_conta_diz_a_parte_de_cada_area()
+    {
+        // Arrange
+        var gas = Loja.Mercadoria(3_000, "gas") with { Nome = "Gás de cozinha" };
+        gas = gas with { Operacao = gas.Operacao with { Classificacao = T.ClassificacoesDoProduto("27111910").First(k => !k.TemConta).Codigo, Produto = "27111910" } };
+        var umaArea = Loja.Presumido with { Grupos = [Loja.Venda(100_000), Loja.Mercadoria(57_000), gas] };
+        var duas = umaArea with { Grupos = [.. umaArea.Grupos, gas with { Id = "gas2", Area = Area.Despesas }] };
+
+        // Act
+        var (so, mais) = (PaginasDaEmpresa.Avisos(Contas(umaArea))[0], PaginasDaEmpresa.Avisos(Contas(duas))[0]);
+
+        // Assert
+        Assert.Equal("Gás de cozinha ficou fora da conta: R$ 3.000,00 por mês (5% das compras).", so);
+        Assert.Equal("2 itens ficaram fora da conta: R$ 6.000,00 por mês (5% das compras e 100% das despesas).", mais);
     }
 
     private static PaginaDaEmpresa[] ComAviso(ContasDaEmpresa c) =>
