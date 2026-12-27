@@ -215,7 +215,7 @@ public sealed class EmpresaNaTelaTestes
         // Assert
         Assert.False(vm.Empresa.PodeMudarORepasse);
         Assert.StartsWith("No Simples, a conta mantém o preço de compra de hoje.", vm.Empresa.NotaDoRepasse);
-        Assert.Equal((50m, "50,00"), (vm.Empresa.Dados!.RepasseDosFornecedores, vm.Empresa.Repasse));
+        Assert.Equal((50m, "50"), (vm.Empresa.Dados!.RepasseDosFornecedores, vm.Empresa.Repasse));
     });
 
     [Fact]

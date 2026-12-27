@@ -262,9 +262,9 @@ public class EmpresaTestes
         // Arrange
         var loja = Loja.NoSimples with { Grupos = [Loja.Venda(50_000), Loja.Mercadoria(30_000)] };
 
-        // Act
-        var dentro = CalculoDaEmpresa.Calcular(loja, H, T);
-        var fora = CalculoDaEmpresa.Calcular(loja with { PorForaDoDas = true }, H, T);
+        // Act: com o preço de venda de hoje, que é a conta da ferramenta.
+        var dentro = CalculoDaEmpresa.Calcular(loja, Segurando, T);
+        var fora = CalculoDaEmpresa.Calcular(loja with { PorForaDoDas = true }, Segurando, T);
         var ferramenta = SimplesForaDoDas.Calcular(loja.Simples!, [new(30_000, 18)], H, T);
 
         // Assert
