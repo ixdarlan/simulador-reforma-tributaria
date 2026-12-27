@@ -9,7 +9,7 @@
 **Telas, busca e PDF**
 
 - O PDF da venda leva a memória de cálculo de hoje até o período, com a norma de cada linha, e pode trazer o nome do cliente e de quem fez a conta. Com o cliente identificado, o Simples não abre o detalhe do DAS, e a tela avisa que os valores ainda permitem estimar a receita.
-- O PDF do contrato diz quem vende, quem compra e o produto, e traz a memória de um mês até o período. No Simples, a memória não abre o imposto de quem vende.
+- O PDF do contrato diz quem vende, quem compra e o produto, e traz a memória de um mês até o período. No Simples, a memória traz só o crédito de quem compra, que ainda permite estimar a receita de quem vende.
 - A Visão geral diz de onde vem a sobra a mais ou a menos, Vendas diz por que "Para sobrar igual" difere de "Repassando", e Fiscal e Fornecedores explicam o saldo credor e o crédito menor do fornecedor no Simples. Na linha escolhida de "A conta", cada número mostra o nome.
 - O título do gráfico diz quando os pontos mostram a diferença, e um ano igual a hoje não fica vazio.
 - No PDF, "R$" não se separa do valor, e a data das tabelas sai como dia/mês/ano.
