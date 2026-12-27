@@ -43,5 +43,20 @@ internal static class XmlDeTeste
         $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><procEventoNFe xmlns=\"{Espaco}\" versao=\"1.00\"><evento><infEvento><chNFe>{chave}</chNFe><tpEvento>{tipo}</tpEvento></infEvento></evento>"
         + $"<retEvento><infEvento><cStat>{situacao}</cStat></infEvento></retEvento></procEventoNFe>";
 
+    /// <summary>Os campos da reforma do item. Com redução, vai a alíquota efetiva, como manda o leiaute.</summary>
+    public static string IbsCbs(
+        string classe = "000001", decimal baseDaConta = 600, decimal reducao = 0, decimal cbs = 0.9m, decimal ibsUf = 0.1m, decimal ibsMun = 0,
+        decimal? valorCbs = null, string cst = "000")
+    {
+        decimal Efetiva(decimal aliquota) => aliquota * (100 - reducao) / 100;
+        decimal Valor(decimal aliquota) => decimal.Round(baseDaConta * Efetiva(aliquota) / 100, 2);
+        string Red(decimal aliquota) => reducao == 0 ? "" : $"<gRed><pRedAliq>{N(reducao)}</pRedAliq><pAliqEfet>{N(Efetiva(aliquota))}</pAliqEfet></gRed>";
+        return $"<IBSCBS><CST>{cst}</CST><cClassTrib>{classe}</cClassTrib><gIBSCBS><vBC>{N(baseDaConta)}</vBC>"
+            + $"<gIBSUF><pIBSUF>{N(ibsUf)}</pIBSUF>{Red(ibsUf)}<vIBSUF>{N(Valor(ibsUf))}</vIBSUF></gIBSUF>"
+            + $"<gIBSMun><pIBSMun>{N(ibsMun)}</pIBSMun>{Red(ibsMun)}<vIBSMun>{N(Valor(ibsMun))}</vIBSMun></gIBSMun>"
+            + $"<vIBS>{N(Valor(ibsUf) + Valor(ibsMun))}</vIBS>"
+            + $"<gCBS><pCBS>{N(cbs)}</pCBS>{Red(cbs)}<vCBS>{N(valorCbs ?? Valor(cbs))}</vCBS></gCBS></gIBSCBS></IBSCBS>";
+    }
+
     public static Stream Arquivo(string xml) => new MemoryStream(Encoding.UTF8.GetBytes(xml));
 }

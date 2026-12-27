@@ -27,7 +27,7 @@ flowchart TD
 | `src/Simulador.Motor` | Fórmulas, comparação e memória de cálculo | Ler arquivo, relógio ou rede |
 | `src/Simulador.Parametros` | Lê e confere as tabelas; busca produto | Calcular imposto |
 | `src/Simulador.Relatorio` | PDF, CSV, textos, geometria do gráfico, abrir e salvar | Decidir regra |
-| `src/Simulador.Empresa` | Soma vendas, compras e despesas de um mês; caixa, agenda, estoque, máquinas, contratos e arquivo da empresa; classifica uma lista de produtos; lê NF-e por XML e soma as de um mês | Ter fórmula de imposto, salvo a soma do DAS |
+| `src/Simulador.Empresa` | Soma vendas, compras e despesas de um mês; caixa, agenda, estoque, máquinas, contratos e arquivo da empresa; classifica uma lista de produtos; lê NF-e por XML, revisa o código e a conta de IBS e CBS e soma as de um mês | Ter fórmula de imposto, salvo a soma do DAS |
 | `src/Simulador.Sped` | Reconhece e lê os três arquivos do SPED, e monta a empresa | Guardar o arquivo, ler lançamento |
 | `src/Simulador.Cli` | `simular`, `verificar`, `tabelas`, `tudo` | Ter fórmula de imposto |
 | `src/Simulador.App` | A janela | Ter fórmula de imposto |
@@ -69,3 +69,4 @@ Os testes das fórmulas usam uma cópia congelada das tabelas, em `testes/tabela
 | 12 | [A empresa é uma soma de vendas e compras](decisoes/0012-empresa-soma-de-operacoes.md) |
 | 13 | [O SPED é lido e esquecido](decisoes/0013-sped-nao-guarda-o-arquivo.md) |
 | 14 | [A nota fiscal é lida e esquecida](decisoes/0014-nota-lida-e-esquecida.md) |
+| 15 | [O Raio X da nota aponta diferença, não erro](decisoes/0015-raio-x-so-aponta.md) |

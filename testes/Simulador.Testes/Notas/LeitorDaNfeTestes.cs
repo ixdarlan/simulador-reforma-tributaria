@@ -66,6 +66,23 @@ public class LeitorDaNfeTestes
     }
 
     [Fact]
+    public void Os_campos_da_reforma_sao_lidos_como_a_nota_escreveu()
+    {
+        // Arrange
+        var xml = Nota(Item(outros: IbsCbs("200003", reducao: 100)) + Item(2));
+
+        // Act
+        var itens = LeitorDaNfe.Ler(Arquivo(xml)).Itens;
+
+        // Assert
+        var r = itens[0].IbsCbs!;
+        Assert.Equal(("000", "200003", 600m), (r.Cst, r.Classificacao, r.Base));
+        Assert.Equal(new TributoDaNota(0.9m, 100, 0, 0, 0, 0), r.Cbs);
+        Assert.Equal(new TributoDaNota(0.1m, 100, 0, 0, 0, 0), r.IbsUf);
+        Assert.Null(itens[1].IbsCbs);
+    }
+
+    [Fact]
     public void Le_o_CSOSN_de_quem_e_do_Simples()
     {
         var n = Ler(Nota(Item(icms: "<ICMSSN102><orig>0</orig><CSOSN>102</CSOSN></ICMSSN102>"), crt: 1));
