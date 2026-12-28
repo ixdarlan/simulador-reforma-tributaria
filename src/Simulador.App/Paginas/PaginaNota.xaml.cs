@@ -9,6 +9,8 @@ public partial class PaginaNota : UserControl
 {
     public PaginaNota() => InitializeComponent();
 
+    private void Voltar(object quem, RoutedEventArgs e) => ((JanelaVM)Window.GetWindow(this)!.DataContext).IrAPagina(Pagina.RaioX);
+
     private void AbrirNota(object quem, RoutedEventArgs e)
     {
         var janela = Window.GetWindow(this)!;

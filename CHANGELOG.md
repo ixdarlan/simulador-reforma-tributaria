@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.15.0
+
+- **Raio X de todas as notas da pasta.** Depois de somar uma pasta de notas, o botão "Raio X das notas" revisa cada uma e lista as divergências, com o botão que abre a nota. A repetida, a cancelada, a que a Sefaz não autorizou e a de teste ficam de fora.
+
 ## 2.14.0 (2026-12-28)
 
 Credita a bebida do fabricante, oferece os 16% ao serviço pequeno e faz a empresa lembrar o que foi suposto nas notas.

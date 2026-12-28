@@ -264,6 +264,7 @@
                             </c:Segmento>
                             <Button x:Name="BotaoUsar" Style="{StaticResource Decisao}" Margin="{StaticResource EntreBotoes}" Content="Usar estes números" Click="Usar" ToolTip="Vale mesmo com resposta faltando. Dá para desfazer." />
                             <Button Margin="{StaticResource EntreBotoes}" Content="Cancelar" Click="Cancelar" />
+                            <Button x:Name="BotaoRaioX" Margin="{StaticResource EntreBotoes}" Content="Raio X das notas" Click="RaioX" Visibility="{Binding TemNotas, Converter={StaticResource Ver}}" />
                             <Button x:Name="BotaoCarteira" Margin="{StaticResource EntreBotoes}" Content="Ver clientes e fornecedores" Click="Carteira" Visibility="{Binding TemNotas, Converter={StaticResource Ver}}" />
                         </WrapPanel>
                         <TextBlock x:Name="OutraEmpresa" DockPanel.Dock="Bottom" Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="{Binding OutraEmpresa, Mode=OneWay}" Visibility="{Binding EhOutraEmpresa, Converter={StaticResource Ver}}" />
