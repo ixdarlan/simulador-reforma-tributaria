@@ -67,7 +67,7 @@ internal static class AvisosDoPisCofins
         }
         else if (tipo == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador is null)
         {
-            yield return new("simples-monofasico-atacado", $"Bebida fria de fornecedor do Simples dá crédito de 1,98% de PIS e Cofins a quem é atacadista ou fabricante (Lei 13.097, arts. 30 e 31). Responda se quem compra é atacado ou varejo: sem a resposta, a conta não credita, e o custo pode estar a mais até {mes}.");
+            yield return new("simples-monofasico-atacado", $"Bebida fria de fornecedor do Simples dá crédito de 1,98% de PIS e Cofins a quem é atacadista ou fabricante no Lucro Real ou Presumido (Lei 13.097, arts. 30 e 31). Responda se quem compra é fabricante, atacado ou varejo: sem a resposta, a conta não credita, e o custo pode estar a mais até {mes}.");
         }
     }
 
