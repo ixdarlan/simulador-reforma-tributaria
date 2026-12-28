@@ -76,7 +76,6 @@ public static class RegimesDaEmpresa
     public const string Empate = "Presumido e Real empatam nos impostos sobre vendas e compras. A escolha depende de IRPJ e CSLL.";
     public const decimal LimiteDoSimples = 4_800_000m, LimiteDoPresumido = 78_000_000m;
     private const decimal IssSuposto = 5;
-    private const decimal LimiteDoServicoPequeno = 120_000m;
 
     /// <summary>Um motivo para não concluir, e onde ele vale.</summary>
     /// <param name="Contra">Nulo quando vale contra o Presumido e contra o Real.</param>
@@ -150,7 +149,8 @@ public static class RegimesDaEmpresa
         Dictionary<Presuncao, decimal> partes = total > 0
             ? vendidos.GroupBy(g => EncargosDoRegime.De(g, doServico)).ToDictionary(x => x.Key, x => x.Sum(g => g.Operacao.ValorDaOperacao) / total)
             : new() { [Presuncao.Mercadoria] = 1 };
-        var encargos = new ContaDosEncargos(e, atual, partes, t);
+        var comDezesseis = EncargosDoRegime.PodeSerServicoPequeno(e) && e.Encargos?.ProfissaoRegulamentada == false;
+        var encargos = new ContaDosEncargos(e, atual, partes, comDezesseis, t);
         // O lucro dos outros regimes e períodos parte do que se paga hoje.
         if (contas.TryGetValue(atual == RegimeComparado.SimplesPorFora ? RegimeComparado.SimplesDentro : atual, out var deHoje))
         {
@@ -203,13 +203,19 @@ public static class RegimesDaEmpresa
             gerais.Add("O lucro foi respondido quando a empresa estava em outro regime. Responda de novo para calcular o Lucro Real.");
         }
         gerais.Add(Estimativa);
+        if (comDezesseis)
+        {
+            gerais.Add("Usamos 16% no IRPJ. Se a receita passar de R$ 120.000,00 no ano, a diferença dos meses anteriores é devida.");
+        }
         if (partes.Count > 1)
         {
             gerais.Add("No Lucro Presumido, a receita é repartida entre as atividades pela proporção das vendas.");
         }
         if (doServico is null && vendidos.Any(g => g.Operacao.Tipo == TipoOperacao.Servico && g.Presuncao is null))
         {
-            gerais.Add("Supusemos 32% de presunção no serviço. Transporte e serviço hospitalar têm percentuais menores: confira a atividade.");
+            gerais.Add(comDezesseis
+                ? "Supusemos serviço em geral nas vendas sem atividade respondida. Transporte e serviço hospitalar têm outros percentuais: confira a atividade."
+                : "Supusemos 32% de presunção no serviço. Transporte e serviço hospitalar têm percentuais menores: confira a atividade.");
         }
         return new(colunas, linhas, [.. travas.Select(x => x.Motivo).Distinct(StringComparer.Ordinal)], gerais, [.. fora.Values]);
 
@@ -273,7 +279,7 @@ public static class RegimesDaEmpresa
     }
 
     /// <summary>IRPJ, CSLL e folha de cada regime e período, com o que a pessoa respondeu.</summary>
-    private sealed class ContaDosEncargos(DadosDaEmpresa e, RegimeComparado atual, IReadOnlyDictionary<Presuncao, decimal> partes, ITabelas t)
+    private sealed class ContaDosEncargos(DadosDaEmpresa e, RegimeComparado atual, IReadOnlyDictionary<Presuncao, decimal> partes, bool servicoPequeno, ITabelas t)
     {
         private readonly EncargosParaComparar? _respostas = e.Encargos;
 
@@ -314,7 +320,7 @@ public static class RegimesDaEmpresa
             if (r == RegimeComparado.Presumido)
             {
                 var receita = mes.Vendas - new[] { Imposto.Ipi, Imposto.Cbs, Imposto.Ibs }.Sum(i => mes.Impostos.GetValueOrDefault(i)?.Debito ?? 0);
-                var (irpj, csll) = EncargosDoRegime.Presumido(receita, partes, dia, t);
+                var (irpj, csll) = EncargosDoRegime.Presumido(receita, partes, dia, t, servicoPequeno);
                 return foraDoDas with { IrpjCsll = irpj + csll };
             }
             if (_respostas is not { LucroAnual: { } informado } || _respostas.RegimeDoLucro != e.Regime)
@@ -452,11 +458,9 @@ public static class RegimesDaEmpresa
         {
             travas.Add(new("Há venda que pode ser de combustível para consumo: diga se é, porque no Lucro Presumido o percentual do IRPJ muda.", Sempre, Contra: RegimeComparado.Presumido));
         }
-        // Quem só presta serviço em geral e fatura até 120 mil no ano pode usar 16% no IRPJ (Lei 9.250, art. 40). O
-        // programa não sabe a profissão, que decide: não calcula, e não conclui.
-        var vendas = grupos.Where(g => g.Area == Area.Vendas).ToList();
-        if (vendas.TrueForAll(g => EncargosDoRegime.De(g, e.Encargos?.AtividadeDoServico) == Presuncao.Servico)
-            && vendas.Sum(g => g.Operacao.ValorDaOperacao) * 12 <= LimiteDoServicoPequeno)
+        // Quem só presta serviço em geral e fatura até 120 mil no ano pode usar 16% no IRPJ (Lei 9.250, art. 40). A
+        // profissão decide: sem a resposta, a conta usa 32% e não conclui.
+        if (EncargosDoRegime.PodeSerServicoPequeno(e) && e.Encargos?.ProfissaoRegulamentada is null)
         {
             travas.Add(new("Prestadora de serviço com receita de até R$ 120.000,00 no ano pode ter 16% de presunção no IRPJ, se a profissão não for regulamentada. A conta usa 32%.", Sempre, Contra: RegimeComparado.Presumido));
         }

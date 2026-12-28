@@ -56,6 +56,8 @@ public sealed class RegimesVM : Observavel
 
     public bool PedePresuncoes => Empresa.Presuncoes.Count > 0;
 
+    public bool PedeProfissao => Empresa.PedeProfissao;
+
     public string NotaDoLucro => Empresa.NoSimples
         ? "Antes de IRPJ e CSLL, no regime de hoje, sem descontar os que vão dentro do DAS"
         : "Antes de IRPJ e CSLL, no regime de hoje";

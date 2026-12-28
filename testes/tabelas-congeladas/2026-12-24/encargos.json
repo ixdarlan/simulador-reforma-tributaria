@@ -85,6 +85,18 @@
       ]
     },
     {
+      "id": "encargos.presumidoIrpjServicoPequeno.2026",
+      "valor": "16",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para o IRPJ: serviço em geral com receita de até R$ 120.000,00 no ano, fora profissão regulamentada",
+      "fontes": [
+        "l9250"
+      ]
+    },
+    {
       "id": "encargos.presumidoCsllServico.2026",
       "valor": "32",
       "unidade": "%",

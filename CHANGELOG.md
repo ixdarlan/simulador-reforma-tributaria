@@ -3,6 +3,8 @@
 ## 2.14.0 (em andamento)
 
 - No Comparar, o fabricante que compra bebida fria passa a creditar o PIS e a Cofins pelo valor da nota (Lei 13.097/2015, arts. 30 e 31).
+- **Serviço pequeno a 16%.** Quem só presta serviço em geral e vende até R$ 120.000,00 no ano passa a responder, nos Regimes, se a profissão é regulamentada. Se não for, o IRPJ do Lucro Presumido usa 16% em vez de 32% (Lei 9.250, art. 40). Sem resposta, a conta continua com 32% e não conclui contra o Presumido.
+- **Atividade respondida fica.** Ao atualizar a empresa com o SPED de novo, o mesmo grupo de venda continua com a atividade que você respondeu.
 
 ## 2.13.0 (2026-12-27)
 

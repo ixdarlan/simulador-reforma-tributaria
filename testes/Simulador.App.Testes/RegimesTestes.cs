@@ -167,4 +167,59 @@ public sealed class RegimesTestes
         Assert.StartsWith("Nenhuma empresa aberta.", vm.Regimes.Mensagem, StringComparison.Ordinal);
         Assert.Empty(vm.Regimes.Quadros);
     });
+
+    private static DadosDaEmpresa Oficina() => new()
+    {
+        Nome = "Oficina",
+        Regime = RegimeVendedor.LucroPresumido,
+        Uf = "SP",
+        Grupos =
+        [
+            new Grupo("efd:v:servicos", "Serviços prestados", Area.Vendas, new Operacao
+            {
+                Tipo = TipoOperacao.Servico,
+                Valor = 10_000,
+                Vendedor = RegimeVendedor.LucroPresumido,
+                Comprador = TipoComprador.ConsumidorFinal,
+                Origem = "SP",
+                Destino = "SP",
+                Hoje = new() { Iss = 5 },
+            }) { Origem = OrigemDoDado.Lido },
+        ],
+    };
+
+    [Fact]
+    public void Servico_pequeno_pergunta_a_profissao_e_sem_ela_regulamentada_usa_16() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        vm.Empresa.Importar(Oficina(), atualizar: false, faltam: 0);
+        vm.IrAPagina(Pagina.Regimes);
+        Calculada(vm);
+        Assert.True(vm.Regimes.PedeProfissao);
+
+        // Act
+        vm.Empresa.Profissao = 2;
+        Calculada(vm);
+
+        // Assert
+        Assert.Equal("528,00", Linha(vm, "IRPJ e CSLL", "Lucro Presumido")[0]);
+        Assert.False(vm.Empresa.Dados!.Encargos!.ProfissaoRegulamentada);
+    });
+
+    [Fact]
+    public void Reimportar_o_SPED_mantem_a_atividade_respondida() => Palco.Abrir(1280, (vm, _) =>
+    {
+        // Arrange
+        vm.Empresa.Importar(Oficina(), atualizar: false, faltam: 0);
+        vm.IrAPagina(Pagina.Regimes);
+        Calculada(vm);
+        vm.Empresa.Presuncoes[0].Resposta = (int)Presuncao.Carga + 1;
+        Calculada(vm);
+
+        // Act
+        vm.Empresa.Importar(Oficina(), atualizar: true, faltam: 0);
+
+        // Assert
+        Assert.Equal(Presuncao.Carga, Assert.Single(vm.Empresa.Dados!.Grupos).Presuncao);
+    });
 }

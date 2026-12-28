@@ -95,6 +95,7 @@ public sealed record ParametroNaTela(ParametroListado Origem)
         ["presumidoCsllMercadoria"] = "Presunção da CSLL, mercadoria",
         ["presumidoIrpjServico"] = "Presunção do IRPJ, serviço",
         ["presumidoCsllServico"] = "Presunção da CSLL, serviço",
+        ["presumidoIrpjServicoPequeno"] = "Presunção do IRPJ, serviço de pequeno porte",
         ["presumidoIrpjCarga"] = "Presunção do IRPJ, transporte de carga",
         ["presumidoCsllCarga"] = "Presunção da CSLL, transporte de carga",
         ["presumidoIrpjPassageiros"] = "Presunção do IRPJ, passageiros",
