@@ -185,7 +185,9 @@ public sealed class PlanilhaVM : Observavel
         }
         var (linhas, avisos) = Colagem.Ler(texto, lista.Onde);
         // A falta da coluna de código o recado diz: sozinha, não vale uma janela.
-        return linhas.Count == 0 ? copiadas.Any(l => l.Celulas.Count > 1) : lista.JaTem > 0 || avisos.Any(a => a != Colagem.SemColunaDeCodigo);
+        // Com só "Preço", a janela deixa a pessoa conferir ou trocar a coluna.
+        return linhas.Count == 0 ? copiadas.Any(l => l.Celulas.Count > 1)
+            : lista.JaTem > 0 || avisos.Any(a => a != Colagem.SemColunaDeCodigo) || Colagem.PrecoLidoComoValor(texto, lista.Onde) is not null;
     }
 
     /// <summary>As linhas já estão na lista, ou a pessoa foi para outro lugar.</summary>
@@ -636,7 +638,8 @@ public sealed class PlanilhaVM : Observavel
         TemRepetidos = somadas.Count < _entram.Count;
         TextoDeSomar = $"{(_lista.Onde == OndeColar.Cadastros ? "Juntar" : "Somar")} os repetidos: {FormatoBr.SemZeros(_entram.Count)} linhas viram {_lista.Contar(somadas.Count)}";
         _somadas = Somar ? somadas : _entram;
-        Alertas = string.Join('\n', Conferidor.DoQueFicouDeFora(_todas.Where(l => !l.Entra).Select(l => l.Linha)).Concat(SemCodigo()));
+        var daColuna = _todas.Where(l => l.Entra).Select(l => l.Linha.AvisoDaColuna).OfType<string>().Distinct();
+        Alertas = string.Join('\n', daColuna.Concat(Conferidor.DoQueFicouDeFora(_todas.Where(l => !l.Entra).Select(l => l.Linha))).Concat(SemCodigo()));
         foreach (var nome in (string[])[nameof(Alertas), nameof(TemAlertas), nameof(Resposta), nameof(Complemento), nameof(QuantasEntram), nameof(QuantasDeFora), nameof(TemRepetidos), nameof(TextoDeSomar), nameof(Falta), nameof(TextoDoBotao), nameof(PodeSeguir)])
         {
             Avisar(nome);

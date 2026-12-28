@@ -93,3 +93,38 @@ public class PrecoNaPlanilhaTestes
         Assert.Equal([Motivo.Replace("venda", "compra", StringComparison.Ordinal)], avisos);
     }
 }
+
+public class PrecoSozinhoNaPlanilhaTestes
+{
+    private const string Aviso = "Li \"Preço\" como o valor do mês de cada linha. Se for o preço de uma unidade, troque pela coluna do total.";
+
+    private static string Texto(string titulos, string valores) =>
+        $"Produto | NCM | {titulos}\nArroz | 1006.30.21 | {valores}".Replace(" | ", "\t", StringComparison.Ordinal);
+
+    [Fact]
+    public void Preco_sozinho_avisa_que_e_lido_como_o_valor_do_mes() =>
+        Assert.Equal(Aviso, Colagem.PrecoLidoComoValor(Texto("Preço", "500,00"), OndeColar.Vendas));
+
+    [Theory]
+    [InlineData("Valor", "500,00", OndeColar.Vendas)]
+    [InlineData("Preço total", "500,00", OndeColar.Vendas)]
+    [InlineData("Preço de venda", "500,00", OndeColar.Vendas)]
+    [InlineData("Qtd | Preço", "100 | 5,00", OndeColar.Vendas)]
+    [InlineData("Preço", "500,00", OndeColar.Estoque)]
+    public void Fora_desse_caso_nao_ha_o_que_avisar(string titulos, string valores, OndeColar onde) =>
+        Assert.Null(Colagem.PrecoLidoComoValor(Texto(titulos, valores), onde));
+
+    [Fact]
+    public void A_linha_continua_certa_e_a_coluna_leva_o_aviso()
+    {
+        // Arrange
+        var linhas = TextoEmLinhas.Ler(Texto("Preço", "500,00"));
+
+        // Act
+        var linha = Assert.Single(Conferidor.Conferir(linhas, Palpite.De(linhas, OndeColar.Vendas), OndeColar.Vendas));
+
+        // Assert
+        Assert.Equal((SituacaoDaLinha.Certa, Aviso), (linha.Situacao, linha.AvisoDaColuna));
+        Assert.Empty(linha.Problemas);
+    }
+}

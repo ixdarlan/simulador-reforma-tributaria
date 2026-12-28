@@ -20,6 +20,9 @@ public sealed record LinhaConferida(int Numero, string Nome, string Codigo, stri
     /// <summary>O problema que vale para a coluna toda: o resumo da colagem diz uma vez só.</summary>
     internal string? DaColuna { get; init; }
 
+    /// <summary>O que dizer da coluna lida, sem pôr a linha em dúvida: a janela mostra, a colagem não repete.</summary>
+    public string? AvisoDaColuna { get; init; }
+
     /// <summary>A alíquota estava como 0,18.</summary>
     internal bool EraFracao { get; init; }
 }
@@ -65,6 +68,9 @@ public static partial class Conferidor
         var codigosDoSimples = palpite.Colunas.TryGetValue(Campo.Cst, out var doCst) && ColunaDeCsosn(linhas, palpite.Titulo, doCst);
         var doPreco = vendaOuCompra && palpite.Titulo >= 0 && Na(linhas[palpite.Titulo], Campo.Valor) is var titulo && Palpite.EhPrecoDeVendaOuCompra(titulo)
             ? $"\"{Curto(titulo)}\" pode ser o preço de uma unidade, e entrou como o valor do mês. Confira."
+            : null;
+        var doPrecoSozinho = vendaOuCompra && palpite.Titulo >= 0 && Na(linhas[palpite.Titulo], Campo.Valor) is var sozinho && Palpite.EhPrecoSozinho(sozinho)
+            ? $"Li \"{Curto(sozinho)}\" como o valor do mês de cada linha. Se for o preço de uma unidade, troque pela coluna do total."
             : null;
         var ficouNaAliquota = onde == OndeColar.Contratos ? "a alíquota padrão" : "a alíquota do estado";
         var (temNome, temCodigo) = (palpite.Colunas.ContainsKey(Campo.Nome), palpite.Colunas.ContainsKey(Campo.Codigo));
@@ -216,7 +222,7 @@ public static partial class Conferidor
             {
                 problemas.Add(doPreco);
             }
-            conferidas.Add(Conferida(problemas.Count > 0 ? SituacaoDaLinha.Aviso : SituacaoDaLinha.Certa, lida) with { EraFracao = fracao && !comSinal && aliquota is > 0, DaColuna = doPreco });
+            conferidas.Add(Conferida(problemas.Count > 0 ? SituacaoDaLinha.Aviso : SituacaoDaLinha.Certa, lida) with { EraFracao = fracao && !comSinal && aliquota is > 0, DaColuna = doPreco, AvisoDaColuna = doPrecoSozinho });
         }
         return conferidas;
     }

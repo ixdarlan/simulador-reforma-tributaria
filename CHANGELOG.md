@@ -4,6 +4,7 @@
 
 - **Preço de venda na planilha.** Uma coluna "Preço de venda" ou "Preço de compra", sem dizer que é o total, deixava de avisar que pode ser o preço de uma unidade. Agora cada linha pede conferência, e com uma coluna de quantidade o programa pede a coluna do total.
 - No Simples, uma diferença de centavos deixa de aparecer como "a menos".
+- Uma coluna só "Preço", sem quantidade, continua entrando como o valor do mês, e a janela da planilha agora avisa para conferir ou trocar a coluna.
 
 ## 2.14.0 (2026-12-28)
 

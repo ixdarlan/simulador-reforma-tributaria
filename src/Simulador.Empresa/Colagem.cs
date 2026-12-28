@@ -43,6 +43,18 @@ public static class Colagem
         return palpite.Impede.Length > 0 ? ([], [palpite.Impede]) : Resumir(palpite, onde, Conferidor.Conferir(linhas, palpite, onde));
     }
 
+    /// <summary>O aviso de uma coluna só "Preço", sem quantidade, lida como o valor do mês. Nulo: não é o caso.</summary>
+    public static string? PrecoLidoComoValor(string texto, OndeColar onde)
+    {
+        var linhas = TextoEmLinhas.Ler(texto);
+        if (linhas.Count == 0)
+        {
+            return null;
+        }
+        var palpite = Palpite.De(linhas, onde);
+        return palpite.Impede.Length > 0 ? null : Conferidor.Conferir(linhas, palpite, onde).Select(l => l.AvisoDaColuna).FirstOrDefault(a => a is not null);
+    }
+
     private static (IReadOnlyList<LinhaColada> Linhas, IReadOnlyList<string> Problemas) Resumir(Palpite palpite, OndeColar onde, IReadOnlyList<LinhaConferida> linhas)
     {
         IReadOnlyList<LinhaColada> entram = [.. linhas.Where(l => l.Entra).Select(l => l.Linha!)];

@@ -61,6 +61,10 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
     internal static bool EhPrecoDeVendaOuCompra(string titulo) =>
         Ler(titulo, OndeColar.Vendas) is { Campo: Campo.Valor, Pontos: 2 } && Palavras(titulo).Any(Movimento.Contains);
 
+    /// <summary>Só "Preço", sem movimento nem total: entra como o valor do mês, e a pessoa precisa saber.</summary>
+    internal static bool EhPrecoSozinho(string titulo) =>
+        Ler(titulo, OndeColar.Vendas) is { Campo: Campo.Valor, Pontos: 2 } && !Palavras(titulo).Any(Movimento.Contains);
+
     internal static bool PareceCodigo(string celula) => ComPontos().IsMatch(celula) || Corrido().IsMatch(celula);
 
     private static bool EhTitulo(LinhaDaPlanilha linha, OndeColar onde) =>
