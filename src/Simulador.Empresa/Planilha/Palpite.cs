@@ -57,6 +57,10 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
     private static string SemAcento(string texto) =>
         string.Concat(texto.ToLowerInvariant().Select(c => ComAcento.IndexOf(c) is >= 0 and var i ? SemEle[i] : c));
 
+    /// <summary>"Preço de venda" ou "de compra", sem dizer se é o total: pode ser o de uma unidade.</summary>
+    internal static bool EhPrecoDeVendaOuCompra(string titulo) =>
+        Ler(titulo, OndeColar.Vendas) is { Campo: Campo.Valor, Pontos: 2 } && Palavras(titulo).Any(Movimento.Contains);
+
     internal static bool PareceCodigo(string celula) => ComPontos().IsMatch(celula) || Corrido().IsMatch(celula);
 
     private static bool EhTitulo(LinhaDaPlanilha linha, OndeColar onde) =>
@@ -135,7 +139,9 @@ public sealed partial record Palpite(int Titulo, IReadOnlyDictionary<Campo, int>
         var unidade = Tem(Unidade) || p.Any(x => x.StartsWith("unit", StringComparison.Ordinal)) || Tem("medio");
         if (Tem(Dinheiro))
         {
-            return unidade ? new(Campo.Valor, 1, DeUmaUnidade: true) : Tem("total", "totais") || Tem(Movimento) ? new(Campo.Valor, 4) : new(Campo.Valor, Tem("preco", "precos") ? 2 : 3);
+            // "Preço de venda" é preço, como "Preço": sem "total", pode ser o de uma unidade.
+            var preco = Tem("preco", "precos");
+            return unidade ? new(Campo.Valor, 1, DeUmaUnidade: true) : Tem("total", "totais") || (Tem(Movimento) && !preco) ? new(Campo.Valor, 4) : new(Campo.Valor, preco ? 2 : 3);
         }
         if (Comeca(Nomes))
         {
