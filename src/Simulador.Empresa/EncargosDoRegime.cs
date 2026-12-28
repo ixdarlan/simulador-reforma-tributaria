@@ -11,16 +11,20 @@ public sealed record EncargosDaFolha(decimal? Patronal, decimal? Rat, decimal? T
 /// </summary>
 public static class EncargosDoRegime
 {
+    /// <summary>A receita anual até a qual o serviço em geral pode usar 16% no IRPJ (Lei 9.250, art. 40).</summary>
+    public const decimal LimiteDoServicoPequeno = 120_000m;
+
     /// <param name="receita">A receita bruta do mês, sem IPI, CBS e IBS.</param>
     /// <param name="partes">Quanto da receita é de cada atividade, de 0 a 1.</param>
     /// <param name="dia">O último dia do período: decide o acréscimo da presunção.</param>
-    public static (decimal Irpj, decimal Csll) Presumido(decimal receita, IReadOnlyDictionary<Presuncao, decimal> partes, DateOnly dia, ITabelas t)
+    /// <param name="servicoPequeno">O serviço em geral usa 16% no IRPJ. A CSLL não muda.</param>
+    public static (decimal Irpj, decimal Csll) Presumido(decimal receita, IReadOnlyDictionary<Presuncao, decimal> partes, DateOnly dia, ITabelas t, bool servicoPequeno = false)
     {
         decimal V(string nome) => t.Encargo(nome, dia).Valor;
         var acima = receita > 0 ? Math.Max(0, receita - V("limiteDoAcrescimo") / 12) / receita : 0;
         decimal Base(string tributo)
         {
-            var presuncao = partes.Sum(x => V($"presumido{tributo}{x.Key}") * x.Value);
+            var presuncao = partes.Sum(x => V($"presumido{tributo}{x.Key}{(servicoPequeno && tributo == "Irpj" && x.Key == Presuncao.Servico ? "Pequeno" : "")}") * x.Value);
             return receita * presuncao / 100 * (1 + acima * V($"acrescimo{tributo}") / 100);
         }
         return (Irpj(Base("Irpj"), dia, t), Centavos(Base("Csll") * V("csll") / 100));
@@ -50,6 +54,27 @@ public static class EncargosDoRegime
             AtividadeDoServico.Hospitalar => Presuncao.Hospitalar,
             _ => Presuncao.Servico,
         };
+    }
+
+    /// <summary>
+    /// Os grupos lidos de novo, com a atividade já respondida. Só o mesmo grupo, e só se a resposta ainda couber no que ele
+    /// vende: levada a outro produto, ela mudaria a presunção e soltaria a trava do combustível.
+    /// </summary>
+    public static IReadOnlyList<Grupo> ManterRespostas(IEnumerable<Grupo> antes, IEnumerable<Grupo> novos)
+    {
+        var respostas = antes.Where(g => g.Presuncao is not null).ToDictionary(g => g.Id, g => g.Presuncao!.Value, StringComparer.Ordinal);
+        return [.. novos.Select(g => g.Presuncao is null && respostas.TryGetValue(g.Id, out var r) && Cabe(r, g) ? g with { Presuncao = r } : g)];
+    }
+
+    /// <summary>
+    /// Só vende serviço em geral, e até 120 mil no ano, por 12 vezes o mês: aí a profissão decide se são 16% ou 32% no IRPJ.
+    /// </summary>
+    public static bool PodeSerServicoPequeno(DadosDaEmpresa e)
+    {
+        var vendas = e.Grupos.Where(g => g.Area == Area.Vendas && g.Operacao.ValorDaOperacao != 0).ToList();
+        return vendas.Count > 0 && e.VendasComStFora is null or 0
+            && vendas.TrueForAll(g => De(g, e.Encargos?.AtividadeDoServico) == Presuncao.Servico)
+            && vendas.Sum(g => g.Operacao.ValorDaOperacao) * 12 <= LimiteDoServicoPequeno;
     }
 
     public static bool Cabe(Presuncao p, Grupo g) => g.Operacao.Tipo == TipoOperacao.Servico

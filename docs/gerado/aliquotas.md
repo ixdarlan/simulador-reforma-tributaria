@@ -2,7 +2,7 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-27. São 180 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-28. São 181 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 
@@ -199,6 +199,7 @@ Tabelas de 2026-12-27. São 180 valores, cada um com vigência, situação e fon
 | `encargos.presumidoIrpjMercadoria.2026` | 8% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: mercadoria e indústria | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
 | `encargos.presumidoCsllMercadoria.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: mercadoria e indústria | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
 | `encargos.presumidoIrpjServico.2026` | 32% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: serviço em geral | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoIrpjServicoPequeno.2026` | 16% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: serviço em geral com receita de até R$ 120.000,00 no ano, fora profissão regulamentada | [Lei 9.250/1995](https://www.legjur.com/legislacao/art/lei_00092501995-40) |
 | `encargos.presumidoCsllServico.2026` | 32% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: serviço em geral | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
 | `encargos.presumidoIrpjCarga.2026` | 8% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: transporte de carga | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
 | `encargos.presumidoCsllCarga.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: transporte de carga | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.14.0 (em andamento)
+
+- **Serviço pequeno a 16%.** Quem só presta serviço em geral e vende até R$ 120.000,00 no ano passa a responder, nos Regimes, se a profissão é regulamentada. Se não for, o IRPJ do Lucro Presumido usa 16% em vez de 32% (Lei 9.250, art. 40). Sem resposta, a conta continua com 32% e não conclui contra o Presumido.
+- **Atividade respondida fica.** Ao atualizar a empresa com o SPED de novo, o mesmo grupo de venda continua com a atividade que você respondeu.
+
 ## 2.13.0 (2026-12-27)
 
 Pergunta o que a pasta de notas supunha, corrige créditos de bebida no atacado e de compra de pessoa física e deixa de calcular nota denegada.

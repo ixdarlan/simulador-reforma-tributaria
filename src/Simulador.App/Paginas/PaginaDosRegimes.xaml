@@ -54,6 +54,13 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
+                    <StackPanel x:Name="Profissao" Visibility="{Binding PedeProfissao, Converter={StaticResource Ver}}">
+                        <TextBlock Style="{StaticResource Trecho}" Text="É serviço de profissão regulamentada?" />
+                        <TextBlock Style="{StaticResource Suave}" Text="Médico, dentista, advogado, contador, engenheiro e outras. Se não for, o IRPJ do serviço pequeno usa 16%." />
+                        <c:Campo Nome="Resposta">
+                            <ComboBox ItemsSource="{x:Static t:EmpresaVM.Profissoes}" SelectedValue="{Binding Empresa.Profissao}" SelectedValuePath="Valor" DisplayMemberPath="Nome" AutomationProperties.Name="Serviço de profissão regulamentada" />
+                        </c:Campo>
+                    </StackPanel>
                 </StackPanel>
 
                 <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Calculando..." Visibility="{Binding Calculando, Converter={StaticResource Ver}}" />

@@ -277,6 +277,16 @@ public sealed class EmpresaVM : Observavel
 
     public bool Desonerada { get => _desonerada; set => Escolher(ref _desonerada, value); }
 
+    private int _profissao;
+
+    public static IReadOnlyList<Opcao<int>> Profissoes { get; } = [new(0, "Sem resposta"), new(1, "Sim"), new(2, "Não")];
+
+    /// <summary>A profissão é regulamentada? Zero é sem resposta, 1 é sim e 2 é não.</summary>
+    public int Profissao { get => _profissao; set => Escolher(ref _profissao, value); }
+
+    /// <summary>A resposta só muda a conta do serviço pequeno.</summary>
+    public bool PedeProfissao => Dados is not null && EncargosDoRegime.PodeSerServicoPequeno(Dados);
+
     public bool PorForaDoDas { get => _porFora; set => Escolher(ref _porFora, value); }
 
     public bool NoSimples => Regime == RegimeVendedor.SimplesNacional;
@@ -401,7 +411,8 @@ public sealed class EmpresaVM : Observavel
                 PapeisDosFornecedores = antes.PapeisDosFornecedores,
                 ApropriacaoDoEstoque = antes.ApropriacaoDoEstoque,
                 Inventario = nova.Inventario.Count > 0 ? nova.Inventario : antes.Inventario,
-                Grupos = [.. nova.Grupos.Where(g => !ficam.Exists(f => EhOMesmoDado(f, g))), .. ficam],
+                // A atividade que a pessoa respondeu não vem no arquivo.
+                Grupos = [.. EncargosDoRegime.ManterRespostas(antes.Grupos, nova.Grupos).Where(g => !ficam.Exists(f => EhOMesmoDado(f, g))), .. ficam],
             };
             Usar(new(nova, Hipoteses.Atual), new(Caminho) { Salvo = salvo, Faltam = faltam });
         }
@@ -698,6 +709,7 @@ public sealed class EmpresaVM : Observavel
                 RatFap = rat,
                 Terceiros = terceiros,
                 Desonerada = _desonerada ? true : null,
+                ProfissaoRegulamentada = _profissao == 0 ? null : _profissao == 1,
                 // A resposta única da 2.11.0 não tem mais caixa: fica como estava, e vale para o serviço sem resposta própria.
                 AtividadeDoServico = guardadas?.AtividadeDoServico,
             };
@@ -727,6 +739,7 @@ public sealed class EmpresaVM : Observavel
             _textos[nameof(RatFap)] = Escrito(g?.RatFap, FormatoBr.Aliquota);
             _textos[nameof(Terceiros)] = Escrito(g?.Terceiros, FormatoBr.Aliquota);
             _desonerada = g?.Desonerada == true;
+            _profissao = g?.ProfissaoRegulamentada switch { true => 1, false => 2, null => 0 };
             _textos[nameof(ReceitaParaComparar)] = e.SimplesParaComparar is { } r ? FormatoBr.Numero(r.Receita12Meses) : "";
             _textos[nameof(Repasse)] = FormatoBr.Aliquota(e.RepasseDosFornecedores);
             _textos[nameof(Estoque)] = e.Estoque == 0 ? "" : FormatoBr.Numero(e.Estoque);

@@ -60,6 +60,9 @@ public sealed record EncargosParaComparar
     public decimal? Terceiros { get; init; }
     public bool? Desonerada { get; init; }
     public AtividadeDoServico? AtividadeDoServico { get; init; }
+
+    /// <summary>Só o serviço pequeno pergunta: quem tem profissão regulamentada não usa os 16% (IN RFB 1.700/2017, art. 33).</summary>
+    public bool? ProfissaoRegulamentada { get; init; }
 }
 
 public sealed record DadosDaEmpresa
