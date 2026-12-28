@@ -797,10 +797,11 @@ public sealed class EmpresaVM : Observavel
     private void PerguntarAsPresuncoes()
     {
         List<Grupo> vendas = [.. (Dados?.Grupos ?? []).Where(g => g.Area == Area.Vendas && (g.Operacao.Tipo == TipoOperacao.Servico || EncargosDoRegime.PodeSerCombustivel(g)))];
-        var iguais = vendas.Select(g => (g.Id, g.Nome, g.Operacao.Tipo)).SequenceEqual(Presuncoes.Select(p => (p.Id, p.Nome, p.Tipo)));
+        var antiga = Dados?.Encargos?.AtividadeDoServico;
+        var iguais = vendas.Select(g => (g.Id, g.Nome, g.Operacao.Tipo, antiga)).SequenceEqual(Presuncoes.Select(p => (p.Id, p.Nome, p.Tipo, p.RespostaAntiga)));
         if (!iguais)
         {
-            Presuncoes = [.. vendas.Select(g => new PresuncaoDaVendaVM(g, ResponderPresuncao))];
+            Presuncoes = [.. vendas.Select(g => new PresuncaoDaVendaVM(g, antiga, ResponderPresuncao))];
             return;
         }
         foreach (var (caixa, venda) in Presuncoes.Zip(vendas))
@@ -852,7 +853,8 @@ public sealed class EmpresaVM : Observavel
 }
 
 /// <summary>Uma caixa da página dos regimes: a atividade de uma venda, para a presunção do Lucro Presumido.</summary>
-public sealed class PresuncaoDaVendaVM(Grupo grupo, Action<string, Presuncao?> responder) : Observavel
+/// <param name="respostaAntiga">A resposta única da 2.11.0, que vale para o serviço sem resposta própria.</param>
+public sealed class PresuncaoDaVendaVM(Grupo grupo, AtividadeDoServico? respostaAntiga, Action<string, Presuncao?> responder) : Observavel
 {
     private int _resposta = Valor(grupo);
 
@@ -862,10 +864,12 @@ public sealed class PresuncaoDaVendaVM(Grupo grupo, Action<string, Presuncao?> r
 
     public TipoOperacao Tipo { get; } = grupo.Operacao.Tipo;
 
+    public AtividadeDoServico? RespostaAntiga { get; } = respostaAntiga;
+
     public string NomeNoLeitor => Tipo == TipoOperacao.Servico ? $"Atividade do serviço {Nome}" : $"{Nome} é combustível para consumo?";
 
     public IReadOnlyList<Opcao<int>> Opcoes { get; } = grupo.Operacao.Tipo == TipoOperacao.Servico
-        ? [new(0, "Sem resposta"), Opcao(Presuncao.Servico, "Serviço em geral"), Opcao(Presuncao.Carga, "Transporte de carga"),
+        ? [new(0, SemRespostaPropria(respostaAntiga)), Opcao(Presuncao.Servico, "Serviço em geral"), Opcao(Presuncao.Carga, "Transporte de carga"),
             Opcao(Presuncao.Passageiros, "Transporte de passageiros"), Opcao(Presuncao.Hospitalar, "Hospitalar e diagnóstico"),
             Opcao(Presuncao.Construcao, "Construção com todo o material")]
         : [new(0, "Sem resposta"), Opcao(Presuncao.Combustivel, "Combustível para consumo"), Opcao(Presuncao.Mercadoria, "Não é combustível")];
@@ -889,6 +893,16 @@ public sealed class PresuncaoDaVendaVM(Grupo grupo, Action<string, Presuncao?> r
     private static int Valor(Grupo g) => g.Presuncao is { } p && EncargosDoRegime.Cabe(p, g) ? (int)p + 1 : 0;
 
     private static Opcao<int> Opcao(Presuncao p, string nome) => new((int)p + 1, nome);
+
+    // Sem resposta própria a conta usa a antiga, e a caixa diz qual é.
+    private static string SemRespostaPropria(AtividadeDoServico? antiga) => antiga switch
+    {
+        AtividadeDoServico.Geral => "Como antes: serviço em geral",
+        AtividadeDoServico.Carga => "Como antes: transporte de carga",
+        AtividadeDoServico.Passageiros => "Como antes: passageiros",
+        AtividadeDoServico.Hospitalar => "Como antes: hospitalar",
+        _ => "Sem resposta",
+    };
 }
 
 /// <summary>Uma caixa da empresa: o que ela é num tipo de monofásico.</summary>
