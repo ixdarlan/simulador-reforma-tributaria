@@ -29,7 +29,7 @@ public static class FormaFechada
         var governo = op.Comprador == TipoComprador.Governo ? t.RedutorDoGoverno(p).Valor : 0;
         decimal Efetiva(decimal aliquota, decimal reducao) => AliquotaEfetiva.Calcular(aliquota, reducao, governo, h.Arredondamento);
 
-        var novos = Fracao(Efetiva(aliquotas.Cbs.Valor, classe.ReducaoCbs)
+        var novos = op.VendedorNaoContribuinte ? 0 : Fracao(Efetiva(aliquotas.Cbs.Valor, classe.ReducaoCbs)
             + Efetiva(aliquotas.IbsEstado.Valor, classe.ReducaoIbs)
             + Efetiva(aliquotas.IbsMunicipio.Valor, classe.ReducaoIbs));
         var seletivo = Fracao(CalculoReforma.SeletivoDaVenda(op, p, t)?.Valor ?? 0);

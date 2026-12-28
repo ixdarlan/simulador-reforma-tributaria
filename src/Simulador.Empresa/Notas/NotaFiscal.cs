@@ -86,6 +86,9 @@ public sealed record NotaFiscal
     /// <summary>Veio de uma planilha de notas: não há XML nem protocolo, e o que falta é da planilha.</summary>
     public bool DePlanilha { get; init; }
 
+    /// <summary>O arquivo mostra que quem vende é pessoa física: CPF, e não CNPJ.</summary>
+    public bool VendedorPessoa { get; init; }
+
     public bool Devolucao => Finalidade == 4;
 }
 

@@ -301,6 +301,21 @@ public static class PlanilhaDeNotas
         return lidas;
     }
 
+    /// <summary>
+    /// 11 números com os dois dígitos verificadores certos. CNPJ que começa com zeros e foi salvo como número
+    /// também pode ficar com 11.
+    /// </summary>
+    private static bool EhCpf(string documento)
+    {
+        if (!documento.Trim().All(c => char.IsAsciiDigit(c) || c is '.' or '-' or ' '))
+        {
+            return false;
+        }
+        int[] digitos = [.. documento.Where(char.IsAsciiDigit).Select(c => c - '0')];
+        int Verificador(int quantos) => digitos.Take(quantos).Select((d, i) => d * (quantos + 1 - i)).Sum() * 10 % 11 % 10;
+        return digitos.Length == 11 && digitos[9] == Verificador(9) && digitos[10] == Verificador(10);
+    }
+
     private static NotaFiscal? Montar(
         IReadOnlyList<Linha> linhas, Dictionary<Coluna, int> colunas, (int Coluna, bool EmReais, bool EmFracao)? icms, EmpresaDaPlanilha empresa, TabelasEmbutidas t, List<string> avisos)
     {
@@ -363,6 +378,8 @@ public static class PlanilhaDeNotas
             Emissao = emissao,
             Finalidade = devolucao ? 4 : 1,
             Entrada = entrada,
+            // Na entrada, a coluna é a de quem vendeu. Sem ela não há prova, e nada muda.
+            VendedorPessoa = entrada && EhCpf(Na(linhas[0], Coluna.Cnpj)),
             Crt = crt,
             UfDoEmitente = origem,
             UfDoDestino = destino,

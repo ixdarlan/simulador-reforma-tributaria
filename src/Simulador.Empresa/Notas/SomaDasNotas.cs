@@ -58,7 +58,9 @@ public static class SomaDasNotas
         Dictionary<string, (RegimeVendedor? DaNota, AnexoSimples Anexo)> fornecedores = new(StringComparer.Ordinal);
         foreach (var dele in s.Compras.GroupBy(Fornecedor, StringComparer.Ordinal))
         {
-            var (noSimples, fora) = (dele.Where(DoSimplesNacional).ToList(), dele.Where(n => !DoSimplesNacional(n)).ToList());
+            // De quem é pessoa não se pergunta o regime nem o anexo.
+            var comRegime = dele.Where(n => !n.VendedorPessoa).ToList();
+            var (noSimples, fora) = (comRegime.Where(DoSimplesNacional).ToList(), comRegime.Where(n => !DoSimplesNacional(n)).ToList());
             // Uma nota com a alíquota responde por todas do mesmo fornecedor.
             var daNota = fora.Select(n => RespostasDaNota.Sugeridas(n).Regime).FirstOrDefault(x => x is not null);
             var doCfop = noSimples.Any(n => RespostasDaNota.Sugeridas(n).Anexo == AnexoSimples.II) ? AnexoSimples.II : AnexoSimples.I;
@@ -111,6 +113,10 @@ public static class SomaDasNotas
             // Sem resposta, o anexo sai do CFOP: venda de produção própria é do II.
             var doAnexo = sem.Anexos is { } ditos && ditos.TryGetValue(chave, out var dito) ? dito : doCfop;
             compras.Juntar(n, new(doVendedor, doAnexo, ReceitaDoFornecedor, TipoComprador.LucroReal, true), compra: true, h, t);
+        }
+        if (s.Compras.Any(n => n.VendedorPessoa))
+        {
+            avisos.Add(ContaDaNota.AvisoDoVendedorPessoa);
         }
         var devolvido = vendas.Devolver(s.Devolucoes, avisos, "venda");
         var devolvidoNasCompras = compras.Devolver(s.DevolucoesDeCompra, avisos, "compra");
@@ -324,6 +330,8 @@ public static class SomaDasNotas
                     ? FormattableString.Invariant($":{l.Modelo.Origem}-{l.Modelo.Destino}-{(int)l.Modelo.Papel}-{(int)l.Modelo.Comprador}-{(l.Modelo.CompradorRevende ? 1 : 0)}")
                         + FormattableString.Invariant($"-{h.Icms}-{h.IcmsInterestadual}-{h.Fcp}-{h.ReducaoDaBase}-{(int)h.PisCofins}-{h.PisInformado}-{h.CofinsInformado}")
                     : "";
+                // A compra de pessoa é outra conta do mesmo produto.
+                diferenca += l.Modelo.VendedorNaoContribuinte ? "-pf" : "";
                 var (letra, complemento) = area == Area.Vendas ? ("v", outro ? Reajuste.ParaEmpresas : "") : ("c", outro ? Reajuste.DoSimples : "");
                 var fim = outro ? area == Area.Vendas ? ":e" : ":s" : "";
                 var id = $"nfe:{letra}:{(l.Ncm.Length > 0 ? l.Ncm : "sem")}{diferenca}{fim}";

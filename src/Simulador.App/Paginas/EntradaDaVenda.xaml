@@ -80,7 +80,8 @@
                     </StackPanel>
 
                     <TextBlock Style="{StaticResource Trecho}" Text="{Binding TituloDosLados}" />
-                    <c:Campo Nome="Vende" Visibility="{Binding PedeQuemVende, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Observacao}" Text="Quem vende é pessoa física, sem CNPJ." Visibility="{Binding VendedorPessoa, Converter={StaticResource Ver}}" />
+                    <c:Campo Nome="Vende" Visibility="{Binding PedeRegimeDeQuemVende, Converter={StaticResource Ver}}">
                         <ComboBox ItemsSource="{x:Static t:FormularioVM.Vendedores}" SelectedValue="{Binding Vendedor}" SelectedValuePath="Valor" AutomationProperties.Name="Regime de quem vende" />
                     </c:Campo>
                     <StackPanel Visibility="{Binding VerODas, Converter={StaticResource Ver}}">

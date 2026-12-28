@@ -2,6 +2,7 @@
 
 ## 2.13.0 (em andamento)
 
+- **Compra de pessoa física sem crédito.** Quando o XML mostra que quem vendeu tem CPF (ou a planilha traz o CPF na coluna do CNPJ), a compra deixa de dar crédito de PIS e Cofins, que só vale de pessoa jurídica (Leis 10.637 e 10.833, art. 3º, § 3º, I), e o programa não pergunta o regime dele. Depois da reforma, supõe que ele não é contribuinte: o preço fica o de hoje, sem crédito de CBS e IBS, e a tela avisa do crédito presumido que não calcula. O ICMS segue o que a nota destaca.
 - A conta somada das notas deixa de falar em EFD e em benefício, e diz que veio das notas.
 - No Comparar, a bebida fria comprada no atacado passa a dar o crédito de PIS e Cofins, e o aviso pede também se quem compra é fabricante.
 - **Nota denegada ou recusada.** A página Nota fiscal passa a dizer que a Sefaz não autorizou a nota, com o código do protocolo, e não faz a conta. Antes, uma nota denegada aparecia como "sem protocolo" e era calculada.

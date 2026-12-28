@@ -13,6 +13,11 @@ public static class CalculoReforma
         {
             return SimplesNacional.Venda(precoLiquido, op, p, h, t);
         }
+        // Quem não é contribuinte não põe CBS e IBS no preço: ele continua o de hoje.
+        if (op.VendedorNaoContribuinte && !p.EhTeste)
+        {
+            return CalcularComPrecoFinal(CalculoHoje.Calcular(op, h, t).PrecoFinal, op, p, h, t);
+        }
         return p.EhTeste ? CalcularTeste(op, p, h, t) : Montar(precoLiquido, op, p, h, t, 0);
     }
 
@@ -49,6 +54,10 @@ public static class CalculoReforma
         var hoje = CalculoHoje.Calcular(op, h, t);
         var aliquotas = t.Aliquotas(p, h);
         var classe = t.Classificacao(op.Classificacao);
+        if (op.VendedorNaoContribuinte)
+        {
+            return hoje with { Periodo = p.Id };
+        }
         var teste = new Memoria();
         void Linha(string id, string titulo, Parametro<decimal> aliquota, decimal reducao)
         {
@@ -69,7 +78,7 @@ public static class CalculoReforma
         var classe = t.Classificacao(op.Classificacao);
         var governo = op.Comprador == TipoComprador.Governo ? t.RedutorDoGoverno(p) : null;
 
-        m.Registrar("precoLiquido", "Preço líquido", h.Preco == HipoteseDePreco.SegurarPreco ? "o que leva ao preço final mantido" : "o mesmo de hoje",
+        m.Registrar("precoLiquido", "Preço líquido", op.VendedorNaoContribuinte ? "o que leva ao preço de hoje, sem CBS e IBS" : h.Preco == HipoteseDePreco.SegurarPreco ? "o que leva ao preço final mantido" : "o mesmo de hoje",
             [], liquido, Situacao.Oficial, [t.Norma("metodo")]);
 
         var seletivo = SeletivoDaVenda(op, p, t);
@@ -106,9 +115,12 @@ public static class CalculoReforma
             IReadOnlyList<Fonte> fontes = [.. aliquota.Fontes, .. reducao != 0 ? classe.Fontes : [], .. governo?.Fontes ?? []];
             conta.Cobrar(tributo, titulo, formula, nova, efetiva, situacao, fontes, [.. extras]);
         }
-        CobrarNovo(Tributo.Cbs, "CBS", aliquotas.Cbs, classe.ReducaoCbs);
-        CobrarNovo(Tributo.IbsEstado, "IBS do estado", aliquotas.IbsEstado, classe.ReducaoIbs);
-        CobrarNovo(Tributo.IbsMunicipio, "IBS do município", aliquotas.IbsMunicipio, classe.ReducaoIbs);
+        if (!op.VendedorNaoContribuinte)
+        {
+            CobrarNovo(Tributo.Cbs, "CBS", aliquotas.Cbs, classe.ReducaoCbs);
+            CobrarNovo(Tributo.IbsEstado, "IBS do estado", aliquotas.IbsEstado, classe.ReducaoIbs);
+            CobrarNovo(Tributo.IbsMunicipio, "IBS do município", aliquotas.IbsMunicipio, classe.ReducaoIbs);
+        }
 
         var novos = conta[Tributo.Cbs] + conta[Tributo.IbsEstado] + conta[Tributo.IbsMunicipio];
         if (aliquotas.FatorIcmsIss.Valor != 0)
@@ -179,7 +191,7 @@ public static class CalculoReforma
 
     /// <summary>Só o fabricante paga na venda. O importador já pagou na entrada no país.</summary>
     internal static Parametro<decimal>? SeletivoDaVenda(Operacao op, Periodo p, ITabelas t) =>
-        op.Tipo == TipoOperacao.Mercadoria && op.Papel == PapelDoVendedor.Fabrica && !p.EhTeste
+        !op.VendedorNaoContribuinte && op.Tipo == TipoOperacao.Mercadoria && op.Papel == PapelDoVendedor.Fabrica && !p.EhTeste
             ? t.Seletivo(op.Produto, op.CategoriaDoSeletivo, p)?.Aliquota
             : null;
 }
