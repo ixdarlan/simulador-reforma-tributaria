@@ -44,6 +44,7 @@ public static class ArquivoDaEmpresa
             || (e.Encargos is { } x && !EncargosServem(x))
             || e.RepasseDosFornecedores is < 0 or > 100 || e.OutrasDespesas is < 0 or > MaiorValor || e.Estoque is < 0 or > MaiorValor
             || e.VendasComStFora is < 0 or > MaiorValor || e.ComprasComStFora is < 0 or > MaiorValor
+            || e.ReceitaSupostaNasNotas is <= 0
             || e.DiasParaReceber is < 0 or > 3650 || e.DiasParaPagar is < 0 or > 3650
             || (e.ApropriacaoDoEstoque is { } pedido && !EstoqueDeAbertura.NoPrazo(pedido)))
         {

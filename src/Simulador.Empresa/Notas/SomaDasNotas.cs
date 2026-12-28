@@ -112,7 +112,12 @@ public static class SomaDasNotas
                 : RespostasDaNota.Sugeridas(n).Regime ?? daNota ?? sem.Regimes?.GetValueOrDefault(chave, RegimeVendedor.LucroReal) ?? RegimeVendedor.LucroReal;
             // Sem resposta, o anexo sai do CFOP: venda de produção própria é do II.
             var doAnexo = sem.Anexos is { } ditos && ditos.TryGetValue(chave, out var dito) ? dito : doCfop;
-            compras.Juntar(n, new(doVendedor, doAnexo, ReceitaDoFornecedor, TipoComprador.LucroReal, true), compra: true, h, t);
+            // O que ninguém disse, nem a nota nem a resposta, fica marcado. De quem é pessoa não se supõe nada.
+            var suposto = n.VendedorPessoa ? null
+                : DoSimplesNacional(n)
+                    ? sem.Anexos?.ContainsKey(chave) == true ? null : new SupostoNasNotas(Anexo: doAnexo, Receita: ReceitaDoFornecedor)
+                    : RespostasDaNota.Sugeridas(n).Regime is null && daNota is null && sem.Regimes?.ContainsKey(chave) != true ? new SupostoNasNotas(Regime: doVendedor) : null;
+            compras.Juntar(n, new(doVendedor, doAnexo, ReceitaDoFornecedor, TipoComprador.LucroReal, true), compra: true, h, t, suposto);
         }
         if (s.Compras.Any(n => n.VendedorPessoa))
         {
@@ -128,6 +133,12 @@ public static class SomaDasNotas
         {
             avisos.Insert(0, $"As notas são de {s.Meses.Count} meses, de {s.Meses[0]:MM/yyyy} a {s.Meses[^1]:MM/yyyy}. Vale a média de um mês.");
         }
+        // Sem a contabilidade, a receita de 12 meses é o mês vezes 12, até a pessoa dizer outra.
+        var simples = regime == RegimeVendedor.SimplesNacional
+            ? dela?.Simples ?? new(anexo, sem.Receita12Meses ?? Math.Min(noMes * 12, Validador.LimiteDoSimples), Math.Min(noMes, Validador.LimiteDoSimples / 12))
+            : null;
+        // A receita emprestada da empresa aberta leva a marca que tinha.
+        var receitaSuposta = dela?.Simples is not null ? dela.ReceitaSupostaNasNotas : sem.Receita12Meses is null ? simples?.Receita12Meses : null;
         var empresa = new DadosDaEmpresa
         {
             Nome = dela?.Nome ?? "Empresa das notas",
@@ -135,10 +146,8 @@ public static class SomaDasNotas
             Regime = regime,
             Uf = uf,
             AnoDosDados = s.Meses.Count > 0 ? s.Meses[^1].Year : null,
-            // Sem a contabilidade, a receita de 12 meses é o mês vezes 12, até a pessoa dizer outra.
-            Simples = regime == RegimeVendedor.SimplesNacional
-                ? dela?.Simples ?? new(anexo, sem.Receita12Meses ?? Math.Min(noMes * 12, Validador.LimiteDoSimples), Math.Min(noMes, Validador.LimiteDoSimples / 12))
-                : null,
+            Simples = simples,
+            ReceitaSupostaNasNotas = simples is not null && receitaSuposta > 0 ? receitaSuposta : null,
             VendasComStFora = s.Vendas.Count > 0 ? vendas.ComSt(meses) : null,
             ComprasComStFora = s.Compras.Count > 0 ? compras.ComSt(meses) : null,
             Grupos = grupos,
@@ -193,6 +202,9 @@ public static class SomaDasNotas
         public decimal Fica = 1;
 
         public Dictionary<string, decimal> Nomes { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Basta uma nota suposta para marcar o grupo.</summary>
+        public SupostoNasNotas? Suposto;
     }
 
     private sealed class Soma(Area area)
@@ -201,7 +213,7 @@ public static class SomaDasNotas
         private readonly Dictionary<string, (decimal Valor, int Itens)> _fora = new(StringComparer.Ordinal);
         private decimal _comSt;
 
-        public void Juntar(NotaFiscal n, RespostasDaNota r, bool compra, Hipoteses h, TabelasEmbutidas t)
+        public void Juntar(NotaFiscal n, RespostasDaNota r, bool compra, Hipoteses h, TabelasEmbutidas t, SupostoNasNotas? suposto = null)
         {
             foreach (var i in n.Itens.Where(i => i.NoTotal))
             {
@@ -220,6 +232,11 @@ public static class SomaDasNotas
                 if (!_linhas.TryGetValue(chave, out var linha))
                 {
                     _linhas[chave] = linha = new(chave, i.Ncm);
+                }
+                // Na mesma linha a conta é a mesma, e o valor suposto também.
+                if (suposto is not null)
+                {
+                    linha.Suposto = new(suposto.Regime ?? linha.Suposto?.Regime, suposto.Anexo ?? linha.Suposto?.Anexo, suposto.Receita ?? linha.Suposto?.Receita);
                 }
                 linha.Valor += i.Valor;
                 linha.Frete += i.Frete;
@@ -345,6 +362,7 @@ public static class SomaDasNotas
                     $"{(nome.Length > 0 ? nome : "Produto sem nome")}{(l.Nomes.Count > 1 ? $" e mais {l.Nomes.Count - 1}" : "")}{complemento}", area, op)
                 {
                     Origem = OrigemDoDado.Lido,
+                    SupostoNasNotas = l.Suposto,
                 };
             }
         }

@@ -25,7 +25,33 @@ public sealed record Grupo(string Id, string Nome, Area Area, Operacao Operacao)
 
     /// <summary>Só nos contratos: de quando a quando, e o que ele diz do imposto.</summary>
     public Vigencia? Vigencia { get; init; }
+
+    /// <summary>O que o programa supôs ao somar as notas, sem a pessoa dizer. Não muda conta nenhuma.</summary>
+    public SupostoNasNotas? SupostoNasNotas { get; init; }
+
+    /// <summary>Só o que ainda é o valor em uso: trocado o regime, o anexo ou a receita, a marca daquele campo some.</summary>
+    public SupostoNasNotas? SupostoEmUso
+    {
+        get
+        {
+            if (SupostoNasNotas is not { } s)
+            {
+                return null;
+            }
+            var emUso = new SupostoNasNotas(
+                s.Regime == Operacao.Vendedor ? s.Regime : null,
+                Operacao.Vendedor == RegimeVendedor.SimplesNacional && s.Anexo == Operacao.Simples?.Anexo ? s.Anexo : null,
+                Operacao.Vendedor == RegimeVendedor.SimplesNacional && s.Receita == Operacao.Simples?.Receita12Meses ? s.Receita : null);
+            return emUso == new SupostoNasNotas() ? null : emUso;
+        }
+    }
 }
+
+/// <summary>Os valores supostos, e não um sim ou não: a marca vale enquanto o que está em uso for igual.</summary>
+/// <param name="Regime">Do fornecedor sem o PIS na nota.</param>
+/// <param name="Anexo">Do fornecedor do Simples, tirado do CFOP.</param>
+/// <param name="Receita">A de 12 meses do fornecedor do Simples.</param>
+public sealed record SupostoNasNotas(RegimeVendedor? Regime = null, AnexoSimples? Anexo = null, decimal? Receita = null);
 
 /// <param name="PrecoTravado">Falso quando o contrato manda somar os impostos ao preço.</param>
 public sealed record Vigencia(DateOnly Inicio, DateOnly Fim, bool PrecoTravado = true);
@@ -119,6 +145,11 @@ public sealed record DadosDaEmpresa
     /// <summary>O que o fornecedor é, uma resposta por tipo de produto. Nulo quando não há nenhuma.</summary>
     public IReadOnlyList<PapelNoMonofasico>? PapeisDosFornecedores { get; init; }
 
+    /// <summary>A receita de 12 meses que o programa fez das notas, sem a pessoa dizer: o mês vezes 12.</summary>
+    public decimal? ReceitaSupostaNasNotas { get; init; }
+
+    public bool ReceitaAindaSuposta => ReceitaSupostaNasNotas is { } suposta && Simples?.Receita12Meses == suposta;
+
     /// <summary>Com os mesmos grupos na mesma ordem: a igualdade que o record dá compararia as listas, e não o que há nelas.</summary>
     public bool Equals(DadosDaEmpresa? outra) =>
         outra is not null
@@ -128,6 +159,7 @@ public sealed record DadosDaEmpresa
         && (OutrasDespesas, Estoque, DiasParaReceber, DiasParaPagar, RepasseDosFornecedores) == (outra.OutrasDespesas, outra.Estoque, outra.DiasParaReceber, outra.DiasParaPagar, outra.RepasseDosFornecedores)
         && ApropriacaoDoEstoque == outra.ApropriacaoDoEstoque
         && (VendasComStFora, ComprasComStFora) == (outra.VendasComStFora, outra.ComprasComStFora)
+        && ReceitaSupostaNasNotas == outra.ReceitaSupostaNasNotas
         && (PapeisNosMonofasicos ?? []).SequenceEqual(outra.PapeisNosMonofasicos ?? [])
         && (PapeisDosFornecedores ?? []).SequenceEqual(outra.PapeisDosFornecedores ?? [])
         && Inventario.SequenceEqual(outra.Inventario)

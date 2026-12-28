@@ -26,6 +26,7 @@
                     <c:Campo Nome="Receita em 12 meses" Erro="{Binding Erros[Receita12Meses]}">
                         <TextBox Style="{StaticResource Numero}" Text="{Binding Receita12Meses, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Receita dos últimos 12 meses em reais" />
                     </c:Campo>
+                    <TextBlock x:Name="ReceitaSuposta" Style="{StaticResource Suave}" Margin="{StaticResource Abaixo6}" TextWrapping="Wrap" Text="A receita em 12 meses foi suposta nas notas: o mês vezes 12. Confira." Visibility="{Binding ReceitaSuposta, Converter={StaticResource Ver}}" />
                     <c:Campo>
                         <CheckBox Content="Paga CBS e IBS por fora do DAS" ToolTip="CBS e IBS vão numa guia própria, com crédito das compras. O resto fica na guia do Simples" IsChecked="{Binding PorForaDoDas}" Margin="0" AutomationProperties.Name="Paga CBS e IBS por fora do DAS" />
                     </c:Campo>
