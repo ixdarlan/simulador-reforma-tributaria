@@ -27,7 +27,7 @@ public sealed record MesDasNotas(
 public static class SomaDasNotas
 {
     /// <summary>Só para a conta do item passar: no mês, vale o Simples da empresa, e o do fornecedor é o comum.</summary>
-    private const decimal ReceitaDoFornecedor = 600_000;
+    internal const decimal ReceitaDoFornecedor = 600_000;
 
     public static MesDasNotas Montar(NotasSeparadas s, DadosDaEmpresa? aberta, RegimeVendedor? respondido, Hipoteses h, TabelasEmbutidas t)
     {

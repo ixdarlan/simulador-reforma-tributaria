@@ -6,6 +6,7 @@
 - Serviço com receita de até R$ 120.000,00 no ano avisa dos 16% e não conclui contra o Presumido.
 - O aviso do prazo do "Simples por fora" traz as datas confirmadas em fonte oficial.
 - **Raio X: base de cálculo e totais.** O Raio X da nota passa a refazer a base do IBS e da CBS de cada item (LC 214, art. 12: sem ICMS, ISS, PIS, Cofins e desconto) e a comparar os totais de IBS e CBS com a soma dos itens. Cada diferença vem com o valor escrito, o esperado, a composição e a norma. Onde o XML não diz quanto sai da base, o programa pede para conferir. A Receita não valida essa base: "Difere" não quer dizer nota rejeitada.
+- **Clientes e fornecedores.** Depois de somar uma pasta de notas, "Ver clientes e fornecedores" mostra quem toma crédito e aceita reajuste, quem paga a conta inteira, quem falta responder e, nos fornecedores, quanto pedir de desconto, cada nome com as notas que formam o número. Os nomes aparecem só na tela: não vão para o arquivo salvo nem para o que se exporta. O nome de quem não tem CNPJ não é lido.
 
 ## 2.11.0 (2026-12-27)
 

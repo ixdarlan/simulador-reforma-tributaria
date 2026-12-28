@@ -101,10 +101,36 @@ public class LeitorDaNfeTestes
         var tudo = $"{n} {string.Join(' ', n.Itens)}";
 
         // Assert
-        foreach (var segredo in new[] { "Segredo", "Fulana", "Escondida", "Particular", "example.com", "casa azul", "12345678000199", "11122233344", "3526121234" })
+        foreach (var segredo in new[] { "Fulana", "Escondida", "Particular", "example.com", "casa azul", "12345678000199", "11122233344", "3526121234" })
         {
             Assert.DoesNotContain(segredo, tudo);
         }
+    }
+
+    [Fact]
+    public void Le_o_nome_de_quem_tem_CNPJ_e_nunca_o_de_quem_tem_CPF()
+    {
+        // Arrange e Act
+        var aPessoa = Ler(Nota(Item()));
+        var aEmpresa = Ler(Nota(Item(), destinatario: Cliente));
+
+        // Assert: o nome da empresa só serve à tela do mapa (decisão 14).
+        Assert.Equal(("Loja Segredo Ltda", null), (aPessoa.NomeDoEmitente, aPessoa.NomeDoDestinatario));
+        Assert.Equal("Fulana de Tal", aEmpresa.NomeDoDestinatario);
+    }
+
+    // O MEI aberto antes de 12/12/2022 pode ter o CPF no nome, e o CPF não é lido (decisão 14).
+    [Theory]
+    [InlineData("MARIA DA SILVA 123.456.789-09", "MARIA DA SILVA")]
+    [InlineData("MARIA DA SILVA 12345678909", "MARIA DA SILVA")]
+    [InlineData("123.456.789-09 - MARIA DA SILVA", "MARIA DA SILVA")]
+    [InlineData("12345678909", "")]
+    [InlineData("12.345.678 MARIA DA SILVA", "12.345.678 MARIA DA SILVA")]
+    public void O_CPF_no_nome_da_empresa_sai(string escrito, string lido)
+    {
+        var xml = Nota(Item()).Replace("Loja Segredo Ltda", escrito, StringComparison.Ordinal);
+
+        Assert.Equal(lido, Ler(xml).NomeDoEmitente);
     }
 
     [Fact]
