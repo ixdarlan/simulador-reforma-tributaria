@@ -129,15 +129,25 @@ internal static class AvisosDoPisCofins
             : null;
     }
 
+    private const string DaNota = "O PIS e a Cofins são os da nota fiscal: valem para aquela venda, e não para o produto.";
+
     private static string? DaEfd(Operacao op, Apuracao hoje, PisCofinsDeHoje usado, ITabelas t)
     {
         var marca = PisCofinsDeHoje.Marca(op);
         if (marca == PisCofinsDeHoje.DaOperacao)
         {
+            // Na alíquota comum do regime, a venda não tem tratamento próprio: não há o que avisar.
+            if (op.Hoje.RegraDoPisCofins is "operacao" or "operacao.nota" && op.Hoje.PisCofins == PisCofinsHoje.Normal)
+            {
+                return null;
+            }
             return op.Hoje.RegraDoPisCofins switch
             {
                 "operacao.07" => "A EFD traz esta venda como isenta (CST 07), e vale o declarado. O corte de 10% da LC 224 pode existir e não aparece no item (NT 012/2026).",
                 "operacao.zonaFranca" => "Venda para a Zona Franca ou área de livre comércio: vale o que a EFD declarou. Falta resposta sobre o corte de 10% da LC 224 nessas vendas.",
+                // Sem o ".nota", alíquota informada só vem de nota somada em versão anterior.
+                "operacao.nota" => DaNota,
+                "operacao" when op.Hoje.PisCofins == PisCofinsHoje.Informado => DaNota,
                 _ => "O PIS e a Cofins são os que a EFD declarou: o benefício é daquela venda, e não do produto.",
             };
         }

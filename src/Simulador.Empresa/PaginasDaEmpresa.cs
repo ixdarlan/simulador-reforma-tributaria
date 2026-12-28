@@ -658,17 +658,20 @@ public static partial class PaginasDaEmpresa
     private static string Quanto(decimal parte, decimal total) =>
         100 * parte / total < 1 ? "menos de 1%" : $"{decimal.Round(100 * parte / total, 0, MidpointRounding.AwayFromZero):0}%";
 
-    /// <summary>O que a EFD trouxe com ICMS-ST fala do arquivo: continua verdade se a pessoa digitar essas vendas depois.</summary>
+    /// <summary>O que veio com ICMS-ST fala do arquivo: continua verdade se a pessoa digitar essas vendas depois.</summary>
     private static void ComSt(DadosDaEmpresa e, List<string> avisos)
     {
         List<string> semSaber = [];
+        // Os grupos somados das notas levam "nfe:" no nome de dentro. Sem grupo nenhum, não dá para saber de onde veio.
+        var quem = e.Grupos.Count == 0 ? "Os arquivos trouxeram"
+            : e.Grupos.Any(g => g.Id.StartsWith("nfe:", StringComparison.Ordinal)) ? "As notas trouxeram" : "A EFD trouxe";
         foreach (var (nome, area, valor) in new[] { ("vendas", Area.Vendas, e.VendasComStFora), ("compras", Area.Compras, e.ComprasComStFora) })
         {
             var grupos = e.Grupos.Where(g => g.Area == area).ToList();
             if (valor is { } st && st > 0)
             {
                 var parte = Quanto(st, st + grupos.Sum(g => g.Operacao.ValorDaOperacao));
-                avisos.Add($"A EFD trouxe {Reais(st)} por mês de {nome} com ICMS-ST ({parte} das {nome}), que ficaram fora da conta.");
+                avisos.Add($"{quem} {Reais(st)} por mês de {nome} com ICMS-ST ({parte} das {nome}), que ficaram fora da conta.");
             }
             else if (valor is null && grupos.Any(g => g.Origem != OrigemDoDado.Informado && g.DeOnde?.Contains("EFD", StringComparison.Ordinal) == true))
             {
