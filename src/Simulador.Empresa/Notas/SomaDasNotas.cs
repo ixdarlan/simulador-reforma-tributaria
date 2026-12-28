@@ -6,6 +6,19 @@ namespace Simulador.Empresa.Notas;
 /// <param name="Valor">Média de um mês.</param>
 public sealed record ForaDoMes(Area Area, string Motivo, decimal Valor, int Itens);
 
+/// <summary>O que as notas não dizem e a pessoa respondeu. Nulo: vale o que o programa supõe.</summary>
+/// <param name="Regimes">Por fornecedor (<see cref="FornecedorDasNotas.Chave"/>): Lucro Real ou Presumido.</param>
+public sealed record SemNasNotas(
+    decimal? Receita12Meses = null,
+    IReadOnlyDictionary<string, RegimeVendedor>? Regimes = null,
+    IReadOnlyDictionary<string, AnexoSimples>? Anexos = null);
+
+/// <summary>Um fornecedor das notas de compra. As notas não guardam o nome: ele é dito pelos números delas.</summary>
+/// <param name="Chave">O resumo do CNPJ, que não sai da memória. Vazia para as linhas da planilha.</param>
+/// <param name="Valor">A soma das notas dele, no período lido.</param>
+/// <param name="Anexo">Só no Simples: o que o CFOP das notas indica.</param>
+public sealed record FornecedorDasNotas(string Chave, IReadOnlyList<string> Notas, string Uf, decimal Valor, AnexoSimples? Anexo);
+
 /// <summary>O mês da empresa que sai das notas.</summary>
 /// <param name="Devolvido">Quanto das vendas foi abatido, em média de um mês.</param>
 /// <param name="PerguntarRegime">As notas não dizem se é Lucro Real ou Presumido, e ninguém disse.</param>
@@ -18,7 +31,13 @@ public sealed record MesDasNotas(
     bool PerguntarRegime,
     decimal NosItens,
     decimal NasNotas,
-    IReadOnlyList<string> Avisos);
+    IReadOnlyList<string> Avisos)
+{
+    /// <summary>Fora do Simples e sem nenhuma nota com a alíquota de PIS e Cofins que diria o regime. Do maior para o menor.</summary>
+    public IReadOnlyList<FornecedorDasNotas> SemRegime { get; init; } = [];
+
+    public IReadOnlyList<FornecedorDasNotas> DoSimples { get; init; } = [];
+}
 
 /// <summary>
 /// As notas de um mês como a empresa de sempre (decisão 12): o que é igual na conta vira um grupo, e as devoluções
@@ -26,11 +45,35 @@ public sealed record MesDasNotas(
 /// </summary>
 public static class SomaDasNotas
 {
-    /// <summary>Só para a conta do item passar: no mês, vale o Simples da empresa, e o do fornecedor é o comum.</summary>
-    internal const decimal ReceitaDoFornecedor = 600_000;
+    /// <summary>A receita de 12 meses de quem vende no Simples, que a nota não diz. Na compra muda o crédito, e a tela diz que é suposta.</summary>
+    public const decimal ReceitaDoFornecedor = 600_000;
 
-    public static MesDasNotas Montar(NotasSeparadas s, DadosDaEmpresa? aberta, RegimeVendedor? respondido, Hipoteses h, TabelasEmbutidas t)
+    /// <summary>A chave dos fornecedores que o XML traz sem CNPJ.</summary>
+    public const string SemCnpj = "sem-cnpj";
+
+    public static MesDasNotas Montar(NotasSeparadas s, DadosDaEmpresa? aberta, RegimeVendedor? respondido, Hipoteses h, TabelasEmbutidas t, SemNasNotas? sem = null)
     {
+        sem ??= new();
+        List<FornecedorDasNotas> semRegime = [], doSimples = [];
+        Dictionary<string, (RegimeVendedor? DaNota, AnexoSimples Anexo)> fornecedores = new(StringComparer.Ordinal);
+        foreach (var dele in s.Compras.GroupBy(Fornecedor, StringComparer.Ordinal))
+        {
+            var (noSimples, fora) = (dele.Where(DoSimplesNacional).ToList(), dele.Where(n => !DoSimplesNacional(n)).ToList());
+            // Uma nota com a alíquota responde por todas do mesmo fornecedor.
+            var daNota = fora.Select(n => RespostasDaNota.Sugeridas(n).Regime).FirstOrDefault(x => x is not null);
+            var doCfop = noSimples.Any(n => RespostasDaNota.Sugeridas(n).Anexo == AnexoSimples.II) ? AnexoSimples.II : AnexoSimples.I;
+            fornecedores[dele.Key] = (daNota, doCfop);
+            FornecedorDasNotas Dele(List<NotaFiscal> notas, AnexoSimples? anexo) =>
+                new(dele.Key, [.. notas.Select(n => n.Numero).Distinct()], MaisComum(notas.Select(n => n.UfDoEmitente)) ?? "", notas.Sum(n => n.Total), anexo);
+            if (noSimples.Count > 0)
+            {
+                doSimples.Add(Dele(noSimples, doCfop));
+            }
+            if (daNota is null && fora.Count > 0)
+            {
+                semRegime.Add(Dele(fora, null));
+            }
+        }
         // A empresa aberta só ajuda se as notas puderem ser dela.
         var dela = aberta is not null && (aberta.Cnpj is null || s.Empresa is null || LeitorDaNfe.ResumoDaEmpresa(aberta.Cnpj) == s.Empresa) ? aberta : null;
         var (regime, perguntar) = Regime(s, dela, respondido);
@@ -61,9 +104,13 @@ public static class SomaDasNotas
         var compras = new Soma(Area.Compras);
         foreach (var n in s.Compras)
         {
-            var doVendedor = n.Crt is 1 or 2 ? RegimeVendedor.SimplesNacional
-                : RespostasDaNota.Sugeridas(n).Regime ?? RegimeVendedor.LucroReal;
-            compras.Juntar(n, new(doVendedor, AnexoSimples.I, ReceitaDoFornecedor, TipoComprador.LucroReal, true), compra: true, h, t);
+            var chave = Fornecedor(n);
+            var (daNota, doCfop) = fornecedores[chave];
+            var doVendedor = DoSimplesNacional(n) ? RegimeVendedor.SimplesNacional
+                : RespostasDaNota.Sugeridas(n).Regime ?? daNota ?? sem.Regimes?.GetValueOrDefault(chave, RegimeVendedor.LucroReal) ?? RegimeVendedor.LucroReal;
+            // Sem resposta, o anexo sai do CFOP: venda de produção própria é do II.
+            var doAnexo = sem.Anexos is { } ditos && ditos.TryGetValue(chave, out var dito) ? dito : doCfop;
+            compras.Juntar(n, new(doVendedor, doAnexo, ReceitaDoFornecedor, TipoComprador.LucroReal, true), compra: true, h, t);
         }
         var devolvido = vendas.Devolver(s.Devolucoes, avisos, "venda");
         var devolvidoNasCompras = compras.Devolver(s.DevolucoesDeCompra, avisos, "compra");
@@ -84,14 +131,18 @@ public static class SomaDasNotas
             AnoDosDados = s.Meses.Count > 0 ? s.Meses[^1].Year : null,
             // Sem a contabilidade, a receita de 12 meses é o mês vezes 12, até a pessoa dizer outra.
             Simples = regime == RegimeVendedor.SimplesNacional
-                ? dela?.Simples ?? new(anexo, Math.Min(noMes * 12, Validador.LimiteDoSimples), Math.Min(noMes, Validador.LimiteDoSimples / 12))
+                ? dela?.Simples ?? new(anexo, sem.Receita12Meses ?? Math.Min(noMes * 12, Validador.LimiteDoSimples), Math.Min(noMes, Validador.LimiteDoSimples / 12))
                 : null,
             VendasComStFora = s.Vendas.Count > 0 ? vendas.ComSt(meses) : null,
             ComprasComStFora = s.Compras.Count > 0 ? compras.ComSt(meses) : null,
             Grupos = grupos,
         };
         return new(empresa, [.. vendas.Fora(meses), .. compras.Fora(meses)], Centavos(devolvido / meses), Centavos(devolvidoNasCompras / meses), perguntar,
-            s.Vendas.Sum(n => n.Itens.Where(i => i.NoTotal).Sum(i => i.NaNota)), s.Vendas.Sum(n => n.Total), avisos);
+            s.Vendas.Sum(n => n.Itens.Where(i => i.NoTotal).Sum(i => i.NaNota)), s.Vendas.Sum(n => n.Total), avisos)
+        {
+            SemRegime = [.. semRegime.OrderByDescending(f => f.Valor)],
+            DoSimples = [.. doSimples.OrderByDescending(f => f.Valor)],
+        };
     }
 
     private static (RegimeVendedor, bool Perguntar) Regime(NotasSeparadas s, DadosDaEmpresa? dela, RegimeVendedor? respondido)
@@ -114,6 +165,11 @@ public static class SomaDasNotas
         }
         return real > presumido ? (RegimeVendedor.LucroReal, false) : presumido > real ? (RegimeVendedor.LucroPresumido, false) : (RegimeVendedor.LucroPresumido, true);
     }
+
+    // Sem CNPJ no XML (produtor rural com CPF) não há como separar um do outro, e não são os da planilha.
+    private static string Fornecedor(NotaFiscal n) => n.Emitente ?? (n.DePlanilha ? "" : SemCnpj);
+
+    private static bool DoSimplesNacional(NotaFiscal n) => n.Crt is 1 or 2;
 
     private static string? MaisComum(IEnumerable<string> ufs) =>
         ufs.Where(u => u is { Length: 2 } && u != "EX").GroupBy(u => u).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key;

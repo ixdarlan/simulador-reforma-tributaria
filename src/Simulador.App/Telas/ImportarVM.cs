@@ -228,6 +228,7 @@ public sealed class ImportarVM : Observavel
     public string Efeito => Pergunta is not { } p ? ""
         : p.Id == RascunhoDaEmpresa.ParaEmpresas ? $"{p.PorQue} Se for tudo, são {FormatoBr.Reais(p.EfeitoEmReais)} por mês."
         : p.Opcoes is not null ? $"{p.PorQue} A resposta muda a sobra em {FormatoBr.Reais(p.EfeitoEmReais)} por mês em 2027."
+        : p.EmReais ? $"{p.PorQue} Com {FormatoBr.Reais(p.Exemplo)}, a sobra muda {FormatoBr.Reais(p.EfeitoEmReais)} por mês em 2027."
         : $"{p.PorQue} Com {FormatoBr.Porcento(p.Exemplo)}, a sobra muda {FormatoBr.Reais(p.EfeitoEmReais)} por mês em 2027.";
 
     /// <summary>As respostas prontas. Vazia quando a resposta é uma porcentagem.</summary>
@@ -236,6 +237,9 @@ public sealed class ImportarVM : Observavel
     public bool TemOpcoes => TemPergunta && Opcoes.Count > 0;
 
     public bool PedeNumero => TemPergunta && Opcoes.Count == 0;
+
+    /// <summary>A unidade do campo da resposta.</summary>
+    public string UnidadeDaResposta => Pergunta?.EmReais == true ? "R$" : "%";
 
     public bool PodePerguntarDeNovo => Conferindo && Pergunta is null && _rascunho!.Perguntas.Count > 0;
 
@@ -587,9 +591,10 @@ public sealed class ImportarVM : Observavel
         {
             return false;
         }
-        if (FormatoBr.Ler(Resposta) is not { } valor || !RascunhoDaEmpresa.Aceita(p.Id, valor))
+        if (FormatoBr.Ler(Resposta) is not { } valor || !(p.EmReais ? RascunhoDasNotas.Aceita(p.Id, valor) : RascunhoDaEmpresa.Aceita(p.Id, valor)))
         {
-            Mudar(ref _erroDaResposta, p.Id == RascunhoDaEmpresa.Crescimento ? "Use uma porcentagem maior que −100%. Se caiu, comece com −." : "Vai de 0% a 100%.", nameof(ErroDaResposta));
+            Mudar(ref _erroDaResposta, p.EmReais ? $"Vai de R$ 0,01 a {FormatoBr.Reais(Validador.LimiteDoSimples)}, o limite do Simples."
+                : p.Id == RascunhoDaEmpresa.Crescimento ? "Use uma porcentagem maior que −100%. Se caiu, comece com −." : "Vai de 0% a 100%.", nameof(ErroDaResposta));
             return false;
         }
         _respostas[p.Id] = valor;
