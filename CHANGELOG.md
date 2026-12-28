@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.13.0 (em andamento)
+
+- **Pasta de notas: o que era suposto agora é perguntado.** A receita de 12 meses no Simples, o regime do fornecedor que não tem PIS e Cofins na nota e se o fornecedor do Simples é comércio ou indústria viram perguntas. Sem resposta, a tabela diz o que foi suposto. O anexo do fornecedor do Simples passa a sair do CFOP (produção própria é o II, e não mais sempre o I), o que muda o crédito dessas compras.
+
 ## 2.12.0 (em andamento)
 
 - Em Regimes ano a ano, cada venda de serviço pode ter a sua presunção no Lucro Presumido (transporte, hospitalar, construção com o material), e a venda que pode ser de combustível para consumo pergunta se é: sendo, o IRPJ usa 1,6%.
