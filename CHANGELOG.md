@@ -6,6 +6,7 @@
 - No Comparar, a bebida fria comprada no atacado passa a dar o crédito de PIS e Cofins, e o aviso pede também se quem compra é fabricante.
 - **Nota denegada ou recusada.** A página Nota fiscal passa a dizer que a Sefaz não autorizou a nota, com o código do protocolo, e não faz a conta. Antes, uma nota denegada aparecia como "sem protocolo" e era calculada.
 - **Conferência da pasta de notas.** "Vendas pelas notas" passa a dizer que compara a soma dos itens com o total das notas, e não o que entrou na conta.
+- No mapa de clientes e fornecedores, a caixa "Comparar hoje com" mostra o nome do período.
 
 ## 2.12.0 (2026-12-27)
 
