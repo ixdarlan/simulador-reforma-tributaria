@@ -202,6 +202,9 @@ public sealed class TabelasEmbutidas : ITabelas
         return (Vigente($"pis.{serie}", new(2026, 12, 31)), Vigente($"cofins.{serie}", new(2026, 12, 31)));
     }
 
+    public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsDaBebidaDoSimples() =>
+        (Vigente("pis.creditoBebidaDoSimples", new(2026, 12, 31)), Vigente("cofins.creditoBebidaDoSimples", new(2026, 12, 31)));
+
     public Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo) => Federal("pis", regime, modo);
 
     public Parametro<decimal> Cofins(RegimeVendedor regime, PisCofinsHoje modo) => Federal("cofins", regime, modo);

@@ -58,15 +58,36 @@ public static class CreditosDoComprador
         var monofasico = vendido.Modo == PisCofinsHoje.Informado ? vendido.Regra?.Tipo : null;
         // Para o Simples o produto não muda a alíquota da venda, mas quem revende monofásico não credita (art. 3º, I, "b").
         // Quem usa na produção também não, se o PIS e a Cofins saem do DAS do fornecedor e ninguém os paga à parte: a compra não os paga (art. 3º, § 2º, II).
-        // O crédito próprio do atacadista de bebidas ainda não é calculado nesta compra.
         var semPisCofinsDoSimples = doSimples && SimplesNacional.Monofasico(op, t) is not null
             && (op.AtividadeDoComprador != AtividadeDoComprador.Fabricante || (SimplesNacional.SemPisCofinsNoDas(op, t) && !SimplesNacional.PagaPisCofinsAParte(op, t)));
         var daPisCofins = op.Creditos?.PisCofins ?? (op.CompradorRevende && !semPisCofinsDoSimples
             && (vendido.Modo is PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo || (monofasico is not null && op.AtividadeDoComprador == AtividadeDoComprador.Fabricante)));
-        // O atacadista de bebidas credita o que veio destacado na nota (Lei 13.097, arts. 30 e 31).
-        if (op.Comprador == TipoComprador.LucroReal && op.Creditos?.PisCofins is null && monofasico == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador == AtividadeDoComprador.Atacado)
+        // Bebida fria tem crédito próprio, no Lucro Real e no Presumido, e o varejista não tem (Lei 13.097, arts. 29 a 31).
+        var doRegimeGeral = op.Comprador is TipoComprador.LucroReal or TipoComprador.LucroPresumido;
+        // Do regime normal, o atacadista credita o que veio destacado na nota; no Presumido, como crédito presumido.
+        if (op.Creditos?.PisCofins is null && monofasico == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador == AtividadeDoComprador.Atacado
+            && (op.Comprador == TipoComprador.LucroReal || (doRegimeGeral && op.CompradorRevende)))
         {
             return Somar(velho.Concat([Tributo.Pis, Tributo.Cofins]), nenhum, [.. lei, t.Norma("l13097")]);
+        }
+        // Do Simples, o atacadista e o fabricante creditam percentuais próprios sobre o valor da nota (arts. 30, § 2º, e 31, § 2º).
+        if (op.Creditos?.PisCofins is null && doSimples && doRegimeGeral && op.CompradorRevende
+            && op.AtividadeDoComprador is AtividadeDoComprador.Atacado or AtividadeDoComprador.Fabricante
+            && SimplesNacional.Monofasico(op, t) == PisCofinsDeHoje.Bebidas)
+        {
+            var (doPis, daCofins) = t.PisCofinsDaBebidaDoSimples();
+            if (icms != 0)
+            {
+                porTributo[Tributo.Icms] = icms;
+            }
+            porTributo[Tributo.Pis] = Arredondamento.Dinheiro(a.PrecoFinal * Arredondamento.Fracao(doPis.Valor), MidpointRounding.ToEven);
+            porTributo[Tributo.Cofins] = Arredondamento.Dinheiro(a.PrecoFinal * Arredondamento.Fracao(daCofins.Valor), MidpointRounding.ToEven);
+            var situacao = doPis.Situacao > daCofins.Situacao ? doPis.Situacao : daCofins.Situacao;
+            return m.Registrar(id, titulo, (icms == 0 ? "" : "{0} + ") + "{1} × {2} + {1} × {3}",
+                [Reais("ICMS", icms), Reais("preço final", a.PrecoFinal), Porcento("PIS", doPis.Valor), Porcento("Cofins", daCofins.Valor)],
+                icms + porTributo[Tributo.Pis] + porTributo[Tributo.Cofins],
+                icms == 0 || situacao > a.Situacoes[Tributo.Icms] ? situacao : a.Situacoes[Tributo.Icms],
+                [.. lei, .. doPis.Fontes, .. daCofins.Fontes]);
         }
         if (op.Comprador != TipoComprador.LucroReal || !daPisCofins)
         {

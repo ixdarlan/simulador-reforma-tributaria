@@ -287,7 +287,7 @@ public class DasDoMonofasicoTestes
     private const string Incompleta = "Esta conta está incompleta: o imposto de hoje pode ser diferente do mostrado.";
 
     // O mesmo texto que a tela já mostra: fala do comprador e do produto, e nada da empresa.
-    private const string SemOCreditoDoAtacado = "Se quem compra é atacadista de bebidas, ele tem um crédito de PIS e Cofins (Lei 13.097, art. 30) que o programa ainda não calcula na compra de quem é do Simples: o custo pode estar a mais até fevereiro de 2027.";
+    private const string SemOCreditoDoAtacado = "Bebida fria de fornecedor do Simples dá crédito de 1,98% de PIS e Cofins a quem é atacadista ou fabricante no Lucro Real ou Presumido (Lei 13.097, arts. 30 e 31). Responda se quem compra é fabricante, atacado ou varejo: sem a resposta, a conta não credita, e o custo pode estar a mais até fevereiro de 2027.";
 
     // O Anexo que vale na conta é o da empresa, e não o da operação.
     private static IReadOnlyList<string> NoPdfDoContrato(Operacao op, int ano = 2027, int mes = 1, AnexoSimples anexo = AnexoSimples.I)
@@ -300,26 +300,24 @@ public class DasDoMonofasicoTestes
         NoSimples(ncm, revenda: TipoDeRevenda.Atacado) with { Comprador = comprador, CompradorRevende = true, AtividadeDoComprador = atividade };
 
     // Achado do Contador na 2.7.0: a venda avisava, e o PDF do contrato não.
-    [Theory]
-    [InlineData(AtividadeDoComprador.Atacado)]
-    [InlineData(null)]
-    public void O_PDF_do_contrato_diz_que_o_credito_do_atacadista_de_bebidas_nao_entra(AtividadeDoComprador? atividade) =>
-        Assert.Equal([SemOCreditoDoAtacado], NoPdfDoContrato(AoAtacadista(atividade: atividade)));
+    [Fact]
+    public void O_PDF_do_contrato_pede_atacado_ou_varejo_para_creditar_a_bebida() =>
+        Assert.Equal([SemOCreditoDoAtacado], NoPdfDoContrato(AoAtacadista(atividade: null)));
 
     [Fact]
     public void Sem_credito_de_atacadista_o_PDF_do_contrato_nao_fala_dele()
     {
         Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(atividade: AtividadeDoComprador.Varejo)));
-        Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(comprador: TipoComprador.LucroPresumido)));
+        Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista()));
         Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(Perfume)));
         // Contrato que começa depois do monofásico.
-        Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(), 2027, 3));
+        Assert.DoesNotContain(SemOCreditoDoAtacado, NoPdfDoContrato(AoAtacadista(atividade: null), 2027, 3));
     }
 
     [Fact]
     public void Acima_do_sublimite_o_PDF_do_contrato_tambem_diz_do_atacadista()
     {
-        var contrato = new Grupo("c", "Contrato", Area.ContratosDeVenda, AoAtacadista()) { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)) };
+        var contrato = new Grupo("c", "Contrato", Area.ContratosDeVenda, AoAtacadista(atividade: null)) { Vigencia = new(new(2027, 1, 1), new(2028, 12, 31)) };
         var contas = new ContasDaEmpresa(Loja(contrato) with { Simples = new(AnexoSimples.I, 4_000_000, 0) }, H, Casos.Tabelas);
 
         Assert.Equal(["Esta conta está incompleta: não inclui parte do ICMS, do ISS e do IBS.", SemOCreditoDoAtacado], PaginasDaEmpresa.AvisosDoContrato(contas, contrato));

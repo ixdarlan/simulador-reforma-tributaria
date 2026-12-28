@@ -72,6 +72,7 @@ public sealed record ParametroNaTela(ParametroListado Origem)
         ["realCorte"] = "no Lucro Real, zero com corte",
         ["presumidoCorte"] = "no Presumido, zero com corte",
         ["zero"] = "alíquota zero",
+        ["creditoBebidaDoSimples"] = "crédito de bebida fria comprada do Simples",
         ["geral"] = "geral",
         ["reduzida"] = "para Norte, Nordeste, Centro-Oeste e ES",
         ["importado"] = "de produto importado",

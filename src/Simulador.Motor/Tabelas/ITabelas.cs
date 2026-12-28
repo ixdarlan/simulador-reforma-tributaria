@@ -109,6 +109,8 @@ public interface ITabelas
 
     /// <summary>A alíquota de quem paga o monofásico. A menor é a de autopeça para fabricante e a de bebida para varejista ou consumidor.</summary>
     (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsMonofasico(string tipo, bool menor);
+    /// <summary>O crédito de quem é atacadista ou fabricante e compra bebida fria de fornecedor do Simples.</summary>
+    (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsDaBebidaDoSimples();
     Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo);
     Parametro<decimal> Cofins(RegimeVendedor regime, PisCofinsHoje modo);
     TabelaDoSimples Simples(AnexoSimples anexo, Periodo periodo);
