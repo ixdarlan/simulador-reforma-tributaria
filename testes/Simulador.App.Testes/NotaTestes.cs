@@ -144,7 +144,7 @@ public sealed class NotaTestes : IDisposable
         janela.Mostrar = j =>
         {
             var p = (PlanilhaVM)j.DataContext;
-            Esperar(Task.Delay(200));
+            Esperar(p.Conta);
             Assert.Equal((true, false), (p.EhNota, p.EhSped));
             p.IrParaNota();
         };

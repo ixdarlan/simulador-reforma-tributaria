@@ -16,7 +16,7 @@
 
                 <StackPanel Visibility="{Binding TemNotas, Converter={StaticResource Ver}}">
                     <c:Campo Nome="Comparar hoje com" Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left" Margin="{StaticResource Acima12}">
-                        <ComboBox x:Name="Periodos" ItemsSource="{Binding Periodos, Mode=OneWay}" SelectedItem="{Binding Periodo}" AutomationProperties.Name="Período da comparação" />
+                        <ComboBox x:Name="Periodos" ItemsSource="{Binding Periodos, Mode=OneWay}" SelectedValue="{Binding Periodo}" SelectedValuePath="Valor" DisplayMemberPath="Nome" AutomationProperties.Name="Período da comparação" />
                     </c:Campo>
                     <TextBlock Style="{StaticResource Corpo}" Text="Calculando..." Visibility="{Binding Ocupada, Converter={StaticResource Ver}}" />
                     <TextBlock x:Name="Cabecalho" Style="{StaticResource Suave}" Text="{Binding Cabecalho, Mode=OneWay}" />
