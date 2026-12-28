@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.13.0 (em andamento)
+
+- A conta somada das notas deixa de falar em EFD e em benefício, e diz que veio das notas.
+
 ## 2.12.0 (2026-12-27)
 
 Mostra clientes e fornecedores a partir das notas, confere base e totais no Raio X e pergunta a presunção do Lucro Presumido por venda.
