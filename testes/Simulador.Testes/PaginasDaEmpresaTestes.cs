@@ -317,6 +317,35 @@ public class PaginasDaEmpresaTestes
         Assert.Equal("2 itens ficaram fora da conta: R$ 6.000,00 por mês (5% das compras e 100% das despesas).", mais);
     }
 
+    [Fact]
+    public void No_Simples_centavos_de_arredondamento_nao_viram_a_menos()
+    {
+        // Arrange: com vários produtos, o arredondamento de cada um se soma e passa de dois centavos.
+        static Grupo Com(Grupo g, string ncm) => g with { Operacao = g.Operacao with { Produto = ncm } };
+        var c = Contas(Loja.NoSimples with
+        {
+            Simples = new(AnexoSimples.II, 2_752_348, 50_000),
+            Grupos =
+            [
+                Loja.Venda(10_289.26m), Com(Loja.Mercadoria(4_326.555m, "c1"), "10063021"),
+                Com(Loja.Mercadoria(9_572.315m, "c2", RegimeVendedor.SimplesNacional), "73239300"),
+                Com(Loja.Mercadoria(9_589.52m, "c3", RegimeVendedor.LucroPresumido), "33030010"),
+                Com(Loja.Mercadoria(275.875m, "c4", RegimeVendedor.LucroPresumido), "73239300"),
+            ],
+        });
+        Assert.InRange(c.Mes(Marco).Sobra - c.Hoje.Sobra, -1m, -0.0201m);
+
+        // Act
+        var paginas = ComAviso(c);
+        var sobra = paginas.SelectMany(p => p.Numeros).First(n => n.Medida == Medida.SobraDoMes);
+
+        // Assert
+        Assert.All(paginas, p => Assert.DoesNotMatch(@"0,0\d a (menos|mais)", p.Resposta + " " + p.Complemento));
+        Assert.Contains("quase", paginas[0].Resposta);
+        Assert.True(sobra.QuaseIgual);
+        Assert.Equal("quase igual a hoje", Textos.Contra(sobra, sobra.Valor));
+    }
+
     private static PaginaDaEmpresa[] ComAviso(ContasDaEmpresa c) =>
     [
         PaginasDaEmpresa.VisaoGeral(c, Marco), PaginasDaEmpresa.Vendas(c, Marco), PaginasDaEmpresa.Compras(c, Marco),

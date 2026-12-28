@@ -18,14 +18,14 @@ public sealed record NumeroNaTela(Indicador Indicador, int Escolhida) : LinhaRef
     public string Abreviado => FormatoBr.Abreviado(Indicador.Valor);
 
     /// <summary>"+2,78", ou nada quando não muda.</summary>
-    public string Diferenca => Indicador.Diferenca is { } d and not 0 ? FormatoBr.ComSinal(d) : "";
+    public string Diferenca => !Indicador.QuaseIgual && Indicador.Diferenca is { } d and not 0 ? FormatoBr.ComSinal(d) : "";
 
-    public string DiferencaAbreviada => Indicador.Diferenca is { } d and not 0 ? FormatoBr.Abreviado(d) is var texto && d > 0 ? "+" + texto : texto : "";
+    public string DiferencaAbreviada => !Indicador.QuaseIgual && Indicador.Diferenca is { } d and not 0 ? FormatoBr.Abreviado(d) is var texto && d > 0 ? "+" + texto : texto : "";
 
-    public string Complemento => Diferenca.Length > 0 ? " contra hoje" : "igual a hoje";
+    public string Complemento => Diferenca.Length > 0 ? " contra hoje" : Indicador.QuaseIgual ? "quase igual a hoje" : "igual a hoje";
 
     /// <summary>Para as barrinhas. Sobra de arredondamento conta como igual: sozinha, viraria a maior barra.</summary>
-    public IReadOnlyList<decimal> Diferencas { get; } = [.. Indicador.Serie.Select(v => v.Valor - Indicador.Hoje is var d && Math.Abs(d) <= Indicador.Tolerancia ? 0 : d)];
+    public IReadOnlyList<decimal> Diferencas { get; } = [.. Indicador.Serie.Select(v => v.Valor - Indicador.Hoje is var d && Indicador.EhArredondamento(d) ? 0 : d)];
 }
 
 /// <summary>Os números do alto da página. Cada um é uma opção, e o escolhido é o que o gráfico mostra.</summary>

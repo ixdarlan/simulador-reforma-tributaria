@@ -44,16 +44,16 @@ public static partial class PaginasDaEmpresa
         var quando = Quando(m);
         var (imposto, sobra) = (m.ARecolher - hoje.ARecolher, m.Sobra - hoje.Sobra);
         string resposta;
-        if (Igual(imposto) && Igual(sobra))
+        if (Arredondado(c, imposto) && Arredondado(c, sobra))
         {
-            resposta = $"Em {quando}, o mês da empresa fica igual ao de hoje.";
+            resposta = $"Em {quando}, o mês da empresa fica {(Igual(imposto) && Igual(sobra) ? "" : "quase ")}igual ao de hoje.";
         }
         else
         {
-            var recolhe = Igual(imposto) ? "você recolhe o mesmo de hoje" : $"você recolhe {AMais(imposto)} por mês";
-            var fica = Igual(sobra) ? "e sobra o mesmo"
-                : imposto > 0.02m && sobra > 0 ? $"e ainda sobram {AMais(sobra)}"
-                : imposto < -0.02m && sobra < 0 ? $"mas sobram {AMais(sobra)}"
+            var recolhe = Mesmo(c, imposto) is { } recolhido ? $"você recolhe {recolhido} de hoje" : $"você recolhe {AMais(imposto)} por mês";
+            var fica = Mesmo(c, sobra) is { } sobrado ? $"e sobra {sobrado}"
+                : !Arredondado(c, imposto) && imposto > 0 && sobra > 0 ? $"e ainda sobram {AMais(sobra)}"
+                : !Arredondado(c, imposto) && imposto < 0 && sobra < 0 ? $"mas sobram {AMais(sobra)}"
                 : $"e sobram {AMais(sobra)}";
             resposta = $"Em {quando} {recolhe}, {fica}.";
         }
@@ -164,7 +164,7 @@ public static partial class PaginasDaEmpresa
         var resposta = m.Creditos == 0
             ? $"Em {Quando(m)} você paga {Reais(m.Compras)} aos fornecedores, e nada volta como crédito."
             : $"Em {Quando(m)} você paga {Reais(m.Compras)} aos fornecedores, e {Reais(m.Creditos)} voltam como crédito.";
-        var complemento = $"Depois do crédito, as compras custam {Reais(m.CustoDepoisDoCredito)}: {(Igual(mudou) ? "o mesmo que hoje" : $"{AMais(mudou)} que hoje")}."
+        var complemento = $"Depois do crédito, as compras custam {Reais(m.CustoDepoisDoCredito)}: {(Mesmo(c, mudou) is { } custo ? $"{custo} que hoje" : $"{AMais(mudou)} que hoje")}."
             + (e.Regime == RegimeVendedor.SimplesNacional ? " A conta mantém o preço de compra de hoje."
                 : e.RepasseDosFornecedores == 100 ? "" : $" Isso se os fornecedores repassarem {Porcento(e.RepasseDosFornecedores)} do que muda no imposto deles.");
 
@@ -209,7 +209,7 @@ public static partial class PaginasDaEmpresa
         var (hoje, m) = (c.Hoje, c.Mes(periodo));
         var p = c.Periodo(periodo)!;
         var mudou = m.ARecolher - hoje.ARecolher;
-        var resposta = $"Você recolhe {Reais(m.ARecolher)} por mês em {Quando(m)}: {(Igual(mudou) ? "o mesmo de hoje" : AMais(mudou))}.";
+        var resposta = $"Você recolhe {Reais(m.ARecolher)} por mês em {Quando(m)}: {(Mesmo(c, mudou) is { } recolhido ? $"{recolhido} de hoje" : AMais(mudou))}.";
         var oIcms = Recolhe(m, Imposto.Icms) - Recolhe(hoje, Imposto.Icms);
         var doSaldo = $"Além disso, o crédito das compras passa do imposto em {Reais(m.SaldoCredor)}. É saldo credor, que fica fora da sobra e abate os próximos meses; o de CBS e IBS pode ser pedido de volta.";
         var complemento = p.EhTeste ? "Os impostos de hoje continuam valendo."
@@ -309,7 +309,7 @@ public static partial class PaginasDaEmpresa
         var (e, hoje, m) = (c.Empresa, c.Hoje, c.Mes(periodo));
         var fim = c.Resultado.Periodos[^1];
         var mudou = m.Sobra - hoje.Sobra;
-        var resposta = $"No fim do mês sobram {Reais(m.Sobra)} em {Quando(m)}: {(Igual(mudou) ? "o mesmo que hoje" : $"{AMais(mudou)} que hoje")}.";
+        var resposta = $"No fim do mês sobram {Reais(m.Sobra)} em {Quando(m)}: {(Mesmo(c, mudou) is { } sobrado ? $"{sobrado} que hoje" : $"{AMais(mudou)} que hoje")}.";
         var complemento = e.OutrasDespesas > 0
             ? $"Depois de pessoal, juros e outras despesas, ficam {Reais(m.Valor("antesDoIrpj"))} antes de IRPJ e CSLL."
             : "Falta tirar folha, juros, IRPJ e CSLL. Com as outras despesas na Visão geral, a conta vai até antes do IRPJ.";
@@ -391,7 +391,7 @@ public static partial class PaginasDaEmpresa
             return $"Preço de hoje. Repassando tudo, o preço fica {preco} e sobram {Reais(repassando.Sobra)}.{SemOSaldo(repassando, segurando)}{premissa}";
         }
         var diferenca = segurando.Sobra - hoje.Sobra;
-        var perto = Math.Abs(diferenca) <= Math.Abs(hoje.Sobra) / 100 ? "quase o mesmo" : AMais(diferenca) + " que hoje";
+        var perto = Math.Abs(diferenca) <= Math.Abs(hoje.Sobra) / 100 || Arredondado(c, diferenca) ? "quase o mesmo" : AMais(diferenca) + " que hoje";
         return $"Preço {preco}. Mantendo o de hoje, sobram {Reais(segurando.Sobra)}, {perto}.{SemOSaldo(segurando, repassando)}";
     }
 
@@ -421,22 +421,22 @@ public static partial class PaginasDaEmpresa
     {
         var hoje = c.Hoje;
         var sobra = m.Sobra - hoje.Sobra;
-        if (c.Periodo(m.Periodo)!.EhTeste || Igual(sobra))
+        if (c.Periodo(m.Periodo)!.EhTeste || Arredondado(c, sobra))
         {
             return condicao;
         }
         var saldo = m.SaldoCredor - hoje.SaldoCredor;
-        var doSaldo = Igual(saldo) ? "" : $"O crédito que passa do débito, fora da sobra, fica {AMais(saldo)}.";
+        var doSaldo = Arredondado(c, saldo) ? "" : $"O crédito que passa do débito, fora da sobra, fica {AMais(saldo)}.";
         var vendas = m.Valor("vendaSemImpostos") - hoje.Valor("vendaSemImpostos");
         var compras = m.CustoDepoisDoCredito - hoje.CustoDepoisDoCredito;
         var credito = m.Creditos > 0 ? "depois do crédito, " : "";
         var custam = $"compras e despesas{(m.Creditos > 0 ? ", depois do crédito," : "")} custam {AMais(compras)}";
-        var motivo = Igual(vendas) && Igual(compras) ? ""
-            : Igual(vendas)
+        var motivo = Arredondado(c, vendas) && Arredondado(c, compras) ? ""
+            : Arredondado(c, vendas)
             ? $"A sobra a {(sobra > 0 ? "mais" : "menos")} vem das compras: {credito}compras e despesas custam {AMais(compras)}."
-            : Igual(compras) ? $"A diferença vem das vendas: sem os impostos, elas rendem {AMais(vendas)}."
+            : Arredondado(c, compras) ? $"A diferença vem das vendas: sem os impostos, elas rendem {AMais(vendas)}."
             : $"Sem os impostos, as vendas rendem {AMais(vendas)}, e {custam}.";
-        var noPreco = !c.Segura && m.ARecolher - hoje.ARecolher > Indicador.Tolerancia && sobra > 0 ? "O imposto a mais entra no preço. " : "";
+        var noPreco = !c.Segura && m.ARecolher - hoje.ARecolher is var aMais && aMais > 0 && !Arredondado(c, aMais) && sobra > 0 ? "O imposto a mais entra no preço. " : "";
         return noPreco + string.Join(' ', new[] { motivo, doSaldo, condicao }.Where(x => x.Length > 0));
     }
 
@@ -496,7 +496,8 @@ public static partial class PaginasDaEmpresa
     private static PaginaDaEmpresa Avisar(ContasDaEmpresa c, PaginaDaEmpresa pagina, bool dizOSaldo = false)
     {
         var avisos = Avisos(c, dizOSaldo);
-        return pagina with { Limite = string.Join(' ', [.. avisos, pagina.Limite]), Avisos = avisos };
+        var numeros = c.Empresa.Regime == RegimeVendedor.SimplesNacional ? [.. pagina.Numeros.Select(n => n with { Arredondamento = CentavosDoSimples })] : pagina.Numeros;
+        return pagina with { Limite = string.Join(' ', [.. avisos, pagina.Limite]), Avisos = avisos, Numeros = numeros };
     }
 
     /// <summary>Quando nada entra na conta por falta de resposta sobre monofásico: o que falta e onde se responde. Nulo nos outros casos.</summary>
@@ -710,6 +711,15 @@ public static partial class PaginasDaEmpresa
     private static string Quando(MesDaEmpresa m) => Textos.NaFrase(m.Periodo) + (m.Situacao == Situacao.Projecao ? " (projeção)" : "");
 
     private static bool Igual(decimal diferenca) => Math.Abs(diferenca) <= Indicador.Tolerancia;
+
+    // No Simples o preço não muda, e os arredondamentos dos produtos somam centavos que não são ganho nem perda.
+    private const decimal CentavosDoSimples = 1m;
+
+    private static bool Arredondado(ContasDaEmpresa c, decimal diferenca) =>
+        Igual(diferenca) || (c.Empresa.Regime == RegimeVendedor.SimplesNacional && Math.Abs(diferenca) < CentavosDoSimples);
+
+    /// <summary>"o mesmo" ou "quase o mesmo". Nulo quando mudou de verdade.</summary>
+    private static string? Mesmo(ContasDaEmpresa c, decimal diferenca) => Igual(diferenca) ? "o mesmo" : Arredondado(c, diferenca) ? "quase o mesmo" : null;
 
     private static string AMais(decimal diferenca) => $"{Reais(Math.Abs(diferenca))} a {(diferenca > 0 ? "mais" : "menos")}";
 
