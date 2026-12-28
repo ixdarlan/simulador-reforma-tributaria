@@ -56,6 +56,10 @@ public sealed class CarteiraTestes : IDisposable
             Assert.Equal("Fulana de Tal", falta.Nome);
             Assert.Contains(Palco.Dentro<TextBlock>(pagina), t => t.Text == "Fulana de Tal" && t.IsVisible);
             Assert.False(vm.TemOQueExportar);
+            // O período é dito como nas outras páginas, e não pelo nome de dentro.
+            var periodo = Palco.Dentro<ComboBox>(pagina).Single(c => c.Name == "Periodos");
+            Assert.Equal("mar–dez/2027", periodo.SelectedItem.ToString());
+            Assert.Contains("jan–fev/2027", periodo.Items.Cast<object>().Select(i => i.ToString()));
 
             // A resposta leva o cliente para a lista de quem toma crédito.
             var caixa = Palco.Dentro<ComboBox>(pagina).Single(c => c.IsVisible && c.DataContext is LinhaDaCarteira l && l.Chave == falta.Chave);

@@ -59,14 +59,14 @@ public sealed class CarteiraVM : Observavel
 
     public bool Ocupada { get; private set; }
 
-    public IReadOnlyList<string> Periodos { get; private set; } = [];
+    public IReadOnlyList<Opcao<string>> Periodos { get; private set; } = [];
 
     public string Periodo
     {
         get => _periodo;
         set
         {
-            if (value is not null && value != _periodo && Periodos.Contains(value))
+            if (value is not null && value != _periodo && Periodos.Any(p => p.Valor == value))
             {
                 _periodo = value;
                 Avisar();
@@ -129,10 +129,15 @@ public sealed class CarteiraVM : Observavel
             _dequem = separadas.Empresa;
         }
         var h = _empresa.Hipoteses.Atual;
-        Periodos = [.. _tabelas.Periodos(h.InicioDaCobranca).Select(p => p.Id)];
-        if (!Periodos.Contains(_periodo))
+        var ids = _tabelas.Periodos(h.InicioDaCobranca).Select(p => p.Id).ToList();
+        // A lista só é refeita quando muda: a caixa continua com o que está escolhido.
+        if (!Periodos.Select(p => p.Valor).SequenceEqual(ids))
         {
-            _periodo = Periodos.First(p => p is not ("2026" or "2027-01"));
+            Periodos = [.. ids.Select(id => new Opcao<string>(id, Textos.Curto(id)))];
+        }
+        if (!ids.Contains(_periodo))
+        {
+            _periodo = ids.First(p => p is not ("2026" or "2027-01"));
         }
         var (periodo, respostas) = (_periodo, new Dictionary<string, TipoComprador>(_respostas));
         Ocupada = true;
