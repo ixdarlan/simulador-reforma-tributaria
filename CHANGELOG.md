@@ -1,6 +1,8 @@
 # Mudanças
 
-## 2.13.0 (em andamento)
+## 2.13.0 (2026-12-27)
+
+Pergunta o que a pasta de notas supunha, corrige créditos de bebida no atacado e de compra de pessoa física e deixa de calcular nota denegada.
 
 - **Compra de pessoa física sem crédito.** Quando o XML mostra que quem vendeu tem CPF (ou a planilha traz o CPF na coluna do CNPJ), a compra deixa de dar crédito de PIS e Cofins, que só vale de pessoa jurídica (Leis 10.637 e 10.833, art. 3º, § 3º, I), e o programa não pergunta o regime dele. Depois da reforma, supõe que ele não é contribuinte: o preço fica o de hoje, sem crédito de CBS e IBS, e a tela avisa do crédito presumido que não calcula. O ICMS segue o que a nota destaca.
 - A conta somada das notas deixa de falar em EFD e em benefício, e diz que veio das notas.
