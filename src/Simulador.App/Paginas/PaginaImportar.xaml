@@ -21,13 +21,13 @@
                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" />
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Text="{Binding NaConta}" />
-                    <TextBlock Style="{StaticResource Suave}" Text="Na conta" />
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding RotuloDaConta, Mode=OneWay}" />
                 </DockPanel>
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Text="{Binding NoArquivo}" />
-                    <TextBlock Style="{StaticResource Suave}" Text="No arquivo" />
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding RotuloDoArquivo, Mode=OneWay}" />
                 </DockPanel>
-                <TextBlock Style="{StaticResource Suave}" Text="{Binding Resultado}" />
+                <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" Text="{Binding Resultado}" />
             </StackPanel>
         </DataTemplate>
 

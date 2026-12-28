@@ -25,6 +25,12 @@ public sealed record Conferencia(string Nome, decimal NaConta, decimal NoArquivo
 {
     private const decimal Folga = 0.02m;
 
+    public string RotuloDaConta { get; init; } = "Na conta";
+
+    public string RotuloDoArquivo { get; init; } = "No arquivo";
+
+    public string SeBate { get; init; } = "Confere.";
+
     public bool Bate => Math.Abs(NaConta - NoArquivo) <= Math.Max(1, Math.Abs(NoArquivo) * Folga);
 }
 
