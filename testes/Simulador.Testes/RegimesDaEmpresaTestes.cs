@@ -550,7 +550,9 @@ public class RegimesDaEmpresaTestes
     {
         var servico = Casos.Servico() with { Valor = valor };
 
-        var r = Comparar(Respondida(Tudo()) with { Grupos = [new Grupo("s", "Serviço", Area.Vendas, servico) { Presuncao = resposta }] });
+        var pequena = Respondida(Tudo()) with { SimplesParaComparar = AnexoI with { Receita12Meses = 120_000 } };
+
+        var r = Comparar(pequena with { Grupos = [new Grupo("s", "Serviço", Area.Vendas, servico) { Presuncao = resposta }] });
 
         Assert.Equal(trava, r.Bloqueios.Any(m => m.Contains("16%", StringComparison.Ordinal)));
     }

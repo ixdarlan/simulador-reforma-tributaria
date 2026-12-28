@@ -72,7 +72,9 @@ public static class EncargosDoRegime
     public static bool PodeSerServicoPequeno(DadosDaEmpresa e)
     {
         var vendas = e.Grupos.Where(g => g.Area == Area.Vendas && g.Operacao.ValorDaOperacao != 0).ToList();
-        return vendas.Count > 0 && e.VendasComStFora is null or 0
+        // Uma receita de 12 meses já informada vale mais que o mês vezes 12.
+        var informada = Math.Max(e.Simples?.Receita12Meses ?? 0, e.SimplesParaComparar?.Receita12Meses ?? 0);
+        return vendas.Count > 0 && informada <= LimiteDoServicoPequeno && e.VendasComStFora is null or 0
             && vendas.TrueForAll(g => De(g, e.Encargos?.AtividadeDoServico) == Presuncao.Servico)
             && vendas.Sum(g => g.Operacao.ValorDaOperacao) * 12 <= LimiteDoServicoPequeno;
     }

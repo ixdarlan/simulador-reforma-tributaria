@@ -83,6 +83,18 @@ public class PresuncaoDoServicoPequenoTestes
         Assert.Equal(pede, EncargosDoRegime.PodeSerServicoPequeno(Empresa(null, Servico(vendas))));
     }
 
+    [Theory]
+    [InlineData(120_000, true)]
+    [InlineData(120_001, false)]
+    public void Receita_de_12_meses_informada_acima_de_120_mil_tira_o_direito_aos_16(int receita, bool pede)
+    {
+        // Arrange
+        var e = Empresa(false, Servico(5_000)) with { SimplesParaComparar = new(AnexoSimples.III, receita, 5_000) };
+
+        // Act e assert
+        Assert.Equal(pede, EncargosDoRegime.PodeSerServicoPequeno(e));
+    }
+
     [Fact]
     public void Com_16_a_tela_avisa_da_diferenca_e_nao_diz_que_supos_32()
     {
