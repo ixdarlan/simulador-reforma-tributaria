@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Windows.Controls;
 using Simulador.App.Telas;
 using Simulador.Empresa;
 using Simulador.Testes.Notas;
@@ -87,6 +88,38 @@ public sealed class NotasDoMesNaTelaTestes : IDisposable
             Assert.All(vm.Empresa.Dados!.Grupos, g => Assert.StartsWith("nfe:", g.Id));
             Assert.Null(vm.Empresa.Dados.Cnpj);
             Assert.Empty(vm.Arquivo.Recentes.Caminhos);
+        });
+    }
+
+    [Fact]
+    public void A_tela_da_empresa_lembra_o_que_foi_suposto_nas_notas()
+    {
+        // Arrange: a venda é de quem é do Simples, e a compra não diz o regime de quem vendeu.
+        const string csosn = "<ICMSSN102><orig>0</orig><CSOSN>102</CSOSN></ICMSSN102>";
+        File.WriteAllText(Path.Combine(_pasta, "venda.xml"), XmlDeTeste.Nota(XmlDeTeste.Item(icms: csosn), crt: 1));
+        File.WriteAllText(Path.Combine(_pasta, "compra.xml"), XmlDeTeste.Nota(XmlDeTeste.Item(valor: 100, pis: "<PISOutr><CST>99</CST></PISOutr>", cofins: "<COFINSOutr><CST>99</CST></COFINSOutr>"),
+            total: 100, chave: XmlDeTeste.Chave[..^4] + "0009", emitente: XmlDeTeste.Fornecedor, destinatario: XmlDeTeste.Matriz, consumidorFinal: 0, indicadorDoDestinatario: 1));
+
+        Palco.Abrir(1280, (vm, janela) =>
+        {
+            vm.Arquivo.Soltar([_pasta]);
+            Esperar(() => vm.Importar.Conferindo);
+
+            // Act
+            vm.Importar.Usar();
+            vm.IrAPagina(Pagina.Compras);
+            Palco.Assentar();
+
+            // Assert
+            bool Visivel(string nome) => Palco.Dentro<TextBlock>(janela.Conteudo).Any(t => t.Name == nome && t.IsVisible);
+            Assert.True(Visivel("ReceitaSuposta"));
+            Assert.True(Visivel("Suposto"));
+            Assert.Equal("Suposto nas notas, sem você dizer: o regime do fornecedor. Confira.", vm.Empresa.Compras.Escolhido!.Suposto);
+
+            vm.Empresa.Receita12Meses = "900.000,00";
+            vm.Empresa.EmDia();
+            Palco.Assentar();
+            Assert.False(Visivel("ReceitaSuposta"));
         });
     }
 

@@ -160,6 +160,9 @@ public sealed class EmpresaVM : Observavel
 
     public string Receita12Meses { get => Texto(); set => Digitar(value); }
 
+    /// <summary>A receita ainda é a que o programa fez das notas.</summary>
+    public bool ReceitaSuposta => NoSimples && Dados?.ReceitaAindaSuposta == true;
+
     public string Repasse { get => Texto(); set => Digitar(value); }
 
     /// <summary>No Simples a conta mantém o preço de compra, e o campo fica desativado com o valor guardado.</summary>
@@ -561,6 +564,7 @@ public sealed class EmpresaVM : Observavel
                 Dados = nova;
             }
             Avisar(nameof(Erros));
+            Avisar(nameof(ReceitaSuposta));
         }
         return _certa && Hipoteses.Erro.Length == 0;
     }

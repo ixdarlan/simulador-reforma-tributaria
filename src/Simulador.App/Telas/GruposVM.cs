@@ -31,8 +31,20 @@ public sealed class GrupoVM(Grupo grupo) : Observavel
 
     public string Valor => FormatoBr.Numero(Grupo.Operacao.ValorDaOperacao);
 
+    public bool TemSuposto => Grupo.SupostoEmUso is not null;
+
+    /// <summary>O que o programa supôs nas notas e ainda vale.</summary>
+    public string Suposto => Grupo.SupostoEmUso is { } x
+        ? "Suposto nas notas, sem você dizer: " + string.Join(", ", new[]
+        {
+            x.Regime is null ? null : "o regime do fornecedor",
+            x.Anexo is null ? null : "o anexo do fornecedor",
+            x.Receita is null ? null : "a receita do fornecedor em 12 meses",
+        }.OfType<string>()) + ". Confira."
+        : "";
+
     /// <summary>É o que o leitor de tela diz da linha.</summary>
-    public string Leitura => $"{Nome}, {Valor} por mês";
+    public string Leitura => $"{Nome}, {Valor} por mês{(TemSuposto ? ", com valor suposto nas notas" : "")}";
 
     public override string ToString() => Leitura;
 }

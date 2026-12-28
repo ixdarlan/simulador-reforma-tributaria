@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.14.0
+
+- **A empresa lembra o que foi suposto nas notas.** Sem resposta, a receita de 12 meses, o regime do fornecedor e o anexo e a receita do fornecedor do Simples ficam marcados na tela da empresa e no arquivo, até serem trocados. Nenhuma conta muda.
+
 ## 2.13.0 (2026-12-27)
 
 Pergunta o que a pasta de notas supunha, corrige créditos de bebida no atacado e de compra de pessoa física e deixa de calcular nota denegada.

@@ -18,6 +18,7 @@
                         <DataTemplate>
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Foreground="{DynamicResource Apoio}" Text="{Binding Valor}" TextWrapping="NoWrap" Margin="{StaticResource Antes8}" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="suposto" ToolTip="{Binding Suposto}" Margin="{StaticResource Antes8}" Visibility="{Binding TemSuposto, Converter={StaticResource Ver}}" />
                                 <TextBlock Style="{StaticResource Corpo}" Text="{Binding Nome}" ToolTip="{Binding Nome}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                             </DockPanel>
                         </DataTemplate>
@@ -54,6 +55,7 @@
                             <ComboBox ItemsSource="{Binding Creditos}" SelectedValue="{Binding Credito}" SelectedValuePath="Valor" ItemTemplate="{StaticResource ItemComDetalhe}" AutomationProperties.Name="Crédito que esta compra dá" />
                         </c:Campo>
                     </StackPanel>
+                    <TextBlock x:Name="Suposto" Style="{StaticResource Suave}" Margin="{StaticResource Acima4}" TextWrapping="Wrap" Text="{Binding Escolhido.Suposto, Mode=OneWay}" Visibility="{Binding Escolhido.TemSuposto, Converter={StaticResource Ver}, FallbackValue=Collapsed}" />
                     <DockPanel Margin="{StaticResource Acima4}">
                         <Button DockPanel.Dock="Right" Style="{StaticResource Ligacao}" Content="Tirar" Click="Tirar" AutomationProperties.Name="Tirar o item escolhido" />
                         <Button Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="Abrir como venda" Click="AbrirComoVenda" ToolTip="Abre este item em Uma venda, com a conta detalhada" />
