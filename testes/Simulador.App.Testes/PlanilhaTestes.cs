@@ -187,19 +187,19 @@ public sealed class PlanilhaTestes : IDisposable
         total.Entra = true;
         Assert.Equal("2 produtos, R$ 40,00.", Limpo(p.Resposta));
         p.ComOcultas = true;
-        Esperar(Task.Delay(100));
+        Esperar(p.Conta);
         // A marca da pessoa continua.
         Assert.Equal("3 produtos, R$ 60,00.", Limpo(p.Resposta));
         p.SoAsDeFora = true;
         Assert.Equal((0, true), (p.Linhas.Count, p.NadaAqui));
         p.Voltar();
         p.QualAba = 2;
-        Esperar(Task.Delay(100));
+        Esperar(p.Conta);
         Esperar(p.Seguir());
         Assert.Equal("1 produto, R$ 5,00.", Limpo(p.Resposta));
         p.Voltar();
         p.QualAba = 0;
-        Esperar(Task.Delay(100));
+        Esperar(p.Conta);
         Assert.Equal((true, false), (p.AbaVazia, p.PodeSeguir));
     });
 
@@ -411,7 +411,7 @@ public sealed class PlanilhaTestes : IDisposable
         // Já há um: a pessoa diz se troca ou se junta.
         Colar("Produto\tValor\nPrato\t10,00");
         var p = (PlanilhaVM)Assert.Single(abertas).DataContext;
-        Esperar(Task.Delay(100));
+        Esperar(p.Conta);
         Assert.Equal((true, false), (p.Conferindo, p.EhArquivo));
         Assert.Single(vm.Empresa.Vendas.Itens);
         abertas[0].Close();
@@ -446,7 +446,7 @@ public sealed class PlanilhaTestes : IDisposable
         janela.Mostrar = j =>
         {
             var p = (PlanilhaVM)j.DataContext;
-            Esperar(Task.Delay(200));
+            Esperar(p.Conta);
             Assert.True(p.EhSped);
             p.IrParaSped();
         };
