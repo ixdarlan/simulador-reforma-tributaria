@@ -56,6 +56,28 @@ public sealed record NotaFiscal
     /// <summary>O protocolo diz que a Sefaz não aceitou a nota.</summary>
     public bool Recusada { get; init; }
 
+    /// <summary>O código do protocolo que recusou. Nulo quando não é um número.</summary>
+    public string? Protocolo { get; init; }
+
+    /// <summary>Por que a conta desta nota não se faz. Nulo quando ela pode ser feita.</summary>
+    public string? PorQueNaoVale
+    {
+        get
+        {
+            if (!Recusada)
+            {
+                return null;
+            }
+            var (oQue, codigo) = Protocolo switch
+            {
+                "110" or "301" or "302" or "303" => ("A Sefaz denegou o uso desta nota", Protocolo),
+                "101" or "151" or "155" => ("O protocolo diz que esta nota foi cancelada", Protocolo),
+                _ => ("A Sefaz não autorizou esta nota", Protocolo),
+            };
+            return $"{oQue}{(codigo is null ? "" : $" (protocolo {codigo})")}: ela não vale, e a conta não é feita.";
+        }
+    }
+
     /// <summary>Veio de uma planilha de notas: não há XML nem protocolo, e o que falta é da planilha.</summary>
     public bool DePlanilha { get; init; }
 

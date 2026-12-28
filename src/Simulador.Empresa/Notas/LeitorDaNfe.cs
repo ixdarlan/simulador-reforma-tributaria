@@ -139,6 +139,7 @@ public static class LeitorDaNfe
             Emitente = Empresa(emitente),
             Destinatario = destinatario is null ? null : Empresa(destinatario),
             Recusada = protocolo is not (null or "100" or "150"),
+            Protocolo = protocolo is { Length: > 0 and <= 4 } codigo && codigo.All(char.IsAsciiDigit) ? codigo : null,
             Numero = Digitos(Texto(ide, "nNF"), 9),
             Serie = Digitos(Texto(ide, "serie"), 3),
             // dhEmi é "2026-12-26T10:15:00-03:00": vale o dia que está escrito.

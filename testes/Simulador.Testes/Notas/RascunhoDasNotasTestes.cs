@@ -33,6 +33,23 @@ public class RascunhoDasNotasTestes
     }
 
     [Fact]
+    public void A_conferencia_das_vendas_nao_parece_dizer_que_tudo_entrou_na_conta()
+    {
+        // Arrange
+        var lidas = Ler(Nota(Item(), total: 600));
+
+        // Act
+        var conferencia = Assert.Single(Montar(lidas).Conferencias);
+
+        // Assert
+        Assert.Equal(("Soma dos itens", "Total das notas"), (conferencia.RotuloDaConta, conferencia.RotuloDoArquivo));
+        Assert.Equal(
+            "Confere: os itens somam o total das notas. São todas as notas de venda lidas, com o que ficou fora, e não o que entrou na conta.",
+            conferencia.SeBate);
+        Assert.DoesNotContain("na conta, ", conferencia.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Total_que_nao_fecha_com_os_itens_aparece_mesmo_por_pouco()
     {
         var r = Montar(Ler(Nota(Item(), total: 600.50m)));

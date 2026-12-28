@@ -105,6 +105,23 @@ public sealed class NotaTestes : IDisposable
     });
 
     [Fact]
+    public void Nota_denegada_diz_o_motivo_e_nao_mostra_conta() => Palco.Abrir(1280, (vm, janela) =>
+    {
+        vm.IrAPagina(Pagina.Nota);
+        Esperar(vm.Nota.Abrir(Panela()));
+
+        Esperar(vm.Nota.Abrir(Gravar("denegada.xml", XmlDeTeste.Nota(XmlDeTeste.Item(), situacao: "302"))));
+
+        var pagina = Palco.Dentro<PaginaNota>(janela.Conteudo).Single();
+        Assert.Equal(
+            (false, "A Sefaz denegou o uso desta nota (protocolo 302): ela não vale, e a conta não é feita."),
+            (vm.Nota.TemNota, vm.Nota.Erro));
+        Assert.True(pagina.Erro.IsVisible);
+        Assert.Empty(vm.Nota.Quadros);
+        Assert.Empty(vm.Nota.RaioX);
+    });
+
+    [Fact]
     public void O_que_nao_e_nota_diz_o_motivo_e_nao_deixa_a_anterior() => Palco.Abrir(1280, (vm, janela) =>
     {
         vm.IrAPagina(Pagina.Nota);

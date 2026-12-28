@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.13.0
+
+- **Nota denegada ou recusada.** A página Nota fiscal passa a dizer que a Sefaz não autorizou a nota, com o código do protocolo, e não faz a conta. Antes, uma nota denegada aparecia como "sem protocolo" e era calculada.
+- **Conferência da pasta de notas.** "Vendas pelas notas" passa a dizer que compara a soma dos itens com o total das notas, e não o que entrou na conta.
+
 ## 2.12.0 (em andamento)
 
 - Em Regimes ano a ano, cada venda de serviço pode ter a sua presunção no Lucro Presumido (transporte, hospitalar, construção com o material), e a venda que pode ser de combustível para consumo pergunta se é: sendo, o IRPJ usa 1,6%.

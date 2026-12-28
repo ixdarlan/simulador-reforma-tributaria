@@ -92,9 +92,14 @@ public sealed record ConferenciaNaTela(Conferencia Conferencia)
 
     public bool Bate => Conferencia.Bate;
 
-    public string Resultado => Bate ? "Confere." : $"Diferença de {FormatoBr.Reais(Math.Abs(Conferencia.NaConta - Conferencia.NoArquivo))}. {Conferencia.SeNaoBate}";
+    public string RotuloDaConta => Conferencia.RotuloDaConta;
 
-    public override string ToString() => $"{Nome}: {NaConta} na conta, {NoArquivo} no arquivo. {Resultado}";
+    public string RotuloDoArquivo => Conferencia.RotuloDoArquivo;
+
+    public string Resultado => Bate ? Conferencia.SeBate : $"Diferença de {FormatoBr.Reais(Math.Abs(Conferencia.NaConta - Conferencia.NoArquivo))}. {Conferencia.SeNaoBate}";
+
+    public override string ToString() =>
+        $"{Nome}: {RotuloDaConta.ToLowerInvariant()} {NaConta}, {RotuloDoArquivo.ToLowerInvariant()} {NoArquivo}. {Resultado}";
 }
 
 /// <summary>Um dos três arquivos que o programa lê, com o que já veio dele.</summary>
