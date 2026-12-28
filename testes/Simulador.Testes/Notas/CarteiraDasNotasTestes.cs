@@ -104,6 +104,30 @@ public class CarteiraDasNotasTestes
     }
 
     [Fact]
+    public void Empresa_que_compra_como_consumidor_final_sem_inscricao_falta_responder()
+    {
+        // Uma prestadora de serviço aparece assim na nota e pode tomar crédito.
+        var prestadora = Ler(Nota(Item(), chave: Chaveada(1), destinatario: Cliente));
+
+        var p = Assert.Single(Montar([prestadora]).Clientes);
+
+        Assert.Equal((null, ListaDoCliente.FaltaResponder), (p.Tipo, p.Lista));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Quem_nao_tem_CNPJ_nem_inscricao_e_consumidor(int consumidorFinal)
+    {
+        // A compra de um produtor rural, sem CNPJ, não diz nada sobre quem compra da empresa.
+        var venda = Ler(Nota(Item(), chave: Chaveada(1), consumidorFinal: consumidorFinal));
+
+        var p = Assert.Single(Montar([venda, Compra(2, fornecedor: "")]).Clientes);
+
+        Assert.Equal((TipoComprador.ConsumidorFinal, ListaDoCliente.PagaTudo), (p.Tipo, p.Lista));
+    }
+
+    [Fact]
     public void Devolucao_abate_de_quem_devolveu_e_as_listas_fecham_com_o_mes()
     {
         // Arrange

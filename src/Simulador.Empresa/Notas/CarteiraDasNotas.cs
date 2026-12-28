@@ -79,7 +79,8 @@ public static class CarteiraDasNotas
         // "hoje" é o primeiro, e os períodos vêm na ordem da tabela.
         var indice = 1 + t.Periodos(h.InicioDaCobranca).TakeWhile(p => p.Id != periodo).Count();
         var meses = Math.Max(1, s.Meses.Count);
-        var deFornecedor = s.Compras.Where(n => !n.DePlanilha).Select(n => (Chave: Chave(n, s.Empresa), Nota: n)).ToLookup(x => x.Chave, x => x.Nota);
+        // Só com CNPJ se sabe que quem vende para a empresa é o mesmo que compra dela.
+        var deFornecedor = s.Compras.Where(n => !n.DePlanilha && n.Emitente is not null).ToLookup(n => n.Emitente!);
 
         List<Parceiro> Lado(IReadOnlyList<NotaFiscal> notas, IReadOnlyList<NotaFiscal> devolucoes, bool compra)
         {
@@ -157,7 +158,8 @@ public static class CarteiraDasNotas
             return compraDele.Crt is 1 or 2 or 4 ? TipoComprador.SimplesNacional
                 : RespostasDaNota.Sugeridas(compraDele).Regime == RegimeVendedor.LucroPresumido ? TipoComprador.LucroPresumido : TipoComprador.LucroReal;
         }
-        return vendas.Count > 0 && vendas.All(n => n is { ConsumidorFinal: true, Contribuinte: false }) ? TipoComprador.ConsumidorFinal : null;
+        // Com CNPJ, "consumidor final sem inscrição" pode ser uma prestadora de serviço, que toma crédito: pergunta.
+        return chave == Pessoas ? TipoComprador.ConsumidorFinal : null;
     }
 
     private readonly record struct Soma(decimal Preco, decimal Credito);
