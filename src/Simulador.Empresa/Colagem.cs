@@ -48,8 +48,9 @@ public static class Colagem
         IReadOnlyList<LinhaColada> entram = [.. linhas.Where(l => l.Entra).Select(l => l.Linha!)];
         var semColuna = onde is OndeColar.Vendas or OndeColar.Compras && !palpite.Colunas.ContainsKey(Campo.Codigo) && entram.Any(l => !l.Despesa);
         // A substituição, o combustível e o que o CFOP tira vão somados no aviso geral: uma linha para cada uma esconderia os outros.
-        var porLinha = linhas.Where(l => l.Situacao is not (SituacaoDaLinha.SubstituicaoTributaria or SituacaoDaLinha.Combustivel or SituacaoDaLinha.DevolucaoDeVenda or SituacaoDaLinha.NaoEVenda)).SelectMany(l => l.Problemas.Select(p => $"Linha {l.Numero}: {p}"));
-        return (entram, [.. palpite.Avisos, .. Resumidos(linhas), .. semColuna ? [SemColunaDeCodigo] : Array.Empty<string>(), .. porLinha]);
+        var porLinha = linhas.Where(l => l.Situacao is not (SituacaoDaLinha.SubstituicaoTributaria or SituacaoDaLinha.Combustivel or SituacaoDaLinha.DevolucaoDeVenda or SituacaoDaLinha.NaoEVenda)).SelectMany(l => l.Problemas.Where(p => p != l.DaColuna).Select(p => $"Linha {l.Numero}: {p}"));
+        var daColuna = linhas.Select(l => l.DaColuna).OfType<string>().Distinct();
+        return (entram, [.. palpite.Avisos, .. daColuna, .. Resumidos(linhas), .. semColuna ? [SemColunaDeCodigo] : Array.Empty<string>(), .. porLinha]);
     }
 
     private static IEnumerable<string> Resumidos(IReadOnlyList<LinhaConferida> linhas)

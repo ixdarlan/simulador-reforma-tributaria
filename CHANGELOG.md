@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.15.0 (em andamento)
+
+- **Preço de venda na planilha.** Uma coluna "Preço de venda" ou "Preço de compra", sem dizer que é o total, deixava de avisar que pode ser o preço de uma unidade. Agora cada linha pede conferência, e com uma coluna de quantidade o programa pede a coluna do total.
+
 ## 2.14.0 (2026-12-28)
 
 Credita a bebida do fabricante, oferece os 16% ao serviço pequeno e faz a empresa lembrar o que foi suposto nas notas.

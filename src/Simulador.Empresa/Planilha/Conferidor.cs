@@ -17,6 +17,9 @@ public sealed record LinhaConferida(int Numero, string Nome, string Codigo, stri
     /// <summary>Quanto a linha tira do total e o programa não desconta.</summary>
     public decimal Devolvido { get; init; }
 
+    /// <summary>O problema que vale para a coluna toda: o resumo da colagem diz uma vez só.</summary>
+    internal string? DaColuna { get; init; }
+
     /// <summary>A alíquota estava como 0,18.</summary>
     internal bool EraFracao { get; init; }
 }
@@ -57,6 +60,9 @@ public static partial class Conferidor
         var duvidaNaFracao = escolhas.Fracao is null && !fracao && onde != OndeColar.Estoque;
         var vendaOuCompra = onde is OndeColar.Vendas or OndeColar.Compras;
         var codigosDoSimples = palpite.Colunas.TryGetValue(Campo.Cst, out var doCst) && ColunaDeCsosn(linhas, palpite.Titulo, doCst);
+        var doPreco = vendaOuCompra && palpite.Titulo >= 0 && Na(linhas[palpite.Titulo], Campo.Valor) is var titulo && Palpite.EhPrecoDeVendaOuCompra(titulo)
+            ? $"\"{titulo}\" pode ser o preço de uma unidade, e entrou como o valor do mês. Confira."
+            : null;
         var ficouNaAliquota = onde == OndeColar.Contratos ? "a alíquota padrão" : "a alíquota do estado";
         var (temNome, temCodigo) = (palpite.Colunas.ContainsKey(Campo.Nome), palpite.Colunas.ContainsKey(Campo.Codigo));
         var tudoDespesa = palpite.Titulo >= 0 && Palpite.Palavras(Na(linhas[palpite.Titulo], Campo.Nome)).FirstOrDefault()?.StartsWith("despesa", StringComparison.Ordinal) == true;
@@ -203,7 +209,11 @@ public static partial class Conferidor
             {
                 problemas.Add("alíquota zero. Se for substituição tributária, o programa não calcula.");
             }
-            conferidas.Add(Conferida(problemas.Count > 0 ? SituacaoDaLinha.Aviso : SituacaoDaLinha.Certa, lida) with { EraFracao = fracao && !comSinal && aliquota is > 0 });
+            if (doPreco is not null)
+            {
+                problemas.Add(doPreco);
+            }
+            conferidas.Add(Conferida(problemas.Count > 0 ? SituacaoDaLinha.Aviso : SituacaoDaLinha.Certa, lida) with { EraFracao = fracao && !comSinal && aliquota is > 0, DaColuna = doPreco });
         }
         return conferidas;
     }
