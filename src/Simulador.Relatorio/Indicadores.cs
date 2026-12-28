@@ -25,6 +25,14 @@ public sealed record Indicador(Medida Medida, string Titulo, decimal Valor, deci
     /// <summary>Até dois centavos é arredondamento, não mudança.</summary>
     public const decimal Tolerancia = 0.02m;
 
+    /// <summary>No Simples, os arredondamentos dos produtos se somam: abaixo disto a diferença ainda é arredondamento. Zero nos outros.</summary>
+    public decimal Arredondamento { get; init; }
+
+    public bool EhArredondamento(decimal diferenca) => Math.Abs(diferenca) <= Tolerancia || Math.Abs(diferenca) < Arredondamento;
+
+    /// <summary>Muda só nos centavos do Simples: não se diz "a mais" nem "a menos".</summary>
+    public bool QuaseIgual => Valor != Hoje && Math.Abs(Valor - Hoje) < Arredondamento;
+
     public Referencia Referencia { get; init; } = Referencia.DeHoje;
 
     /// <summary>De que o valor é feito, quando ele se divide em camadas. Sem partes, o gráfico mostra a diferença contra hoje.</summary>
@@ -38,7 +46,7 @@ public sealed record Indicador(Medida Medida, string Titulo, decimal Valor, deci
 
     /// <summary>Nulo quando não há o que mostrar: sem imposto nenhum, ou igual a hoje em todos os períodos.</summary>
     public GeometriaDePontos? Geometria(int linhas) => Partes is null
-        ? Serie.All(v => Math.Abs(v.Valor - Hoje) <= Tolerancia) ? null : GeometriaDePontos.Diferencas(Serie, Hoje, linhas)
+        ? Serie.All(v => EhArredondamento(v.Valor - Hoje)) ? null : GeometriaDePontos.Diferencas(Serie, Hoje, linhas)
         : Hoje == 0 && Serie.All(v => v.Valor == 0) ? null : GeometriaDePontos.Empilhar(Partes, Hoje, linhas);
 }
 

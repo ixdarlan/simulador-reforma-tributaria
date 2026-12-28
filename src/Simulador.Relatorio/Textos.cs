@@ -190,9 +190,13 @@ public static partial class Textos
         _ => $"{Numero(-diferenca)} a menos {referencia.QueEla}",
     };
 
+    /// <summary>O número num período contra o de hoje, sem chamar de perda o que é centavo de arredondamento.</summary>
+    public static string Contra(Indicador i, decimal valor) =>
+        valor != i.Hoje && Math.Abs(valor - i.Hoje) < i.Arredondamento ? $"quase {i.Referencia.Igual}" : Contra(i.Referencia, valor - i.Hoje);
+
     /// <summary>Uma coluna do gráfico para o leitor de tela, na ordem em que os olhos leem.</summary>
     public static string DoNumero(Indicador i, bool noGrafico) =>
-        $"{i.Titulo}, {Numero(i.Valor)}, {Contra(i.Referencia, i.Valor - i.Hoje)}.{(noGrafico ? " Mostrado no gráfico." : "")}";
+        $"{i.Titulo}, {Numero(i.Valor)}, {Contra(i, i.Valor)}.{(noGrafico ? " Mostrado no gráfico." : "")}";
 
     /// <summary>O que o leitor de tela diz em cada coluna do gráfico.</summary>
     public static string DaColuna(Indicador i, string periodo)
@@ -200,7 +204,7 @@ public static partial class Textos
         var v = i.Serie.First(x => x.Periodo == periodo);
         var partes = (i.Partes?.First(s => s.Periodo == periodo).Partes ?? []).Where(p => p.Valor > 0)
             .Select(p => $"{(p.Camada == Camada.ImpostosDeHoje ? Minusculo(p.Camada.Nome()) : p.Camada.Nome())} {Numero(p.Valor)}").ToList();
-        return $"{Maiusculo(Longo(periodo))}. {i.Titulo} {Numero(v.Valor)}{(partes.Count > 1 ? $": {string.Join(", ", partes)}" : "")}. {Maiusculo(Contra(i.Referencia, v.Valor - i.Hoje))}.{(v.Projecao ? " Projeção." : "")}";
+        return $"{Maiusculo(Longo(periodo))}. {i.Titulo} {Numero(v.Valor)}{(partes.Count > 1 ? $": {string.Join(", ", partes)}" : "")}. {Maiusculo(Contra(i, v.Valor))}.{(v.Projecao ? " Projeção." : "")}";
     }
 
     /// <summary>A frase no lugar do gráfico quando nada muda.</summary>

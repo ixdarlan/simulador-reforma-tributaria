@@ -99,7 +99,7 @@ public static partial class PaginasDaEmpresa
         {
             var (hoje, agora) = (bens.Sum(b => Bem(b, CalculoHoje.Id).Custo), bens.Sum(b => Bem(b, periodo).Custo));
             var nome = bens.Count == 1 ? $"{bens[0].Nome} custa" : $"As {bens.Count} máquinas custam";
-            return $"{nome} {Reais(agora)} em {Quando(m)}, depois do crédito: {(Igual(agora - hoje) ? "o mesmo que hoje" : $"{AMais(agora - hoje)} que hoje")}.";
+            return $"{nome} {Reais(agora)} em {Quando(m)}, depois do crédito: {(Mesmo(c, agora - hoje) is { } mesmo ? $"{mesmo} que hoje" : $"{AMais(agora - hoje)} que hoje")}.";
         }
     }
 
@@ -117,10 +117,10 @@ public static partial class PaginasDaEmpresa
         var quem = compra ? "para o fornecedor" : "";
         string DeSobra(decimal x) => $"{(quem.Length > 0 ? "sobram " + quem : "sobram")} {Reais(Math.Abs(x))} a {(x > 0 ? "menos" : "mais")}";
         var resposta = Igual(menos) && Igual(mais) ? $"O preço combinado aguenta {ate}: nada muda."
-            : v.PrecoTravado ? $"Com o preço travado, {DeSobra(menos)} {ate}."
-            : Igual(mais) ? $"Com os impostos somados ao preço, {(compra ? "você paga" : "o cliente paga")} o mesmo {ate}."
+            : v.PrecoTravado ? $"Com o preço travado, {(Arredondado(c, menos) ? $"sobra quase o mesmo{(compra ? " " + quem : "")}" : DeSobra(menos))} {ate}."
+            : Mesmo(c, mais) is { } pago ? $"Com os impostos somados ao preço, {(compra ? "você paga" : "o cliente paga")} {pago} {ate}."
             : $"Com os impostos somados ao preço, {(compra ? "você paga" : "o cliente paga")} {AMais(mais)} {ate}.";
-        var complemento = Igual(mais) ? ""
+        var complemento = Arredondado(c, mais) ? ""
             : !v.PrecoTravado ? compra ? "O fornecedor não perde: o contrato repassa o imposto." : "A empresa não perde: o contrato repassa o imposto."
             : mais < 0 ? $"Para sobrar o mesmo, o preço poderia cair {Reais(-mais)} no período."
             : compra ? $"Para ele, sobrar o mesmo pede {Reais(mais)} a mais no período. Conte com um pedido de reajuste."
