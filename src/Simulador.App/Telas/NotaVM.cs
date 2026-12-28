@@ -138,14 +138,29 @@ public sealed class NotaVM : Observavel
     public bool TemSobraDoRaioX => _achados.Count > MaximoDeLinhas;
 
     /// <summary>Lê o arquivo fora da linha da janela. O que der errado fica em <see cref="Erro"/>, e a nota anterior sai.</summary>
-    public Task Abrir(string caminho)
+    public Task Abrir(string caminho) => Trocar(
+        () =>
+        {
+            using var arquivo = File.OpenRead(caminho);
+            return LeitorDaNfe.Ler(arquivo);
+        },
+        daPasta: false);
+
+    /// <summary>Uma nota que já foi lida na pasta, e continua só na memória.</summary>
+    public Task Mostrar(NotaFiscal nota) => Trocar(() => nota, daPasta: true);
+
+    /// <summary>A nota aberta veio do Raio X das notas da pasta, e dá para voltar à lista.</summary>
+    public bool DaPasta { get; private set; }
+
+    private Task Trocar(Func<NotaFiscal> ler, bool daPasta)
     {
         _cancelar.Cancel();
         _cancelar = new();
-        return Conta = Ler(caminho, _cancelar.Token);
+        DaPasta = daPasta;
+        return Conta = Ler(ler, _cancelar.Token);
     }
 
-    private async Task Ler(string caminho, CancellationToken cancelar)
+    private async Task Ler(Func<NotaFiscal> ler, CancellationToken cancelar)
     {
         (Nota, Calculada, Erro, Ocupada, Quadros, Fora, Avisos) = (null, null, "", true, [], [], []);
         (ResumoDoRaioX, _achados) = ("", []);
@@ -154,8 +169,7 @@ public sealed class NotaVM : Observavel
         {
             var (nota, raioX) = await Task.Run(() =>
             {
-                using var arquivo = File.OpenRead(caminho);
-                var lida = LeitorDaNfe.Ler(arquivo);
+                var lida = ler();
                 return (lida, RaioXDaNota.Conferir(lida, _tabelas));
             }, cancelar);
             cancelar.ThrowIfCancellationRequested();

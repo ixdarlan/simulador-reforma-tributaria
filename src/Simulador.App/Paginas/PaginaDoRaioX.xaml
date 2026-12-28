@@ -1,0 +1,44 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaDoRaioX"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource Titulo}" Text="Raio X das notas da pasta" />
+                <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" Text="Revisa, como foram emitidas, as notas somadas na página Importar. A repetida, a cancelada, a que a Sefaz não autorizou e a de teste ficam de fora. Nas compras, quem corrige a nota é quem emitiu." />
+
+                <StackPanel Visibility="{Binding SemNotas, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Some antes uma pasta de notas." />
+                    <Button x:Name="BotaoImportar" Margin="{StaticResource Acima8}" HorizontalAlignment="Left" Content="Ir para Importar" Click="Importar" />
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding TemNotas, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Conferindo..." Visibility="{Binding Ocupada, Converter={StaticResource Ver}}" />
+                    <TextBlock x:Name="Resumo" Style="{StaticResource Trecho}" Margin="{StaticResource Acima12}" TextWrapping="Wrap" Text="{Binding Resumo, Mode=OneWay}" />
+
+                    <ItemsControl x:Name="Notas" ItemsSource="{Binding Notas, Mode=OneWay}" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="{StaticResource RespiroDaBarra}" AutomationProperties.Name="{Binding Titulo}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Titulo, Mode=OneWay}" />
+                                        <ItemsControl ItemsSource="{Binding Frases, Mode=OneWay}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" Text="{Binding Mode=OneWay}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Style="{StaticResource Ligacao}" HorizontalAlignment="Left" Content="Abrir a nota" Click="Abrir" AutomationProperties.Name="{Binding Titulo, StringFormat='Abrir: {0}'}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Sobra, Mode=OneWay}" Visibility="{Binding TemSobra, Converter={StaticResource Ver}}" />
+                    <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima12}" TextWrapping="Wrap" Text="O Raio X olha o código de cada item pelo NCM, a redução, a base de cálculo, a conta de IBS e CBS e os totais. Não diz se a Sefaz aceita a nota: Difere é para conferir, e não quer dizer nota rejeitada." />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

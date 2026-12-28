@@ -5,6 +5,7 @@
 - **Preço de venda na planilha.** Uma coluna "Preço de venda" ou "Preço de compra", sem dizer que é o total, deixava de avisar que pode ser o preço de uma unidade. Agora cada linha pede conferência, e com uma coluna de quantidade o programa pede a coluna do total.
 - No Simples, uma diferença de centavos deixa de aparecer como "a menos".
 - Uma coluna só "Preço", sem quantidade, continua entrando como o valor do mês, e a janela da planilha agora avisa para conferir ou trocar a coluna.
+- **Raio X de todas as notas da pasta.** Depois de somar uma pasta de notas, o botão "Raio X das notas" revisa cada uma e lista as divergências, com o botão que abre a nota. A repetida, a cancelada, a que a Sefaz não autorizou e a de teste ficam de fora.
 
 ## 2.14.0 (2026-12-28)
 
