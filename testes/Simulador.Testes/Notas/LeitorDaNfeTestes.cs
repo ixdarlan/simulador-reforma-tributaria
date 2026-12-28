@@ -82,6 +82,27 @@ public class LeitorDaNfeTestes
         Assert.Null(itens[1].IbsCbs);
     }
 
+    [Theory]
+    [InlineData("302", "A Sefaz denegou o uso desta nota (protocolo 302): ela não vale, e a conta não é feita.")]
+    [InlineData("110", "A Sefaz denegou o uso desta nota (protocolo 110): ela não vale, e a conta não é feita.")]
+    [InlineData("101", "O protocolo diz que esta nota foi cancelada (protocolo 101): ela não vale, e a conta não é feita.")]
+    [InlineData("204", "A Sefaz não autorizou esta nota (protocolo 204): ela não vale, e a conta não é feita.")]
+    [InlineData("x<y", "A Sefaz não autorizou esta nota: ela não vale, e a conta não é feita.")]
+    [InlineData("100", null)]
+    [InlineData("150", null)]
+    [InlineData(null, null)]
+    public void Nota_que_a_Sefaz_recusou_diz_por_que_nao_vale(string? situacao, string? motivo)
+    {
+        // Arrange
+        var xml = Nota(Item(), situacao: situacao?.Replace("<", "&lt;", StringComparison.Ordinal));
+
+        // Act
+        var nota = LeitorDaNfe.Ler(Arquivo(xml));
+
+        // Assert
+        Assert.Equal(motivo, nota.PorQueNaoVale);
+    }
+
     [Fact]
     public void Le_o_CSOSN_de_quem_e_do_Simples()
     {

@@ -163,5 +163,6 @@ public sealed class ContaGuardadaTestes
         public RegraDoPisCofins? RegraDoPisCofins(string? ncm) => T.RegraDoPisCofins(ncm);
         public RegraDoPisCofins? RegraDoPisCofinsPorId(string id) => T.RegraDoPisCofinsPorId(id);
         public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsMonofasico(string tipo, bool menor) => T.PisCofinsMonofasico(tipo, menor);
+        public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsDaBebidaDoSimples() => T.PisCofinsDaBebidaDoSimples();
     }
 }

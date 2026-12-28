@@ -3,6 +3,10 @@
 ## 2.13.0 (em andamento)
 
 - **Pasta de notas: o que era suposto agora é perguntado.** A receita de 12 meses no Simples, o regime do fornecedor que não tem PIS e Cofins na nota e se o fornecedor do Simples é comércio ou indústria viram perguntas. Sem resposta, a tabela diz o que foi suposto. O anexo do fornecedor do Simples passa a sair do CFOP (produção própria é o II, e não mais sempre o I), o que muda o crédito dessas compras.
+- A conta somada das notas deixa de falar em EFD e em benefício, e diz que veio das notas.
+- No Comparar, a bebida fria comprada no atacado passa a dar o crédito de PIS e Cofins, e o aviso pede também se quem compra é fabricante.
+- **Nota denegada ou recusada.** A página Nota fiscal passa a dizer que a Sefaz não autorizou a nota, com o código do protocolo, e não faz a conta. Antes, uma nota denegada aparecia como "sem protocolo" e era calculada.
+- **Conferência da pasta de notas.** "Vendas pelas notas" passa a dizer que compara a soma dos itens com o total das notas, e não o que entrou na conta.
 
 ## 2.12.0 (2026-12-27)
 

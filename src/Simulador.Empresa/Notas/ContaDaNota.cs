@@ -277,6 +277,7 @@ public static class ContaDaNota
     }
 
     // O que a nota declara é o PIS e a Cofins de hoje: a marca "operacao" impede a regra do produto de trocar.
+    // O ".nota" separa da EFD, para a tela não citar um arquivo que a pessoa não importou.
     private static TributosDeHoje PisCofins(Operacao op, ItemDaNota i, ITabelas t)
     {
         if (op.Vendedor == RegimeVendedor.SimplesNacional)
@@ -284,7 +285,7 @@ public static class ContaDaNota
             // Vai dentro do DAS. Da nota só interessa se quem vende diz que o produto é monofásico, quando o código não responde.
             return i.CstDoPis == "04" && t.RegraDoPisCofins(op.Produto) is { Confirmar: true } regra ? op.Hoje with { RegraDoPisCofins = regra.Id } : op.Hoje;
         }
-        var declarado = op.Hoje with { RegraDoPisCofins = "operacao" };
+        var declarado = op.Hoje with { RegraDoPisCofins = "operacao.nota" };
         if (i is { Pis: 0, Cofins: 0 })
         {
             // Sem alíquota e sem um CST que diga por quê, vale a regra do produto.

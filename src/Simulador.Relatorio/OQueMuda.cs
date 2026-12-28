@@ -62,7 +62,7 @@ public static class OQueMuda
                 PisCofinsHoje.ZeroComCorte => "zero com o corte",
                 _ => $"{FormatoBr.Porcento(o.Hoje.PisInformado)} e {FormatoBr.Porcento(o.Hoje.CofinsInformado)}",
             }),
-            (DeOndeVemOPisCofins, o => o.Simples is not null ? null : o.Hoje.RegraDoPisCofins?.Split('.')[0] switch
+            (DeOndeVemOPisCofins, o => o.Simples is not null ? null : o.Hoje.RegraDoPisCofins == "operacao.nota" ? "como na nota" : o.Hoje.RegraDoPisCofins?.Split('.')[0] switch
             {
                 null => "pela regra do produto",
                 "manual" => "escolhido à mão",

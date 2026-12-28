@@ -183,7 +183,13 @@ public static class RascunhoDasNotas
             avisos.Add(new("cancelamento", "O XML da nota não mostra se ela foi cancelada depois. Ponha na pasta os XML de cancelamento, ou confira no seu emissor."));
         }
         List<Conferencia> conferencias = separadas.Vendas.Count == 0 ? []
-            : [new("Vendas pelas notas", mes.NosItens, mes.NasNotas, "O total de alguma nota não é a soma dos itens dela.")];
+            : [new("Vendas pelas notas", mes.NosItens, mes.NasNotas, "O total de alguma nota não é a soma dos itens dela.")
+            {
+                // Soma as notas de todos os meses, com o que ficou fora: não é o que a conta usa.
+                RotuloDaConta = "Soma dos itens",
+                RotuloDoArquivo = "Total das notas",
+                SeBate = "Confere: os itens somam o total das notas. São todas as notas de venda lidas, com o que ficou fora, e não o que entrou na conta.",
+            }];
         return new(e, itens, perguntas, conferencias, avisos);
     }
 }

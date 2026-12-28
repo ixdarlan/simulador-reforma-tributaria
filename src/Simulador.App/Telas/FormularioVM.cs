@@ -100,7 +100,7 @@ public sealed class FormularioVM : Observavel
     private TipoDeRevenda? _revenda;
     private readonly IdentificacaoVM? _relatorio;
     private AtividadeDoComprador? _atividade;
-    private (string? Regra, bool DaEfd, IReadOnlyList<Opcao<EscolhaDoPisCofins>> Lista)? _escolhasDoPisCofins;
+    private (string? Regra, string? DaEfd, IReadOnlyList<Opcao<EscolhaDoPisCofins>> Lista)? _escolhasDoPisCofins;
     private ServicoSemIss? _semIss;
     private string _origem = "SP", _destino = "SP", _textoDaBusca = "";
     private ProdutoEncontrado? _produto;
@@ -448,9 +448,9 @@ public sealed class FormularioVM : Observavel
         get
         {
             var regra = RegraDoProduto;
-            if (_escolhasDoPisCofins is not { } feita || feita.Regra != regra?.Id || feita.DaEfd != (_daEfd is not null))
+            if (_escolhasDoPisCofins is not { } feita || feita.Regra != regra?.Id || feita.DaEfd != _daEfd?.Marca)
             {
-                _escolhasDoPisCofins = feita = (regra?.Id, _daEfd is not null, ListarEscolhas(regra));
+                _escolhasDoPisCofins = feita = (regra?.Id, _daEfd?.Marca, ListarEscolhas(regra));
             }
             return feita.Lista;
         }
@@ -935,7 +935,8 @@ public sealed class FormularioVM : Observavel
         }
         if (_daEfd is not null)
         {
-            lista.Add(new(EscolhaDoPisCofins.ComoNaEfd, "Como na EFD", "O que o arquivo declarou, sem passar por cima da lei"));
+            var daNota = _daEfd.Value.Marca == "operacao.nota";
+            lista.Add(new(EscolhaDoPisCofins.ComoNaEfd, daNota ? "Como na nota" : "Como na EFD", $"O que {(daNota ? "a nota" : "o arquivo")} declarou, sem passar por cima da lei"));
         }
         lista.AddRange(OpcoesDePisCofins.Select(o => new Opcao<EscolhaDoPisCofins>(Enum.Parse<EscolhaDoPisCofins>($"{o.Valor}"), o.Nome, o.Detalhe)));
         return lista;

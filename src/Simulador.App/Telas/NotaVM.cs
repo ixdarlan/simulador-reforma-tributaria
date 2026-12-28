@@ -159,6 +159,13 @@ public sealed class NotaVM : Observavel
                 return (lida, RaioXDaNota.Conferir(lida, _tabelas));
             }, cancelar);
             cancelar.ThrowIfCancellationRequested();
+            // Nota denegada ou recusada não mostra número nenhum: não houve venda.
+            if (nota.PorQueNaoVale is { } motivo)
+            {
+                (Erro, Ocupada) = (motivo, false);
+                Avisar("");
+                return;
+            }
             (ResumoDoRaioX, _achados) = (raioX.Resumo, raioX.Achados);
             var sugeridas = RespostasDaNota.Sugeridas(nota);
             Nota = nota;

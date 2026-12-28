@@ -47,6 +47,38 @@ public class SomaDasNotasTestes
     }
 
     [Fact]
+    public void A_empresa_somada_das_notas_nao_fala_em_EFD_nem_em_beneficio()
+    {
+        // Arrange: a panela paga o PIS e a Cofins comuns, e a cerveja com ST fica fora.
+        var comSt = Item(2, "Cerveja", "22030000", cfop: "5405", valor: 50, icms: "<ICMS60><orig>0</orig><CST>60</CST></ICMS60>");
+        var m = Somar(Venda(1, Item() + comSt, total: 650));
+        var contas = new ContasDaEmpresa(m.Empresa, new Hipoteses(), Casos.Tabelas);
+
+        // Act
+        var avisos = PaginasDaEmpresa.Avisos(contas);
+        var visaoGeral = PaginasDaEmpresa.VisaoGeral(contas, "2027-03");
+
+        // Assert
+        Assert.Contains(avisos, a => a.StartsWith("As notas trouxeram R$ 50,00 por mês de vendas com ICMS-ST", StringComparison.Ordinal));
+        Assert.All(avisos.Append(visaoGeral.Limite), a =>
+        {
+            Assert.DoesNotContain("EFD", a);
+            Assert.DoesNotContain("benefício daquela venda", a);
+        });
+    }
+
+    [Fact]
+    public void Pis_e_Cofins_diferentes_do_comum_sao_ditos_como_da_nota()
+    {
+        var zerada = Item(pis: SemPisCofins, cofins: SemCofins);
+        var contas = new ContasDaEmpresa(Somar(Venda(1, zerada, total: 600)).Empresa, new Hipoteses(), Casos.Tabelas);
+
+        var aviso = Assert.Single(PaginasDaEmpresa.Avisos(contas), a => a.Contains("PIS e a Cofins são os", StringComparison.Ordinal));
+
+        Assert.Equal("Panela: O PIS e a Cofins são os da nota fiscal: valem para aquela venda, e não para o produto.", aviso);
+    }
+
+    [Fact]
     public void Devolucao_abate_do_mesmo_produto()
     {
         var m = Somar(Venda(1), Venda(2), DoCliente(3, Item(cfop: "5202"), 600));
