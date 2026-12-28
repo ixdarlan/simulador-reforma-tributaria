@@ -100,6 +100,7 @@ internal static class Casos
         public RegraDoPisCofins? RegraDoPisCofins(string? ncm) => Tabelas.RegraDoPisCofins(ncm);
         public RegraDoPisCofins? RegraDoPisCofinsPorId(string id) => Tabelas.RegraDoPisCofinsPorId(id);
         public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsMonofasico(string tipo, bool menor) => Tabelas.PisCofinsMonofasico(tipo, menor);
+        public (Parametro<decimal> Pis, Parametro<decimal> Cofins) PisCofinsDaBebidaDoSimples() => Tabelas.PisCofinsDaBebidaDoSimples();
         public Parametro<decimal> Pis(RegimeVendedor regime, PisCofinsHoje modo) => Tabelas.Pis(regime, modo);
         public Parametro<decimal> Cofins(RegimeVendedor regime, PisCofinsHoje modo) => Tabelas.Cofins(regime, modo);
         public TabelaDoSimples Simples(AnexoSimples anexo, Periodo p) => Tabelas.Simples(anexo, p);

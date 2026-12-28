@@ -314,6 +314,30 @@
       "fontes": [
         "l13097"
       ]
+    },
+    {
+      "id": "pis.creditoBebidaDoSimples.2026",
+      "valor": "0.38",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "interpretacao",
+      "regra": "Crédito sobre o valor da nota de bebida fria comprada de fornecedor do Simples, por atacadista ou fabricante",
+      "fontes": [
+        "l13097"
+      ]
+    },
+    {
+      "id": "cofins.creditoBebidaDoSimples.2026",
+      "valor": "1.6",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2027-02-28",
+      "situacao": "interpretacao",
+      "regra": "Crédito sobre o valor da nota de bebida fria comprada de fornecedor do Simples, por atacadista ou fabricante",
+      "fontes": [
+        "l13097"
+      ]
     }
   ]
 }

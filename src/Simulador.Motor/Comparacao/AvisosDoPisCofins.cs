@@ -50,7 +50,7 @@ internal static class AvisosDoPisCofins
     /// <summary>O que o crédito mostrado a quem compra de fornecedor do Simples deixa em dúvida.</summary>
     public static IEnumerable<Aviso> DoCredito(Operacao op, Hipoteses h, ITabelas t)
     {
-        if (op is not { Tipo: TipoOperacao.Mercadoria, Vendedor: RegimeVendedor.SimplesNacional, Comprador: TipoComprador.LucroReal, CompradorRevende: true }
+        if (op is not { Tipo: TipoOperacao.Mercadoria, Vendedor: RegimeVendedor.SimplesNacional, Comprador: TipoComprador.LucroReal or TipoComprador.LucroPresumido, CompradorRevende: true }
             || op.Creditos?.PisCofins is not null || t.RegraDoPisCofins(op.Produto) is not { Tipo: { } tipo } regra)
         {
             yield break;
@@ -59,14 +59,15 @@ internal static class AvisosDoPisCofins
         if (regra.Confirmar && op.Hoje.RegraDoPisCofins != regra.Id)
         {
             // "manual" é o Não de quem respondeu: o produto não é da lista, e o crédito não está em dúvida.
-            if (op.Hoje.RegraDoPisCofins != PisCofinsDeHoje.Manual)
+            // Os 9,25% só existem no Lucro Real.
+            if (op.Comprador == TipoComprador.LucroReal && op.Hoje.RegraDoPisCofins != PisCofinsDeHoje.Manual)
             {
                 yield return new("simples-monofasico-credito", $"Se o produto é mesmo monofásico, quem compra para revender não toma os 9,25% de PIS e Cofins até {mes}: o custo mostrado está a menos.");
             }
         }
-        else if (tipo == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador is null or AtividadeDoComprador.Atacado)
+        else if (tipo == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador is null)
         {
-            yield return new("simples-monofasico-atacado", $"Se quem compra é atacadista de bebidas, ele tem um crédito de PIS e Cofins (Lei 13.097, art. 30) que o programa ainda não calcula na compra de quem é do Simples: o custo pode estar a mais até {mes}.");
+            yield return new("simples-monofasico-atacado", $"Bebida fria de fornecedor do Simples dá crédito de 1,98% de PIS e Cofins a quem é atacadista ou fabricante (Lei 13.097, arts. 30 e 31). Responda se quem compra é atacado ou varejo: sem a resposta, a conta não credita, e o custo pode estar a mais até {mes}.");
         }
     }
 

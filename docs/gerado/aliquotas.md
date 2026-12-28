@@ -2,7 +2,7 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-27. São 178 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-27. São 180 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 
@@ -107,6 +107,8 @@ Tabelas de 2026-12-27. São 178 valores, cada um com vigência, situação e fon
 | `cofins.mono.bebidasFrias.2026` | 10,68% | 01/01/2026 | 28/02/2027 | oficial | Bebidas frias vendidas a fabricante ou atacadista | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
 | `pis.mono.bebidasFriasMenor.2026` | 1,86% | 01/01/2026 | 28/02/2027 | oficial | Bebidas frias vendidas a varejista ou consumidor | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
 | `cofins.mono.bebidasFriasMenor.2026` | 8,54% | 01/01/2026 | 28/02/2027 | oficial | Bebidas frias vendidas a varejista ou consumidor | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
+| `pis.creditoBebidaDoSimples.2026` | 0,38% | 01/01/2026 | 28/02/2027 | interpretação | Crédito sobre o valor da nota de bebida fria comprada de fornecedor do Simples, por atacadista ou fabricante | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
+| `cofins.creditoBebidaDoSimples.2026` | 1,6% | 01/01/2026 | 28/02/2027 | interpretação | Crédito sobre o valor da nota de bebida fria comprada de fornecedor do Simples, por atacadista ou fabricante | [Lei 13.097/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm) |
 
 ## Simples Nacional
 
