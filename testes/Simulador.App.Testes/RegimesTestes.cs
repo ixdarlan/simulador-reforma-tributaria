@@ -112,6 +112,19 @@ public sealed class RegimesTestes
         Assert.Equal(Presuncao.Carga, vm.Empresa.Dados!.Grupos.Single(g => g.Id == venda.Id).Presuncao);
     });
 
+    [Theory]
+    [InlineData(null, "Sem resposta")]
+    [InlineData(AtividadeDoServico.Carga, "Como antes: transporte de carga")]
+    [InlineData(AtividadeDoServico.Hospitalar, "Como antes: hospitalar")]
+    public void A_caixa_da_venda_diz_a_resposta_antiga_que_a_conta_usa(AtividadeDoServico? antiga, string opcao)
+    {
+        var venda = new Grupo("s", "Frete", Area.Vendas, new Operacao { Tipo = TipoOperacao.Servico, Valor = 1000, Vendedor = RegimeVendedor.LucroPresumido, Comprador = TipoComprador.LucroReal, Origem = "SP", Destino = "SP", Hoje = new() });
+
+        var caixa = new PresuncaoDaVendaVM(venda, antiga, (_, _) => { });
+
+        Assert.Equal((0, opcao), (caixa.Resposta, caixa.Opcoes[0].Nome));
+    }
+
     [Fact]
     public void Desfazer_na_pagina_tira_a_resposta() => Palco.Abrir(1280, (vm, _) =>
     {
