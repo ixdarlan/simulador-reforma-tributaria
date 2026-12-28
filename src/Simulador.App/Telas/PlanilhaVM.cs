@@ -217,6 +217,9 @@ public sealed class PlanilhaVM : Observavel
 
     public PassoDaPlanilha Passo { get; private set; }
 
+    /// <summary>A leitura ou a conferência em andamento, ou a última.</summary>
+    public Task Conta { get; private set; } = Task.CompletedTask;
+
     public bool Lendo => Passo == PassoDaPlanilha.Ler && !TemErro;
 
     public bool NasColunas => Passo == PassoDaPlanilha.Colunas;
@@ -248,7 +251,7 @@ public sealed class PlanilhaVM : Observavel
         {
             if (value >= 0 && value < Abas.Count && Mudar(ref _qualAba, value))
             {
-                _ = LerAba(value);
+                Conta = LerAba(value);
             }
         }
     }
@@ -360,7 +363,7 @@ public sealed class PlanilhaVM : Observavel
         {
             if (Mudar(ref _comOcultas, value))
             {
-                _ = Conferir(_todas.Where(l => l.Entra != l.Linha.Entra).ToDictionary(l => l.Numero, l => l.Entra));
+                Conta = Conferir(_todas.Where(l => l.Entra != l.Linha.Entra).ToDictionary(l => l.Numero, l => l.Entra));
             }
         }
     }
@@ -400,10 +403,10 @@ public sealed class PlanilhaVM : Observavel
         return Abrir(Path.GetFileName(caminho), () => new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
     }
 
-    internal async Task Abrir(string nome, Func<Stream> abrir)
+    internal Task Abrir(string nome, Func<Stream> abrir)
     {
         (NomeDoArquivo, EhArquivo) = (nome, true);
-        await Ler(cancelar =>
+        return Conta = Ler(cancelar =>
         {
             using var arquivo = abrir();
             var planilha = ArquivoDePlanilha.Abrir(arquivo);
@@ -445,7 +448,7 @@ public sealed class PlanilhaVM : Observavel
         {
             return;
         }
-        await Conferir();
+        await (Conta = Conferir());
     }
 
     public void Voltar()
