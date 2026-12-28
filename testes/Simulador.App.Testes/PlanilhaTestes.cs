@@ -120,6 +120,24 @@ public sealed class PlanilhaTestes : IDisposable
     });
 
     [Fact]
+    public void Preco_sozinho_abre_a_janela_e_avisa() => ComEmpresa((vm, _) =>
+    {
+        // Arrange
+        const string SoPreco = "Produto\tNCM\tPreço\nCopo\t3924.10.00\t10,00";
+        var lista = vm.Empresa.Vendas.DaPlanilha();
+        var p = new PlanilhaVM(lista, vm.Arquivo.Colunas);
+
+        // Act
+        var pede = PlanilhaVM.PedeConferir(lista, SoPreco);
+        Esperar(p.Colar(SoPreco));
+        Esperar(p.Seguir());
+
+        // Assert
+        Assert.True(pede);
+        Assert.StartsWith("Li \"Preço\" como o valor do mês", p.Alertas, StringComparison.Ordinal);
+    });
+
+    [Fact]
     public void Sem_saber_qual_e_o_valor_pergunta() => ComEmpresa((vm, _) =>
     {
         var p = Aberta(vm, vm.Empresa.Vendas.DaPlanilha(), "Produto;Qtde;Preço;Soma\nCopo;2;10,00;20,00\n");
