@@ -107,19 +107,21 @@ public sealed class NotasDoMesNaTelaTestes : IDisposable
 
             // Act
             vm.Importar.Usar();
-            vm.IrAPagina(Pagina.Compras);
-            Palco.Assentar();
+            bool Visivel(string nome, Pagina pagina)
+            {
+                vm.IrAPagina(pagina);
+                Palco.Assentar();
+                return Palco.Dentro<TextBlock>(janela.Conteudo).Any(t => t.Name == nome && t.IsVisible);
+            }
 
-            // Assert
-            bool Visivel(string nome) => Palco.Dentro<TextBlock>(janela.Conteudo).Any(t => t.Name == nome && t.IsVisible);
-            Assert.True(Visivel("ReceitaSuposta"));
-            Assert.True(Visivel("Suposto"));
+            // Assert: a empresa fica na Visão geral, e cada compra, em Compras.
+            Assert.True(Visivel("ReceitaSuposta", Pagina.VisaoGeral));
+            Assert.True(Visivel("Suposto", Pagina.Compras));
             Assert.Equal("Suposto nas notas, sem você dizer: o regime do fornecedor. Confira.", vm.Empresa.Compras.Escolhido!.Suposto);
 
             vm.Empresa.Receita12Meses = "900.000,00";
             vm.Empresa.EmDia();
-            Palco.Assentar();
-            Assert.False(Visivel("ReceitaSuposta"));
+            Assert.False(Visivel("ReceitaSuposta", Pagina.VisaoGeral));
         });
     }
 
