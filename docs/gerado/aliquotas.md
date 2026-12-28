@@ -2,7 +2,7 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-27. São 174 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-27. São 178 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 
@@ -204,6 +204,10 @@ Tabelas de 2026-12-27. São 174 valores, cada um com vigência, situação e fon
 | `encargos.presumidoCsllPassageiros.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: transporte de passageiros | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
 | `encargos.presumidoIrpjHospitalar.2026` | 8% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: serviço hospitalar (sociedade empresária, normas da Anvisa) | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
 | `encargos.presumidoCsllHospitalar.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: serviço hospitalar (sociedade empresária, normas da Anvisa) | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoIrpjCombustivel.2026` | 1,6% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para o IRPJ: revenda de combustível para consumo | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoCsllCombustivel.2026` | 12% | 01/01/2026 | 31/12/2033 | oficial | Presunção do lucro para a CSLL: revenda de combustível para consumo | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoIrpjConstrucao.2026` | 8% | 01/01/2026 | 31/12/2033 | interpretação | Construção por empreitada com todos os materiais (IN RFB 1.700/2017, art. 33) | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
+| `encargos.presumidoCsllConstrucao.2026` | 12% | 01/01/2026 | 31/12/2033 | interpretação | Construção por empreitada com todos os materiais (IN RFB 1.700/2017, art. 34) | [Lei 9.249/1995](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm) |
 | `encargos.limiteDoAcrescimo.2026` | 5.000.000,00 R$ | 01/01/2026 | 31/12/2033 | oficial | Receita no ano acima da qual a presunção aumenta | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm); [LC 239/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp239.htm) |
 | `encargos.acrescimoIrpj.2026` | 10% | 01/01/2026 | 31/12/2026 | oficial | Acréscimo na presunção do IRPJ, sobre a receita acima do limite | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm); [LC 239/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp239.htm) |
 | `encargos.acrescimoIrpj.2027` | 20% | 01/01/2027 | 31/12/2033 | oficial | Acréscimo na presunção do IRPJ, sobre a receita acima do limite | [LC 224/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm); [LC 239/2026](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp239.htm) |

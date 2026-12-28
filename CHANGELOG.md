@@ -1,5 +1,11 @@
 # Mudanças
 
+## 2.12.0 (em andamento)
+
+- Em Regimes ano a ano, cada venda de serviço pode ter a sua presunção no Lucro Presumido (transporte, hospitalar, construção com o material), e a venda que pode ser de combustível para consumo pergunta se é: sendo, o IRPJ usa 1,6%.
+- Serviço com receita de até R$ 120.000,00 no ano avisa dos 16% e não conclui contra o Presumido.
+- O aviso do prazo do "Simples por fora" traz as datas confirmadas em fonte oficial.
+
 ## 2.11.0 (2026-12-27)
 
 Confere a nota fiscal com o Raio X, soma IRPJ, CSLL e CPP à comparação de regimes ano a ano e melhora legendas e áreas de clique.

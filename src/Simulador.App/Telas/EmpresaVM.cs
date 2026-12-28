@@ -70,7 +70,6 @@ public sealed class EmpresaVM : Observavel
     private AnexoSimples _anexo;
     // Zero é sem resposta; os outros, o Anexo mais um.
     private int _anexoParaComparar;
-    private int _atividade;
     private bool _desonerada;
     private string _uf = "SP", _campo = "";
     private bool _porFora, _mexeu, _certa = true, _usando;
@@ -278,25 +277,6 @@ public sealed class EmpresaVM : Observavel
 
     public bool Desonerada { get => _desonerada; set => Escolher(ref _desonerada, value); }
 
-    /// <summary>Zero é sem resposta.</summary>
-    public int? AtividadeDoServico
-    {
-        get => _atividade;
-        set
-        {
-            // A lista, ao sair da tela, devolve nulo.
-            if (value is { } atividade)
-            {
-                Escolher(ref _atividade, atividade);
-            }
-        }
-    }
-
-    public static IReadOnlyList<Opcao<int>> AtividadesDoServico { get; } =
-    [
-        new(0, "Falta responder"), new(1, "Serviço em geral"), new(2, "Transporte de carga"), new(3, "Transporte de passageiros"), new(4, "Hospitalar"),
-    ];
-
     public bool PorForaDoDas { get => _porFora; set => Escolher(ref _porFora, value); }
 
     public bool NoSimples => Regime == RegimeVendedor.SimplesNacional;
@@ -316,6 +296,9 @@ public sealed class EmpresaVM : Observavel
     public IReadOnlyList<FornecedorNoMonofasicoVM> FornecedoresMonofasicos { get; private set; } = [];
 
     public bool TemFornecedoresMonofasicos => FornecedoresMonofasicos.Count > 0;
+
+    /// <summary>As vendas em que a presunção do Lucro Presumido depende de uma resposta.</summary>
+    public IReadOnlyList<PresuncaoDaVendaVM> Presuncoes { get; private set; } = [];
 
     public ErrosDoFormulario Erros => new(_erros);
 
@@ -715,7 +698,8 @@ public sealed class EmpresaVM : Observavel
                 RatFap = rat,
                 Terceiros = terceiros,
                 Desonerada = _desonerada ? true : null,
-                AtividadeDoServico = _atividade > 0 ? (AtividadeDoServico)(_atividade - 1) : null,
+                // A resposta única da 2.11.0 não tem mais caixa: fica como estava, e vale para o serviço sem resposta própria.
+                AtividadeDoServico = guardadas?.AtividadeDoServico,
             };
             return respostas == new EncargosParaComparar() ? null : respostas;
         }
@@ -743,7 +727,6 @@ public sealed class EmpresaVM : Observavel
             _textos[nameof(RatFap)] = Escrito(g?.RatFap, FormatoBr.Aliquota);
             _textos[nameof(Terceiros)] = Escrito(g?.Terceiros, FormatoBr.Aliquota);
             _desonerada = g?.Desonerada == true;
-            _atividade = g?.AtividadeDoServico is { } a ? (int)a + 1 : 0;
             _textos[nameof(ReceitaParaComparar)] = e.SimplesParaComparar is { } r ? FormatoBr.Numero(r.Receita12Meses) : "";
             _textos[nameof(Repasse)] = FormatoBr.Aliquota(e.RepasseDosFornecedores);
             _textos[nameof(Estoque)] = e.Estoque == 0 ? "" : FormatoBr.Numero(e.Estoque);
@@ -776,6 +759,7 @@ public sealed class EmpresaVM : Observavel
         Hipoteses.RevendeMonofasicos = Contas?.Resultado.Avisos.Any(a => a.Codigo == "monofasico-revenda") == true;
         PerguntarOsPapeis();
         PerguntarOsFornecedores();
+        PerguntarAsPresuncoes();
         _historico.Guardar(new(ParaGuardar(), _documento), campo, _relogio());
         Avisar();
         Calculou?.Invoke();
@@ -808,6 +792,28 @@ public sealed class EmpresaVM : Observavel
         {
             caixa.Mostrar(pergunta.Resposta);
         }
+    }
+
+    private void PerguntarAsPresuncoes()
+    {
+        List<Grupo> vendas = [.. (Dados?.Grupos ?? []).Where(g => g.Area == Area.Vendas && (g.Operacao.Tipo == TipoOperacao.Servico || EncargosDoRegime.PodeSerCombustivel(g)))];
+        var iguais = vendas.Select(g => (g.Id, g.Nome, g.Operacao.Tipo)).SequenceEqual(Presuncoes.Select(p => (p.Id, p.Nome, p.Tipo)));
+        if (!iguais)
+        {
+            Presuncoes = [.. vendas.Select(g => new PresuncaoDaVendaVM(g, ResponderPresuncao))];
+            return;
+        }
+        foreach (var (caixa, venda) in Presuncoes.Zip(vendas))
+        {
+            caixa.Mostrar(venda);
+        }
+    }
+
+    private void ResponderPresuncao(string grupo, Presuncao? resposta)
+    {
+        var item = Vendas.Itens.First(i => i.Grupo.Id == grupo);
+        item.Grupo = item.Grupo with { Presuncao = resposta };
+        Mexer("");
     }
 
     private void ResponderFornecedor(string tipo, RespostaDoFornecedor resposta)
@@ -843,6 +849,46 @@ public sealed class EmpresaVM : Observavel
             Avisar();
         }
     }
+}
+
+/// <summary>Uma caixa da página dos regimes: a atividade de uma venda, para a presunção do Lucro Presumido.</summary>
+public sealed class PresuncaoDaVendaVM(Grupo grupo, Action<string, Presuncao?> responder) : Observavel
+{
+    private int _resposta = Valor(grupo);
+
+    public string Id { get; } = grupo.Id;
+
+    public string Nome { get; } = grupo.Nome;
+
+    public TipoOperacao Tipo { get; } = grupo.Operacao.Tipo;
+
+    public string NomeNoLeitor => Tipo == TipoOperacao.Servico ? $"Atividade do serviço {Nome}" : $"{Nome} é combustível para consumo?";
+
+    public IReadOnlyList<Opcao<int>> Opcoes { get; } = grupo.Operacao.Tipo == TipoOperacao.Servico
+        ? [new(0, "Sem resposta"), Opcao(Presuncao.Servico, "Serviço em geral"), Opcao(Presuncao.Carga, "Transporte de carga"),
+            Opcao(Presuncao.Passageiros, "Transporte de passageiros"), Opcao(Presuncao.Hospitalar, "Hospitalar e diagnóstico"),
+            Opcao(Presuncao.Construcao, "Construção com todo o material")]
+        : [new(0, "Sem resposta"), Opcao(Presuncao.Combustivel, "Combustível para consumo"), Opcao(Presuncao.Mercadoria, "Não é combustível")];
+
+    /// <summary>Zero é sem resposta.</summary>
+    public int? Resposta
+    {
+        get => _resposta;
+        set
+        {
+            // A lista, ao sair da tela, devolve nulo.
+            if (value is { } nova && Mudar(ref _resposta, nova))
+            {
+                responder(Id, nova == 0 ? null : (Presuncao)(nova - 1));
+            }
+        }
+    }
+
+    internal void Mostrar(Grupo venda) => Mudar(ref _resposta, Valor(venda), nameof(Resposta));
+
+    private static int Valor(Grupo g) => g.Presuncao is { } p && EncargosDoRegime.Cabe(p, g) ? (int)p + 1 : 0;
+
+    private static Opcao<int> Opcao(Presuncao p, string nome) => new((int)p + 1, nome);
 }
 
 /// <summary>Uma caixa da empresa: o que ela é num tipo de monofásico.</summary>

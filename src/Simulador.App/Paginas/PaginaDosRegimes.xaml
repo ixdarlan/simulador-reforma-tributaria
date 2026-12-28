@@ -41,9 +41,19 @@
                         <TextBox Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Empresa.Terceiros, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Contribuições a terceiros em porcentagem" />
                     </c:Campo>
                     <CheckBox Content="Folha desonerada" IsChecked="{Binding Empresa.Desonerada}" AutomationProperties.Name="Folha de pagamento desonerada" />
-                    <c:Campo Nome="Atividade do serviço" Visibility="{Binding PedeAtividade, Converter={StaticResource Ver}}">
-                        <ComboBox ItemsSource="{x:Static t:EmpresaVM.AtividadesDoServico}" SelectedValue="{Binding Empresa.AtividadeDoServico}" SelectedValuePath="Valor" DisplayMemberPath="Nome" AutomationProperties.Name="Atividade do serviço" />
-                    </c:Campo>
+                    <StackPanel x:Name="Presuncoes" Visibility="{Binding PedePresuncoes, Converter={StaticResource Ver}}">
+                        <TextBlock Style="{StaticResource Trecho}" Text="No Lucro Presumido, cada venda é" />
+                        <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" Text="Hospitalar vale para sociedade empresária que atende às normas da Anvisa." />
+                        <ItemsControl ItemsSource="{Binding Empresa.Presuncoes}" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <c:Campo Nome="{Binding Nome}">
+                                        <ComboBox ItemsSource="{Binding Opcoes}" SelectedValue="{Binding Resposta}" SelectedValuePath="Valor" DisplayMemberPath="Nome" AutomationProperties.Name="{Binding NomeNoLeitor}" />
+                                    </c:Campo>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
 
                 <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Calculando..." Visibility="{Binding Calculando, Converter={StaticResource Ver}}" />

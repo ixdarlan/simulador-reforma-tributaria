@@ -169,6 +169,54 @@
       ]
     },
     {
+      "id": "encargos.presumidoIrpjCombustivel.2026",
+      "valor": "1.6",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para o IRPJ: revenda de combustível para consumo",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoCsllCombustivel.2026",
+      "valor": "12",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "oficial",
+      "regra": "Presunção do lucro para a CSLL: revenda de combustível para consumo",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoIrpjConstrucao.2026",
+      "valor": "8",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "interpretacao",
+      "regra": "Construção por empreitada com todos os materiais (IN RFB 1.700/2017, art. 33)",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
+      "id": "encargos.presumidoCsllConstrucao.2026",
+      "valor": "12",
+      "unidade": "%",
+      "de": "2026-01-01",
+      "ate": "2033-12-31",
+      "situacao": "interpretacao",
+      "regra": "Construção por empreitada com todos os materiais (IN RFB 1.700/2017, art. 34)",
+      "fontes": [
+        "l9249"
+      ]
+    },
+    {
       "id": "encargos.limiteDoAcrescimo.2026",
       "valor": "5000000",
       "unidade": "R$",

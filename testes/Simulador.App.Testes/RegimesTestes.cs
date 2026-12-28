@@ -1,5 +1,6 @@
 using System.Windows.Threading;
 using Simulador.App.Telas;
+using Simulador.Empresa;
 using Simulador.Motor;
 
 namespace Simulador.App.Testes;
@@ -92,6 +93,23 @@ public sealed class RegimesTestes
 
         Assert.Equal("", vm.Empresa.LucroAnual);
         Assert.Equal(RegimeVendedor.LucroPresumido, vm.Empresa.Dados!.Encargos!.RegimeDoLucro);
+    });
+
+    [Fact]
+    public void A_venda_de_servico_pede_a_atividade_e_a_resposta_vai_para_o_grupo() => Palco.Abrir(1280, (vm, _) =>
+    {
+        NaLoja(vm);
+        var venda = vm.Empresa.Dados!.Grupos.First(g => g.Area == Area.Vendas);
+        Assert.False(vm.Regimes.PedePresuncoes);
+
+        vm.Empresa.Vendas.Escolhido = vm.Empresa.Vendas.Itens.First(i => i.Grupo.Id == venda.Id);
+        vm.Empresa.Vendas.Formulario!.Servico = true;
+        Calculada(vm);
+        var caixa = Assert.Single(vm.Empresa.Presuncoes);
+        caixa.Resposta = (int)Presuncao.Carga + 1;
+        Calculada(vm);
+
+        Assert.Equal(Presuncao.Carga, vm.Empresa.Dados!.Grupos.Single(g => g.Id == venda.Id).Presuncao);
     });
 
     [Fact]
