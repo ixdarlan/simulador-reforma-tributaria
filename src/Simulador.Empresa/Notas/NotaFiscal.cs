@@ -27,6 +27,9 @@ public sealed record NotaFiscal
     /// <summary>Quem emite declara que não tem inscrição no ICMS.</summary>
     public bool EmitenteIsento { get; init; }
 
+    /// <summary>Os totais de IBS e CBS que a nota escreveu. Nulo: a nota não traz o grupo.</summary>
+    public TotaisDaReforma? Totais { get; init; }
+
     /// <summary>A nota traz o redutor das compras de governo.</summary>
     public bool CompraDeGoverno { get; init; }
 
@@ -120,6 +123,44 @@ public sealed record IbsCbsDaNota(string Cst, string Classificacao)
 
     /// <summary>O IBS do estado e do município, somados pela nota.</summary>
     public decimal? Ibs { get; init; }
+
+    public ParcelasDaBase Parcelas { get; init; } = new();
+}
+
+/// <summary>O que, além do valor, do frete, do seguro, do desconto e das despesas, muda a base do IBS e da CBS. Em reais.</summary>
+public sealed record ParcelasDaBase
+{
+    public decimal Importacao { get; init; }
+    public decimal Seletivo { get; init; }
+
+    /// <summary>O ICMS do item com o fundo, e o monofásico devido nesta venda.</summary>
+    public decimal Icms { get; init; }
+
+    /// <summary>O DIFAL e o fundo do destino.</summary>
+    public decimal IcmsDoDestino { get; init; }
+
+    public decimal Pis { get; init; }
+    public decimal Cofins { get; init; }
+    public decimal Iss { get; init; }
+
+    /// <summary>Há ICMS desonerado, diferido ou cobrado antes, ou redução da base: o XML não diz quanto sai.</summary>
+    public bool EmAberto { get; init; }
+}
+
+/// <summary>O grupo dos totais de IBS e CBS. Nulo no total que a nota não escreveu.</summary>
+public sealed record TotaisDaReforma
+{
+    public decimal? Base { get; init; }
+    public decimal? IbsUfDiferido { get; init; }
+    public decimal? IbsUfDevolvido { get; init; }
+    public decimal? IbsUf { get; init; }
+    public decimal? IbsMunDiferido { get; init; }
+    public decimal? IbsMunDevolvido { get; init; }
+    public decimal? IbsMun { get; init; }
+    public decimal? Ibs { get; init; }
+    public decimal? CbsDiferido { get; init; }
+    public decimal? CbsDevolvido { get; init; }
+    public decimal? Cbs { get; init; }
 }
 
 /// <param name="Reducao">Zero quando a nota não traz redução.</param>

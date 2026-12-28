@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Xml.Linq;
 
 namespace Simulador.Testes.Notas;
 
@@ -26,12 +27,13 @@ internal static class XmlDeTeste
     public static string Nota(
         string itens, decimal total = 600, int crt = 3, string origem = "SP", string destino = "SP", int modelo = 55,
         int tipo = 1, int finalidade = 1, int consumidorFinal = 1, int indicadorDoDestinatario = 9, int ambiente = 1,
-        string? situacao = "100", string ide = "", string chave = Chave, string emitente = Matriz, string? destinatario = null, string data = "2026-12-26") =>
+        string? situacao = "100", string ide = "", string chave = Chave, string emitente = Matriz, string? destinatario = null, string data = "2026-12-26",
+        string? reforma = null) =>
         $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><nfeProc xmlns=\"{Espaco}\" versao=\"4.00\"><NFe><infNFe Id=\"NFe{chave}\" versao=\"4.00\">"
         + $"<ide><mod>{modelo}</mod><serie>1</serie><nNF>123</nNF><dhEmi>{data}T10:15:00-03:00</dhEmi><tpNF>{tipo}</tpNF>{ide}<tpAmb>{ambiente}</tpAmb><finNFe>{finalidade}</finNFe><indFinal>{consumidorFinal}</indFinal></ide>"
         + $"<emit><CNPJ>{emitente}</CNPJ><xNome>Loja Segredo Ltda</xNome><enderEmit><xLgr>Rua Escondida</xLgr><UF>{origem}</UF></enderEmit><IE>111111111111</IE><CRT>{crt}</CRT></emit>"
         + $"<dest>{(destinatario is null ? "<CPF>11122233344</CPF>" : $"<CNPJ>{destinatario}</CNPJ>")}<xNome>Fulana de Tal</xNome><enderDest><xLgr>Avenida Particular</xLgr><UF>{destino}</UF></enderDest><indIEDest>{indicadorDoDestinatario}</indIEDest><email>fulana@example.com</email></dest>"
-        + $"{itens}<total><ICMSTot><vNF>{N(total)}</vNF></ICMSTot></total><infAdic><infCpl>Entregar na casa azul</infCpl></infAdic></infNFe></NFe>"
+        + $"{itens}<total><ICMSTot><vNF>{N(total)}</vNF></ICMSTot>{reforma ?? Totais(itens)}</total><infAdic><infCpl>Entregar na casa azul</infCpl></infAdic></infNFe></NFe>"
         + (situacao is null ? "" : $"<protNFe versao=\"4.00\"><infProt><cStat>{situacao}</cStat></infProt></protNFe>")
         + "</nfeProc>";
 
@@ -56,6 +58,22 @@ internal static class XmlDeTeste
             + $"<gIBSMun><pIBSMun>{N(ibsMun)}</pIBSMun>{Red(ibsMun)}<vIBSMun>{N(Valor(ibsMun))}</vIBSMun></gIBSMun>"
             + $"<vIBS>{N(Valor(ibsUf) + Valor(ibsMun))}</vIBS>"
             + $"<gCBS><pCBS>{N(cbs)}</pCBS>{Red(cbs)}<vCBS>{N(valorCbs ?? Valor(cbs))}</vCBS></gCBS></gIBSCBS></IBSCBS>";
+    }
+
+    /// <summary>O grupo dos totais como um emissor certo o faria: a soma dos itens. Vazio quando nenhum traz a reforma.</summary>
+    public static string Totais(string itens)
+    {
+        if (!itens.Contains("<IBSCBS>", StringComparison.Ordinal))
+        {
+            return "";
+        }
+        var lidos = XElement.Parse($"<x>{itens}</x>");
+        decimal Soma(string grupo, string nome) => lidos.Descendants("gIBSCBS").Elements(grupo).Elements(nome).Sum(v => decimal.Parse(v.Value, CultureInfo.InvariantCulture));
+        var vBase = lidos.Descendants("gIBSCBS").Elements("vBC").Sum(v => decimal.Parse(v.Value, CultureInfo.InvariantCulture));
+        var ibs = lidos.Descendants("gIBSCBS").Elements("vIBS").Sum(v => decimal.Parse(v.Value, CultureInfo.InvariantCulture));
+        return $"<IBSCBSTot><vBCIBSCBS>{N(vBase)}</vBCIBSCBS><gIBS><gIBSUF><vIBSUF>{N(Soma("gIBSUF", "vIBSUF"))}</vIBSUF></gIBSUF>"
+            + $"<gIBSMun><vIBSMun>{N(Soma("gIBSMun", "vIBSMun"))}</vIBSMun></gIBSMun><vIBS>{N(ibs)}</vIBS></gIBS>"
+            + $"<gCBS><vCBS>{N(Soma("gCBS", "vCBS"))}</vCBS></gCBS></IBSCBSTot>";
     }
 
     public static Stream Arquivo(string xml) => new MemoryStream(Encoding.UTF8.GetBytes(xml));
