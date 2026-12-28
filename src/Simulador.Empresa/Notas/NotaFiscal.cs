@@ -1,8 +1,9 @@
 namespace Simulador.Empresa.Notas;
 
 /// <summary>
-/// O que a conta precisa de uma NF-e. Nome, CPF, endereço e e-mail não são lidos (decisão 14). Do CNPJ e da chave de acesso
-/// fica só um resumo que não volta atrás, na memória, para achar nota repetida e saber de que lado a empresa está.
+/// O que a conta precisa de uma NF-e. CPF, endereço, e-mail e o nome de quem não tem CNPJ não são lidos (decisão 14). Do CNPJ
+/// e da chave de acesso fica só um resumo que não volta atrás, na memória, para achar nota repetida e saber de que lado a
+/// empresa está. O nome de quem tem CNPJ fica na memória para o mapa de clientes e fornecedores.
 /// </summary>
 public sealed record NotaFiscal
 {
@@ -52,6 +53,10 @@ public sealed record NotaFiscal
     /// <summary>Igual na matriz e nas filiais. Nulo em quem não tem CNPJ.</summary>
     public string? Emitente { get; init; }
     public string? Destinatario { get; init; }
+
+    /// <summary>Só de quem tem CNPJ, e só para a tela (decisão 14). Nunca vai para o arquivo salvo nem para o que se exporta.</summary>
+    public string? NomeDoEmitente { get; init; }
+    public string? NomeDoDestinatario { get; init; }
 
     /// <summary>O protocolo diz que a Sefaz não aceitou a nota.</summary>
     public bool Recusada { get; init; }

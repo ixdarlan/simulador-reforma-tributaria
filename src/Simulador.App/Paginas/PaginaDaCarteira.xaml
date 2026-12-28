@@ -1,0 +1,72 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaDaCarteira"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Simulador.App.Controles"
+             xmlns:t="clr-namespace:Simulador.App.Telas">
+    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource Titulo}" Text="Quem ganha e quem paga a mudança" />
+                <TextBlock Style="{StaticResource Corpo}" Text="Sai das notas somadas na página Importar. Os nomes aparecem só nesta tela: não vão para o arquivo salvo nem para o que se exporta." />
+
+                <StackPanel Visibility="{Binding SemNotas, Converter={StaticResource Ver}}">
+                    <TextBlock Style="{StaticResource Corpo}" Margin="{StaticResource Acima12}" Text="Some antes uma pasta de notas." />
+                    <Button x:Name="BotaoImportar" Margin="{StaticResource Acima8}" HorizontalAlignment="Left" Content="Ir para Importar" Click="Importar" />
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding TemNotas, Converter={StaticResource Ver}}">
+                    <c:Campo Nome="Comparar hoje com" Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left" Margin="{StaticResource Acima12}">
+                        <ComboBox x:Name="Periodos" ItemsSource="{Binding Periodos, Mode=OneWay}" SelectedItem="{Binding Periodo}" AutomationProperties.Name="Período da comparação" />
+                    </c:Campo>
+                    <TextBlock Style="{StaticResource Corpo}" Text="Calculando..." Visibility="{Binding Ocupada, Converter={StaticResource Ver}}" />
+                    <TextBlock x:Name="Cabecalho" Style="{StaticResource Suave}" Text="{Binding Cabecalho, Mode=OneWay}" />
+                    <TextBlock x:Name="Fechamento" Style="{StaticResource Corpo}" Margin="{StaticResource Acima8}" Text="{Binding Fechamento, Mode=OneWay}" />
+
+                    <ItemsControl x:Name="Partes" ItemsSource="{Binding Partes, Mode=OneWay}" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="{StaticResource Acima12}">
+                                    <TextBlock Style="{StaticResource Trecho}" Text="{Binding Titulo}" AutomationProperties.HeadingLevel="Level3" />
+                                    <ItemsControl ItemsSource="{Binding Linhas}" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="{StaticResource RespiroDaBarra}" AutomationProperties.Name="{Binding Leitura}">
+                                                    <StackPanel>
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Corpo}" Text="{Binding Valor}" />
+                                                            <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{Binding Nome}" />
+                                                        </DockPanel>
+                                                        <ItemsControl ItemsSource="{Binding Frases}" Focusable="False">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Mode=OneWay}" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <ComboBox Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left" Margin="{StaticResource Acima4}"
+                                                                  ItemsSource="{x:Static t:CarteiraVM.Respostas}" SelectedIndex="{Binding Resposta, Mode=OneTime}" SelectionChanged="Responder"
+                                                                  Visibility="{Binding Pergunta, Converter={StaticResource Ver}}" AutomationProperties.Name="{Binding Nome, StringFormat='Como {0} compra'}" />
+                                                        <CheckBox x:Name="VerNotas" Content="Ver as notas" Margin="{StaticResource Acima4}" AutomationProperties.Name="{Binding Nome, StringFormat='Ver as notas de {0}'}" />
+                                                        <ItemsControl ItemsSource="{Binding Notas}" Focusable="False" Visibility="{Binding IsChecked, ElementName=VerNotas, Converter={StaticResource Ver}}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Style="{StaticResource Suave}" Text="{Binding Mode=OneWay}" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Style="{StaticResource Corpo}" Text="{Binding Sobra}" Visibility="{Binding TemSobra, Converter={StaticResource Ver}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima12}" Text="{x:Static t:CarteiraVM.Ressalva}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

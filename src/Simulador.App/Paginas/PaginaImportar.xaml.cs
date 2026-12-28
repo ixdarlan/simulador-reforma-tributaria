@@ -30,6 +30,8 @@ public partial class PaginaImportar : UserControl
 
     private void Usar(object quem, RoutedEventArgs e) => Importar.Usar();
 
+    private void Carteira(object quem, RoutedEventArgs e) => ((JanelaVM)Window.GetWindow(this)!.DataContext).IrAPagina(Pagina.Carteira);
+
     private void Responder(object quem, RoutedEventArgs e) => Responder();
 
     private void TeclaNaResposta(object quem, KeyEventArgs e)
