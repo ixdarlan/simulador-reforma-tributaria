@@ -11,7 +11,10 @@ public static class RascunhoDasNotas
 {
     public const string Regime = "regime", Lado = "lado", Receita = "receita", RegimeDoFornecedor = "fornecedor.regime:", AnexoDoFornecedor = "fornecedor.anexo:";
 
-    /// <summary>De cada tipo, os fornecedores de maior efeito. Os outros ficam com o suposto, e a tabela diz.</summary>
+    /// <summary>
+    /// De cada tipo, os fornecedores que mais vendem. Os outros ficam com o suposto, e a tabela diz. Cada um custa duas contas
+    /// do mês inteiro, na linha da tela: por isso o corte vem antes da conta.
+    /// </summary>
     private const int MaximoDeFornecedores = 5;
 
     private const decimal Real = 100, Presumido = 0, Emitiu = 100, Recebeu = 0, Centavo = 0.01m, Comercio = 1, Industria = 2;
@@ -21,6 +24,7 @@ public static class RascunhoDasNotas
     // Sem o nome, que não se guarda: os números das notas dizem de quem se fala.
     private static string Quem(FornecedorDasNotas f) =>
         f.Chave.Length == 0 ? "O fornecedor das compras da planilha"
+        : f.Chave == SomaDasNotas.SemCnpj ? $"Quem vendeu sem CNPJ, nas notas {string.Join(", ", f.Notas.Take(3))}{(f.Notas.Count > 3 ? $" e mais {f.Notas.Count - 3}" : "")},"
         : $"O fornecedor {(f.Notas.Count == 1 ? $"da nota {f.Notas[0]}" : $"das notas {string.Join(", ", f.Notas.Take(3))}{(f.Notas.Count > 3 ? $" e mais {f.Notas.Count - 3}" : "")}")}{(f.Uf.Length > 0 ? $" ({f.Uf})" : "")}";
 
     /// <summary>A empresa aberta e a resposta sobre o lado dizem de quem é a pasta.</summary>
@@ -83,15 +87,16 @@ public static class RascunhoDasNotas
         }
         IReadOnlyDictionary<string, T> Com<T>(IReadOnlyDictionary<string, T>? ditos, string chave, T valor) =>
             new Dictionary<string, T>(ditos ?? new Dictionary<string, T>(), StringComparer.Ordinal) { [chave] = valor };
-        // Os de maior efeito viram pergunta; respondida, ela continua na lista.
-        List<(FornecedorDasNotas Quem, Pergunta Pergunta)> Perguntar(IReadOnlyList<FornecedorDasNotas> quem, Func<FornecedorDasNotas, Pergunta> pergunta) =>
-            [.. quem.Select(f => (f, pergunta(f))).Where(x => x.Item2.EfeitoEmReais >= Centavo).OrderByDescending(x => x.Item2.EfeitoEmReais).Take(MaximoDeFornecedores)];
+        // Os que mais vendem viram pergunta, do maior efeito para o menor; respondida, ela continua na lista.
+        List<(FornecedorDasNotas Quem, Pergunta Pergunta)> Perguntar(string prefixo, IReadOnlyList<FornecedorDasNotas> quem, Func<FornecedorDasNotas, Pergunta> pergunta) =>
+            [.. quem.Where((f, i) => i < MaximoDeFornecedores || respostas.ContainsKey(prefixo + f.Chave))
+                .Select(f => (f, pergunta(f))).Where(x => x.Item2.EfeitoEmReais >= Centavo).OrderByDescending(x => x.Item2.EfeitoEmReais)];
 
-        var doRegime = Perguntar(mes.SemRegime, f => new(RegimeDoFornecedor + f.Chave, $"{Quem(f)} é do Lucro Real ou do Presumido?",
+        var doRegime = Perguntar(RegimeDoFornecedor, mes.SemRegime, f => new(RegimeDoFornecedor + f.Chave, $"{Quem(f)} é do Lucro Real ou do Presumido?",
             "As notas dele não dizem, e o programa usou o Lucro Real.",
             Efeito(sem with { Regimes = Com(sem.Regimes, f.Chave, RegimeVendedor.LucroReal) }, sem with { Regimes = Com(sem.Regimes, f.Chave, RegimeVendedor.LucroPresumido) }),
             Presumido, [new("Lucro Real", Real), new("Lucro Presumido", Presumido)]));
-        var doAnexo = Perguntar(mes.DoSimples, f => new(AnexoDoFornecedor + f.Chave, $"{Quem(f)}, do Simples, é comércio ou indústria?",
+        var doAnexo = Perguntar(AnexoDoFornecedor, mes.DoSimples, f => new(AnexoDoFornecedor + f.Chave, $"{Quem(f)}, do Simples, é comércio ou indústria?",
             $"As notas não dizem o anexo. Pelo CFOP, o programa usou {NomeDoAnexo(f.Anexo!.Value)}, com a receita dele suposta em {FormatoBr.Reais(SomaDasNotas.ReceitaDoFornecedor)}.",
             Efeito(sem with { Anexos = Com(sem.Anexos, f.Chave, AnexoSimples.I) }, sem with { Anexos = Com(sem.Anexos, f.Chave, AnexoSimples.II) }),
             Industria, [new(NomeDoAnexo(AnexoSimples.I), Comercio), new(NomeDoAnexo(AnexoSimples.II), Industria)]));

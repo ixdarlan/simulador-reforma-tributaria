@@ -48,6 +48,9 @@ public static class SomaDasNotas
     /// <summary>A receita de 12 meses de quem vende no Simples, que a nota não diz. Na compra muda o crédito, e a tela diz que é suposta.</summary>
     public const decimal ReceitaDoFornecedor = 600_000;
 
+    /// <summary>A chave dos fornecedores que o XML traz sem CNPJ.</summary>
+    public const string SemCnpj = "sem-cnpj";
+
     public static MesDasNotas Montar(NotasSeparadas s, DadosDaEmpresa? aberta, RegimeVendedor? respondido, Hipoteses h, TabelasEmbutidas t, SemNasNotas? sem = null)
     {
         sem ??= new();
@@ -163,7 +166,8 @@ public static class SomaDasNotas
         return real > presumido ? (RegimeVendedor.LucroReal, false) : presumido > real ? (RegimeVendedor.LucroPresumido, false) : (RegimeVendedor.LucroPresumido, true);
     }
 
-    private static string Fornecedor(NotaFiscal n) => n.Emitente ?? "";
+    // Sem CNPJ no XML (produtor rural com CPF) não há como separar um do outro, e não são os da planilha.
+    private static string Fornecedor(NotaFiscal n) => n.Emitente ?? (n.DePlanilha ? "" : SemCnpj);
 
     private static bool DoSimplesNacional(NotaFiscal n) => n.Crt is 1 or 2;
 

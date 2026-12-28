@@ -147,6 +147,18 @@ public class RascunhoDasNotasTestes
             depois.Empresa.Grupos.Where(g => g.Area == Simulador.Empresa.Area.Compras).Select(g => g.Operacao.Vendedor).Order());
     }
 
+    [Fact]
+    public void Com_muitos_fornecedores_pergunta_so_dos_cinco_que_mais_vendem()
+    {
+        var compras = Enumerable.Range(1, 8).Select(n => Nota(Item(valor: n * 100, pis: PisSemAliquota, cofins: CofinsSemAliquota), total: n * 100,
+            emitente: $"{n:00}345678000199", destinatario: Matriz, consumidorFinal: 0, indicadorDoDestinatario: 1, chave: Chave[..^4] + $"{n + 10:0000}"));
+
+        var r = Montar(Ler([VendaNoReal, .. compras]));
+
+        Assert.Equal(5, r.Perguntas.Count(p => p.Id.StartsWith(RascunhoDasNotas.RegimeDoFornecedor, StringComparison.Ordinal)));
+        Assert.Contains(r.Itens, i => i.Id == "fornecedor.outros" && i.Valor == "3");
+    }
+
     [Theory]
     [InlineData("5102", AnexoSimples.I)]
     [InlineData("5101", AnexoSimples.II)]
