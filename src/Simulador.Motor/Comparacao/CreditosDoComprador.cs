@@ -64,11 +64,19 @@ public static class CreditosDoComprador
             && (vendido.Modo is PisCofinsHoje.Normal or PisCofinsHoje.Cumulativo || (monofasico is not null && op.AtividadeDoComprador == AtividadeDoComprador.Fabricante)));
         // Bebida fria tem crédito próprio, no Lucro Real e no Presumido, e o varejista não tem (Lei 13.097, arts. 29 a 31).
         var doRegimeGeral = op.Comprador is TipoComprador.LucroReal or TipoComprador.LucroPresumido;
-        // Do regime normal, o atacadista credita o que veio destacado na nota; no Presumido, como crédito presumido.
-        if (op.Creditos?.PisCofins is null && monofasico == PisCofinsDeHoje.Bebidas && op.AtividadeDoComprador == AtividadeDoComprador.Atacado
-            && (op.Comprador == TipoComprador.LucroReal || (doRegimeGeral && op.CompradorRevende)))
+        // Do regime normal, atacadista e fabricante creditam o que veio destacado na nota, mesmo com o "Sim" da pessoa;
+        // no Presumido, como crédito presumido. O varejista não credita.
+        if (doRegimeGeral && monofasico == PisCofinsDeHoje.Bebidas && op.Creditos?.PisCofins != false && op.AtividadeDoComprador is { } atividade)
         {
-            return Somar(velho.Concat([Tributo.Pis, Tributo.Cofins]), nenhum, [.. lei, t.Norma("l13097")]);
+            if (atividade == AtividadeDoComprador.Varejo)
+            {
+                return Somar(velho, nenhum, [.. lei, t.Norma("l13097")]);
+            }
+            // O atacadista do Lucro Real já creditava sem dizer se revende.
+            if (op.CompradorRevende || op.Creditos?.PisCofins == true || (atividade == AtividadeDoComprador.Atacado && op.Comprador == TipoComprador.LucroReal))
+            {
+                return Somar(velho.Concat([Tributo.Pis, Tributo.Cofins]), nenhum, [.. lei, t.Norma("l13097")]);
+            }
         }
         // Do Simples, o atacadista e o fabricante creditam percentuais próprios sobre o valor da nota (arts. 30, § 2º, e 31, § 2º).
         if (op.Creditos?.PisCofins is null && doSimples && doRegimeGeral && op.CompradorRevende
