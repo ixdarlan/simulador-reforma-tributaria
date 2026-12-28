@@ -301,7 +301,20 @@ public static class PlanilhaDeNotas
         return lidas;
     }
 
-    private static bool EhCpf(string documento) => documento.Count(char.IsAsciiDigit) == 11 && documento.Trim().All(c => char.IsAsciiDigit(c) || c is '.' or '-' or ' ');
+    /// <summary>
+    /// 11 números com os dois dígitos verificadores certos. CNPJ que começa com zeros e foi salvo como número
+    /// também pode ficar com 11.
+    /// </summary>
+    private static bool EhCpf(string documento)
+    {
+        if (!documento.Trim().All(c => char.IsAsciiDigit(c) || c is '.' or '-' or ' '))
+        {
+            return false;
+        }
+        int[] digitos = [.. documento.Where(char.IsAsciiDigit).Select(c => c - '0')];
+        int Verificador(int quantos) => digitos.Take(quantos).Select((d, i) => d * (quantos + 1 - i)).Sum() * 10 % 11 % 10;
+        return digitos.Length == 11 && digitos[9] == Verificador(9) && digitos[10] == Verificador(10);
+    }
 
     private static NotaFiscal? Montar(
         IReadOnlyList<Linha> linhas, Dictionary<Coluna, int> colunas, (int Coluna, bool EmReais, bool EmFracao)? icms, EmpresaDaPlanilha empresa, TabelasEmbutidas t, List<string> avisos)

@@ -478,6 +478,13 @@ public sealed class FormularioVM : Observavel
 
     public bool PedeQuemVende => Pede != Lados.QuemCompra;
 
+    private bool _vendedorPessoa;
+
+    /// <summary>Quem vende não tem CNPJ: a compra veio assim da nota, e não há regime a escolher.</summary>
+    public bool VendedorPessoa => _vendedorPessoa;
+
+    public bool PedeRegimeDeQuemVende => PedeQuemVende && !VendedorPessoa;
+
     /// <summary>O anexo e a receita de quem vende. Na empresa, estão na Visão geral.</summary>
     public bool VerODas => NoSimples && PedeQuemVende;
 
@@ -717,6 +724,7 @@ public sealed class FormularioVM : Observavel
             Outras = Ler("Outras"),
             Desconto = Ler("Desconto"),
             Vendedor = Vendedor,
+            VendedorNaoContribuinte = VendedorPessoa,
             Papel = Mercadoria ? Papel : PapelDoVendedor.Revende,
             Revenda = Mercadoria && Papel == PapelDoVendedor.Revende ? _revenda : null,
             AtividadeDoComprador = Mercadoria && VerUsoDaCompra ? _atividade : null,
@@ -736,7 +744,7 @@ public sealed class FormularioVM : Observavel
                 ReducaoDaBase = Ler("ReducaoDaBase", TemIcms),
                 Ipi = Ler("Ipi", Mercadoria && Completo && Papel != PapelDoVendedor.Revende),
                 Iss = Ler("Iss", Servico && Completo && PagaIss),
-                PisCofins = Completo ? PisCofins : PisCofinsHoje.Normal,
+                PisCofins = VendedorPessoa ? PisCofinsHoje.Zero : Completo ? PisCofins : PisCofinsHoje.Normal,
                 // A marca da empresa salva antes é deduzida na hora: nunca vai para o arquivo.
                 RegraDoPisCofins = (Completo || VerNaListaNoSimples) && _marcaDoPisCofins != "declarado.antigo" ? _marcaDoPisCofins : null,
                 PisInformado = Ler("Pis", Completo && PisCofins == PisCofinsHoje.Informado),
@@ -758,6 +766,7 @@ public sealed class FormularioVM : Observavel
     {
         static string N(decimal v) => v == 0 ? "" : FormatoBr.Aliquota(v);
         _servico = op.Tipo == TipoOperacao.Servico;
+        _vendedorPessoa = op.VendedorNaoContribuinte;
         (_vendedor, _papel, _importado, _comprador) = (op.Vendedor, op.Papel, op.ProdutoImportado, op.Comprador);
         _revende = op.CompradorRevende || !op.CompradorEhEmpresa;
         (_origem, _destino, _pisCofins, _icmsInterestadual) = (op.Origem, op.Destino, op.Hoje.PisCofins, op.Hoje.IcmsInterestadual);

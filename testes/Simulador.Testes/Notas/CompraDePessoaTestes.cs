@@ -91,8 +91,9 @@ public class CompraDePessoaTestes
     }
 
     [Theory]
-    [InlineData("111.222.333-44", true)]
-    [InlineData("11122233344", true)]
+    [InlineData("111.222.333-96", true)]
+    [InlineData("11122233396", true)]
+    [InlineData("11122233344", false)]
     [InlineData("12.345.678/0001-99", false)]
     [InlineData("", false)]
     public void Na_planilha_o_CPF_de_quem_vende_diz_que_e_pessoa(string documento, bool pessoa)

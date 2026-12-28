@@ -378,7 +378,7 @@ public sealed class GruposVM : Observavel
         }
         _mexeu = false;
         // Os créditos não estão no formulário da venda.
-        g.Grupo = Informado(g.Grupo, g.Grupo with { Operacao = op with { Creditos = g.Grupo.Operacao.Creditos, VendedorNaoContribuinte = g.Grupo.Operacao.VendedorNaoContribuinte && op.Vendedor == g.Grupo.Operacao.Vendedor }, Vigencia = vigencia });
+        g.Grupo = Informado(g.Grupo, g.Grupo with { Operacao = op with { Creditos = g.Grupo.Operacao.Creditos }, Vigencia = vigencia });
         return true;
     }
 
