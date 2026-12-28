@@ -44,6 +44,20 @@ public class PrecoNaPlanilhaTestes
     }
 
     [Fact]
+    public void Titulo_enorme_vem_cortado_no_motivo()
+    {
+        // Arrange
+        var titulo = "Preço de venda " + new string('x', 32_000);
+        var linhas = TextoEmLinhas.Ler($"Produto\tNCM\t{titulo}\nArroz\t1006.30.21\t59,90");
+
+        // Act
+        var linha = Assert.Single(Conferidor.Conferir(linhas, Palpite.De(linhas, OndeColar.Vendas), OndeColar.Vendas));
+
+        // Assert
+        Assert.Equal(Motivo.Replace("Preço de venda", titulo[..60] + "…", StringComparison.Ordinal), Assert.Single(linha.Problemas));
+    }
+
+    [Fact]
     public void Com_coluna_de_quantidade_o_preco_de_venda_nao_e_somado()
     {
         // Act

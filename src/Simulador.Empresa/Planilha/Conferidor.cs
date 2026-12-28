@@ -46,6 +46,9 @@ public static partial class Conferidor
     private static readonly string[] Despesas =
         ["energia", "luz", "aluguel", "alugueis", "condominio", "contador", "contabilidade", "contabil", "contabeis", "internet", "telefone", "telefonia", "honorarios", "consultoria", "publicidade", "marketing"];
 
+    // O motivo se repete em cada linha da tela: um título enorme, vezes milhares de linhas, derrubaria o programa.
+    private static string Curto(string titulo) => titulo.Length <= 60 ? titulo : $"{titulo[..60]}…";
+
     public static IReadOnlyList<LinhaConferida> Conferir(IReadOnlyList<LinhaDaPlanilha> linhas, Palpite palpite, OndeColar onde, EscolhasDaPlanilha? escolhas = null)
     {
         escolhas ??= new();
@@ -61,7 +64,7 @@ public static partial class Conferidor
         var vendaOuCompra = onde is OndeColar.Vendas or OndeColar.Compras;
         var codigosDoSimples = palpite.Colunas.TryGetValue(Campo.Cst, out var doCst) && ColunaDeCsosn(linhas, palpite.Titulo, doCst);
         var doPreco = vendaOuCompra && palpite.Titulo >= 0 && Na(linhas[palpite.Titulo], Campo.Valor) is var titulo && Palpite.EhPrecoDeVendaOuCompra(titulo)
-            ? $"\"{titulo}\" pode ser o preço de uma unidade, e entrou como o valor do mês. Confira."
+            ? $"\"{Curto(titulo)}\" pode ser o preço de uma unidade, e entrou como o valor do mês. Confira."
             : null;
         var ficouNaAliquota = onde == OndeColar.Contratos ? "a alíquota padrão" : "a alíquota do estado";
         var (temNome, temCodigo) = (palpite.Colunas.ContainsKey(Campo.Nome), palpite.Colunas.ContainsKey(Campo.Codigo));
