@@ -282,6 +282,55 @@ public class CreditoNoMonofasicoDoSimplesTestes
         Assert.Equal([aviso], codigos);
     }
 
+    private static Operacao BebidaDoRegimeNormal(TipoComprador comprador, AtividadeDoComprador atividade, bool revende = true, bool? resposta = null) =>
+        Compra(Refrigerante) with
+        {
+            Vendedor = RegimeVendedor.LucroReal,
+            Simples = null,
+            Papel = PapelDoVendedor.Fabrica,
+            Comprador = comprador,
+            AtividadeDoComprador = atividade,
+            CompradorRevende = revende,
+            Creditos = resposta is null ? null : new(null, resposta, null),
+        };
+
+    // Do regime normal, quem fabrica ou vende no atacado credita o PIS e a Cofins da nota, e não os 9,25% (Lei 13.097, arts. 30, § 1º, e 31, § 1º).
+    [Theory]
+    [InlineData(TipoComprador.LucroReal, AtividadeDoComprador.Fabricante, true, null)]
+    [InlineData(TipoComprador.LucroPresumido, AtividadeDoComprador.Fabricante, true, null)]
+    [InlineData(TipoComprador.LucroReal, AtividadeDoComprador.Fabricante, true, true)]
+    [InlineData(TipoComprador.LucroPresumido, AtividadeDoComprador.Fabricante, false, true)]
+    [InlineData(TipoComprador.LucroReal, AtividadeDoComprador.Atacado, true, true)]
+    public void Bebida_do_regime_normal_credita_o_valor_da_nota(TipoComprador comprador, AtividadeDoComprador atividade, bool revende, bool? resposta)
+    {
+        // Arrange
+        var op = BebidaDoRegimeNormal(comprador, atividade, revende, resposta);
+
+        // Act
+        var (custo, nota) = (Custo(op), Comparador.Comparar(op, H, Casos.Tabelas).Hoje);
+
+        // Assert
+        Assert.True(nota.Valor(Tributo.Pis) > 0);
+        Assert.Equal((nota.Valor(Tributo.Pis), nota.Valor(Tributo.Cofins)), (custo.PorTributo[Tributo.Pis], custo.PorTributo[Tributo.Cofins]));
+    }
+
+    [Theory]
+    [InlineData(TipoComprador.LucroReal, AtividadeDoComprador.Varejo, true, null)]
+    [InlineData(TipoComprador.LucroReal, AtividadeDoComprador.Varejo, true, true)]
+    [InlineData(TipoComprador.LucroReal, AtividadeDoComprador.Fabricante, false, null)]
+    [InlineData(TipoComprador.LucroPresumido, AtividadeDoComprador.Fabricante, false, null)]
+    [InlineData(TipoComprador.LucroReal, AtividadeDoComprador.Fabricante, true, false)]
+    [InlineData(TipoComprador.SimplesNacional, AtividadeDoComprador.Fabricante, true, null)]
+    public void Bebida_do_regime_normal_sem_credito_para_varejo_uso_proprio_Simples_ou_Nao(TipoComprador comprador, AtividadeDoComprador atividade, bool revende, bool? resposta)
+    {
+        // Act
+        var custo = Custo(BebidaDoRegimeNormal(comprador, atividade, revende, resposta));
+
+        // Assert
+        Assert.False(custo.PorTributo.ContainsKey(Tributo.Pis));
+        Assert.False(custo.PorTributo.ContainsKey(Tributo.Cofins));
+    }
+
     [Fact]
     public void A_empresa_atacadista_de_bebidas_credita_a_compra_do_Simples()
     {

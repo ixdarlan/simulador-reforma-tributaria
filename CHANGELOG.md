@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.14.0 (em andamento)
+
+- No Comparar, o fabricante que compra bebida fria passa a creditar o PIS e a Cofins pelo valor da nota (Lei 13.097/2015, arts. 30 e 31).
+
 ## 2.13.0 (2026-12-27)
 
 Pergunta o que a pasta de notas supunha, corrige créditos de bebida no atacado e de compra de pessoa física e deixa de calcular nota denegada.
