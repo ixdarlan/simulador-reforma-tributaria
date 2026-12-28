@@ -71,9 +71,9 @@ public static class ContaDaNota
     public static ContaCalculada Calcular(NotaFiscal n, RespostasDaNota r, Hipoteses h, TabelasEmbutidas t)
     {
         IReadOnlyList<string> periodos = [CalculoHoje.Id, .. t.Periodos(h.InicioDaCobranca).Select(p => p.Id)];
-        var simples = n.Crt is 1 or 2;
+        var simples = !n.VendedorPessoa && n.Crt is 1 or 2;
         List<string> falta = [];
-        if (n.Crt == 3 && r.Regime is not (RegimeVendedor.LucroReal or RegimeVendedor.LucroPresumido))
+        if (!n.VendedorPessoa && n.Crt == 3 && r.Regime is not (RegimeVendedor.LucroReal or RegimeVendedor.LucroPresumido))
         {
             falta.Add("Falta dizer o regime de quem emitiu: Lucro Real ou Presumido.");
         }
@@ -146,8 +146,18 @@ public static class ContaDaNota
         }
     }
 
+    /// <summary>O que se supõe de quem vende sem CNPJ, e o que fica fora da conta por isso.</summary>
+    internal const string AvisoDoVendedorPessoa =
+        "Vendedor pessoa física: sem crédito de PIS, Cofins, CBS e IBS nesta conta. Supusemos que não é contribuinte de CBS e IBS, e o preço dele fica igual ao de hoje. "
+        + "Se for produtor rural não contribuinte, quem está no regime regular pode ter crédito presumido (LC 214, art. 168), que o programa não calcula. "
+        + "A agroindústria pode ter crédito presumido de PIS e Cofins (Lei 10.925, art. 8º), também não calculado. O custo pode estar a mais.";
+
     private static IEnumerable<string> DaNota(NotaFiscal n)
     {
+        if (n.VendedorPessoa)
+        {
+            yield return AvisoDoVendedorPessoa;
+        }
         if (n.DeTeste)
         {
             yield return "Esta é uma nota de teste da Sefaz, sem valor fiscal.";
@@ -241,7 +251,8 @@ public static class ContaDaNota
 
     internal static Operacao Operacao(NotaFiscal n, ItemDaNota i, RespostasDaNota r, TabelasEmbutidas t)
     {
-        var vendedor = n.Crt is 1 or 2 ? RegimeVendedor.SimplesNacional : r.Regime!.Value;
+        // Pessoa não é do Simples nem tem regime a perguntar: o PIS e a Cofins dela são zero, seja qual for.
+        var vendedor = n.VendedorPessoa ? RegimeVendedor.LucroPresumido : n.Crt is 1 or 2 ? RegimeVendedor.SimplesNacional : r.Regime!.Value;
         var valor = i.Valor + i.Frete + i.Seguro + i.Outras - i.Desconto;
         var op = new Operacao
         {
@@ -252,6 +263,9 @@ public static class ContaDaNota
             Outras = i.Outras,
             Desconto = i.Desconto,
             Vendedor = vendedor,
+            VendedorNaoContribuinte = n.VendedorPessoa,
+            // Compra de pessoa física não dá crédito de PIS e Cofins (Leis 10.637 e 10.833, art. 3º, § 3º, I).
+            Creditos = n.VendedorPessoa ? new(null, false, null) : null,
             // IPI em venda que não é de produção própria é de quem importou.
             Papel = EhDeFabrica(i) ? PapelDoVendedor.Fabrica : i.Ipi > 0 ? PapelDoVendedor.Importa : PapelDoVendedor.Revende,
             Comprador = r.Comprador,
@@ -286,6 +300,11 @@ public static class ContaDaNota
             return i.CstDoPis == "04" && t.RegraDoPisCofins(op.Produto) is { Confirmar: true } regra ? op.Hoje with { RegraDoPisCofins = regra.Id } : op.Hoje;
         }
         var declarado = op.Hoje with { RegraDoPisCofins = "operacao.nota" };
+        // Pessoa física não paga PIS e Cofins sobre o que vende.
+        if (op.VendedorNaoContribuinte)
+        {
+            return declarado with { PisCofins = PisCofinsHoje.Zero };
+        }
         if (i is { Pis: 0, Cofins: 0 })
         {
             // Sem alíquota e sem um CST que diga por quê, vale a regra do produto.

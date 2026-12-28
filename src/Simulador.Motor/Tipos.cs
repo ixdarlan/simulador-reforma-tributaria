@@ -67,6 +67,13 @@ public sealed record Operacao
     /// <summary>Crédito de quem compra, corrigido à mão. Nulo = as regras de sempre. Só na conta da empresa: não vai para o arquivo de venda.</summary>
     public CreditosDaCompra? Creditos { get; init; }
 
+    /// <summary>
+    /// Quem vende não é contribuinte de CBS e IBS (LC 214, art. 164): o preço depois da reforma fica o de hoje, sem os dois
+    /// e sem o Seletivo. O ICMS segue a transição.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool VendedorNaoContribuinte { get; init; }
+
     public decimal ValorDaOperacao => Valor + Frete + Seguro + Outras - Desconto;
 
     public bool CompradorEhEmpresa =>

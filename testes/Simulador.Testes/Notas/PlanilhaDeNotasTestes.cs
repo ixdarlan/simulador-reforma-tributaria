@@ -9,7 +9,7 @@ public class PlanilhaDeNotasTestes
 {
     private const string Cabecalho = "Número;CFOP;Produto;NCM;Valor;Alíquota ICMS";
 
-    private static LeituraDeNotas Ler(string csv, RegimeVendedor regime = RegimeVendedor.LucroPresumido) =>
+    internal static LeituraDeNotas Ler(string csv, RegimeVendedor regime = RegimeVendedor.LucroPresumido) =>
         PlanilhaDeNotas.Ler(TextoEmLinhas.Ler(csv.Replace(';', '\t')), new(regime, "SP"), Casos.Tabelas);
 
     private static LeituraDeNotas Ler(params string[] linhas) => Ler(string.Join('\n', linhas));

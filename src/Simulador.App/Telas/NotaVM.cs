@@ -58,7 +58,7 @@ public sealed class NotaVM : Observavel
 
     public bool TemErro => Erro.Length > 0;
 
-    public bool PedeRegime => Nota?.Crt == 3;
+    public bool PedeRegime => Nota is { Crt: 3, VendedorPessoa: false };
 
     public bool PedeSimples => Nota?.Crt is 1 or 2;
 

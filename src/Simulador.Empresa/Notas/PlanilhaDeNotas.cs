@@ -301,6 +301,8 @@ public static class PlanilhaDeNotas
         return lidas;
     }
 
+    private static bool EhCpf(string documento) => documento.Count(char.IsAsciiDigit) == 11 && documento.Trim().All(c => char.IsAsciiDigit(c) || c is '.' or '-' or ' ');
+
     private static NotaFiscal? Montar(
         IReadOnlyList<Linha> linhas, Dictionary<Coluna, int> colunas, (int Coluna, bool EmReais, bool EmFracao)? icms, EmpresaDaPlanilha empresa, TabelasEmbutidas t, List<string> avisos)
     {
@@ -363,6 +365,8 @@ public static class PlanilhaDeNotas
             Emissao = emissao,
             Finalidade = devolucao ? 4 : 1,
             Entrada = entrada,
+            // Na entrada, a coluna é a de quem vendeu. Sem ela não há prova, e nada muda.
+            VendedorPessoa = entrada && EhCpf(Na(linhas[0], Coluna.Cnpj)),
             Crt = crt,
             UfDoEmitente = origem,
             UfDoDestino = destino,

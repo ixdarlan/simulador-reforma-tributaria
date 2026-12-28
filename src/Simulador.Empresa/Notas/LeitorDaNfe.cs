@@ -138,6 +138,8 @@ public static partial class LeitorDaNfe
         {
             Identidade = Resumo(info.Attribute("Id")?.Value.Replace("NFe", "", StringComparison.Ordinal) ?? ""),
             Emitente = Empresa(emitente),
+            // Só o que o arquivo mostra: o número não é lido.
+            VendedorPessoa = emitente.Element(Nfe + "CPF") is not null,
             Destinatario = destinatario is null ? null : Empresa(destinatario),
             NomeDoEmitente = NomeDaEmpresa(emitente),
             NomeDoDestinatario = destinatario is null ? null : NomeDaEmpresa(destinatario),

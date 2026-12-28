@@ -230,6 +230,10 @@ public sealed class CarteiraVM : Observavel
 
     private static IEnumerable<string> DoFornecedor(Parceiro p)
     {
+        if (p.Chave == CarteiraDasNotas.Pessoas)
+        {
+            yield return "Supusemos que quem vende sem CNPJ não é contribuinte de CBS e IBS: não há crédito deles, e o preço fica o de hoje. Pode haver crédito presumido, que o programa não calcula.";
+        }
         if (p is not { Hoje.Custo: { } antes, Depois: { Custo: { } depois } novo, Desconto: { } desconto })
         {
             yield break;
