@@ -219,7 +219,7 @@ public sealed class EstoqueVM : AreaVM
     // Só com máquina também tem conta, e só com estoque também.
     protected override bool TemOQueCalcular => Empresa.Contas is { } c && (c.Empresa.EstoqueComCredito > 0 || c.Empresa.Inventario.Count > 0 || c.Bens.Any());
 
-    protected override Mostrado Falta => new("Falta o estoque ou uma máquina.", "Quem está no Lucro Presumido recebe de volta parte do PIS e da Cofins do estoque de 31/12/2026. Máquina nova passa a dar crédito de uma vez.");
+    protected override Mostrado Falta => new("Falta o estoque ou uma máquina.", "Quem está no Lucro Presumido recebe de volta parte do PIS e da Cofins do estoque de " + EstoqueDeAbertura.DataDoEstoque(Empresa.Hipoteses.Atual) + ". Máquina nova passa a dar crédito de uma vez.");
 
     protected override IReadOnlyList<(string Id, string Nome)> DonasDaConta =>
         base.DonasDaConta is { Count: > 0 } donas && Empresa.Contas?.Bem(donas[^1].Id) is not null ? donas : [];

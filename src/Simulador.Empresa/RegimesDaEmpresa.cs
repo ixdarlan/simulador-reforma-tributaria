@@ -221,7 +221,7 @@ public static class RegimesDaEmpresa
 
         // A opção por fora do primeiro semestre de 2027 já foi feita ou perdida.
         IReadOnlyList<string> DoSemestre(string id) => semSimples is null && id.StartsWith("2027", StringComparison.Ordinal)
-            ? ["Para o primeiro semestre de 2027, o prazo de escolher o Simples por fora encerrou em 30/10/2026. A escolha para julho a dezembro de 2027 é a de março de 2027."]
+            ? ["Para março a junho de 2027, o prazo de escolher o Simples por fora encerrou em 30/10/2026. A escolha para julho a dezembro de 2027 é a de março de 2027."]
             : [];
     }
 

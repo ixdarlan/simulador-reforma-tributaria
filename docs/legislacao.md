@@ -155,7 +155,7 @@ Na tarifa de conta em banco, no fretamento, no cruzeiro e no táxi vale a regra 
 - **Sem crédito para o comprador:** bares e restaurantes (art. 276), hotéis e parques (art. 283), transporte urbano (art. 285), planos de saúde, funerário e de animal (arts. 236, 238 e 243), uso e consumo pessoal (art. 57). A exceção é o plano de saúde dado aos empregados por acordo coletivo, que esta conta não considera.
 
 **Estoque, bens e contratos na virada**
-- **Estoque de 31/12/2026** de quem está no Lucro Presumido: crédito de 9,25% do custo, em 12 parcelas, só contra a CBS. É preciso pedir até o fim de junho de 2027 (Decreto 12.955/2026, arts. 605 a 613).
+- **Estoque de 28/02/2027** de quem está no Lucro Presumido: crédito de 9,25% do custo, em 12 parcelas, só contra a CBS. É preciso pedir até 31/08/2027 ([Perguntas e Respostas da Receita de 30/12/2026](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-divulga-novo-perguntas-e-respostas-sobre-a-reforma-tributaria/PerguntaseRespostasRTCSutri20261230.pdf); Decreto 12.955/2026, arts. 605 a 613). O art. 381 da LC 214 ainda fala em 1º/01 e fim de junho, que o programa usa se a cobrança começar em janeiro.
 - **Máquina nova:** crédito de CBS e IBS inteiro, na compra (LC 214, arts. 108 a 111).
 - **Bem comprado até 31/12/2026** com crédito pela depreciação, no Lucro Real: o crédito continua, contra a CBS, e para se o bem for vendido (Decreto 12.955/2026, art. 604). O programa não calcula.
 - **Venda de bem usado** comprado até essa data: CBS zero até o valor líquido de compra (Decreto 12.955/2026, art. 614). O programa não calcula.

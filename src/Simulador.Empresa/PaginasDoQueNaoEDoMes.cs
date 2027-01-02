@@ -17,14 +17,14 @@ public static partial class PaginasDaEmpresa
         var fora = c.Bens.Where(b => c.Bem(b.Id) is null).ToList();
         BemNoPeriodo Bem(Grupo b, string quando) => c.Bem(b.Id)!.First(x => x.Periodo == quando);
 
-        var resposta = credito > 0 ? $"O estoque de 31/12/2026 dá {Reais(credito)} de crédito, em {EstoqueDeAbertura.Parcelas} parcelas de {Reais(EstoqueDeAbertura.Parcela(credito))}."
+        var resposta = credito > 0 ? $"O estoque de {EstoqueDeAbertura.DataDoEstoque(c.Hipoteses)} dá {Reais(credito)} de crédito, em {EstoqueDeAbertura.Parcelas} parcelas de {Reais(EstoqueDeAbertura.Parcela(credito))}."
             : bens.Count > 0 ? OsBens()
             : real && e.Inventario.Count > 0 ? "No Lucro Real, nenhum item da lista dá crédito novo."
             : real ? "No Lucro Real, só a lista de itens mostra se o estoque dá crédito."
             : e.Regime == RegimeVendedor.SimplesNacional ? "No Simples, o estoque não dá esse crédito."
             : "Nenhum item do estoque dá crédito.";
         const string SoMonofasico = "No Lucro Real, contam só os itens com PIS e Cofins cobrados na fábrica, como remédio, perfume, autopeça, pneu, veículo e cigarro.";
-        var complemento = credito > 0 ? $"{PorAno()} É preciso pedir até o fim de junho de 2027. Ele só abate a CBS, e o que passar da CBS do mês não volta em dinheiro."
+        var complemento = credito > 0 ? $"{PorAno()} É preciso pedir {EstoqueDeAbertura.FimDoPrazo(c.Hipoteses)}. Ele só abate a CBS, e o que passar da CBS do mês não volta em dinheiro."
                 + (real ? " " + SoMonofasico : "") + (bens.Count > 0 ? " " + OsBens() : "")
             : real && e.EstoqueComCredito > 0 ? SoMonofasico + (e.Inventario.Count == 0 ? " Traga a lista com o NCM de cada item." : " O resto já deu crédito na compra.")
             : "";

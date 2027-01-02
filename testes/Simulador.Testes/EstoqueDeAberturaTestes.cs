@@ -125,7 +125,7 @@ public class EstoqueDeAberturaTestes
     }
 
     [Fact]
-    public void Pedido_em_janeiro_com_a_cobranca_em_marco_nao_abate_fevereiro()
+    public void Pedido_em_janeiro_com_a_cobranca_em_marco_conta_como_marco()
     {
         // Arrange
         var contas = Contas(Loja.Presumido with { ApropriacaoDoEstoque = Mes(1) });
@@ -134,11 +134,10 @@ public class EstoqueDeAberturaTestes
         var (semCbs, comCbs) = (contas.Mes("2027-01"), contas.Mes("2027-03"));
 
         // Assert
-        Assert.Equal((925m, 0m, 925m), (semCbs.Valor("estoque.parcela"), semCbs.Valor("estoque.abatido"), semCbs.Valor("estoque.naoAbatido")));
+        Assert.Equal((0m, 0m, 0m), (semCbs.Valor("estoque.parcela"), semCbs.Valor("estoque.abatido"), semCbs.Valor("estoque.naoAbatido")));
         Assert.Equal((925m, 925m, 0m), (comCbs.Valor("estoque.parcela"), comCbs.Valor("estoque.abatido"), comCbs.Valor("estoque.naoAbatido")));
-        Assert.Contains("ainda não há CBS", PaginasDaEmpresa.Estoque(contas, "2027-01").Limite);
-        Assert.Equal("11 das 12 parcelas caem em 2027", Texto(PaginasDaEmpresa.VisaoGeral(contas, "2027-03"), "Estoque"));
-        Assert.Equal("1 das 12 parcelas cai em 2028", Texto(PaginasDaEmpresa.VisaoGeral(contas, "2028"), "Estoque"));
+        Assert.Equal("9 das 12 parcelas caem em 2027", Texto(PaginasDaEmpresa.VisaoGeral(contas, "2027-03"), "Estoque"));
+        Assert.Equal("3 das 12 parcelas caem em 2028", Texto(PaginasDaEmpresa.VisaoGeral(contas, "2028"), "Estoque"));
     }
 
     [Fact]
@@ -192,7 +191,7 @@ public class EstoqueDeAberturaTestes
 
     [Theory]
     [InlineData(2026, 12, 1)]
-    [InlineData(2027, 7, 1)]
+    [InlineData(2027, 9, 1)]
     [InlineData(2027, 3, 15)]
     [InlineData(2028, 1, 1)]
     public void Pedido_fora_do_prazo_e_recusado(int ano, int mes, int dia)
@@ -206,8 +205,42 @@ public class EstoqueDeAberturaTestes
         var lida = ArquivoDaEmpresa.Ler(arquivo, T);
 
         // Assert
-        Assert.StartsWith("O crédito precisa ser pedido entre janeiro e junho de 2027", erro.Message);
+        Assert.StartsWith("O crédito precisa ser pedido entre janeiro e agosto de 2027", erro.Message);
         Assert.Null(lida);
+    }
+
+    // Perguntas e Respostas da Receita de 30/12/2026: com a CBS em março, o pedido vai até 31/08/2027.
+    [Theory]
+    [InlineData(1, false, 3)]
+    [InlineData(2, false, 3)]
+    [InlineData(8, false, 8)]
+    [InlineData(6, true, 6)]
+    [InlineData(8, true, 6)]
+    public void O_pedido_fica_dentro_do_prazo_do_inicio_da_cobranca(int escolhido, bool janeiro, int vale)
+    {
+        // Arrange
+        var e = Loja.Presumido with { ApropriacaoDoEstoque = Mes(escolhido) };
+        var h = janeiro ? EmJaneiro : EmMarco;
+
+        // Act
+        var pedido = EstoqueDeAbertura.Pedido(e, h);
+        var lida = ArquivoDaEmpresa.Ler(ArquivoDaEmpresa.Escrever(new(e, h)), T);
+
+        // Assert
+        Assert.Equal(Mes(vale), pedido);
+        Assert.NotNull(lida);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(4, false)]
+    public void Mes_fora_do_prazo_e_avisado(int mes, bool avisa)
+    {
+        // Act
+        var avisos = Contas(Loja.Presumido with { ApropriacaoDoEstoque = Mes(mes) }).Resultado.Avisos;
+
+        // Assert
+        Assert.Equal(avisa, avisos.Any(a => a.Codigo == "estoque-mes"));
     }
 
     [Fact]
@@ -284,7 +317,7 @@ public class EstoqueDeAberturaTestes
 
         // Assert
         Assert.Equal(77.08m, parcela);
-        Assert.StartsWith("O estoque de 31/12/2026 dá R$ 924,96 de crédito", pagina.Resposta.Replace('\u00a0', ' '));
+        Assert.StartsWith("O estoque de 28/02/2027 dá R$ 924,96 de crédito", pagina.Resposta.Replace('\u00a0', ' '));
         Assert.Contains("No Lucro Real, contam só os itens", pagina.Complemento);
     }
 

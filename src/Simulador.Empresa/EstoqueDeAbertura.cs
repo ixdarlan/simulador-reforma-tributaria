@@ -32,7 +32,7 @@ public static class EstoqueDeAbertura
     public const decimal Pis = 1.65m;
     public const decimal Cofins = 7.6m;
     public const int Parcelas = 12;
-    public const string ForaDoPrazo = "O crédito precisa ser pedido entre janeiro e junho de 2027";
+    public const string ForaDoPrazo = "O crédito precisa ser pedido entre janeiro e agosto de 2027";
 
     // O que o art. 381, II, traz e a tabela de PIS e Cofins da venda não tem: veículos e máquinas (Lei 10.485, art. 1º;
     // MP 2.158-35, art. 43) e cigarros (Lei 9.532, art. 53). A cigarrilha (Lei 12.402) divide o código com o charuto, que não está na lista.
@@ -100,12 +100,29 @@ public static class EstoqueDeAbertura
 
     public static decimal Parcela(decimal credito) => Centavos(credito / Parcelas);
 
-    public static bool NoPrazo(DateOnly pedido) => pedido is { Year: 2027, Month: <= 6, Day: 1 };
+    /// <summary>Um mês que o arquivo pode guardar: de qualquer um dos dois prazos.</summary>
+    public static bool NoPrazo(DateOnly pedido) => pedido is { Year: 2027, Month: <= 8, Day: 1 };
+
+    // Com a CBS em março, o estoque é o de 28/02 e o pedido vai até 31/08 (Perguntas e Respostas da Receita de 30/12/2026).
+    // O art. 381 da LC 214 ainda fala em 1º/01 e fim de junho, que valem se a cobrança começar em janeiro.
+    private static bool EmJaneiro(Hipoteses h) => h.InicioDaCobranca <= Hipoteses.Janeiro;
+
+    public static string DataDoEstoque(Hipoteses h) => EmJaneiro(h) ? "31/12/2026" : "28/02/2027";
+
+    public static string Prazo(Hipoteses h) => EmJaneiro(h) ? "de janeiro a junho de 2027" : "de março a agosto de 2027";
+
+    public static string FimDoPrazo(Hipoteses h) => EmJaneiro(h) ? "até o fim de junho de 2027" : "até o fim de agosto de 2027";
 
     /// <summary>Sem a escolha da pessoa, o pedido é no primeiro mês de cobrança da CBS.</summary>
     public static DateOnly PedidoPadrao(Hipoteses h) => h.InicioDaCobranca <= Hipoteses.Janeiro ? Hipoteses.Janeiro : Hipoteses.Marco;
 
-    public static DateOnly Pedido(DadosDaEmpresa e, Hipoteses h) => e.ApropriacaoDoEstoque ?? PedidoPadrao(h);
+    /// <summary>O mês que a conta usa: o escolhido, trazido para dentro do prazo.</summary>
+    public static DateOnly Pedido(DadosDaEmpresa e, Hipoteses h)
+    {
+        var (primeiro, ultimo) = EmJaneiro(h) ? (Hipoteses.Janeiro, new DateOnly(2027, 6, 1)) : (Hipoteses.Marco, new DateOnly(2027, 8, 1));
+        var pedido = e.ApropriacaoDoEstoque ?? PedidoPadrao(h);
+        return pedido < primeiro ? primeiro : pedido > ultimo ? ultimo : pedido;
+    }
 
     /// <summary>Os meses das parcelas: do seguinte ao do pedido em diante, sem pular nenhum.</summary>
     public static IReadOnlyList<DateOnly> Meses(DateOnly pedido) => NoPrazo(pedido)

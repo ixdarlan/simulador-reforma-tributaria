@@ -63,17 +63,17 @@ public sealed class EstoqueContratosECadastrosTestes
         Assert.True(entrada.Total.IsVisible);
         entrada.CampoEstoque.Text = "120.000,00";
         EmDia(vm);
-        Assert.Equal("O estoque de 31/12/2026 dá R$ 11.100,00 de crédito, em 12 parcelas de R$ 925,00.", Resposta(vm));
+        Assert.Equal("O estoque de 28/02/2027 dá R$ 11.100,00 de crédito, em 12 parcelas de R$ 925,00.", Resposta(vm));
         Assert.Equal("2 linhas, R$ 120.000,00.", Limpo(vm.Empresa.ColarEstoque(Estoque)));
         EmDia(vm);
         Assert.False(entrada.Total.IsVisible);
         Assert.Equal("2 itens, R$ 100.000,00 com direito ao crédito. 1 fora.", Limpo(entrada.Resumo.Text));
-        Assert.StartsWith("O estoque de 31/12/2026 dá R$ 9.249,96", Resposta(vm));
+        Assert.StartsWith("O estoque de 28/02/2027 dá R$ 9.249,96", Resposta(vm));
         var marcas = Palco.Dentro<CheckBox>(entrada.Itens).ToList();
         Assert.Equal([true, false], marcas.Select(m => m.IsChecked));
         marcas[1].IsChecked = true;
         EmDia(vm);
-        Assert.StartsWith("O estoque de 31/12/2026 dá R$ 11.100,00", Resposta(vm));
+        Assert.StartsWith("O estoque de 28/02/2027 dá R$ 11.100,00", Resposta(vm));
         Clicar(entrada.BotaoTotal);
         EmDia(vm);
         Assert.Equal((true, "120.000,00"), (entrada.Total.IsVisible, entrada.CampoEstoque.Text));
@@ -145,11 +145,11 @@ public sealed class EstoqueContratosECadastrosTestes
         NaLoja(vm, Pagina.Estoque);
 
         // Act
-        vm.Empresa.MesDoPedido = 7;
+        vm.Empresa.MesDoPedido = 9;
         EmDia(vm);
 
         // Assert
-        Assert.Equal("O crédito precisa ser pedido entre janeiro e junho de 2027", vm.Empresa.Erros[nameof(EmpresaVM.MesDoPedido)]);
+        Assert.Equal("O crédito precisa ser pedido entre janeiro e agosto de 2027", vm.Empresa.Erros[nameof(EmpresaVM.MesDoPedido)]);
     });
 
     [Fact]

@@ -189,7 +189,7 @@ public sealed class EmpresaVM : Observavel
 
     public string NotaDoEstoque => TemInventario ? "É a soma da lista em Estoque e máquinas" : "";
 
-    private static readonly string[] MesesDoPrazo = ["janeiro", "fevereiro", "março", "abril", "maio", "junho"];
+    private static readonly string[] MesesDoPrazo = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto"];
 
     /// <summary>A lista é sempre a mesma: trocá-la junto com a hipótese podia deixar o campo em branco. O mês suposto fica na nota.</summary>
     public IReadOnlyList<Opcao<int>> MesesDoPedido { get; } =
@@ -213,7 +213,9 @@ public sealed class EmpresaVM : Observavel
     }
 
     public string NotaDoPedido => (_apropriacao is null ? $"Mês suposto: {MesesDoPrazo[EstoqueDeAbertura.PedidoPadrao(Hipoteses.Atual).Month - 1]} de 2027. Você pode trocar. " : "")
-        + "A primeira parcela vem no mês seguinte ao do pedido, que pode ser feito de janeiro a junho de 2027.";
+        + $"A primeira parcela vem no mês seguinte ao do pedido, que pode ser feito {EstoqueDeAbertura.Prazo(Hipoteses.Atual)}.";
+
+    public string RotuloDoEstoque => $"O estoque em {EstoqueDeAbertura.DataDoEstoque(Hipoteses.Atual)}";
 
     public string DiasParaReceber { get => Texto(); set => Digitar(value); }
 

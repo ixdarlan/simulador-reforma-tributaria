@@ -62,7 +62,7 @@ public sealed class SimplesVM(SimuladorVM venda, TabelasEmbutidas tabelas) : Fer
     public override bool TemHoje => false;
 
     public override string Limite => "A escolha é feita em março (vale de julho a dezembro) e em setembro (vale de janeiro a junho do ano seguinte). "
-        + "Para janeiro a junho de 2027, o prazo foi de 01/09 a 30/10/2026. Quem já escolheu só pede de novo se quiser mudar. "
+        + "Para março a junho de 2027, o prazo foi de 01/09 a 30/10/2026. Quem já escolheu só pede de novo se quiser mudar. "
         + "A conta usa a alíquota cheia, e a lei ainda não escreveu o que sai da base por fora. "
         + "Os reajustes são estimativa: supõem as mesmas quantidades e a mesma faixa do Simples.";
 

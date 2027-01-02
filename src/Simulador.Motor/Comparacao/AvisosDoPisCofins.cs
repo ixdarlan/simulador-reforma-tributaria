@@ -13,6 +13,11 @@ internal static class AvisosDoPisCofins
         {
             yield break;
         }
+        if (op is { Tipo: TipoOperacao.Mercadoria, Comprador: TipoComprador.LucroReal or TipoComprador.LucroPresumido, CompradorRevende: true, AtividadeDoComprador: AtividadeDoComprador.Varejo }
+            && SimplesNacional.Monofasico(op, t) == PisCofinsDeHoje.Bebidas && h.InicioDaCobranca > Hipoteses.Janeiro)
+        {
+            yield return new("bebida-varejo-2027", "A proibição de o varejista de bebida fria tomar crédito de PIS e Cofins (Lei 13.097, art. 29) fala em revenda até 31/12/2026, e não há ato para janeiro e fevereiro de 2027. A conta segue sem o crédito.");
+        }
         if (op.Vendedor == RegimeVendedor.SimplesNacional)
         {
             foreach (var aviso in DoSimples(op, h, t))
@@ -47,7 +52,7 @@ internal static class AvisosDoPisCofins
         }
     }
 
-    /// <summary>O que o crédito mostrado a quem compra de fornecedor do Simples deixa em dúvida.</summary>
+    /// <summary>O que o crédito mostrado a quem compra deixa em dúvida.</summary>
     public static IEnumerable<Aviso> DoCredito(Operacao op, Hipoteses h, ITabelas t)
     {
         if (op is not { Tipo: TipoOperacao.Mercadoria, Vendedor: RegimeVendedor.SimplesNacional, Comprador: TipoComprador.LucroReal or TipoComprador.LucroPresumido, CompradorRevende: true }

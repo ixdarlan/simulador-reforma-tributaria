@@ -3,13 +3,13 @@
     {
       "codigo": "A1",
       "duvida": "Se a cobrança começa mesmo em março de 2027",
-      "enquantoIsso": "Usa março. Dá para trocar por janeiro em Hipóteses.",
+      "enquantoIsso": "Usa março: o acordo está em vigor até o Plenário do STF decidir. Dá para trocar por janeiro em Hipóteses.",
       "decide": "STF"
     },
     {
       "codigo": "A2",
-      "duvida": "Como ficam o Simples, o cashback e o split payment em janeiro e fevereiro de 2027",
-      "enquantoIsso": "No Simples, usa a tabela de 2026 nesses dois meses.",
+      "duvida": "Como ficam o cashback e o split payment em janeiro e fevereiro de 2027",
+      "enquantoIsso": "O programa não calcula os dois. O Simples já está resolvido: tabelas de 2026 nesses dois meses (Resolução CGSN 200/2026).",
       "decide": "STF, Comitê Gestor do Simples"
     },
     {

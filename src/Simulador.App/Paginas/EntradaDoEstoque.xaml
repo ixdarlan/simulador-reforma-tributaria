@@ -11,10 +11,10 @@
         <Grid>
             <Border Style="{StaticResource Moldura}" VerticalAlignment="Top" DataContext="{Binding Empresa}" Visibility="{Binding DataContext.NoEstoque, RelativeSource={RelativeSource AncestorType=p:EntradaDoEstoque}, Converter={StaticResource Ver}}">
                 <DockPanel Margin="{StaticResource RespiroDoPainel}" KeyboardNavigation.TabNavigation="Local">
-                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="O estoque em 31/12/2026" />
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Trecho}" Margin="{StaticResource Abaixo6}" Text="{Binding RotuloDoEstoque}" />
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Suave}" Margin="{StaticResource Abaixo6}" TextWrapping="Wrap" Text="No Lucro Presumido, a lei devolve como crédito contra a CBS, em 12 parcelas, o PIS e a Cofins que já estão no preço deste estoque. No Lucro Real, só o dos monofásicos. No Simples, não há esse crédito." />
                     <c:Campo x:Name="Total" DockPanel.Dock="Top" Visibility="{Binding SemInventario, Converter={StaticResource Ver}}" Nome="Valor" Erro="{Binding Erros[Estoque]}" Nota="Pelo custo, sem o que foi comprado com alíquota zero ou isenção">
-                        <TextBox x:Name="CampoEstoque" Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Estoque em 31 de dezembro de 2026, em reais" />
+                        <TextBox x:Name="CampoEstoque" Style="{StaticResource Numero}" c:Campo.Dica="0,00" Text="{Binding Estoque, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding RotuloDoEstoque, StringFormat='{}{0}, em reais'}" />
                     </c:Campo>
                     <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource Acima8}">
                         <Button x:Name="BotaoPlanilha" Margin="{StaticResource EntreBotoes}" Content="Abrir planilha" Click="AbrirPlanilha" ToolTip="Excel ou CSV. Você escolhe as colunas e confere antes" />

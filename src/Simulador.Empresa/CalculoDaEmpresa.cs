@@ -59,6 +59,10 @@ public static class CalculoDaEmpresa
             }
         }
         avisos.AddRange(doMonofasico.Values);
+        if (e.ApropriacaoDoEstoque is { } escolhido && EstoqueDeAbertura.Pedido(e, h) is var usado && usado != escolhido && EstoqueDeAbertura.ComDireito(e, t) > 0)
+        {
+            avisos.Add(new("estoque-mes", $"O pedido do crédito do estoque é feito {EstoqueDeAbertura.Prazo(h)}: a conta usa {usado.Month:00}/2027 no lugar do mês escolhido."));
+        }
         if (revendeMonofasico)
         {
             avisos.Add(new("monofasico-revenda", "Nos monofásicos que a empresa revende, o PIS e a Cofins de hoje vêm no preço do fornecedor e saem em março de 2027. A comparação usa o custo de compra de hoje: falta o novo preço do fornecedor."));

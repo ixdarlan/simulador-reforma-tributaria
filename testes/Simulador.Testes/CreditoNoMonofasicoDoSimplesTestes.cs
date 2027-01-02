@@ -331,6 +331,13 @@ public class CreditoNoMonofasicoDoSimplesTestes
         Assert.False(custo.PorTributo.ContainsKey(Tributo.Cofins));
     }
 
+    // O art. 29 da Lei 13.097 fala em revenda até 31/12/2026, e não há ato para jan–fev/2027.
+    [Theory]
+    [InlineData(AtividadeDoComprador.Varejo, true)]
+    [InlineData(AtividadeDoComprador.Atacado, false)]
+    public void Ao_varejista_de_bebidas_o_aviso_diz_que_2027_esta_em_aberto(AtividadeDoComprador atividade, bool avisa) =>
+        Assert.Equal(avisa, Avisos(BebidaDoRegimeNormal(TipoComprador.LucroReal, atividade)).Contains("bebida-varejo-2027"));
+
     [Fact]
     public void A_empresa_atacadista_de_bebidas_credita_a_compra_do_Simples()
     {
