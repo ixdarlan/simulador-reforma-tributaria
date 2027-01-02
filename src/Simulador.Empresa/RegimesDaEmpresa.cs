@@ -155,7 +155,7 @@ public static class RegimesDaEmpresa
         if (contas.TryGetValue(atual == RegimeComparado.SimplesPorFora ? RegimeComparado.SimplesDentro : atual, out var deHoje))
         {
             var regime = atual == RegimeComparado.SimplesPorFora ? RegimeComparado.SimplesDentro : atual;
-            encargos.CustoDeHoje = encargos.Custo(deHoje.Hoje, regime, Valor(deHoje.Hoje, regime, simples, periodos[0], h, t, encargos));
+            encargos.CustoDeHoje = encargos.Custo(deHoje.Hoje, regime, Valor(deHoje.Hoje, regime, simples, periodos[0], DiaDeHoje, h, t, encargos));
         }
         var linhas = new List<RegimesNoPeriodo>();
         foreach (var periodo in new Periodo?[] { null }.Concat(periodos))
@@ -170,7 +170,7 @@ public static class RegimesDaEmpresa
                     continue;
                 }
                 var mes = periodo is null ? conta.Hoje : conta.Periodos.First(m => m.Periodo == id);
-                valores[r] = Valor(mes, r, simples, periodo ?? periodos[0], h, t, encargos);
+                valores[r] = Valor(mes, r, simples, periodo ?? periodos[0], periodo?.Fim ?? DiaDeHoje, h, t, encargos);
             }
             var valem = travas.Where(x => x.Quando(periodo)).ToList();
             bool Travado(RegimeComparado outro, bool comSimples) =>
@@ -366,7 +366,10 @@ public static class RegimesDaEmpresa
         (Falta.Terceiros, "os terceiros"), (Falta.Desoneracao, "a contribuição patronal da folha desonerada, que o programa não calcula"),
     }.Where(x => falta.HasFlag(x.Qual)).Select(x => x.Nome)]);
 
-    private static ValorDoRegime Valor(MesDaEmpresa mes, RegimeComparado r, DadosDoSimples? simples, Periodo periodo, Hipoteses h, ITabelas t, ContaDosEncargos encargos)
+    // A coluna "hoje" é a lei em vigor: nos encargos, a de 01/01/2027. O DAS e o PIS e a Cofins não mudam até 28/02.
+    private static readonly DateOnly DiaDeHoje = new(2027, 1, 1);
+
+    private static ValorDoRegime Valor(MesDaEmpresa mes, RegimeComparado r, DadosDoSimples? simples, Periodo periodo, DateOnly dia, Hipoteses h, ITabelas t, ContaDosEncargos encargos)
     {
         var principal = mes.Impostos.Where(x => x.Key != Imposto.Das).Sum(x => x.Value.ARecolher);
         decimal? soDoDas = null;
@@ -378,7 +381,7 @@ public static class RegimesDaEmpresa
             encargos.CppNoDas = das == 0 ? 0 : valores.GetValueOrDefault(Tributo.Cpp);
             principal += das - soDoDas.Value;
         }
-        return encargos.Completar(new(principal, soDoDas, mes.SaldoCredor, mes.Valor("clientes.credito")), mes, r, simples, periodo.Fim);
+        return encargos.Completar(new(principal, soDoDas, mes.SaldoCredor, mes.Valor("clientes.credito")), mes, r, simples, dia);
     }
 
     /// <summary>Quantos itens saíram, quanto valem e por quê. O do IPI é o que só esta página tira.</summary>

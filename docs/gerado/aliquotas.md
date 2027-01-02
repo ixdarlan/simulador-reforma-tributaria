@@ -2,13 +2,14 @@
 
 # Alíquotas do programa
 
-Tabelas de 2026-12-28. São 181 valores, cada um com vigência, situação e fonte.
+Tabelas de 2026-12-28. São 182 valores, cada um com vigência, situação e fonte.
 
 ## CBS, IBS e transição
 
 | Parâmetro | Valor | De | Até | Situação | Regra | Fonte |
 |---|--:|---|---|---|---|---|
-| `cbs.2026` | 0,9% | 01/01/2026 | 28/02/2027 | oficial | Alíquota de teste. Não soma ao preço | [LC 214/2025, arts. 343, 346 e 348](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm); [Acordo homologado no STF em 21/12/2026](https://www.gov.br/agu/pt-br/comunicacao/noticias/ministro-toffoli-homologa-acordo-e-adia-inicio-da-reforma-tributaria-1) |
+| `cbs.2026` | 0,9% | 01/01/2026 | 31/12/2026 | oficial | Alíquota de teste. Não soma ao preço | [LC 214/2025, arts. 343, 346 e 348](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm); [Acordo homologado no STF em 21/12/2026](https://www.gov.br/agu/pt-br/comunicacao/noticias/ministro-toffoli-homologa-acordo-e-adia-inicio-da-reforma-tributaria-1) |
+| `cbs.2027-01` | 10,4% | 01/01/2027 | 28/02/2027 | oficial | Destaque de teste na nota, sem recolher. Não soma ao preço | [Comunicado conjunto RFB/CGIBS de 23/12/2026](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs); [LC 214/2025, arts. 343, 346 e 348](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm) |
 | `cbs.2027-03` | 10,4% | 01/03/2027 | 31/12/2027 | oficial | Referência de 10,5% menos 0,1 ponto | [LC 214/2025, art. 347](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm); [RSF 61/2026](https://www2.camara.leg.br/legin/fed/ressen/2026/resolucao-61-10-dezembro-2026-800467-publicacaooriginal-182479-pl.html) |
 | `cbs.2028` | 10,4% | 01/01/2028 | 31/12/2028 | projeção | Repete 2027. A de 2028 ainda não foi fixada | [LC 214/2025, art. 347](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm); [RSF 61/2026](https://www2.camara.leg.br/legin/fed/ressen/2026/resolucao-61-10-dezembro-2026-800467-publicacaooriginal-182479-pl.html) |
 | `ibsEstado.2026` | 0,1% | 01/01/2026 | 28/02/2027 | oficial | Alíquota de teste. Não soma ao preço | [LC 214/2025, arts. 343, 346 e 348](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm); [Acordo homologado no STF em 21/12/2026](https://www.gov.br/agu/pt-br/comunicacao/noticias/ministro-toffoli-homologa-acordo-e-adia-inicio-da-reforma-tributaria-1) |

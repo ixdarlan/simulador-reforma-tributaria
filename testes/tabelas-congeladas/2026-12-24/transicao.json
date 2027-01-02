@@ -5,12 +5,25 @@
       "valor": "0.9",
       "unidade": "%",
       "de": "2026-01-01",
-      "ate": "2027-02-28",
+      "ate": "2026-12-31",
       "situacao": "oficial",
       "regra": "Alíquota de teste. Não soma ao preço",
       "fontes": [
         "lc214.343",
         "acordoStf"
+      ]
+    },
+    {
+      "id": "cbs.2027-01",
+      "valor": "10.4",
+      "unidade": "%",
+      "de": "2027-01-01",
+      "ate": "2027-02-28",
+      "situacao": "oficial",
+      "regra": "Destaque de teste na nota, sem recolher. Não soma ao preço",
+      "fontes": [
+        "comunicadoRfbCgibs",
+        "lc214.343"
       ]
     },
     {

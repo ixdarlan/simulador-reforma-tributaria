@@ -22,7 +22,7 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.032,25 em març
 | Preço líquido | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.032,25** | **1.032,25** | **1.030,73** | **1.037,81** | **1.044,84** | **1.051,77** | **1.091,96** |
 | Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 13,00% | 13,00% | 12,83% | 13,61% | 14,38% | 15,14% | 19,54% |
-| CBS e IBS de teste, fora do preço | — | 6,40 | 6,40 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 6,40 | 67,14 | — | — | — | — | — | — | — |
 | Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## aluguel-de-imovel
@@ -42,7 +42,7 @@ Repassando todo o imposto, o preço vai de R$ 5.000,00 para R$ 4.969,25 em març
 | Preço líquido | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 | 4.817,50 |
 | **Preço final** | **5.000,00** | **5.000,00** | **5.000,00** | **4.969,25** | **4.969,25** | **4.977,64** | **5.004,66** | **5.031,69** | **5.058,72** | **5.220,87** |
 | Imposto sobre o preço líquido | 3,79% | 3,79% | 3,79% | 3,15% | 3,15% | 3,32% | 3,89% | 4,45% | 5,01% | 8,37% |
-| CBS e IBS de teste, fora do preço | — | 14,46 | 14,46 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 14,46 | 151,76 | — | — | — | — | — | — | — |
 | Situação | oficial | oficial | oficial | oficial | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## arroz
@@ -82,7 +82,7 @@ Repassando todo o imposto, o preço vai de R$ 207,80 para R$ 200,35 em março de
 | Preço líquido | 139,20 | 139,20 | 139,20 | 139,20 | 139,20 | 139,20 | 139,20 | 139,20 | 139,20 | 139,20 |
 | **Preço final** | **207,80** | **207,80** | **207,80** | **200,35** | **200,35** | **196,49** | **195,05** | **193,66** | **192,34** | **185,53** |
 | Imposto sobre o preço líquido | 49,28% | 49,28% | 49,28% | 43,93% | 43,93% | 41,16% | 40,12% | 39,12% | 38,18% | 33,28% |
-| CBS e IBS de teste, fora do preço | — | 1,39 | 1,39 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 1,39 | 14,62 | — | — | — | — | — | — | — |
 | Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## combustivel
@@ -109,7 +109,7 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.001,96 em març
 | Preço líquido | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.001,96** | **1.001,96** | **998,93** | **1.000,84** | **1.002,74** | **1.004,63** | **1.015,48** |
 | Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 9,68% | 9,68% | 9,35% | 9,56% | 9,77% | 9,98% | 11,16% |
-| CBS e IBS de teste, fora do preço | — | 3,66 | 3,66 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 3,66 | 38,37 | — | — | — | — | — | — | — |
 | Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## frete-entre-estados
@@ -130,7 +130,7 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.002,78 em març
 | Preço líquido | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 | 843,98 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.002,78** | **1.002,78** | **1.000,53** | **1.009,82** | **1.018,99** | **1.028,02** | **1.079,53** |
 | Imposto sobre o preço líquido | 18,49% | 18,49% | 18,49% | 18,82% | 18,82% | 18,55% | 19,65% | 20,74% | 21,81% | 27,91% |
-| CBS e IBS de teste, fora do preço | — | 8,44 | 8,44 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 8,44 | 88,61 | — | — | — | — | — | — | — |
 | Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## internet
@@ -151,7 +151,7 @@ Repassando todo o imposto, o preço vai de R$ 500,00 para R$ 532,34 em março de
 | Preço líquido | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 | 395,04 |
 | **Preço final** | **500,00** | **500,00** | **500,00** | **532,34** | **532,34** | **523,64** | **521,25** | **518,97** | **516,78** | **505,29** |
 | Imposto sobre o preço líquido | 26,57% | 26,57% | 26,57% | 34,76% | 34,76% | 32,55% | 31,95% | 31,37% | 30,82% | 27,91% |
-| CBS e IBS de teste, fora do preço | — | 3,96 | 3,96 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 3,96 | 41,48 | — | — | — | — | — | — | — |
 | Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## mercadoria-entre-estados
@@ -173,7 +173,7 @@ Repassando todo o imposto, o preço vai de R$ 500,00 para R$ 501,40 em março de
 | Preço líquido | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 | 360,73 |
 | **Preço final** | **500,00** | **500,00** | **500,00** | **501,40** | **501,40** | **491,36** | **487,38** | **483,57** | **479,97** | **461,41** |
 | Imposto sobre o preço líquido | 38,61% | 38,61% | 38,61% | 39,00% | 39,00% | 36,21% | 35,11% | 34,05% | 33,06% | 27,91% |
-| CBS e IBS de teste, fora do preço | — | 3,61 | 3,61 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 3,61 | 37,88 | — | — | — | — | — | — | — |
 | Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## mercadoria-para-revenda
@@ -194,7 +194,7 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.002,78 em març
 | Preço líquido | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.002,78** | **1.002,78** | **986,40** | **981,92** | **977,61** | **973,49** | **951,85** |
 | Imposto sobre o preço líquido | 34,38% | 34,38% | 34,38% | 34,76% | 34,76% | 32,55% | 31,95% | 31,37% | 30,82% | 27,91% |
-| CBS e IBS de teste, fora do preço | — | 7,44 | 7,44 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 7,44 | 78,13 | — | — | — | — | — | — | — |
 | Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## mercadoria
@@ -215,7 +215,7 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.002,78 em març
 | Preço líquido | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.002,78** | **1.002,78** | **986,40** | **981,92** | **977,61** | **973,49** | **951,85** |
 | Imposto sobre o preço líquido | 34,38% | 34,38% | 34,38% | 34,76% | 34,76% | 32,55% | 31,95% | 31,37% | 30,82% | 27,91% |
-| CBS e IBS de teste, fora do preço | — | 7,44 | 7,44 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 7,44 | 78,13 | — | — | — | — | — | — | — |
 | Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## servico-para-empresa
@@ -236,7 +236,7 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.062,55 em març
 | Preço líquido | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.062,55** | **1.062,55** | **1.062,52** | **1.074,79** | **1.086,92** | **1.098,93** | **1.168,45** |
 | Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 16,32% | 16,32% | 16,31% | 17,66% | 18,98% | 20,30% | 27,91% |
-| CBS e IBS de teste, fora do preço | — | 9,13 | 9,13 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 9,13 | 95,91 | — | — | — | — | — | — | — |
 | Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## servico-segurando-o-preco
@@ -257,7 +257,7 @@ Mantendo o preço em R$ 1.000,00, sobram R$ 859,73 em março de 2027, e não R$ 
 | Preço líquido | 913,50 | 913,50 | 913,50 | 859,73 | 859,73 | 859,74 | 849,94 | 840,45 | 831,26 | 781,80 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,00** | **1.000,01** | **1.000,00** | **1.000,00** |
 | Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 16,32% | 16,32% | 16,31% | 17,66% | 18,99% | 20,30% | 27,91% |
-| CBS e IBS de teste, fora do preço | — | 9,13 | 9,13 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 9,13 | 95,91 | — | — | — | — | — | — | — |
 | Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## servico
@@ -278,7 +278,7 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 1.062,55 em març
 | Preço líquido | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 | 913,50 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **1.062,55** | **1.062,55** | **1.062,52** | **1.074,79** | **1.086,92** | **1.098,93** | **1.168,45** |
 | Imposto sobre o preço líquido | 9,47% | 9,47% | 9,47% | 16,32% | 16,32% | 16,31% | 17,66% | 18,98% | 20,30% | 27,91% |
-| CBS e IBS de teste, fora do preço | — | 9,13 | 9,13 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 9,13 | 95,91 | — | — | — | — | — | — | — |
 | Situação | em disputa | em disputa | em disputa | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |
 
 ## simples-comercio
@@ -341,5 +341,5 @@ Repassando todo o imposto, o preço vai de R$ 1.000,00 para R$ 964,95 em março 
 | Preço líquido | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 | 744,15 |
 | **Preço final** | **1.000,00** | **1.000,00** | **1.000,00** | **964,95** | **964,95** | **947,34** | **937,22** | **927,53** | **918,22** | **869,39** |
 | Imposto sobre o preço líquido | 34,38% | 34,38% | 34,38% | 29,67% | 29,67% | 27,30% | 25,95% | 24,64% | 23,39% | 16,83% |
-| CBS e IBS de teste, fora do preço | — | 7,44 | 7,44 | — | — | — | — | — | — | — |
+| CBS e IBS de teste, fora do preço | — | 7,44 | 78,13 | — | — | — | — | — | — | — |
 | Situação | informado | informado | informado | em disputa | projeção | projeção | projeção | projeção | projeção | projeção |

@@ -96,13 +96,14 @@ public class ReformaTestes
     }
 
     [Theory]
-    [InlineData("2026")]
-    [InlineData("2027-01")]
-    public void Periodo_de_teste_tem_o_preco_de_hoje(string periodo)
+    // Em jan–fev/2027 a nota destaca a CBS de 10,4%, ainda sem recolher (comunicado RFB/CGIBS).
+    [InlineData("2026", 6.70)]
+    [InlineData("2027-01", 77.39)]
+    public void Periodo_de_teste_tem_o_preco_de_hoje(string periodo, double cbs)
     {
         var a = Calcular(744.15m, Casos.Mercadoria(), periodo);
         Assert.Equal((1000m, 0m), (a.PrecoFinal, a.Valor(Tributo.Cbs)));
-        Assert.Equal(6.70m, a.Memoria.Single(l => l.Titulo == "CBS de teste").Valor);
+        Assert.Equal((decimal)cbs, a.Memoria.Single(l => l.Titulo == "CBS de teste").Valor);
         Assert.Equal(0.74m, a.Memoria.Single(l => l.Titulo == "IBS de teste").Valor);
     }
 

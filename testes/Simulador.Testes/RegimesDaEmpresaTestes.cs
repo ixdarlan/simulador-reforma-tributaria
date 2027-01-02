@@ -390,6 +390,23 @@ public class RegimesDaEmpresaTestes
         Assert.Contains(r.Avisos, a => a.StartsWith("Para completar estas contas, falta o lucro anual", StringComparison.Ordinal));
     }
 
+    // A coluna "hoje" é a lei de 01/01/2027: o acréscimo da presunção do IRPJ já é de 20% (LC 224), como em jan–fev/2027.
+    [Fact]
+    public void Em_hoje_o_acrescimo_do_IRPJ_e_o_de_2027()
+    {
+        // Arrange
+        var e = Respondida(null);
+        e = e with { Grupos = [.. e.Grupos.Select(g => g.Area == Area.Vendas ? g with { Operacao = g.Operacao with { Valor = g.Operacao.Valor * 1_000 } } : g)] };
+
+        // Act
+        var r = Comparar(e);
+
+        // Assert
+        var hoje = De(r, CalculoHoje.Id, RegimeComparado.Presumido).IrpjCsll;
+        Assert.Equal(De(r, "2027-01", RegimeComparado.Presumido).IrpjCsll, hoje);
+        Assert.True(hoje > De(r, "2026", RegimeComparado.Presumido).IrpjCsll);
+    }
+
     [Fact]
     public void Sem_os_terceiros_conclui_so_a_favor_do_Simples()
     {

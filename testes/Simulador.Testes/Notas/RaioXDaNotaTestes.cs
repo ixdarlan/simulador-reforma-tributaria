@@ -29,6 +29,25 @@ public class RaioXDaNotaTestes
         Assert.Equal((2, 2), (raioX.Itens, raioX.ComCampos));
     }
 
+    // De 01/01 a 28/02/2027 a nota destaca 10,4% de CBS e 0,1% de IBS, sem recolher (comunicado RFB/CGIBS).
+    [Theory]
+    [InlineData("2027-01-01", 10.4)]
+    [InlineData("2027-02-28", 10.4)]
+    [InlineData("2026-12-31", 0.9)]
+    public void A_CBS_de_teste_e_a_do_dia_da_emissao(string data, double cbs)
+    {
+        // Arrange
+        var certa = Com(Panela, IbsCbs(cbs: (decimal)cbs));
+        var errada = Com(Panela, IbsCbs(cbs: cbs == 0.9 ? 10.4m : 0.9m));
+
+        // Act
+        var (semAchado, comAchado) = (Conferir(certa, data: data), Conferir(errada, data: data));
+
+        // Assert
+        Assert.Empty(semAchado.Achados);
+        Assert.Equal("Alíquota da CBS", Assert.Single(comAchado.Achados).Assunto);
+    }
+
     [Fact]
     public void Codigo_de_outro_produto_difere_do_sugerido()
     {
@@ -198,19 +217,19 @@ public class RaioXDaNotaTestes
     }
 
     [Fact]
-    public void Aliquota_de_teste_de_2026_e_conferida_e_a_de_2027_nao()
+    public void Aliquota_de_teste_e_conferida_e_a_de_marco_de_2027_em_diante_nao()
     {
         // Arrange
         var itens = Com(Panela, IbsCbs(cbs: 8.8m));
 
         // Act
         var em2026 = Conferir(itens).Achados;
-        var em2027 = Conferir(itens, data: "2027-01-05").Achados;
+        var emMarco = Conferir(itens, data: "2027-03-05").Achados;
 
         // Assert
         var achado = Assert.Single(em2026);
         Assert.Equal((Gravidade.Difere, "Alíquota da CBS", "8,80%", "0,90%"), (achado.Gravidade, achado.Assunto, achado.Escrito, achado.Esperado));
-        Assert.Empty(em2027);
+        Assert.Empty(emMarco);
     }
 
     [Fact]

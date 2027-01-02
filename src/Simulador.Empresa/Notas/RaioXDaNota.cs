@@ -129,7 +129,7 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
         {
             yield return daBase;
         }
-        var teste = nota.Emissao is { Year: 2026 } && nota.Crt == 3 ? Teste(tabelas) : null;
+        var teste = nota.Emissao is { } emissao && nota.Crt == 3 ? Teste(tabelas, emissao) : null;
         (string Nome, TributoDaNota? Lido, decimal? Reducao, Parametro<decimal>? Aliquota)[] tributos =
         [
             ("do IBS do estado", r.IbsUf, classe?.ReducaoIbs, teste?.IbsEstado),
@@ -145,7 +145,7 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
             if (aliquota is not null && lido.Aliquota != aliquota.Valor)
             {
                 yield return new(Gravidade.Difere, $"Alíquota {nome}", Percentual(lido.Aliquota), Percentual(aliquota.Valor), aliquota.Fontes[0].Norma,
-                    "Em 2026 vale a alíquota de teste.");
+                    nota.Emissao is { Year: 2026 } ? "Em 2026 vale a alíquota de teste." : "Em janeiro e fevereiro de 2027 a nota destaca a alíquota de teste, sem recolher.");
             }
             // Com alíquota zero não há o que reduzir.
             if (reducao is { } certa && lido.Aliquota != 0 && lido.Reducao != certa)
@@ -317,8 +317,11 @@ public sealed record RaioXDaNota(IReadOnlyList<Achado> Achados, int Itens, int C
 
     private static decimal Sobre(decimal baseDaConta, decimal aliquota) => decimal.Round(baseDaConta * aliquota / 100, 2, MidpointRounding.AwayFromZero);
 
-    private static AliquotasDoPeriodo Teste(TabelasEmbutidas tabelas) =>
-        tabelas.Aliquotas(tabelas.Periodos(new(2027, 1, 1))[0], new Hipoteses());
+    // Fora dos períodos de teste, o programa não sabe que alíquota a nota deveria trazer.
+    private static AliquotasDoPeriodo? Teste(TabelasEmbutidas tabelas, DateOnly emissao) =>
+        tabelas.Periodos(Hipoteses.Marco).FirstOrDefault(p => p.EhTeste && p.Inicio <= emissao && emissao <= p.Fim) is { } periodo
+            ? tabelas.Aliquotas(periodo, new Hipoteses())
+            : null;
 
     private static string Percentual(decimal valor) => FormatoBr.Aliquota(valor) + "%";
 }
