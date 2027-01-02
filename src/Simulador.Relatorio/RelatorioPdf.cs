@@ -27,6 +27,9 @@ public sealed record FolhaDeTabela(string Titulo, string Descricao, string Respo
     IReadOnlyList<(string Titulo, IReadOnlyList<string> Celulas, bool Forte)> Linhas, IReadOnlyList<(string Titulo, IReadOnlyList<string> Textos)> Notas)
 {
     public IReadOnlyList<MemoriaDaFolha> Memorias { get; init; } = [];
+
+    /// <summary>A largura, em pontos, da coluna dos títulos das linhas.</summary>
+    public double PrimeiraColuna { get; init; } = 92;
 }
 
 /// <summary>Páginas A4: a resposta, a conta de hoje até o período e tudo o que a sustenta.</summary>
@@ -111,7 +114,8 @@ public sealed class RelatorioPdf
 
     private void Tabela(FolhaDeTabela folha)
     {
-        const double tamanho = 9.5, primeira = 92, passo = tamanho * 1.75;
+        const double tamanho = 9.5, passo = tamanho * 1.75;
+        var primeira = folha.PrimeiraColuna;
         var coluna = (Util - primeira) / folha.Colunas.Count;
         void Linha(string titulo, IReadOnlyList<string> celulas, FonteTtf fonte)
         {

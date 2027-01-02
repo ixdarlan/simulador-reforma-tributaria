@@ -92,6 +92,9 @@
         <DataTemplate DataType="{x:Type t:RaioXDasNotasVM}">
             <p:PaginaDoRaioX />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type t:TabelaDePrecosVM}">
+            <p:PaginaDaTabelaDePrecos />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type t:ImportarVM}">
             <p:PaginaImportar />
         </DataTemplate>
@@ -191,6 +194,7 @@
                                 <MenuItem Header="Importar SPED" InputGestureText="Ctrl+I" Click="Importar" />
                                 <MenuItem Header="Abrir nota fiscal (XML)" Click="AbrirNota" />
                                 <MenuItem Header="Somar uma pasta de notas (XML)" Click="SomarNotas" />
+                                <MenuItem Header="Tabela de preços novos" Click="AbrirPrecos" />
                                 <MenuItem x:Name="Recentes" Header="Abrir recente" ItemContainerStyle="{StaticResource ItemRecente}" />
                                 <MenuItem x:Name="Exemplos" Header="Exemplos" ItemsSource="{x:Static t:Exemplo.Todos}" ItemContainerStyle="{StaticResource ItemDeExemplo}" />
                                 <MenuItem Header="Empresa de exemplo" Click="AbrirEmpresaDeExemplo" />

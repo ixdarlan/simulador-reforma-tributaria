@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.16.0 (2027-01-02)
+
+- **Tabela de preços novos.** No menu do alto, traga a lista de preços da loja (produto, NCM, preço de uma unidade e, se tiver, o ICMS), colada do Excel ou em planilha. Cada produto ganha o preço novo de cada período, repassando o imposto, e cada preço abre a conta. Produto sem NCM ou fora da conta aparece como "sem preço novo", com o motivo. Dá para terminar os preços em ,90, vendo quanto muda na sobra, salvar em CSV e salvar um PDF para imprimir. Os preços de 2029 em diante são projeção.
+
 ## 2.15.0 (2026-12-28)
 
 Passa o Raio X em todas as notas da pasta, avisa quando a coluna de preço pode ser de uma unidade e acerta os centavos no Simples.

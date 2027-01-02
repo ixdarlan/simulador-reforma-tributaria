@@ -192,6 +192,39 @@ internal static class Saidas
             _ => "simulacao.csv",
         }, "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes((vm.Ferramenta?.Csv() ?? DoCadastro(vm)?.Csv() ?? Exportacao.Csv(vm.Venda.Resultado!)).TrimStart('\uFEFF'))]);
 
+    public static void CsvDosPrecos(Window dona, ArquivoVM arquivo, TabelaDePrecosVM tabela) => GravarPrecos(dona, arquivo, tabela,
+        "precos-novos.csv", "Planilha (*.csv)|*.csv", () => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(tabela.Csv())]);
+
+    public static void PdfDosPrecos(Window dona, ArquivoVM arquivo, TabelaDePrecosVM tabela) => GravarPrecos(dona, arquivo, tabela, "precos-novos.pdf", "PDF (*.pdf)|*.pdf", () =>
+    {
+        var fontes = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+        return tabela.Pdf(DateTime.Now, File.ReadAllBytes(Path.Combine(fontes, "segoeui.ttf")), File.ReadAllBytes(Path.Combine(fontes, "seguisb.ttf")));
+    });
+
+    // A lista que veio de um arquivo não é trocada pelo resultado: o que sai é sempre um arquivo novo.
+    private static void GravarPrecos(Window dona, ArquivoVM arquivo, TabelaDePrecosVM tabela, string nome, string filtro, Func<byte[]> conteudo)
+    {
+        var caixa = new SaveFileDialog { FileName = nome, Filter = filtro, InitialDirectory = PastaInicial(arquivo) };
+        if (caixa.ShowDialog(dona) != true)
+        {
+            return;
+        }
+        if (string.Equals(caixa.FileName, tabela.Origem, StringComparison.OrdinalIgnoreCase))
+        {
+            arquivo.Recado = "Esse é o arquivo da sua lista. Salve com outro nome.";
+            return;
+        }
+        try
+        {
+            File.WriteAllBytes(caixa.FileName, conteudo());
+            arquivo.Recado = $"Salvo em {Path.GetFileName(caixa.FileName)}.";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            arquivo.Recado = ArquivoVM.NaoGravou;
+        }
+    }
+
     public static void TodosOsPeriodos(Window dona, JanelaVM vm)
     {
         if (vm.Ferramenta is AreaVM area)

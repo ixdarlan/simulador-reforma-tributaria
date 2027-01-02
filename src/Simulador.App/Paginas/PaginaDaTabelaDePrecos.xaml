@@ -1,0 +1,58 @@
+<UserControl x:Class="Simulador.App.Paginas.PaginaDaTabelaDePrecos"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Simulador.App.Controles">
+    <Border Style="{StaticResource Moldura}" Padding="{StaticResource RespiroDoPainel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource Titulo}" Text="Tabela de preços novos" />
+                <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="Traga a lista de preços da loja: produto, NCM, preço de uma unidade e, se tiver, o ICMS. Cada produto ganha o preço novo de cada período, repassando o imposto: sobra o mesmo que hoje. Clique num preço para ver a conta." />
+                <TextBlock x:Name="Premissa" Style="{StaticResource Suave}" Margin="{StaticResource Acima8}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Premissa, Mode=OneWay}" />
+
+                <WrapPanel Margin="{StaticResource Acima12}">
+                    <Button x:Name="BotaoColar" Content="Colar do Excel" Click="Colar" />
+                    <Button x:Name="BotaoAbrir" Margin="{StaticResource Antes12}" Content="Abrir planilha" Click="AbrirPlanilha" />
+                    <CheckBox x:Name="Em90" Margin="{StaticResource Antes12}" VerticalAlignment="Center" Content="Terminar em ,90" ToolTip="Sobe até o primeiro preço terminado em ,90. A linha de baixo mostra quanto muda na sobra." IsChecked="{Binding TerminarEm90}" />
+                </WrapPanel>
+
+                <TextBlock x:Name="Recado" Style="{StaticResource Corpo}" Margin="{StaticResource Acima8}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Recado, Mode=OneWay}" />
+
+                <StackPanel Visibility="{Binding TemLista, Converter={StaticResource Ver}}">
+                    <TextBlock x:Name="Resumo" Style="{StaticResource Trecho}" Text="{Binding Resumo, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Avisos, Mode=OneWay}" />
+                    <c:TabelaNaTela x:Name="Precos" Margin="{StaticResource Acima12}" HorizontalAlignment="Left" Quadro="{Binding Quadro}" Pediu="Pedir" />
+                    <TextBlock Style="{StaticResource Suave}" Text="{Binding Sobra, Mode=OneWay}" />
+
+                    <StackPanel x:Name="Conta" Margin="{StaticResource Acima12}" HorizontalAlignment="Left" Width="{StaticResource LarguraDeLeitura}" Visibility="{Binding TemConta, Converter={StaticResource Ver}}">
+                        <TextBlock Style="{StaticResource Trecho}" TextWrapping="Wrap" Text="{Binding TituloDaConta, Mode=OneWay}" />
+                        <ListBox x:Name="Memoria" ItemsSource="{Binding Memoria}" SelectedValuePath="Id" Style="{StaticResource ListaDaConta}" ItemContainerStyle="{StaticResource LinhaDaMemoria}" AutomationProperties.Name="A conta, linha por linha" />
+                    </StackPanel>
+
+                    <ItemsControl x:Name="SemPreco" Margin="{StaticResource Acima12}" ItemsSource="{Binding SemPreco, Mode=OneWay}" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource Fio}" BorderThickness="{StaticResource FioAbaixo}" Padding="{StaticResource RespiroDaBarra}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Corpo}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left">
+                                            <Run Text="{Binding Nome, Mode=OneWay}" FontWeight="SemiBold" />
+                                            <Run Text=" sem preço novo. " />
+                                            <Run Text="{Binding Motivo, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <ComboBox Width="{StaticResource LarguraDaBusca}" HorizontalAlignment="Left" ItemsSource="{Binding Opcoes}" SelectedValuePath="Valor" SelectedValue="{Binding Escolhida}" DisplayMemberPath="Nome" AutomationProperties.Name="{Binding Nome, StringFormat='Qual regra é {0}'}" Visibility="{Binding TemOpcoes, Converter={StaticResource Ver}}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <WrapPanel Margin="{StaticResource Acima12}">
+                        <Button x:Name="BotaoCsv" Content="Salvar em CSV" Click="SalvarCsv" />
+                        <ComboBox x:Name="PeriodoDoPdf" Margin="{StaticResource Antes12}" Width="{StaticResource LarguraDaBusca}" ItemsSource="{Binding Periodos}" SelectedValuePath="Valor" SelectedValue="{Binding PeriodoDoPdf}" DisplayMemberPath="Nome" AutomationProperties.Name="Período da lista para imprimir" />
+                        <Button x:Name="BotaoPdf" Margin="{StaticResource Antes12}" Content="Salvar PDF para imprimir" Click="SalvarPdf" />
+                    </WrapPanel>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Suave}" Margin="{StaticResource Acima12}" TextWrapping="Wrap" MaxWidth="{StaticResource LarguraDeLeitura}" HorizontalAlignment="Left" Text="{Binding Ressalva, Mode=OneWay}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

@@ -327,6 +327,8 @@ public partial class JanelaPrincipal : Window
         Saidas.AbrirNota(this, _vm.Arquivo, _vm.Nota);
     }
 
+    private void AbrirPrecos(object quem, RoutedEventArgs e) => Ir(Pagina.Precos);
+
     private void AbrirTabelas(object quem, RoutedEventArgs e) => Ir(Pagina.Tabelas);
 
     private void Ir(Pagina pagina)
@@ -423,6 +425,7 @@ public partial class JanelaPrincipal : Window
         }
         yield return Destino.Acao("Abrir planilha", null, () => Na(AbrirPlanilha), "planilha", "excel", "csv", "xlsx importar colunas lista produtos");
         yield return Destino.Acao("Abrir nota fiscal", null, () => AbrirNota(this, new()), "xml nfe nf-e danfe nota");
+        yield return Destino.Acao("Tabela de preços novos", null, () => Ir(Pagina.Precos), "lista loja cardápio etiqueta preço novo ncm");
         yield return Destino.Acao("Somar uma pasta de notas", null, () => SomarNotas(this, new()), "xml nfe nf-e mês pasta notas importar");
         yield return Destino.Acao("Colar do Excel", null, () => Na(Colar), "planilha copiar lista produtos colunas");
     }
@@ -503,7 +506,11 @@ public partial class JanelaPrincipal : Window
     // Um arquivo solto na janela, ou aberto por Abrir.
     private void Receber(string caminho)
     {
-        if (_vm.ListaDaPlanilha() is { } lista)
+        if (_vm.Pagina == Pagina.Precos)
+        {
+            _vm.Precos.Abrir(caminho);
+        }
+        else if (_vm.ListaDaPlanilha() is { } lista)
         {
             AbrirPlanilha(lista, vm => vm.Abrir(caminho));
         }
