@@ -203,6 +203,11 @@ public sealed class TabelaDePrecosVM(TabelasEmbutidas tabelas, SimuladorVM venda
     private void Refazer()
     {
         _tabela = TemLista ? TabelaDePrecos.Calcular(_produtos, Modelo(), venda.Caso.Hipoteses, _em90, tabelas, tabelas.Busca, _escolhas) : null;
+        // Com a cobrança desde janeiro, os períodos são outros: a lista para imprimir fica em um que existe.
+        if (_tabela is { } nova && !nova.Periodos.Contains(_periodoDoPdf))
+        {
+            _periodoDoPdf = nova.Periodos[0];
+        }
         MontarOQuadro();
         MontarAConta();
         Avisar();

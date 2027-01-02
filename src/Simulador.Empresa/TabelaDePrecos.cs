@@ -36,6 +36,9 @@ public sealed record TabelaDePrecos(IReadOnlyList<string> Periodos, IReadOnlyLis
 
     private const int NomeNoPapel = 45;
 
+    // O teto do Validador: acima disso os impostos não cabem na conta.
+    private const decimal MaiorPreco = 999_999_999.99m;
+
     /// <param name="modelo">A venda aberta: dela vêm o regime, o estado e o ICMS de quem a lista não diz.</param>
     /// <param name="escolhas">Para o NCM com mais de uma regra, a escolhida de cada linha, pela posição na lista.</param>
     public static TabelaDePrecos Calcular(IReadOnlyList<ProdutoDaLista> produtos, Operacao modelo, Hipoteses h, bool terminarEm90,
@@ -56,6 +59,10 @@ public sealed record TabelaDePrecos(IReadOnlyList<string> Periodos, IReadOnlyLis
             if (produto.Preco is not { } preco)
             {
                 return Sem("Sem preço na lista.");
+            }
+            if (preco > MaiorPreco)
+            {
+                return Sem("O programa calcula preços de até R$ 999.999.999,99.");
             }
             if (c.Escolhido is not { } e)
             {
@@ -146,9 +153,11 @@ public sealed record TabelaDePrecos(IReadOnlyList<string> Periodos, IReadOnlyLis
     }
 
     /// <summary>A lista para imprimir, com o preço de um período. Só preços: nada de alíquota nem de receita de quem vende.</summary>
+    /// <param name="periodo">O que a tabela não tem vira o primeiro: os períodos mudam com o começo da cobrança.</param>
     public FolhaDeTabela Folha(string periodo)
     {
-        var indice = Periodos.ToList().IndexOf(periodo);
+        var indice = Math.Max(0, Periodos.ToList().IndexOf(periodo));
+        periodo = Periodos[indice];
         var sem = Linhas.Where(l => l.Precos.Count == 0).ToList();
         return new(
             "Tabela de preços novos",

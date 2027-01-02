@@ -51,6 +51,13 @@ public sealed class TabelaDePrecosNaTelaTestes : IDisposable
             Palco.Assentar();
             Assert.Equal("2 produtos com preço novo, 1 sem preço novo.", vm.Precos.Resumo);
 
+            // Com a cobrança desde janeiro, o período do PDF passa a um que existe.
+            vm.Venda.Hipoteses.EmJaneiro = true;
+            vm.Ir(Pagina.UmaVenda);
+            vm.IrAPagina(Pagina.Precos);
+            Palco.Assentar();
+            Assert.Equal("2027", vm.Precos.PeriodoDoPdf);
+
             vm.Precos.TerminarEm90 = true;
             Palco.Assentar();
             Assert.Contains(vm.Precos.Quadro!.Linhas, l => l.Titulo == "sobra muda");

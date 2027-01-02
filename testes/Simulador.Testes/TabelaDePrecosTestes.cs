@@ -44,6 +44,68 @@ public class TabelaDePrecosTestes
     }
 
     [Fact]
+    public void Icms_absurdo_junto_de_uma_fracao_nao_derruba_a_leitura()
+    {
+        var (produtos, _) = ListaDePrecos.Ler("Produto;NCM;Preço;ICMS\nPanela;73239300;59,90;0,18\nArroz;10063021;29,90;-79.228.162.514.264.337.593.543.950.335");
+
+        Assert.Equal(18m, produtos[0].Icms);
+        Assert.True(produtos[1].IcmsIlegivel);
+    }
+
+    [Theory]
+    [InlineData("1.000.000.000,00")]
+    [InlineData("79.228.162.514.264.337.593.543.950.335")]
+    public void Preco_acima_do_que_o_programa_calcula_fica_sem_preco_novo(string preco)
+    {
+        var linha = Assert.Single(Calcular($"Produto;NCM;Preço\nPanela;73239300;{preco}", em90: true).Linhas);
+
+        Assert.Equal("O programa calcula preços de até R$ 999.999.999,99.", linha.Motivo);
+        Assert.Empty(linha.Precos);
+    }
+
+    [Fact]
+    public void O_maior_preco_aceito_e_calculado()
+    {
+        var linha = Assert.Single(Calcular("Produto;NCM;Preço\nPanela;73239300;999.999.999,99", em90: true).Linhas);
+
+        Assert.Equal("", linha.Motivo);
+    }
+
+    [Theory]
+    [InlineData("Produto;NCM;Qtd;Valor\nPanela;73239300;100;5.990,00")]
+    [InlineData("Produto;NCM;Quantidade;Valor de venda\nPanela;73239300;100;5.990,00")]
+    [InlineData("Produto;NCM;Estoque;Valor\nPanela;73239300;100;5.990,00")]
+    [InlineData("Produto;NCM;Valor vendido\nPanela;73239300;5.990,00")]
+    [InlineData("Panela;73239300;100;5.990,00")]
+    public void Coluna_que_pode_ser_o_total_da_linha_nao_vira_preco_de_etiqueta(string lista)
+    {
+        var (produtos, avisos) = ListaDePrecos.Ler(lista);
+
+        Assert.Empty(produtos);
+        Assert.Single(avisos);
+    }
+
+    [Theory]
+    [InlineData("Produto;NCM;Qtd;Valor unitário\nPanela;73239300;100;59,90")]
+    [InlineData("Produto;NCM;Qtd;Preço\nPanela;73239300;100;59,90")]
+    [InlineData("Produto;NCM;Qtd;Valor;Preço unitário\nPanela;73239300;100;5.990,00;59,90")]
+    [InlineData("Produto;NCM;Valor de venda;Preço\nPanela;73239300;5.990,00;59,90")]
+    public void O_preco_de_uma_unidade_vence_as_outras_colunas_de_dinheiro(string lista) =>
+        Assert.Equal(59.90m, Assert.Single(ListaDePrecos.Ler(lista).Produtos).Preco);
+
+    [Theory]
+    [InlineData("2027-03")]
+    [InlineData("")]
+    public void Periodo_que_a_tabela_nao_tem_imprime_o_primeiro(string periodo)
+    {
+        // Com a cobrança desde janeiro, os períodos começam em "2027".
+        var tabela = TabelaDePrecos.Calcular(ListaDePrecos.Ler(Lista).Produtos, Loja(), new Hipoteses { InicioDaCobranca = Hipoteses.Janeiro }, false,
+            Casos.Tabelas, Casos.Tabelas.Busca);
+
+        Assert.Equal(["Hoje", "2027"], tabela.Folha(periodo).Colunas);
+    }
+
+    [Fact]
     public void Lista_so_com_preco_de_custo_nao_vira_preco_de_venda()
     {
         var (produtos, avisos) = ListaDePrecos.Ler("Produto;NCM;Preço de custo\nPanela;73239300;30,00");
